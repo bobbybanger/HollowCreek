@@ -32,4 +32,14 @@ Jamal floor plan (/workspace/grave-shift-overhaul/art/): not present at start.
 - [x] 3 data/chores.json (Imani v2 copy, shelf pos remapped, v1pos kept) + data/store-layout.json (faces -> SKUs, 19 period filler SKUs, purchase keyword map)
 - [x] 4 fonts self-hosted (css/fonts.css + assets/fonts/*.woff2, OFL)
 - [x] 5 CC0 cars: Grab3D sedan/hatchback/coupe + tevy muscle/classic-coupe/pickup (lod1 hi, lod2 lo) as c_*.glb; oldcar + unused props moved to gs3d-src/tiers/unused; props repacked (hi 3.56 MB x2, lo 1.0 MB x2)
-- [ ] 6 traffic.js  [ ] 7 actors nav/physics + main wiring  [ ] 8 inventory.js  [ ] 9 chores/cleaning  [ ] 10 UI (clipboard, use verb, carry, tally, name entry)  [ ] 11 RNG in game  [ ] 12 tests  [ ] 13 release/deploy/zip
+- [x] 6 traffic.js (written)  [~] 7 actors nav/physics done, main wiring next  [x] 8 inventory.js (written)  [ ] 9 chores/cleaning  [ ] 10 UI (clipboard, use verb, carry, tally, name entry)  [ ] 11 RNG in game  [ ] 12 tests  [ ] 13 release/deploy/zip
+
+## 5:50 PM ET: STOP (credits). Nothing new shipped; live pass-3 build stays.
+Decision: no Phase 1 module is wired end to end and tested, so nothing is deployable. Production (grave-shift-3d.vercel.app, pass 3) is untouched.
+- Deployable baseline: git tag `pass3-live` (= commit 9325249) + /workspace/grave-shift-3d-backup-pass3-release + /workspace/grave-shift-3d-pass3.zip.
+- WIP branch `p1-wip` (HEAD) is NOT bootable as a game yet: world.js/config/player use Jamal's layout, but main.js INTER positions, game.js routes, eng.counterPos/monitorPos, and the tests still use pass-3 coordinates.
+Done (written, not integrated/tested): world layout to Jamal's plan + light switch bank; SPOT from spots.json; collision.js (unit-tested) + NavGrid; actors nav legs + local avoidance;
+  traffic.js (lanes, pump-bay reservation, lot mutex, look-ahead + hard no-overlap, merge gate, pooled headlights, paint/damage variants); inventory.js (instanced SKUs, atlas labels, LOW/OUT tags, register display, cases);
+  data/chores.json (Imani v2, remapped) + data/store-layout.json; CC0 cars packed (oldcar removed from packs; CREDITS not yet updated); self-hosted fonts; rng.js.
+Left: main.js wiring (phys/nav/traffic/inventory, INTER coords, hold-USE verb button, carry/DROP/Q), game.js (routes via SPOT, NPC shopping, seeded queue, chores tick), chores+cleaning module, clipboard/tally UI + overhaul.css,
+  CREDITS update, release.sh (fonts.css/data files/overhaul.css), tests, then smoke Night 1 desktop + 390px, deploy, zip.
