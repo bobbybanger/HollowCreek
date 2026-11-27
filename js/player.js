@@ -35,6 +35,7 @@ export class Player {
   unlock(){ if(document.pointerLockElement) document.exitPointerLock(); }
   collide(nx, nz){
     const r = this.radius;
+    if(this.phys){ const [x, z] = this.phys.resolve(nx, nz, r, this.body); return [x, z]; }
     for(const c of this.col){
       if(nx > c.x0 - r && nx < c.x1 + r && nz > c.z0 - r && nz < c.z1 + r){
         // push out along the shallowest axis
@@ -57,8 +58,11 @@ export class Player {
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const dx = (fx*cos - fz*sin)*sp*dt, dz = (-fx*sin - fz*cos)*sp*dt;
     const ox = this.pos.x, oz = this.pos.z;
-    let [nx, nz] = this.collide(this.pos.x + dx, this.pos.z); [nx, nz] = this.collide(nx, nz + dz);
-    this.pos.x = nx; this.pos.z = nz;
+    const k = this.carrySlow || 1;
+    let [nx, nz] = this.collide(this.pos.x + dx*k, this.pos.z + dz*k);
+    // never tunnel: if a long frame step still ends inside something, fall back to the start
+    if(this.phys && !this.phys.free(nx, nz, this.radius*0.8, this.body, false)){ [nx, nz] = this.collide(ox, oz); }
+    this.pos.x = nx; this.pos.z = nz; if(this.body){ this.body.x = nx; this.body.z = nz; }
     const moved = Math.hypot(nx-ox, nz-oz);
     this.bob += moved*7; this.stepDist += moved; if(this.stepDist > 0.7){ this.stepDist = 0; this.onStep && this.onStep(this.pos); }
     this.cam.position.set(this.pos.x, this.eye + Math.sin(this.bob)*0.025, this.pos.z);
@@ -67,7 +71,7 @@ export class Player {
   }
   get area(){ const {x,z} = this.pos;
     if(z > 3.05) return 'forecourt';
-    if(z < -5.05) return x < 0.9 ? 'back-room' : (x < 4.4 ? 'bathroom' : 'back-room');
+    if(z < -5.05) return x < 0.9 ? 'back-room' : x < 4.4 ? 'bathroom' : x < 6 ? 'back-room' : x < 11 ? 'stock-room' : 'closet';
     if(x < -1.7 && z < -0.4 && z > -3) return 'counter';
     return 'store'; }
 }
