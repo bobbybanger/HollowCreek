@@ -1,0 +1,730 @@
+{
+ "note": "Malik P1 shelf layout on Jamal's plan. Imani's 24 SKUs (data/chores.json) keep her numbers; 'filler' SKUs are period goods added to fill the extra gondola faces (Imani/Jamal can edit or delete them). faces: SKU order per shelf face, 3 bays per gondola face (front to back), 4 on the back run, one cooler door each.",
+ "lookBySku": {
+  "winstons": [
+   "pack",
+   [
+    0.055,
+    0.085,
+    0.022
+   ],
+   "#c8372d",
+   "#efe3c8"
+  ],
+  "kools": [
+   "pack",
+   [
+    0.055,
+    0.085,
+    0.022
+   ],
+   "#2f6b3a",
+   "#efe3c8"
+  ],
+  "nodoz": [
+   "pack",
+   [
+    0.06,
+    0.09,
+    0.02
+   ],
+   "#e9dcc0",
+   "#2f4a6a"
+  ],
+  "candy": [
+   "pack",
+   [
+    0.11,
+    0.03,
+    0.025
+   ],
+   "#8b2e1f",
+   "#e8c23d"
+  ],
+  "gum": [
+   "pack",
+   [
+    0.075,
+    0.02,
+    0.015
+   ],
+   "#e8c23d",
+   "#2b1e12"
+  ],
+  "matches": [
+   "pack",
+   [
+    0.05,
+    0.035,
+    0.012
+   ],
+   "#c8372d",
+   "#2b1e12"
+  ],
+  "batteries": [
+   "pack",
+   [
+    0.07,
+    0.1,
+    0.02
+   ],
+   "#2b1e12",
+   "#e8a33d"
+  ],
+  "zigzags": [
+   "pack",
+   [
+    0.07,
+    0.04,
+    0.008
+   ],
+   "#efe3c8",
+   "#c8372d"
+  ],
+  "aspirin": [
+   "box",
+   [
+    0.07,
+    0.11,
+    0.04
+   ],
+   "#efe3c8",
+   "#c8372d"
+  ],
+  "prunes": [
+   "cyl",
+   [
+    0.08,
+    0.12
+   ],
+   "#4a2a4a",
+   "#efe3c8"
+  ],
+  "diapers": [
+   "box",
+   [
+    0.3,
+    0.3,
+    0.14
+   ],
+   "#9fc3d8",
+   "#2f4a6a"
+  ],
+  "catfood": [
+   "cyl",
+   [
+    0.08,
+    0.045
+   ],
+   "#e8a33d",
+   "#2b1e12"
+  ],
+  "candles": [
+   "cyl",
+   [
+    0.05,
+    0.18
+   ],
+   "#efe3c8",
+   "#c8641f"
+  ],
+  "jerky": [
+   "box",
+   [
+    0.1,
+    0.2,
+    0.02
+   ],
+   "#8b2e1f",
+   "#e8c23d"
+  ],
+  "granola": [
+   "box",
+   [
+    0.16,
+    0.24,
+    0.06
+   ],
+   "#c8a070",
+   "#2f6b3a"
+  ],
+  "salt": [
+   "cyl",
+   [
+    0.08,
+    0.14
+   ],
+   "#2f4a6a",
+   "#efe3c8"
+  ],
+  "motoroil": [
+   "cyl",
+   [
+    0.1,
+    0.18
+   ],
+   "#e8c23d",
+   "#2b1e12"
+  ],
+  "tab": [
+   "cyl",
+   [
+    0.065,
+    0.12
+   ],
+   "#d86a9a",
+   "#efe3c8"
+  ],
+  "soda": [
+   "cyl",
+   [
+    0.07,
+    0.24
+   ],
+   "#2f4a6a",
+   "#c8372d"
+  ],
+  "milk": [
+   "box",
+   [
+    0.09,
+    0.2,
+    0.09
+   ],
+   "#efe3c8",
+   "#2f4a6a"
+  ],
+  "bait": [
+   "cyl",
+   [
+    0.1,
+    0.08
+   ],
+   "#5a3e24",
+   "#e8c23d"
+  ],
+  "ice": [
+   "box",
+   [
+    0.3,
+    0.12,
+    0.22
+   ],
+   "#dfeef6",
+   "#2f6b9a"
+  ],
+  "map": [
+   "box",
+   [
+    0.12,
+    0.22,
+    0.01
+   ],
+   "#e9dcc0",
+   "#2f6b3a"
+  ],
+  "coffee": [
+   "cyl",
+   [
+    0.08,
+    0.1
+   ],
+   "#efe3c8",
+   "#8b2e1f"
+  ]
+ },
+ "fillers": [
+  {
+   "sku": "bleach",
+   "name": "Bleach (jug)",
+   "price": 0.69,
+   "shelfMax": 8,
+   "lowAt": 2,
+   "rowSize": 2,
+   "caseSize": 8,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.12,
+    0.26
+   ],
+   "bg": "#efe3c8",
+   "fg": "#2f4a6a"
+  },
+  {
+   "sku": "antifreeze",
+   "name": "Antifreeze (gal)",
+   "price": 2.49,
+   "shelfMax": 6,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 6,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.16,
+    0.3,
+    0.1
+   ],
+   "bg": "#2f6b3a",
+   "fg": "#e8c23d"
+  },
+  {
+   "sku": "wiperfluid",
+   "name": "Wiper fluid",
+   "price": 0.99,
+   "shelfMax": 6,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 6,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.11,
+    0.26
+   ],
+   "bg": "#3c5a7a",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "chips",
+   "name": "Potato chips",
+   "price": 0.39,
+   "shelfMax": 12,
+   "lowAt": 3,
+   "rowSize": 4,
+   "caseSize": 12,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.18,
+    0.26,
+    0.07
+   ],
+   "bg": "#e8c23d",
+   "fg": "#c8372d"
+  },
+  {
+   "sku": "peanuts",
+   "name": "Salted peanuts",
+   "price": 0.29,
+   "shelfMax": 16,
+   "lowAt": 4,
+   "rowSize": 4,
+   "caseSize": 16,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.08,
+    0.11
+   ],
+   "bg": "#c8372d",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "porkrinds",
+   "name": "Pork rinds",
+   "price": 0.35,
+   "shelfMax": 12,
+   "lowAt": 3,
+   "rowSize": 4,
+   "caseSize": 12,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.16,
+    0.22,
+    0.06
+   ],
+   "bg": "#c8641f",
+   "fg": "#2b1e12"
+  },
+  {
+   "sku": "soup",
+   "name": "Canned soup",
+   "price": 0.33,
+   "shelfMax": 16,
+   "lowAt": 4,
+   "rowSize": 4,
+   "caseSize": 16,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.075,
+    0.11
+   ],
+   "bg": "#c8372d",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "beans",
+   "name": "Pork & beans",
+   "price": 0.29,
+   "shelfMax": 16,
+   "lowAt": 4,
+   "rowSize": 4,
+   "caseSize": 16,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.08,
+    0.12
+   ],
+   "bg": "#2f6b3a",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "vienna",
+   "name": "Vienna sausages",
+   "price": 0.39,
+   "shelfMax": 16,
+   "lowAt": 4,
+   "rowSize": 4,
+   "caseSize": 16,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.06,
+    0.05
+   ],
+   "bg": "#e9dcc0",
+   "fg": "#c8372d"
+  },
+  {
+   "sku": "bread",
+   "name": "Sandwich bread",
+   "price": 0.45,
+   "shelfMax": 8,
+   "lowAt": 2,
+   "rowSize": 2,
+   "caseSize": 8,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.13,
+    0.13,
+    0.3
+   ],
+   "bg": "#efe3c8",
+   "fg": "#2f4a6a"
+  },
+  {
+   "sku": "crackers",
+   "name": "Saltine crackers",
+   "price": 0.55,
+   "shelfMax": 10,
+   "lowAt": 2,
+   "rowSize": 4,
+   "caseSize": 10,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.11,
+    0.07
+   ],
+   "bg": "#e9dcc0",
+   "fg": "#c8372d"
+  },
+  {
+   "sku": "peanutbutter",
+   "name": "Peanut butter",
+   "price": 0.89,
+   "shelfMax": 10,
+   "lowAt": 2,
+   "rowSize": 4,
+   "caseSize": 10,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.09,
+    0.13
+   ],
+   "bg": "#c8641f",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "charcoal",
+   "name": "Charcoal (bag)",
+   "price": 1.29,
+   "shelfMax": 6,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 6,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.3,
+    0.36,
+    0.12
+   ],
+   "bg": "#2b1e12",
+   "fg": "#e8a33d"
+  },
+  {
+   "sku": "papertowels",
+   "name": "Paper towels",
+   "price": 0.49,
+   "shelfMax": 8,
+   "lowAt": 2,
+   "rowSize": 2,
+   "caseSize": 8,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.11,
+    0.26
+   ],
+   "bg": "#efe3c8",
+   "fg": "#2f6b3a"
+  },
+  {
+   "sku": "toiletpaper",
+   "name": "Toilet paper (4)",
+   "price": 0.79,
+   "shelfMax": 8,
+   "lowAt": 2,
+   "rowSize": 2,
+   "caseSize": 8,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.22,
+    0.22,
+    0.11
+   ],
+   "bg": "#efe3c8",
+   "fg": "#8b2e1f"
+  },
+  {
+   "sku": "dogfood",
+   "name": "Dog food (bag)",
+   "price": 2.99,
+   "shelfMax": 4,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 4,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.32,
+    0.42,
+    0.12
+   ],
+   "bg": "#8b2e1f",
+   "fg": "#e8c23d"
+  },
+  {
+   "sku": "kittylitter",
+   "name": "Kitty litter",
+   "price": 1.49,
+   "shelfMax": 4,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 4,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.28,
+    0.34,
+    0.12
+   ],
+   "bg": "#3c5a7a",
+   "fg": "#efe3c8"
+  },
+  {
+   "sku": "lampoil",
+   "name": "Lamp oil",
+   "price": 1.19,
+   "shelfMax": 6,
+   "lowAt": 1,
+   "rowSize": 2,
+   "caseSize": 6,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "cyl",
+   "dims": [
+    0.09,
+    0.22
+   ],
+   "bg": "#c99a2e",
+   "fg": "#2b1e12"
+  },
+  {
+   "sku": "fishline",
+   "name": "Fishing line",
+   "price": 0.99,
+   "shelfMax": 10,
+   "lowAt": 2,
+   "rowSize": 5,
+   "caseSize": 10,
+   "casesBackRoom": 1,
+   "casesDelivery": 1,
+   "filler": true,
+   "shape": "box",
+   "dims": [
+    0.1,
+    0.14,
+    0.04
+   ],
+   "bg": "#2f4a6a",
+   "fg": "#e8c23d"
+  }
+ ],
+ "faces": {
+  "G1W": [
+   "aspirin",
+   "prunes",
+   "diapers"
+  ],
+  "G1E": [
+   "catfood",
+   "candles",
+   "bleach"
+  ],
+  "G2W": [
+   "jerky",
+   "granola",
+   "salt"
+  ],
+  "G2E": [
+   "motoroil",
+   "antifreeze",
+   "wiperfluid"
+  ],
+  "G3W": [
+   "chips",
+   "peanuts",
+   "porkrinds"
+  ],
+  "G3E": [
+   "soup",
+   "beans",
+   "vienna"
+  ],
+  "G4W": [
+   "bread",
+   "crackers",
+   "peanutbutter"
+  ],
+  "G4E": [
+   "charcoal",
+   "papertowels",
+   "toiletpaper"
+  ],
+  "BR": [
+   "dogfood",
+   "kittylitter",
+   "lampoil",
+   "fishline"
+  ],
+  "CL": [
+   "milk",
+   "bait",
+   "tab",
+   "soda"
+  ],
+  "register-rack": [
+   "winstons",
+   "kools",
+   "nodoz",
+   "zigzags",
+   "matches",
+   "batteries",
+   "gum",
+   "candy"
+  ],
+  "IC": [
+   "ice"
+  ],
+  "MR": [
+   "map"
+  ]
+ },
+ "purchaseWords": {
+  "WINSTON": "winstons",
+  "THE RED ONES": "winstons",
+  "KOOL": "kools",
+  "NO-DOZ": "nodoz",
+  "TAB": "tab",
+  "ASPIRIN": "aspirin",
+  "MAP": "map",
+  "GUM": "gum",
+  "ICE": "ice",
+  "BAIT": "bait",
+  "COFFEE": "coffee",
+  "MILK": "milk",
+  "DIAPERS": "diapers",
+  "ZIG-ZAG": "zigzags",
+  "SODA": "soda",
+  "CANDLES": "candles",
+  "GRANOLA": "granola",
+  "MATCHES": "matches",
+  "JERKY": "jerky",
+  "CAT FOOD": "catfood",
+  "PRUNES": "prunes",
+  "CANDY BAR": "candy"
+ },
+ "counterSkus": [
+  "winstons",
+  "kools",
+  "nodoz",
+  "zigzags",
+  "matches",
+  "batteries",
+  "gum",
+  "candy"
+ ],
+ "impulse": {
+  "humanChance": 0.3,
+  "skus": [
+   "chips",
+   "peanuts",
+   "porkrinds",
+   "crackers",
+   "soup",
+   "bread",
+   "fishline",
+   "charcoal"
+  ]
+ },
+ "tuning": {
+  "repCheckEveryMin": 60,
+  "npcReachSec": 1.1
+ }
+}

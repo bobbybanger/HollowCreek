@@ -1,0 +1,1228 @@
+{
+ "schemaVersion": 3,
+ "spotsSource": "/workspace/grave-shift-overhaul/art/spots.json (SPOT, 2D [x,z] floor points; y is shelf height)",
+ "notes": "Chore economy for the GRAVE SHIFT overhaul (v2: definitive values for the UI/Phase 1). Durations are game minutes and run on the live clock (only walk-ins freeze it). Pay is added to G.pay at shift end. NPCs physically take items: generator.js needs[] reference these skus. See chores.md 'Answers for UI'.",
+ "choreStates": {
+  "new": "On the clipboard, not done",
+  "done": "Completed (time stamped)",
+  "late": "Past its deadline and still doable. lateCost applies once at the moment it turns LATE",
+  "failed": "Not done when it can no longer be done (failAt, or 06:00). failCost applies once"
+ },
+ "payRules": {
+  "onTime": "full pay",
+  "late": "half pay",
+  "failed": "no pay"
+ },
+ "clipboardByNight": {
+  "1": [
+   "mop-floor",
+   "clean-restroom",
+   "check-pumps",
+   "clean-windows"
+  ],
+  "2": [
+   "mop-floor",
+   "clean-restroom",
+   "check-pumps",
+   "unload-delivery"
+  ],
+  "3": [
+   "mop-floor",
+   "clean-restroom",
+   "check-pumps",
+   "unload-delivery"
+  ],
+  "4": [
+   "mop-floor",
+   "clean-restroom",
+   "check-pumps",
+   "unload-delivery"
+  ],
+  "5": [
+   "mop-floor",
+   "clean-restroom",
+   "check-pumps",
+   "unload-delivery"
+  ],
+  "note": "clean-windows is added on any rain night (N1 is rain in customers3d.json). Auto chores (restock-shelf, mop-spill, take-out-trash, refill-coffee, change-receipt-roll) are added as they spawn. count-stock is never on the clipboard tally."
+ },
+ "economy": {
+  "payScale": "1977 dollars; base wage $2.30/hr x 8 = $18.40/night",
+  "shiftPayBase": 18.4,
+  "dirtPerCustomer": 1,
+  "dirtPerCustomerRain": 2,
+  "trashPerCustomer": 1,
+  "trashCapacity": 6,
+  "tapeSales": 10,
+  "managerBonus": {
+   "condition": "At 06:00 no shelf is OUT, no clipboard chore is failed, floor dirt < 3",
+   "pay": 2,
+   "rep": 3
+  }
+ },
+ "places": {
+  "caseRack": {
+   "id": "case-rack",
+   "zone": "back-room",
+   "spot": "stockRack",
+   "pos": [
+    -4.1,
+    -7.5
+   ],
+   "y": 1,
+   "spotStatus": "missing",
+   "label": "Case rack in the stock room (restock pickup, coffee cans)",
+   "fallbackSource": "placeholder 1 m inside SPOT.stockDoor",
+   "proposedSpotId": "stockRack"
+  },
+  "trashCan": {
+   "id": "trash-can",
+   "zone": "counter",
+   "spot": "trashCan",
+   "pos": [
+    -2.45,
+    1
+   ],
+   "y": 0,
+   "spotStatus": "missing",
+   "label": "Store trash can (fills every 6 customers)",
+   "fallbackSource": "placeholder just outside SPOT.hatch",
+   "proposedSpotId": "trashCan"
+  }
+ },
+ "stock": {
+  "lowPct": 0.25,
+  "lowRule": "LOW when qty <= lowAt, where lowAt = max(1, floor(shelfMax * 0.25)). OUT when qty = 0.",
+  "shelfStartPctByNight": {
+   "1": 1,
+   "2": 0.75,
+   "3": 0.6,
+   "4": 0.5,
+   "5": 0.5
+  },
+  "shelfStartRule": "At shift start each shelf is at round(shelfMax * pct) for that night (the day shift is slacking more each night). casesBackRoom is reset each night. Coffee always starts full (30).",
+  "outRules": {
+   "askForOutItem": {
+    "rep": -1,
+    "mood": -2,
+    "note": "Customers do ask for OUT items (a line: 'Y'all out of Winstons?'). -1 Rep each time a customer wanted an OUT item. Then 50% substitute (another sku from their occupation list), else they go without"
+   },
+   "outPerHour": {
+    "rep": -1,
+    "capPerSkuPerNight": -3,
+    "note": "Each full game hour a shelf stays OUT costs -1 Rep, max -3 per SKU per night"
+   },
+   "low": {
+    "rep": 0,
+    "note": "LOW costs nothing; it just raises the auto-chore"
+   },
+   "survivalUse": "Salt, candles, matches and batteries taken by the player are logged as 'used' (no sale, no Rep cost). If they hit 0 the normal OUT rules apply when a customer asks"
+  },
+  "shelves": [
+   {
+    "id": "register-rack",
+    "zone": "counter",
+    "spot": "registerRack",
+    "pos": [
+     -6.35,
+     1.45,
+     -2.9
+    ],
+    "y": 1.2,
+    "spotStatus": "missing",
+    "label": "Behind-counter rack (cigarette rack wall)",
+    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
+    "proposedSpotId": "registerRack",
+    "v1pos": [
+     -8.95,
+     -1.7
+    ]
+   },
+   {
+    "id": "coffee-station",
+    "zone": "counter",
+    "spot": "coffee",
+    "pos": [
+     -1.1,
+     1.0,
+     0.6
+    ],
+    "y": 1,
+    "spotStatus": "ok",
+    "label": "Coffee urn / roller grill",
+    "v1pos": [
+     -1.1,
+     0.6
+    ]
+   },
+   {
+    "id": "aisle-a",
+    "zone": "aisle",
+    "spot": "gondolaG1",
+    "pos": [
+     1.24,
+     0.8,
+     -1.8
+    ],
+    "y": 0.8,
+    "spotStatus": "missing",
+    "label": "Aisle A (household), gondola G1, reached from aisleMouths[0]/[1]",
+    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
+    "proposedSpotId": "gondolaG1",
+    "v1pos": [
+     1.64,
+     -2
+    ]
+   },
+   {
+    "id": "aisle-b",
+    "zone": "aisle",
+    "spot": "gondolaG2",
+    "pos": [
+     3.28,
+     0.8,
+     -1.8
+    ],
+    "y": 0.8,
+    "spotStatus": "missing",
+    "label": "Aisle B (snacks, auto), gondola G2, reached from aisleMouths[1]/[2]",
+    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
+    "proposedSpotId": "gondolaG2",
+    "v1pos": [
+     3.68,
+     -2
+    ]
+   },
+   {
+    "id": "cooler",
+    "zone": "cooler",
+    "spot": "cooler",
+    "pos": [
+     9.4,
+     1.0,
+     -2.3
+    ],
+    "y": 1,
+    "spotStatus": "ok",
+    "label": "Cooler doors (aisle 4)",
+    "v1pos": [
+     9.7,
+     -2
+    ]
+   },
+   {
+    "id": "ice-chest",
+    "zone": "door",
+    "spot": "iceChest",
+    "pos": [
+     5.7,
+     0.5,
+     2.25
+    ],
+    "y": 0.5,
+    "spotStatus": "ok",
+    "label": "Ice chest by the door",
+    "v1pos": [
+     5.7,
+     2.2
+    ]
+   },
+   {
+    "id": "map-rack",
+    "zone": "door",
+    "spot": "mapRack",
+    "pos": [
+     2.4,
+     1.2,
+     2.4
+    ],
+    "y": 1.2,
+    "spotStatus": "ok",
+    "label": "Map spinner",
+    "v1pos": [
+     2.4,
+     2.4
+    ]
+   }
+  ],
+  "items": [
+   {
+    "sku": "winstons",
+    "name": "Winstons (pack)",
+    "price": 0.6,
+    "shelf": "register-rack",
+    "shelfMax": 10,
+    "lowAt": 2,
+    "rowSize": 2,
+    "caseSize": 10,
+    "casesBackRoom": 2,
+    "casesDelivery": 1,
+    "tags": [
+     "regular-usual"
+    ]
+   },
+   {
+    "sku": "kools",
+    "name": "Kools (pack)",
+    "price": 0.6,
+    "shelf": "register-rack",
+    "shelfMax": 10,
+    "lowAt": 2,
+    "rowSize": 2,
+    "caseSize": 10,
+    "casesBackRoom": 2,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "coffee",
+    "name": "Coffee (cup)",
+    "price": 0.35,
+    "shelf": "coffee-station",
+    "shelfMax": 30,
+    "lowAt": 7,
+    "rowSize": null,
+    "caseSize": 30,
+    "casesBackRoom": 2,
+    "casesDelivery": 1,
+    "unit": "cups",
+    "refillChore": "refill-coffee",
+    "note": "Coffee is the urn, not a shelf: no cases, no restock-shelf. The refill-coffee chore (brew a pot) sets it back to 30 cups; each pot uses 1 of the 2 coffee cans in the back room (casesBackRoom)."
+   },
+   {
+    "sku": "nodoz",
+    "name": "No-Doz",
+    "price": 1.1,
+    "shelf": "register-rack",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "aspirin",
+    "name": "Aspirin",
+    "price": 0.89,
+    "shelf": "aisle-a",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "tab",
+    "name": "Tab cola",
+    "price": 0.3,
+    "shelf": "cooler",
+    "shelfMax": 12,
+    "lowAt": 3,
+    "rowSize": 3,
+    "caseSize": 6,
+    "casesBackRoom": 3,
+    "casesDelivery": 2,
+    "keepCaps": [
+     "Tab"
+    ]
+   },
+   {
+    "sku": "soda",
+    "name": "Soda (bottle)",
+    "price": 0.3,
+    "shelf": "cooler",
+    "shelfMax": 18,
+    "lowAt": 4,
+    "rowSize": 3,
+    "caseSize": 6,
+    "casesBackRoom": 4,
+    "casesDelivery": 2
+   },
+   {
+    "sku": "milk",
+    "name": "Milk (quart)",
+    "price": 0.45,
+    "shelf": "cooler",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "ice",
+    "name": "Bag of ice",
+    "price": 0.75,
+    "shelf": "ice-chest",
+    "shelfMax": 8,
+    "lowAt": 2,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 2,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "bait",
+    "name": "Bait worms",
+    "price": 0.9,
+    "shelf": "cooler",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "jerky",
+    "name": "Beef jerky",
+    "price": 0.45,
+    "shelf": "aisle-b",
+    "shelfMax": 12,
+    "lowAt": 3,
+    "rowSize": 4,
+    "caseSize": 12,
+    "casesBackRoom": 2,
+    "casesDelivery": 1,
+    "tags": [
+     "salted"
+    ]
+   },
+   {
+    "sku": "candy",
+    "name": "Candy bar",
+    "price": 0.15,
+    "shelf": "register-rack",
+    "shelfMax": 24,
+    "lowAt": 6,
+    "rowSize": 6,
+    "caseSize": 24,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "gum",
+    "name": "Gum",
+    "price": 0.1,
+    "shelf": "register-rack",
+    "shelfMax": 20,
+    "lowAt": 5,
+    "rowSize": 5,
+    "caseSize": 20,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "granola",
+    "name": "Granola",
+    "price": 0.69,
+    "shelf": "aisle-b",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "catfood",
+    "name": "Cat food (can)",
+    "price": 0.35,
+    "shelf": "aisle-a",
+    "shelfMax": 8,
+    "lowAt": 2,
+    "rowSize": 4,
+    "caseSize": 8,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "prunes",
+    "name": "Prunes",
+    "price": 0.79,
+    "shelf": "aisle-a",
+    "shelfMax": 4,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "diapers",
+    "name": "Diapers",
+    "price": 2.49,
+    "shelf": "aisle-a",
+    "shelfMax": 4,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "map",
+    "name": "Map of Kentucky",
+    "price": 0.5,
+    "shelf": "map-rack",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 3,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "keepCaps": [
+     "Kentucky"
+    ]
+   },
+   {
+    "sku": "matches",
+    "name": "Matches (box)",
+    "price": 0.05,
+    "shelf": "register-rack",
+    "shelfMax": 20,
+    "lowAt": 5,
+    "rowSize": 5,
+    "caseSize": 20,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "tags": [
+     "survival",
+     "candles-light"
+    ]
+   },
+   {
+    "sku": "candles",
+    "name": "Candles (pair)",
+    "price": 0.79,
+    "shelf": "aisle-a",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "tags": [
+     "survival"
+    ]
+   },
+   {
+    "sku": "salt",
+    "name": "Morton salt (canister)",
+    "price": 0.39,
+    "shelf": "aisle-b",
+    "shelfMax": 4,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "tags": [
+     "survival",
+     "salt-line"
+    ],
+    "note": "One canister lays one doorway line (survival-paths.md). NPCs buy it too. Survival items you take off the shelf for yourself are logged as 'used', not sold: no Rep cost for using them."
+   },
+   {
+    "sku": "batteries",
+    "name": "D batteries (2)",
+    "price": 1.29,
+    "shelf": "register-rack",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "tags": [
+     "survival",
+     "flashlight"
+    ]
+   },
+   {
+    "sku": "motoroil",
+    "name": "Motor oil (qt)",
+    "price": 0.99,
+    "shelf": "aisle-b",
+    "shelfMax": 12,
+    "lowAt": 3,
+    "rowSize": 3,
+    "caseSize": 6,
+    "casesBackRoom": 2,
+    "casesDelivery": 1,
+    "tags": [
+     "spill-risk"
+    ]
+   },
+   {
+    "sku": "zigzags",
+    "name": "Rolling papers",
+    "price": 0.25,
+    "shelf": "register-rack",
+    "shelfMax": 10,
+    "lowAt": 2,
+    "rowSize": 5,
+    "caseSize": 10,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   }
+  ]
+ },
+ "chores": [
+  {
+   "id": "restock-shelf",
+   "name": "Restock {item}",
+   "zone": "aisle",
+   "durationGameMin": 1,
+   "pay": 0.25,
+   "spots": [
+    {
+     "spot": "stockRack",
+     "pos": null,
+     "spotStatus": "missing"
+    },
+    {
+     "spot": "stockDoor",
+     "pos": [
+      -4.1,
+      -6.5
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "auto",
+   "spawn": "One per SKU when its shelf drops to lowAt or below (LOW) or hits 0 (OUT). Not for coffee (see refill-coffee).",
+   "deadline": {
+    "kind": "relative",
+    "minutes": 30
+   },
+   "lateCost": {
+    "rep": -1,
+    "note": "once, when it goes LATE"
+   },
+   "failCost": {
+    "rep": 0,
+    "note": "No extra cost at 06:00; the OUT shelf already costs Rep (stock.outRules) and blocks the manager bonus"
+   },
+   "payNote": "$0.25 per completed restock (pay only if done before LATE; half pay if LATE)",
+   "durationNote": "1 game min per hold = one row (rowSize units). A case covers caseSize units.",
+   "trigger": "Shelf qty <= lowAt",
+   "consumes": "cases from the back-room rack",
+   "effects": {
+    "rep": 0
+   },
+   "riskWindow": "Back turned to the door and counter for the duration",
+   "exploitedBy": [
+    "shelf-crawler",
+    "hollow-regular",
+    "choir-children"
+   ],
+   "tellHook": "The shelf-crawler hides behind the shelf being restocked. Restocking can trigger its tell or its chase."
+  },
+  {
+   "id": "unload-delivery",
+   "name": "Unload the delivery",
+   "zone": "back-room",
+   "durationGameMin": 10,
+   "pay": 2,
+   "spots": [
+    {
+     "spot": "receiving",
+     "pos": [
+      -4.6,
+      -12.5
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "rearExit",
+     "pos": [
+      -4.6,
+      -11.5
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "stockDoor",
+     "pos": [
+      -4.1,
+      -6.5
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "fixed",
+   "nights": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "spawn": "The truck arrives at 01:00 (N2-N5); the chore appears then",
+   "deadline": {
+    "kind": "fixed",
+    "by": "02:00"
+   },
+   "lateCost": {
+    "rep": -2
+   },
+   "failAt": "04:00",
+   "failCost": {
+    "rep": -3,
+    "note": "The driver leaves. No casesDelivery refill tonight"
+   },
+   "trigger": "Delivery truck at 01:00",
+   "effects": {
+    "casesAdded": "casesDelivery per SKU"
+   },
+   "riskWindow": "In the back room; counter unattended",
+   "exploitedBy": [
+    "shelf-crawler"
+   ],
+   "tellHook": "Count boxes vs. invoice. An extra box is the crawler."
+  },
+  {
+   "id": "mop-floor",
+   "name": "Mop the floor",
+   "zone": "aisle",
+   "durationGameMin": 6,
+   "pay": 1,
+   "spots": [
+    {
+     "spot": "mop",
+     "pos": [
+      2.4,
+      -7.5
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "fixed",
+   "nights": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "spawn": "On the clipboard at shift start",
+   "deadline": {
+    "kind": "fixed",
+    "by": "03:00"
+   },
+   "lateCost": {
+    "rep": -1
+   },
+   "failCost": {
+    "rep": -2,
+    "note": "at 06:00 if not done"
+   },
+   "trigger": "Nightly; dirt also rises with customers (dirtPerCustomer)",
+   "effects": {
+    "rep": 0,
+    "dirt": "reset to 0"
+   },
+   "riskWindow": "Wet floor slows everyone 0.8x for 3 game min",
+   "exploitedBy": [
+    "barefoot-pilgrim"
+   ],
+   "tellHook": "Floor dirt >= 3 forces footprint tells to subtle wording; a mopped floor shows new prints clearly."
+  },
+  {
+   "id": "mop-spill",
+   "name": "Mop up the spill",
+   "zone": "aisle",
+   "durationGameMin": 2,
+   "pay": 0.25,
+   "spots": [
+    {
+     "spot": "mop",
+     "pos": [
+      2.4,
+      -7.5
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "auto",
+   "spawn": "Spill event (coffee, soda, oil, or 'dark' spill)",
+   "deadline": {
+    "kind": "relative",
+    "minutes": 15
+   },
+   "lateCost": {
+    "rep": -1,
+    "note": "once when LATE; while LATE each NPC walking through has a 15% slip chance, -3 Rep per slip"
+   },
+   "failCost": {
+    "rep": -1,
+    "note": "at 06:00"
+   },
+   "spillTypes": [
+    {
+     "type": "coffee",
+     "source": "Customer at coffee station"
+    },
+    {
+     "type": "soda",
+     "source": "Dropped bottle in the cooler zone"
+    },
+    {
+     "type": "oil",
+     "source": "Motor oil knocked off aisle B",
+     "slip": true,
+     "note": "a player slip during a chase = 1 s stun"
+    },
+    {
+     "type": "dark",
+     "source": "Monster-only: lake water, tar or blood",
+     "tell": true,
+     "note": "No late/fail cost. It's a footprint-type real tell for whoever stood there; it dries and vanishes after 30 game min"
+    }
+   ],
+   "trigger": "Spill event",
+   "effects": {
+    "rep": 0
+   },
+   "riskWindow": "Short",
+   "exploitedBy": [
+    "drowned-hitcher"
+   ],
+   "tellHook": "A 'dark' spill nobody made is a real tell."
+  },
+  {
+   "id": "take-out-trash",
+   "name": "Take out the trash",
+   "zone": "lot",
+   "durationGameMin": 5,
+   "pay": 0.75,
+   "spots": [
+    {
+     "spot": "trashCan",
+     "pos": null,
+     "spotStatus": "missing"
+    },
+    {
+     "spot": "rearExit",
+     "pos": [
+      -4.6,
+      -11.5
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "dumpster",
+     "pos": [
+      -8,
+      -13.2
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "auto",
+   "spawn": "Trash can full (trashCapacity = every 6 customers)",
+   "deadline": {
+    "kind": "relative",
+    "minutes": 30
+   },
+   "lateCost": {
+    "rep": -1,
+    "note": "once; and every customer's mood -1 while LATE"
+   },
+   "failCost": {
+    "rep": -2,
+    "note": "at 06:00"
+   },
+   "trigger": "Trash full",
+   "effects": {
+    "rep": 0
+   },
+   "riskWindow": "Alone at the dumpster at the edge of the lot, out of CAM range",
+   "exploitedBy": [
+    "lot-lurker",
+    "long-shadow"
+   ],
+   "tellHook": "From the dumpster you see the lot from the side, which reveals the lot-lurker's missing headlight shadow."
+  },
+  {
+   "id": "clean-restroom",
+   "name": "Clean the restroom",
+   "zone": "bathroom",
+   "durationGameMin": 8,
+   "pay": 1.5,
+   "spots": [
+    {
+     "spot": "restroomDoor",
+     "pos": [
+      5.45,
+      -6.5
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "mop",
+     "pos": [
+      2.4,
+      -7.5
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "fixed",
+   "nights": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "spawn": "On the clipboard at shift start",
+   "deadline": {
+    "kind": "fixed",
+    "by": "04:00"
+   },
+   "lateCost": {
+    "rep": -2
+   },
+   "failCost": {
+    "rep": -3,
+    "note": "at 06:00"
+   },
+   "trigger": "Nightly",
+   "effects": {
+    "rep": 0
+   },
+   "riskWindow": "Restroom is a dead end with one door",
+   "exploitedBy": [
+    "restroom-tenant"
+   ],
+   "tellHook": "Cleaning reveals the mirror writing (the restroom-tenant's tapRunning tell). It still costs the normal 2 Sanity as a real tell."
+  },
+  {
+   "id": "clean-windows",
+   "name": "Squeegee the door and windows",
+   "zone": "door",
+   "durationGameMin": 4,
+   "pay": 0.5,
+   "spots": [
+    {
+     "spot": "door",
+     "pos": [
+      4.6,
+      3
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "doorOut",
+     "pos": [
+      4.6,
+      4.2
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "fixed",
+   "nights": "rain",
+   "spawn": "On the clipboard at shift start on rain nights only",
+   "deadline": {
+    "kind": "fixed",
+    "by": "00:00"
+   },
+   "lateCost": {
+    "rep": 0,
+    "note": "No Rep. While not done, reflection tells at the door use subtle wording"
+   },
+   "failCost": {
+    "rep": 0
+   },
+   "trigger": "Rain nights",
+   "effects": {
+    "reflectionClarity": "obvious tier"
+   },
+   "riskWindow": "Standing at the door, visible from the lot",
+   "exploitedBy": [
+    "glass-widow",
+    "lot-lurker"
+   ],
+   "tellHook": "Clean glass makes reflection tells obvious-tier; grimy glass forces subtle."
+  },
+  {
+   "id": "refill-coffee",
+   "name": "Brew a new pot",
+   "zone": "counter",
+   "durationGameMin": 3,
+   "pay": 0.25,
+   "spots": [
+    {
+     "spot": "coffee",
+     "pos": [
+      -1.1,
+      0.6
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "stockRack",
+     "pos": null,
+     "spotStatus": "missing"
+    }
+   ],
+   "clipboard": "auto",
+   "spawn": "Coffee urn at LOW (7 cups or fewer, the same lowAt rule)",
+   "deadline": {
+    "kind": "relative",
+    "minutes": 20
+   },
+   "lateCost": {
+    "rep": -1
+   },
+   "failCost": {
+    "rep": 0
+   },
+   "trigger": "Coffee <= 7 cups (LOW)",
+   "consumes": "1 coffee can (casesBackRoom on the coffee sku)",
+   "effects": {
+    "coffee": "back to 30 cups",
+    "heatSource": true
+   },
+   "riskWindow": "Minimal: stays at counter",
+   "exploitedBy": [
+    "cold-caller"
+   ],
+   "tellHook": "Fresh pot steam is a 'heat' counter. The cold-caller skins it with ice (proximity tell)."
+  },
+  {
+   "id": "change-receipt-roll",
+   "name": "Change the register tape",
+   "zone": "counter",
+   "durationGameMin": 2,
+   "pay": 0,
+   "spots": [
+    {
+     "spot": "register",
+     "pos": [
+      -3.1,
+      -0.15
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "auto",
+   "spawn": "Tape runs out every 10 sales",
+   "deadline": {
+    "kind": "none"
+   },
+   "lateCost": {
+    "rep": 0
+   },
+   "failCost": {
+    "rep": 0
+   },
+   "blocks": "serve",
+   "trigger": "Every 10 sales",
+   "effects": {
+    "note": "Required to Serve. With no tape you can only Refuse or call"
+   },
+   "riskWindow": "Head down behind the counter 2 min; can't see the door",
+   "exploitedBy": [
+    "breaker-eater"
+   ],
+   "tellHook": "The breaker-eater times breaker trips to tape changes."
+  },
+  {
+   "id": "check-pumps",
+   "name": "Reset the pump totals",
+   "zone": "pumps",
+   "durationGameMin": 4,
+   "pay": 1,
+   "spots": [
+    {
+     "spot": "doorOut",
+     "pos": [
+      4.6,
+      4.2
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "island[0]",
+     "pos": [
+      -7,
+      12.2
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "island[1]",
+     "pos": [
+      0,
+      12.2
+     ],
+     "spotStatus": "ok"
+    },
+    {
+     "spot": "island[2]",
+     "pos": [
+      7,
+      12.2
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "fixed",
+   "nights": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "spawn": "On the clipboard at shift start; can only be done from 02:00",
+   "opensAt": "02:00",
+   "deadline": {
+    "kind": "fixed",
+    "by": "03:30"
+   },
+   "lateCost": {
+    "rep": -1
+   },
+   "failCost": {
+    "rep": -1,
+    "note": "at 06:00; pump 2 also sticks, so pump customers wait (+mood -2)"
+   },
+   "trigger": "Nightly, window 02:00-03:30",
+   "effects": {
+    "pay": 1
+   },
+   "riskWindow": "Out in the lot, under the canopy light",
+   "exploitedBy": [
+    "lot-lurker"
+   ],
+   "tellHook": "Cars at the pumps can be inspected (existing pumps event)."
+  },
+  {
+   "id": "count-stock",
+   "name": "Count the stock ledger",
+   "zone": "counter",
+   "durationGameMin": 3,
+   "pay": 0,
+   "spots": [
+    {
+     "spot": "register",
+     "pos": [
+      -3.1,
+      -0.15
+     ],
+     "spotStatus": "ok"
+    }
+   ],
+   "clipboard": "optional",
+   "spawn": "Always available at the register; never on the tally",
+   "deadline": {
+    "kind": "none"
+   },
+   "lateCost": {
+    "rep": 0
+   },
+   "failCost": {
+    "rep": 0
+   },
+   "trigger": "Optional, any time",
+   "effects": {
+    "reveals": "Discrepancy between sales and shelves"
+   },
+   "riskWindow": "Eyes on paper",
+   "exploitedBy": [],
+   "tellHook": "A discrepancy exposes the shelf-crawler (missingStock tell) and shoplifting humans (herring)."
+  }
+ ],
+ "moodHooks": [
+  {
+   "when": "Wanted item OUT",
+   "human": "mood -2, Rep -1; may substitute (50%) or go without",
+   "monster": "Monsters with purchase tells react wrong: no reaction (they didn't want it), or exaggerated rage. That reaction is a talk/purchase tell (obvious N1-3, subtle N4-5)."
+  },
+  {
+   "when": "Salt OUT",
+   "effect": "Salt-line survival path unavailable. NPC 'salt runs' on N3+ are deliberate (the director can bias them if the player relies on salt)."
+  },
+  {
+   "when": "Candles/matches OUT",
+   "effect": "No candle circle in the blackout path."
+  },
+  {
+   "when": "Coffee OUT",
+   "effect": "Regulars' mood -2; the cold-caller's heat counter is unavailable."
+  }
+ ],
+ "remapNote": "Malik P1: shelf pos remapped from v1 to Jamal's spots.json layout (v1 kept as v1pos). register-rack is the back cabinet behind the clerk (z -2.9); aisle-a = Aisle 1 (G1), aisle-b = Aisle 2 (G2, motor oil on G2 east face). Values otherwise unchanged from design/chores.json (schemaVersion 2).",
+ "choreStations": {
+  "mop-floor": {
+   "spot": "sales floor (with the mop)"
+  },
+  "mop-spill": {
+   "spot": "the spill"
+  },
+  "take-out-trash": {
+   "pick": [
+    0.35,
+    2.5
+   ],
+   "drop": [
+    -8.0,
+    -13.2
+   ]
+  },
+  "clean-restroom": {
+   "pos": [
+    5.6,
+    -9.6
+   ]
+  },
+  "clean-windows": {
+   "pos": [
+    4.6,
+    2.6
+   ]
+  },
+  "refill-coffee": {
+   "pos": [
+    -1.3,
+    1.45
+   ]
+  },
+  "change-receipt-roll": {
+   "pos": [
+    -3.6,
+    -0.9
+   ]
+  },
+  "check-pumps": {
+   "pos": [
+    0,
+    12.2
+   ]
+  },
+  "unload-delivery": {
+   "pos": [
+    9.0,
+    -8.9
+   ]
+  },
+  "count-stock": {
+   "pos": [
+    -3.6,
+    -0.9
+   ]
+  },
+  "restock-shelf": {
+   "pick": [
+    -6.4,
+    -10.1
+   ]
+  }
+ }
+}

@@ -5,7 +5,7 @@ import { IS_TOUCH } from './config.js';
 export class Player {
   constructor(camera, dom, colliders, settings){
     this.cam = camera; this.dom = dom; this.col = colliders; this.set = settings;
-    this.pos = new THREE.Vector3(-3.8, 0, -1.15); this.yaw = 0; this.pitch = -0.08; this.eye = 1.62; this.radius = 0.26;
+    this.pos = new THREE.Vector3(-5.2, 0, -1.05); this.yaw = 0; this.pitch = -0.08; this.eye = 1.62; this.radius = 0.26;
     this.keys = {}; this.move = new THREE.Vector2(); this.enabled = false; this.locked = false; this.bob = 0; this.speed = 2.1;
     this.touchMove = null; this.touchLook = null; this.stepDist = 0; this.onStep = null;
     this.bind();
@@ -51,7 +51,6 @@ export class Player {
       const k = this.keys;
       fz = (k.KeyW||k.ArrowUp?1:0) - (k.KeyS||k.ArrowDown?1:0) + this.move.y;
       fx = (k.KeyD||k.ArrowRight?1:0) - (k.KeyA||k.ArrowLeft?1:0) + this.move.x;
-      if(k.KeyQ) this.yaw += dt*1.8; if(k.KeyR && !k.ShiftLeft) {} // reserved
     }
     const l = Math.hypot(fx,fz); if(l>1){ fx/=l; fz/=l; }
     const sp = this.speed * (this.keys.ShiftLeft||this.keys.ShiftRight ? 1.6 : 1);
@@ -69,9 +68,17 @@ export class Player {
     this.cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
     this.moving = moved > 0.0005;
   }
-  get area(){ const {x,z} = this.pos;
-    if(z > 3.05) return 'forecourt';
-    if(z < -5.05) return x < 0.9 ? 'back-room' : x < 4.4 ? 'bathroom' : x < 6 ? 'back-room' : x < 11 ? 'stock-room' : 'closet';
-    if(x < -1.7 && z < -0.4 && z > -3) return 'counter';
+  // Jamal's plan: clerk zone x -9.3..-2.9 / z -2.8..-0.5; back of house behind z -6.5
+  get area(){ const {x,z} = this.pos; return Player.areaAt(x, z); }
+  static areaAt(x, z){
+    if(z > 3.05 || x < -9.55 || x > 10.55 || z < -11.55) return z < -11.0 ? 'rear-lot' : 'forecourt';
+    if(z < -6.5){
+      if(x < -1.0) return 'stock-room';
+      if(x < 0.4) return 'hall';
+      if(x < 4.4) return z > -8.5 ? 'closet' : 'office';
+      if(x < 7.6) return z > -8.0 && x < 6.2 ? 'vestibule' : 'bathroom';
+      return 'overflow';
+    }
+    if(x < -2.85 && z < -0.45 && z > -2.85) return 'counter';
     return 'store'; }
 }

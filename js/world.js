@@ -118,7 +118,7 @@ export class World {
     });
     S.add(new THREE.HemisphereLight(0x1a2420, 0x2a1a0e, 0.09));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
     // face fill over the customer spot: the troffer above the counter, read as soft bounce so faces hold at 1.9 m (pass 3)
-    const faceFill = new THREE.PointLight(0xd8e8c8, 1.5, 3.4, 2); faceFill.position.set(-3.8, 2.5, 0.2); S.add(faceFill); this.faceFill = faceFill;
+    const faceFill = new THREE.PointLight(0xd8e8c8, 1.5, 3.4, 2); faceFill.position.set(-5.2, 2.5, 0.2); S.add(faceFill); this.faceFill = faceFill;
 
     this.buildInterior(); this.buildExterior(); this.buildLights(); this.buildRain(); this.buildCCTV(); this.buildMirrors();
     await Promise.all(this.propPromises());
@@ -126,155 +126,198 @@ export class World {
   }
 
   buildInterior(){
-    const S = this.scene, Q = this.Q;
+    const S = this.scene, Q = this.Q, H = this.H = 3.1;
     const panel = this.pbr('dark_paneled_wood', {color:0xb08560}), plaster = this.pbr('painted_plaster_wall', {color:0xd9b46a, metal:0});
     const plasterGrey = this.pbr('plastered_wall', {color:0xb8b0a0, metal:0}), tiles = this.pbr('long_white_tiles', {color:0xdde4d8});
     const exterior = this.pbr('brushed_concrete', {color:0xd8cdb8, metal:0});
     const floorM = this.pbr('old_linoleum_flooring_01', {rough:0.85});
     const ceilM = this.pbr('ceiling_interior', {color:0xd8d4c0, metal:0});
     this.mats = {panel, plaster, exterior, floorM};
-    // floor + ceiling (store + back rooms)
-    // overhaul P1: the sales floor runs x -6..13 (19 x 8 m, was 12 x 8); stock room x 6..11 and mop closet x 11..13 behind it
-    const FW = 19, FX = 3.5;
-    const floorG = new THREE.PlaneGeometry(FW, 11); floorG.rotateX(-Math.PI/2);
-    const uv = floorG.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*FW/1.6, uv.getY(i)*11/1.6);
-    const floor = new THREE.Mesh(floorG, floorM); floor.position.set(FX,0,-2.5); floor.receiveShadow = true; S.add(floor); this.floorMesh = floor;
-    const ceil = new THREE.Mesh(floorG.clone(), ceilM); ceil.rotation.x = Math.PI; ceil.position.set(FX,3.0,-2.5); S.add(ceil);
-    const backFloor = new THREE.Mesh(new THREE.PlaneGeometry(FW,3).rotateX(-Math.PI/2), this.pbr('concrete_floor_worn_001',{metal:0})); backFloor.position.set(FX,0.002,-6.5); backFloor.receiveShadow=true; S.add(backFloor);
-
-    // walls: lower paneling (0-1.2) + upper plaster (1.2-3.0) on the inside; exterior concrete outside
-    const wall = (x0,x1,z0,z1, yA=0, yB=3.0, inner='store')=>{
+    // ---- Jamal's overhaul plan: building x -9.5..10.5, z -11.5..3.0, ceiling 3.1; sales floor z -6.3..2.9, back of house behind z -6.5 ----
+    const BX0 = -9.5, BX1 = 10.5, BZ0 = -11.5, BZ1 = 3.0, FW = BX1-BX0, FD = BZ1-BZ0;
+    const floorG = new THREE.PlaneGeometry(FW, FD); floorG.rotateX(-Math.PI/2);
+    const uv = floorG.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*FW/1.6, uv.getY(i)*FD/1.6);
+    const floor = new THREE.Mesh(floorG, floorM); floor.position.set((BX0+BX1)/2,0,(BZ0+BZ1)/2); floor.receiveShadow = true; S.add(floor); this.floorMesh = floor;
+    const ceil = new THREE.Mesh(floorG.clone(), ceilM); ceil.rotation.x = Math.PI; ceil.position.set((BX0+BX1)/2,H,(BZ0+BZ1)/2); S.add(ceil);
+    const boh = new THREE.Mesh(new THREE.PlaneGeometry(FW,5).rotateX(-Math.PI/2), this.pbr('concrete_floor_worn_001',{metal:0})); boh.position.set((BX0+BX1)/2,0.002,-9.0); boh.receiveShadow=true; S.add(boh);
+    // walls: lower paneling (0-1.2) + upper plaster on the sales floor; grey plaster in back of house; tile in the restroom
+    const wall = (x0,x1,z0,z1, yA=0, yB=H, inner='store')=>{
       const lowM = inner==='store'?panel: inner==='bath'?tiles: plasterGrey, upM = inner==='store'?plaster: inner==='bath'?tiles: plasterGrey;
       if(yA < 1.2){ this.block(S, x0,x1, yA, Math.min(1.2,yB), z0,z1, lowM, {s:1.2, cast:true}); }
       if(yB > 1.2){ this.block(S, x0,x1, Math.max(1.2,yA), yB, z0,z1, upM, {s:2, collide: yA<1.2 ? false : yA<1.6, cast:true}); }
     };
-    const T = 0.2;
-    // front wall z=3 with door gap 2.4..3.6 and windows (sill .8, head 2.3)
-    const winX = [[-5.75,-3.95],[-3.65,-1.85],[-1.55,0.25],[0.55,2.15],[3.95,5.75],[6.25,8.05],[8.35,10.15],[10.45,12.25]];
-    let cx = -6;
-    const posts = []; winX.forEach(([a,b])=>{ posts.push([cx,a]); cx=b; }); posts.push([cx,13]);
-    posts.forEach(([a,b])=>{ if(b-a<0.01) return; if(a<3.6 && b>2.4){ if(a<2.4) wall(a,2.4,3-T/2,3+T/2); if(b>3.6) wall(3.6,b,3-T/2,3+T/2); } else wall(a,b,3-T/2,3+T/2); });
-    winX.forEach(([a,b])=>{ wall(a,b,3-T/2,3+T/2,0,0.8); wall(a,b,3-T/2,3+T/2,2.3,3.0); this.colliders.push({x0:a,x1:b,z0:3-T/2,z1:3+T/2}); });
-    wall(2.4,3.6,3-T/2,3+T/2,2.25,3.0);
-    // window glass
+    const T = 0.2, hT = T/2;
+    // x-run wall with door gaps [[a,b],...] at z, door head 2.2
+    const runX = (x0, x1, z, gaps, inner, head=2.2)=>{ let a = x0; gaps.forEach(([g0,g1])=>{ if(g0>a) wall(a,g0,z-hT,z+hT,0,H,inner); wall(g0,g1,z-hT,z+hT,head,H,inner); a = g1; }); if(x1>a) wall(a,x1,z-hT,z+hT,0,H,inner); };
+    const runZ = (z0, z1, x, gaps, inner, head=2.2)=>{ let a = z0; gaps.forEach(([g0,g1])=>{ if(g0>a) wall(x-hT,x+hT,a,g0,0,H,inner); wall(x-hT,x+hT,g0,g1,head,H,inner); a = g1; }); if(z1>a) wall(x-hT,x+hT,a,z1,0,H,inner); };
+    // front wall z=3: windows (sill .8, head 2.3) and the 1.2 m front door at x 4.0..5.2
+    const winX = [[-9.1,-7.3],[-7.0,-5.2],[-4.9,-3.1],[-2.8,-1.0],[-0.7,1.1],[1.4,3.7],[5.5,7.3],[7.6,9.4]];
+    let cx = BX0+hT; const posts = []; winX.forEach(([a,b])=>{ posts.push([cx,a]); cx=b; }); posts.push([cx,BX1-hT]);
+    posts.forEach(([a,b])=>{ if(b-a<0.01) return; if(a<5.2 && b>4.0){ if(a<4.0) wall(a,4.0,3-hT,3+hT); if(b>5.2) wall(5.2,b,3-hT,3+hT); } else wall(a,b,3-hT,3+hT); });
+    winX.forEach(([a,b])=>{ wall(a,b,3-hT,3+hT,0,0.8); wall(a,b,3-hT,3+hT,2.3,H); this.colliders.push({x0:a,x1:b,z0:3-hT,z1:3+hT}); });
+    wall(4.0,5.2,3-hT,3+hT,2.25,H);
     const glassM = new THREE.MeshStandardMaterial({color:0x8fa3a8, roughness:0.05, metalness:0.0, transparent:true, opacity:0.18, envMapIntensity:1.2, depthWrite:false});
-    this.glassM = glassM;
-    winX.forEach(([a,b])=>{ const g = new THREE.Mesh(new THREE.PlaneGeometry(b-a, 1.5), glassM); g.position.set((a+b)/2, 1.55, 3); g.renderOrder = 2; S.add(g);
-      // window frame trim
+    this.glassM = glassM; this.windowGlass = [];
+    winX.forEach(([a,b])=>{ const g = new THREE.Mesh(new THREE.PlaneGeometry(b-a, 1.5), glassM); g.position.set((a+b)/2, 1.55, 3); g.renderOrder = 2; S.add(g); this.windowGlass.push(g);
       this.box(S, b-a, 0.05, 0.25, this.flat(0x3a2414,0.6), (a+b)/2, 0.82, 3); this.box(S, b-a, 0.05, 0.25, this.flat(0x3a2414,0.6), (a+b)/2, 2.28, 3); });
-    // side + back walls
-    wall(-6-T/2,-6+T/2,-8,3); wall(13-T/2,13+T/2,-8,3);
-    wall(-6,-1.6,-5-T/2,-5+T/2); wall(-0.6,2.6,-5-T/2,-5+T/2); wall(3.5,7.0,-5-T/2,-5+T/2); wall(8.2,11.6,-5-T/2,-5+T/2); wall(12.5,13,-5-T/2,-5+T/2);
-    wall(-1.6,-0.6,-5-T/2,-5+T/2,2.2,3.0); wall(2.6,3.5,-5-T/2,-5+T/2,2.2,3.0); wall(7.0,8.2,-5-T/2,-5+T/2,2.2,3.0); wall(11.6,12.5,-5-T/2,-5+T/2,2.2,3.0);
-    wall(-6,13,-8-T/2,-8+T/2,0,3,'back');
-    wall(6-T/2,6+T/2,-8,-5,0,3,'back'); wall(11-T/2,11+T/2,-8,-5,0,3,'back');   // stock room | mop closet
-    wall(0.9-T/2,0.9+T/2,-8,-5,0,3,'back'); wall(4.4-T/2,4.4+T/2,-8,-5,0,3,'bath');
-    // bathroom tiles interior (thin overlay on back wall)
-    this.block(S, 0.95,4.35, 0,2.4, -7.98,-7.9, tiles, {collide:false});
+    // side + back walls (rear exit x -5.2..-4.0)
+    wall(BX0-hT,BX0+hT,BZ0,BZ1); wall(BX1-hT,BX1+hT,BZ0,BZ1);
+    runX(BX0, BX1, BZ0, [[-5.2,-4.0]], 'back');
+    // back-of-house wall z=-6.5: stock -4.6..-3.6, hall -0.8..0.2, restroom 5.0..5.9, overflow 8.2..9.1
+    runX(BX0+hT, BX1-hT, -6.5, [[-4.6,-3.6],[-0.8,0.2],[5.0,5.9],[8.2,9.1]], 'store');
+    // partitions
+    runZ(BZ0+hT, -6.6, -1.0, [], 'back');                                  // stock | hall
+    runZ(BZ0+hT, -6.6, 0.4, [[-10.0,-9.1],[-7.6,-6.7]], 'back');          // hall | office, mop
+    wall(0.5, 4.3, -8.5-hT, -8.5+hT, 0, H, 'back');                         // mop | office
+    runZ(BZ0+hT, -6.6, 4.4, [], 'back');                                   // office/mop | restroom
+    runX(4.5, 7.5, -8.0, [[4.6,5.5]], 'bath');                             // vestibule | restroom
+    wall(6.2-hT, 6.2+hT, -7.9, -6.6, 0, H, 'bath');                        // vestibule east wall (pipe chase behind it)
+    runZ(BZ0+hT, -6.6, 7.6, [], 'back');                                   // restroom | overflow cage
+    this.block(S, 4.5,7.5, 0,2.2, -11.38,-11.32, tiles, {collide:false}); // restroom tile wainscot
     // exterior skin + roof + fascia
     const roofM = this.pbr('corrugated_iron', {color:0x6b6050, rough:0.8});
-    this.block(S, -6.4,13.4, 3.0,3.3, -8.4,3.5, roofM, {collide:false});
-    this.block(S, -6.4,13.4, 2.85,3.75, 3.1,3.5, this.flat(0xe9dcc0,0.6), {collide:false});
+    this.block(S, BX0-0.4,BX1+0.4, H,H+0.3, BZ0-0.4,3.5, roofM, {collide:false});
+    this.block(S, BX0-0.4,BX1+0.4, H-0.15,H+0.75, 3.1,3.5, this.flat(0xe9dcc0,0.6), {collide:false});
     const fascia = new THREE.Mesh(new THREE.PlaneGeometry(9,0.75), new THREE.MeshStandardMaterial({map:this.sign('GAS-N-GO  ★  24 HRS',1024,96,'#e9dcc0','#c8372d'), emissive:0xffffff, emissiveIntensity:0.9,
       emissiveMap:this.sign('GAS-N-GO  ★  24 HRS',1024,96,'#000','#ff5a40')}));
-    fascia.position.set(1.0,3.3,3.51); S.add(fascia); this.fasciaMat = fascia.material; this.flickerables.push({mat:fascia.material, base:0.9, kind:'sign'});
-    this.block(S,-6.4,13.4,2.82,2.88,3.1,3.52,this.flat(0xc8641f,0.5),{collide:false});
-    // outside walls skin (exterior faces)
-    this.block(S,-6.25,-6.1,0,3,-8.2,3.1,exterior,{s:2,collide:false}); this.block(S,13.1,13.25,0,3,-8.2,3.1,exterior,{s:2,collide:false});
-    this.block(S,-6.25,13.25,0,3,-8.25,-8.1,exterior,{s:2,collide:false});
+    fascia.position.set(0.5,H+0.3,3.51); S.add(fascia); this.fasciaMat = fascia.material; this.flickerables.push({mat:fascia.material, base:0.9, kind:'sign'});
+    this.block(S,BX0-0.4,BX1+0.4,H-0.18,H-0.12,3.1,3.52,this.flat(0xc8641f,0.5),{collide:false});
+    this.block(S,BX0-0.25,BX0-0.1,0,H,BZ0-0.2,3.1,exterior,{s:2,collide:false}); this.block(S,BX1+0.1,BX1+0.25,0,H,BZ0-0.2,3.1,exterior,{s:2,collide:false});
+    this.block(S,BX0-0.25,BX1+0.25,0,H,BZ0-0.25,BZ0-0.1,exterior,{s:2,collide:false});
 
-    // ---- front door (glass, swings out) ----
-    this.makeDoor(S, 2.4, 3.6, 3.0, 'front');
-    this.makeDoor(S, -1.6, -0.6, -5.0, 'back');
-    this.makeDoor(S, 2.6, 3.5, -5.0, 'bath');
-    this.makeDoor(S, 7.0, 8.2, -5.0, 'stock');
-    this.makeDoor(S, 11.6, 12.5, -5.0, 'closet');
+    // ---- doors ----
+    this.makeDoor(S, 4.0, 5.2, 3.0, 'front');
+    this.makeDoor(S, -4.6, -3.6, -6.5, 'stock');
+    this.makeDoor(S, -0.8, 0.2, -6.5, 'back');
+    this.makeDoor(S, 5.0, 5.9, -6.5, 'bath');
+    this.makeDoor(S, 8.2, 9.1, -6.5, 'overflow');
+    this.makeDoor(S, 4.6, 5.5, -8.0, 'bath2');
+    this.makeDoor(S, -5.2, -4.0, -11.5, 'rear');
+    this.makeDoor(S, -9.1, -10.0, 0.4, 'office', 'z');
+    this.makeDoor(S, -6.7, -7.6, 0.4, 'closet', 'z');
 
-    // ---- counter ----
+    // ---- counter: 5.90 m main run, return with the 0.90 m hatch, coffee / hot-dog run ----
     const counterFront = this.pbr('dark_paneled_wood', {color:0x8a5a35});
-    const lam = this.p3('counter-laminate', 4.2, 0.85);
+    const lam = this.p3('counter-laminate', 5.9, 0.85);
     const topM = lam ? new THREE.MeshStandardMaterial({map:lam, color:0xffffff, roughness:0.46, metalness:0}) : this.flat(0xc99a2e, 0.46, 0);
-    this.block(S, -5.9,-1.7, 0,0.96, -0.45,0.3, counterFront, {cast:true, s:1});
-    this.block(S, -5.95,-1.65, 0.96,1.0, -0.5,0.35, topM, {collide:false, cast:true});
-    this.decal(S, 'counter-wear-decal', 4.2, 0.85, -3.8, 1.0015, -0.075, {rx:-Math.PI/2, rough:0.5});
-    const nose = this.flat(0x6b4423, 0.5, 0); this.block(S, -5.95,-1.65, 0.955,1.0, 0.35,0.38, nose, {collide:false});
-    this.block(S, -2.3,-1.7, 0,0.96, -2.6,-1.2, counterFront, {cast:true});
-    this.block(S, -2.35,-1.65, 0.96,1.0, -2.65,-1.15, topM, {collide:false});
-    this.block(S, -5.9,-5.88, 0,0.96, -0.45,0.3, this.flat(0x2a1a0e), {collide:false});
-    // rubber mat in front of counter
-    this.block(S, -5.0,-2.5, 0.001,0.012, 0.35,1.3, this.flat(0x1a1714,0.95), {collide:false});
-    // cigarette / back cabinet with packs
-    this.block(S, -6,-2.3, 0,2.1, -2.95,-2.6, this.pbr('dark_paneled_wood',{color:0x6b4423}), {cast:true});
-    const packColors = [0xc8372d,0xe9e4d8,0x2f6b3a,0xc99a2e,0x3c5a7a,0x8b2e1f,0xf0f0f0];
-    const packGeo = new THREE.BoxGeometry(0.055,0.085,0.022);
-    const packIM = new THREE.InstancedMesh(packGeo, this.flat(0xffffff,0.55), 5*64); const m4 = new THREE.Matrix4(), col = new THREE.Color(); let k = 0;
-    for(let row=0; row<5; row++){
-      const shelfY = 1.05 + row*0.2; this.block(S, -5.95,-2.35, shelfY-0.02, shelfY, -2.6,-2.45, this.flat(0x3a2414), {collide:false});
-      for(let i=0;i<64;i++){ if(Math.random()<0.12) continue; const brand = packColors[Math.floor(Math.random()*packColors.length)];
-        m4.makeRotationY((Math.random()-0.5)*0.15); m4.setPosition(-5.9+i*0.056, shelfY+0.045, -2.52 + (Math.random()-0.5)*0.02);
-        packIM.setMatrixAt(k, m4); packIM.setColorAt(k, col.set(brand).multiplyScalar(0.55+Math.random()*0.3)); k++; }
-    }
-    packIM.count = k; S.add(packIM);
-    // posters + calendar
+    const nose = this.flat(0x6b4423, 0.5, 0);
+    this.block(S, -9.3,-2.9, 0,0.96, -0.45,0.3, counterFront, {cast:true});
+    this.colliders[this.colliders.length-1] = {x0:-9.3,x1:-2.9,z0:-0.5,z1:0.35};
+    this.block(S, -9.3,-2.85, 0.96,1.0, -0.5,0.35, topM, {collide:false, cast:true});
+    this.decal(S, 'counter-wear-decal', 4.2, 0.85, -5.4, 1.0015, -0.075, {rx:-Math.PI/2, rough:0.5});
+    this.block(S, -9.3,-2.85, 0.955,1.0, 0.35,0.38, nose, {collide:false});
+    this.block(S, -3.4,-2.9, 0,0.96, -0.85,-0.5, counterFront, {cast:true});
+    this.block(S, -3.4,-2.9, 0,0.96, -2.8,-1.75, counterFront, {cast:true});
+    this.block(S, -3.45,-2.85, 0.96,1.0, -0.85,-0.45, topM, {collide:false}); this.block(S, -3.45,-2.85, 0.96,1.0, -2.85,-1.75, topM, {collide:false});
+    // hatch: a lifted flap leaf (visual) leaning against the wall-side end
+    const flap = this.box(S, 0.5,0.04,0.9, topM, -3.15,1.22,-1.3); flap.rotation.z = 1.25; flap.position.set(-3.42,1.22,-1.3);
+    this.hatch = {x0:-3.4, x1:-2.9, z0:-1.75, z1:-0.85};
+    // rubber mat in front of the register side of the counter
+    this.block(S, -6.6,-3.9, 0.001,0.012, 0.38,1.35, this.flat(0x1a1714,0.95), {collide:false});
+    // back cabinet = the register rack (smokes, pills, candy): closes the clerk zone on the south side
+    const cab = this.pbr('dark_paneled_wood',{color:0x6b4423});
+    this.block(S, -9.3,-3.4, 0,0.92, -3.15,-2.8, cab, {cast:true});
+    this.block(S, -9.3,-3.4, 0.92,2.1, -3.15,-3.05, cab, {cast:true, collide:false});
+    this.registerRack = {id:'register-rack', x0:-9.2, x1:-3.5, z:-2.85, rows:[1.0,1.3,1.6,1.9]};
+    this.registerRack.rows.forEach(y=> this.block(S, -9.3,-3.4, y-0.02,y, -3.05,-2.8, this.flat(0x3a2414), {collide:false}));
+    // CRT shelf on the west wall
+    this.block(S, -9.4,-8.85, 0,0.9, -2.5,-1.1, cab, {cast:true});
+    // posters
     const poster = (txt, sub, x,y,z, ry, bg, fg)=>{ const t = this.canvasTex(256,360,(g,w,h)=>{ g.fillStyle=bg; g.fillRect(0,0,w,h); g.fillStyle=fg; g.textAlign='center'; g.font='bold 54px Georgia'; g.fillText(txt,w/2,140); g.font='26px Georgia'; g.fillText(sub,w/2,200); g.strokeStyle=fg; g.lineWidth=6; g.strokeRect(12,12,w-24,h-24); });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.7), new THREE.MeshStandardMaterial({map:t, roughness:0.8})); m.position.set(x,y,z); m.rotation.y = ry; S.add(m); };
-    poster('NEHI','ice cold', 12.97,2.0,2.35,-Math.PI/2,'#c8641f','#efe3c8');
-    poster('PEPSI','have a pepsi day', 9.4,1.95,-4.89,0,'#2f4a6a','#efe3c8');
-    poster('OCT','1977', -5.97,1.95,-1.9,Math.PI/2,'#efe3c8','#c8372d');
-    poster('NO SHIRT','no shoes · no service', -1.0,2.0,2.89,Math.PI,'#efe3c8','#2b1e12');
-    poster('PRESTONE','winter is coming', 1.0,1.9,-4.89,0,'#2f4a6a','#e8c23d');
-    // mop bucket corner + wet floor sign placed in props
-    // ---- shelving (overhaul P1): four gondolas, an impulse endcap, a back-wall unit and a 4-door cooler bank.
-    // World builds the fixtures; js/inventory.js puts real, countable goods on them.
-    this.gondolas = [ {id:'A1', x0:-0.4, x1:3.6, z0:-1.95, z1:-1.25}, {id:'A2', x0:-0.4, x1:3.6, z0:-3.85, z1:-3.15},
-                      {id:'B1', x0:5.4, x1:9.4, z0:-1.95, z1:-1.25},  {id:'B2', x0:5.4, x1:9.4, z0:-3.85, z1:-3.15},
-                      {id:'E1', x0:6.0, x1:9.0, z0:0.25, z1:0.85, low:true} ];
+    poster('NEHI','ice cold', 10.38,2.35,1.9,-Math.PI/2,'#c8641f','#efe3c8');
+    poster('PEPSI','have a pepsi day', 6.9,2.2,-6.38,0,'#2f4a6a','#efe3c8');
+    poster('OCT','1977', -9.38,2.2,-3.6,Math.PI/2,'#efe3c8','#c8372d');
+    poster('NO SHIRT','no shoes · no service', 3.2,2.55,2.88,Math.PI,'#efe3c8','#2b1e12');
+    poster('PRESTONE','winter is coming', -2.2,2.2,-6.38,0,'#2f4a6a','#e8c23d');
+    // ---- coffee / hot-dog run (x -2.0..-0.2, z 0.25..1.0) ----
+    this.block(S, -2.0,-0.2, 0,0.92, 0.25,1.0, counterFront, {cast:true});
+    this.block(S, -2.05,-0.15, 0.92,0.96, 0.2,1.05, topM, {collide:false});
+    const steel = this.flat(0xb8b8b0,0.3,0.85);
+    [-1.55,-1.05].forEach((x,i)=>{ const u = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.42,16), steel); u.position.set(x,1.17,0.62); S.add(u);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.13,0.05,16), this.flat(0x2b1e12,0.5)); lid.position.set(x,1.41,0.62); S.add(lid);
+      const tap = this.box(S, 0.03,0.03,0.06, this.flat(0x1a1a1a), x,1.02,0.78); });
+    this.coffeeUrns = [-1.55,-1.05];
+    const roller = this.box(S, 0.5,0.18,0.4, steel, -0.5,1.05,0.62); [0,1,2,3,4].forEach(k=>{ const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8).rotateZ(Math.PI/2), this.flat(0xa04a2a,0.4,0.2)); r.position.set(-0.5,1.16,0.48+k*0.07); S.add(r); });
+    const cupStack = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.035,0.3,10), this.flat(0xefe3c8,0.6)); cupStack.position.set(-1.85,1.11,0.4); S.add(cupStack);
+    const csign = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.28), new THREE.MeshStandardMaterial({map:this.sign('HOT COFFEE 35¢ · DOGS 40¢',512,120,'#2b1e12','#e8a33d','bold 44px Georgia')})); csign.position.set(-1.1,2.15,1.02); S.add(csign);
+
+    // ---- shelving: four 0.80 x 5.85 m double-sided gondolas, back run, wall coolers (inventory.js stocks them) ----
+    const gm = this.flat(0x6b6a60, 0.5, 0.6), boardM = this.flat(0x8a8778, 0.45, 0.5), stripM = this.flat(0xe9dcc0), baseM = this.flat(0x2a2a26);
     this.shelfBoards = [0.15,0.55,0.95,1.35];
-    const gm = this.flat(0x6b6a60, 0.5, 0.6), boardM = this.flat(0x8a8778, 0.45, 0.5), stripM = this.flat(0xe9dcc0);
-    this.gondolas.forEach(g=>{ const {x0,x1,z0,z1} = g, top = g.low ? 1.0 : 1.5, boards = g.low ? [0.15,0.55,0.95] : this.shelfBoards; g.boards = boards;
-      this.block(S, x0,x1, 0,0.12, z0,z1, this.flat(0x2a2a26), {cast:true});
-      this.block(S, x0,x1, 0.12,top, (z0+z1)/2-0.02,(z0+z1)/2+0.02, gm, {collide:false, cast:true});
-      boards.forEach(y=> this.block(S, x0,x1, y,y+0.025, z0,z1, boardM, {collide:false}));
-      this.block(S, x0-0.05,x0, 0,top, z0,z1, gm, {collide:false}); this.block(S, x1,x1+0.05, 0,top, z0,z1, gm, {collide:false});
-      boards.forEach(y=>{ this.block(S,x0,x1,y+0.025,y+0.06,z1,z1+0.005,stripM,{collide:false}); this.block(S,x0,x1,y+0.025,y+0.06,z0-0.005,z0,stripM,{collide:false}); });
-      // aisle number card on the end post
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.22), new THREE.MeshStandardMaterial({map:this.sign(g.id,128,84,'#2f4a6a','#efe3c8','bold 52px Georgia')})); card.position.set(x1+0.055, top+0.18, (z0+z1)/2); card.rotation.y = Math.PI/2; S.add(card);
-      this.block(S, x1+0.03,x1+0.05, top, top+0.07, (z0+z1)/2-0.01,(z0+z1)/2+0.01, gm, {collide:false});
+    this.gondolas = [ {id:'G1', n:1, x0:1.24, x1:2.04}, {id:'G2', n:2, x0:3.28, x1:4.08}, {id:'G3', n:3, x0:5.32, x1:6.12}, {id:'G4', n:4, x0:7.36, x1:8.16} ].map(g=>Object.assign(g, {z0:-4.75, z1:1.10}));
+    this.shelfFaces = [];   // {id, x, z, nx, nz, axis, a0, a1, boards, depth}
+    this.gondolas.forEach(g=>{ const {x0,x1,z0,z1} = g, top = 1.55, xc = (x0+x1)/2;
+      this.block(S, x0,x1, 0,0.12, z0,z1, baseM, {cast:true});
+      this.block(S, xc-0.02,xc+0.02, 0.12,top, z0,z1, gm, {collide:false, cast:true});
+      this.shelfBoards.forEach(y=>{ this.block(S, x0,x1, y,y+0.025, z0,z1, boardM, {collide:false});
+        this.block(S, x0-0.005,x0, y+0.025,y+0.06, z0,z1, stripM, {collide:false}); this.block(S, x1,x1+0.005, y+0.025,y+0.06, z0,z1, stripM, {collide:false}); });
+      this.block(S, x0,x1, 0,top, z0-0.05,z0, gm, {collide:false}); this.block(S, x0,x1, 0,top, z1,z1+0.05, gm, {collide:false});
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.26), new THREE.MeshStandardMaterial({map:this.sign('AISLE '+g.n,192,100,'#2f4a6a','#efe3c8','bold 46px Georgia')}));
+      card.position.set(xc, 2.45, z1+0.02); S.add(card);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.5,4), gm); rod.position.set(xc, 2.83, z1+0.02); S.add(rod);
+      this.shelfFaces.push({id:g.id+'W', fixture:g.id, x:x0, nx:-1, nz:0, axis:'z', a0:z0+0.05, a1:z1-0.05, boards:this.shelfBoards, depth:0.38});
+      this.shelfFaces.push({id:g.id+'E', fixture:g.id, x:x1, nx:1, nz:0, axis:'z', a0:z0+0.05, a1:z1-0.05, boards:this.shelfBoards, depth:0.38});
     });
-    // back-wall unit (single sided, faces the store) between the stock-room and closet doors
-    this.wallUnits = [ {id:'W1', x0:8.5, x1:11.3, z0:-4.88, z1:-4.48, face:1} ];
-    this.wallUnits.forEach(g=>{ g.boards = [0.15,0.55,0.95,1.35]; this.block(S, g.x0,g.x1, 0,0.12, g.z0,g.z1, this.flat(0x2a2a26), {cast:true});
-      this.block(S, g.x0,g.x1, 0.12,1.6, g.z0,g.z0+0.04, gm, {collide:false}); g.boards.forEach(y=>{ this.block(S, g.x0,g.x1, y,y+0.025, g.z0,g.z1, boardM, {collide:false}); this.block(S,g.x0,g.x1,y+0.025,y+0.06,g.z1,g.z1+0.005,stripM,{collide:false}); });
-      [g.x0-0.04, g.x1].forEach(x=> this.block(S, x,x+0.04, 0,1.6, g.z0,g.z1, gm, {collide:false})); });
-    // procedural 70s boxed goods (cereal, crackers, detergent): materials shared with the inventory
-    const brands = [['TANG','#f08a1c','#fff'],['SALTINES','#e9dcc0','#c8372d'],['MOON PIE','#2f4a6a','#e8c23d'],['OXYDOL','#2f6b3a','#fff'],['FIG BARS','#8b2e1f','#efe3c8'],['WHEATIES','#e8a33d','#2f4a6a']];
-    this.brandNames = brands.map(b=>b[0]);
-    this.brandMats = brands.map(([t,bg,fg])=> new THREE.MeshStandardMaterial({map:this.canvasTex(128,192,(g,w,h)=>{ g.fillStyle=bg; g.fillRect(0,0,w,h); g.fillStyle=fg; g.font='bold 24px Georgia'; g.textAlign='center'; g.save(); g.translate(w/2,h/2); g.fillText(t,0,0); g.restore(); g.fillRect(10,h-30,w-20,8); }), roughness:0.7}));
-    // ---- cooler bank (east wall, 4 doors) ----
-    const cx1 = 12.95, cx0 = 12.3, cz0 = -4.7, cz1 = 1.0;
+    // back run along the BOH wall (single-sided, faces +z)
+    { const x0 = 0.2, x1 = 8.16, z0 = -6.3, z1 = -5.85, top = 1.85;
+      this.block(S, x0,x1, 0,0.12, z0,z1, baseM, {cast:true}); this.block(S, x0,x1, 0.12,top, z0,z0+0.04, gm, {collide:false});
+      const boards = [0.15,0.55,0.95,1.35,1.7]; boards.forEach(y=>{ this.block(S, x0,x1, y,y+0.025, z0,z1, boardM, {collide:false}); this.block(S,x0,x1,y+0.025,y+0.06,z1,z1+0.005,stripM,{collide:false}); });
+      [x0-0.04, x1].forEach(x=> this.block(S, x,x+0.04, 0,top, z0,z1, gm, {collide:false}));
+      this.shelfFaces.push({id:'BR', fixture:'BR', z:z1, nx:0, nz:1, axis:'x', a0:x0+0.05, a1:x1-0.05, boards, depth:0.4}); }
+    // procedural 70s boxed goods (filler brand art lives in inventory.js now)
+    // ---- wall coolers (x 9.40..10.30, z -5.70..1.10), four doors facing -x ----
+    const cx0 = 9.4, cx1 = 10.3, cz0 = -5.7, cz1 = 1.1;
     this.block(S, cx0,cx1, 0,2.25, cz0,cz1, this.flat(0xd8d0c0,0.4,0.3), {cast:true, collide:false});
     const coolIn = this.flat(0xeef6ff,0.3,0,{emissive:0xcfe8ff, emissiveIntensity:0.6});
     this.block(S, cx0-0.02,cx0+0.01, 0.15,2.0, cz0+0.05,cz1-0.05, coolIn, {collide:false}); this.coolerPanel = coolIn; this.flickerables.push({mat:coolIn, base:0.6});
-    this.coolers = [{id:'C1', x0:cx0, x1:cx1, z0:cz0, z1:cz1, rows:[0.25,0.75,1.25,1.7]}];
-    this.coolers[0].rows.forEach(y=> this.block(S, cx0-0.25,cx0-0.02, y-0.02,y, cz0+0.05,cz1-0.05, this.flat(0xb8b8b0,0.4,0.6), {collide:false}));
+    const crow = [0.3,0.75,1.2,1.65];
+    crow.forEach(y=> this.block(S, cx0-0.3,cx0-0.02, y-0.02,y, cz0+0.05,cz1-0.05, this.flat(0xb8b8b0,0.4,0.6), {collide:false}));
     const nDoors = 4, dw = (cz1-cz0)/nDoors;
-    for(let i=0;i<nDoors;i++){ const z = cz0 + dw/2 + i*dw; const g = new THREE.Mesh(new THREE.PlaneGeometry(dw-0.1,1.9), glassM); g.position.set(cx0-0.28, 1.08, z); g.rotation.y = -Math.PI/2; S.add(g);
-      this.block(S, cx0-0.31,cx0-0.27, 0.1,2.05, z-dw/2+0.02,z-dw/2+0.06, this.flat(0xb8b8b0,0.3,0.8), {collide:false}); }
-    const popM = new THREE.MeshStandardMaterial({map:this.sign('ICE COLD POP · MILK · BEER',768,64,'#c8372d','#efe3c8'), emissive:0x331010});
-    this.block(S, cx0-0.3,cx0-0.02, 2.0,2.25, cz0,cz1, popM, {collide:false});
-    this.colliders.push({x0:cx0-0.32, x1:13, z0:cz0, z1:cz1});
-    // ---- bathroom fixtures (procedural) ----
+    for(let i=0;i<nDoors;i++){ const z = cz0 + dw/2 + i*dw; const g = new THREE.Mesh(new THREE.PlaneGeometry(dw-0.1,1.9), glassM); g.position.set(cx0-0.33, 1.08, z); g.rotation.y = -Math.PI/2; S.add(g);
+      this.block(S, cx0-0.36,cx0-0.32, 0.1,2.05, z-dw/2+0.02,z-dw/2+0.06, this.flat(0xb8b8b0,0.3,0.8), {collide:false});
+      this.block(S, cx0-0.39,cx0-0.36, 0.9,1.3, z+dw/2-0.12,z+dw/2-0.09, steel, {collide:false}); }
+    const popM = new THREE.MeshStandardMaterial({map:this.sign('ICE COLD POP · MILK · BAIT',768,64,'#c8372d','#efe3c8'), emissive:0x331010});
+    this.block(S, cx0-0.35,cx0-0.02, 2.0,2.25, cz0,cz1, popM, {collide:false});
+    this.colliders.push({x0:cx0-0.37, x1:10.4, z0:cz0, z1:cz1});
+    this.shelfFaces.push({id:'CL', fixture:'cooler', x:cx0-0.02, nx:-1, nz:0, axis:'z', a0:cz0+0.08, a1:cz1-0.08, boards:crow, depth:0.27, cooler:true});
+    // ice chest by the door + map spinner
+    const chestM = this.flat(0xe9e4d8,0.4,0.2);
+    this.block(S, 5.15,6.25, 0,0.82, 1.95,2.55, chestM, {cast:true});
+    const iceT = this.sign('ICE',256,96,'#2f6b9a','#efe3c8','bold 64px Georgia'); const iceSign = new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.22), new THREE.MeshStandardMaterial({map:iceT})); iceSign.position.set(5.7,0.55,1.945); iceSign.rotation.y = Math.PI; S.add(iceSign);
+    const lidG = new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.5).rotateX(-Math.PI/2), glassM); lidG.position.set(5.7,0.83,2.25); S.add(lidG);
+    this.shelfFaces.push({id:'IC', fixture:'ice-chest', z:2.25, x0:5.25, x1:6.15, top:0.62, chest:true});
+    const spin = new THREE.Group(); spin.position.set(2.4,0,2.4); S.add(spin);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1.7,6), steel); pole.position.y = 0.85; spin.add(pole);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.28,0.04,12), steel); foot.position.y = 0.02; spin.add(foot);
+    this.mapRack = spin; this.colliders.push({x0:2.12,x1:2.68,z0:2.12,z1:2.68});
+    this.shelfFaces.push({id:'MR', fixture:'map-rack', x:2.4, z:2.4, spinner:true});
+
+    // ---- restroom (x 4.4..7.6, z -11.3..-8.0): toilet, sink, stall ----
     const porcelain = this.flat(0xeeeee6, 0.15, 0);
-    this.block(S, 2.4,3.1, 0.75,0.95, -7.95,-7.55, porcelain, {collide:false});
-    this.block(S, 2.7,2.8, 0,0.75, -7.9,-7.7, porcelain, {collide:false});
-    this.block(S, 1.1,1.7, 0,0.45, -7.95,-7.35, porcelain); this.block(S, 1.15,1.65,0.45,0.85,-7.98,-7.8,porcelain,{collide:false});
-    this.block(S, 3.6,3.65, 0,2.0, -8,-6.6, this.flat(0x4a6a5a,0.5,0.3)); // stall wall
-    // ---- back room: shelving, boxes added as props ----
-    this.block(S, -5.95,-5.4, 0,1.9, -7.9,-6.0, this.flat(0x6b6a60,0.6,0.5), {cast:true});
+    this.block(S, 6.25,6.95, 0.75,0.95, -11.35,-10.95, porcelain, {collide:false}); this.block(S, 6.55,6.65, 0,0.75, -11.3,-11.1, porcelain, {collide:false});
+    this.colliders.push({x0:6.25,x1:6.95,z0:-11.35,z1:-10.95});
+    this.block(S, 4.75,5.35, 0,0.45, -11.35,-10.75, porcelain); this.block(S, 4.8,5.3,0.45,0.85,-11.38,-11.2,porcelain,{collide:false});
+    this.block(S, 5.75,5.8, 0,2.0, -11.3,-9.9, this.flat(0x4a6a5a,0.5,0.3));
+    // ---- office / safe ----
+    const desk = this.pbr('dark_paneled_wood',{color:0x5a3e24});
+    this.block(S, 2.2,3.8, 0,0.76, -11.25,-10.5, desk, {cast:true});
+    this.block(S, 0.55,1.25, 0,0.9, -11.3,-10.7, this.flat(0x4a4a48,0.4,0.7), {cast:true}); this.safe = {x:0.9, z:-11.0};
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.02,16).rotateX(Math.PI/2), this.flat(0xc9a35a,0.3,0.9)); dial.position.set(0.9,0.6,-10.69); S.add(dial);
+    // ---- mop / utility room: slop sink, shelf (props add the bucket + mop) ----
+    const sinkM = this.flat(0xc8c8be,0.35,0.6); this.block(S, 0.55,1.25, 0,0.5, -8.4,-7.85, sinkM); this.block(S, 0.6,1.2, 0.45,0.5, -8.35,-7.9, this.flat(0x202020,0.3,0.4), {collide:false});
+    const tapM = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.4,8), steel); tapM.position.set(0.9,0.75,-8.38); S.add(tapM);
+    this.block(S, 3.1,4.25, 1.2,1.23, -8.42,-8.0, this.flat(0x6b6a60,0.5,0.5), {collide:false});
+    // ---- overflow cage: chain-link look (wire mesh over the door wall) ----
+    // ---- stock room tally board (chalkboard) on the hall partition ----
+    const chalk = new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.8), new THREE.MeshStandardMaterial({color:0x1f2a22, roughness:0.9})); chalk.position.set(-1.135,1.5,-7.6); chalk.rotation.y = -Math.PI/2; S.add(chalk); this.tallyBoard = chalk;
+    this.box(S, 0.03,0.86,1.16, this.pbr('dark_paneled_wood',{color:0x6b4a2b}), -1.115,1.5,-7.6);
   }
 
-  makeDoor(S, x0, x1, z, kind){
-    const w = x1-x0, pivot = new THREE.Group(); pivot.position.set(x0, 0, z); S.add(pivot);
+  makeDoor(S, x0, x1, z, kind, axis){
+    // axis 'z': a door in a wall that runs along z at x = z-arg; x0 = hinge end, x1 = latch end (z values)
+    const zax = axis==='z', w = Math.abs(x1-x0), pivot = new THREE.Group(), base = zax ? Math.PI/2 : 0;
+    if(zax) pivot.position.set(z, 0, x0); else pivot.position.set(x0, 0, z); pivot.rotation.y = base; S.add(pivot);
     let mat;
     if(kind==='front'){
       // Jamal pass 3: anodized bronze #3a2414, 0.08 m stiles/rails, chrome crash bar, kick plate, closer, threshold, decal, rain on the glass
@@ -314,11 +357,11 @@ export class World {
         this.box(pivot, w-0.06, 0.15, 0.006, this.flat(0x4a4a48,0.4,0.8), w/2, 0.085, sd*0.029);
         this.decal(pivot, 'grime-decal', w-0.06, 0.4, w/2, 0.22, sd*0.032, {ry: sd>0?0:Math.PI, opacity:0.7}); });
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035,10,8), this.flat(0xc9a35a,0.3,1)); knob.position.set(w-0.12,1.0,0.05); pivot.add(knob);
-      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.12), new THREE.MeshStandardMaterial({map:this.sign({bath:'RESTROOM',stock:'STOCK ROOM',closet:'JANITOR'}[kind]||'EMPLOYEES ONLY',256,64,'#efe3c8','#2b1e12','bold 30px "Courier New", monospace')}));
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.12), new THREE.MeshStandardMaterial({map:this.sign({bath:'RESTROOM',bath2:'RESTROOM',stock:'STOCK ROOM',closet:'JANITOR',overflow:'OVERFLOW',office:'OFFICE',rear:'EXIT'}[kind]||'EMPLOYEES ONLY',256,64,'#efe3c8','#2b1e12','bold 30px "Courier New", monospace')}));
       lbl.position.set(w/2+0.03,1.88,0.04); lbl.rotation.z = kind==='bath' ? -0.035 : 0.025; pivot.add(lbl);
     }
     const sign = kind==='front' ? -1 : 1; // front door swings outward (+z), others swing into back rooms (-z)
-    this.doors.push({pivot, kind, cx:(x0+x1)/2, z, open:0, target:0, dir: kind==='front' ? -1 : 1});
+    this.doors.push({pivot, kind, ax: zax?'z':'x', base, cx: zax ? z : (x0+x1)/2, cz: zax ? (x0+x1)/2 : z, z, open:0, target:0, dir: kind==='front' ? -1 : zax ? -1 : 1});
   }
 
   buildExterior(){
@@ -344,47 +387,54 @@ export class World {
         alphaMap:this.canvasTex(128,128,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<7;i++){ g.ellipse(64+Math.cos(i)*24, 64+Math.sin(i*1.7)*18, 34-i*2, 22-i, i, 0, Math.PI*2);} g.fill(); }) });
       [[ -3,6.5,3],[4,18,4],[-9,15,3.5],[1,9,2],[ -1,20.5,5],[7,8,2.5]].forEach(([x,z,s])=>{ const m = new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.7).rotateX(-Math.PI/2), pm); m.position.set(x,0.006,z); m.rotation.y = x; S.add(m); });
     }
-    // canopy
-    const post = this.flat(0xe9e4d8,0.5,0.3);
-    [[-4.5,9.2],[4.5,9.2],[-4.5,14.8],[4.5,14.8]].forEach(([x,z])=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,4.4,14), post); c.position.set(x,2.2,z); c.castShadow = Q.shadowsEnv; S.add(c); this.colliders.push({x0:x-0.2,x1:x+0.2,z0:z-0.2,z1:z+0.2}); });
-    this.block(S, -6.5,6.5, 4.4,4.85, 7.6,16.4, this.flat(0xe9e4d8,0.6,0.2), {collide:false, cast:true});
-    // Jamal pass 3: 0.50 m fascia (y 4.35-4.85) with canopy-fascia.png, I-beam ribs, soffit grime, uneven sodium panels, rust cuffs
+    // ---- canopy (Jamal overhaul): 22.0 x 10.4 m, slab y 4.40-4.90, six posts, three islands / six pumps at x -7, 0, +7 ----
+    const CX0 = -11, CX1 = 11, CZ0 = 6.8, CZ1 = 17.2, CY = 4.4;
+    this.canopyRect = {x0:CX0, x1:CX1, z0:CZ0, z1:CZ1};
+    const post = this.flat(0xe9e4d8,0.5,0.3), rust = this.flat(0x5a3422,0.95,0.3);
+    const posts = [[-10.2,8.0],[0,8.0],[10.2,8.0],[-10.2,16.0],[0,16.0],[10.2,16.0]]; this.canopyPosts = posts;
+    posts.forEach(([x,z])=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,CY,14), post); c.position.set(x,CY/2,z); c.castShadow = Q.shadowsEnv; S.add(c); this.colliders.push({x0:x-0.22,x1:x+0.22,z0:z-0.22,z1:z+0.22});
+      const r0 = new THREE.Mesh(new THREE.CylinderGeometry(0.192,0.2,0.04,14), rust); r0.position.set(x,0.02,z); S.add(r0);
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.06,14), rust); t.position.set(x,CY-0.28,z); S.add(t); });
+    this.block(S, CX0,CX1, CY+0.05,CY+0.5, CZ0,CZ1, this.flat(0xe9e4d8,0.6,0.2), {collide:false, cast:true});
     const fasM = (rx)=>{ const t = this.p3('canopy-fascia', rx, 1); return t ? new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.5, roughness:0.6})
       : new THREE.MeshStandardMaterial({color:0xc8372d, emissive:0xc8372d, emissiveIntensity:0.5, roughness:0.5}); };
-    const fLong = fasM(8), fShort = fasM(5.5); fShort.map && (fShort.map.rotation = 0);
-    const fasc = (w, x, z, ry, m)=>{ const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.5), m); p.position.set(x, 4.6, z); p.rotation.y = ry; S.add(p); };
-    fasc(13.1, 0, 16.46, 0, fLong); fasc(13.1, 0, 7.54, Math.PI, fLong); fasc(8.92, 6.56, 12, Math.PI/2, fShort); fasc(8.92, -6.56, 12, -Math.PI/2, fShort);
-    this.block(S, -6.55,6.55, 4.35,4.4, 7.55,16.45, this.flat(0xd8d2c2,0.8,0.1), {collide:false});
+    const fLong = fasM(13), fShort = fasM(6.4);
+    const fasc = (w, x, z, ry, m)=>{ const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.5), m); p.position.set(x, CY+0.25, z); p.rotation.y = ry; S.add(p); };
+    fasc(CX1-CX0+0.1, 0, CZ1+0.01, 0, fLong); fasc(CX1-CX0+0.1, 0, CZ0-0.01, Math.PI, fLong); fasc(CZ1-CZ0, CX1+0.01, 12, Math.PI/2, fShort); fasc(CZ1-CZ0, CX0-0.01, 12, -Math.PI/2, fShort);
+    this.block(S, CX0,CX1, CY-0.05,CY, CZ0,CZ1, this.flat(0xd8d2c2,0.8,0.1), {collide:false});
     this.flickerables.push({mat:fLong, base:0.5, kind:'sign'}); this.flickerables.push({mat:fShort, base:0.5, kind:'sign'});
-    const beam = this.flat(0x4a4a48,0.6,0.6); [-4.5,0,4.5].forEach(x=> this.block(S, x-0.04,x+0.04, 4.15,4.35, 7.7,16.3, beam, {collide:false}));
-    [[2.5,13.1,2.6,1.9],[-2.5,10.6,2.0,1.6],[0.6,12.2,3.0,2.2]].forEach(([x,z,w,d],i)=> this.decal(S, 'grime-decal', w, d, x, 4.345, z, {rx:Math.PI/2, rz:i, opacity:0.8, color:0x9a8a70}));
-    const rust = this.flat(0x5a3422,0.95,0.3); [[-4.5,9.2],[4.5,9.2],[-4.5,14.8],[4.5,14.8]].forEach(([x,z])=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.172,0.18,0.04,14), rust); c.position.set(x,0.02,z); S.add(c);
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.06,14), rust); t.position.set(x,4.12,z); S.add(t); });
+    const beam = this.flat(0x4a4a48,0.6,0.6); [-10.2,-3.5,0,3.5,10.2].forEach(x=> this.block(S, x-0.04,x+0.04, CY-0.25,CY-0.05, CZ0+0.1,CZ1-0.1, beam, {collide:false}));
+    [[2.5,13.1,2.6,1.9],[-6.5,10.6,2.0,1.6],[0.6,12.2,3.0,2.2],[7.5,14.5,2.4,1.8]].forEach(([x,z,w,d],i)=> this.decal(S, 'grime-decal', w, d, x, CY-0.055, z, {rx:Math.PI/2, rz:i, opacity:0.8, color:0x9a8a70}));
     const panelM = new THREE.MeshStandardMaterial({color:0xffc45a, emissive:0xe8a33d, emissiveIntensity:2.0, toneMapped:false});
-    this.canopyPanel = panelM;
-    [[-2.6,10,1],[2.6,10,0.9],[-2.6,14,1.05],[2.6,14,0.6],[0,12,0.95]].forEach(([x,z,k])=>{ const m = k===1 ? panelM : panelM.clone(); m.emissiveIntensity = 2.0*k;
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5).rotateX(Math.PI/2), m); p.position.set(x,4.34,z); S.add(p);
+    this.canopyPanel = panelM; this.canopyPanels = [];
+    [[-7,9.6,1],[-7,14.8,0.9],[0,9.6,1.05],[0,14.8,0.95],[7,9.6,0.6],[7,14.8,1],[-3.5,12.2,0.95],[3.5,12.2,1]].forEach(([x,z,k])=>{ const m = k===1 ? panelM : panelM.clone(); m.emissiveIntensity = 2.0*k;
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5).rotateX(Math.PI/2), m); p.position.set(x,CY-0.06,z); S.add(p); this.canopyPanels.push(m);
       if(k!==1) this.flickerables.push({mat:m, base:2.0*k, kind:k<0.7?'dying-sodium':'static'}); });
-    // islands + pumps
+    // islands + pumps (pump faces point along x, toward the lanes on either side of each island)
     const curb = this.flat(0xb0aa98,0.7);
-    [-2.5,2.5].forEach(x=>{ this.block(S, x-0.45,x+0.45, 0,0.16, 10.0,14.0, curb, {cast:true}); this.colliders.pop(); this.colliders.push({x0:x-0.45,x1:x+0.45,z0:10,z1:14});
-      [10.9,13.1].forEach((z,i)=>{ this.makePump(S, x, z, i); this.decal(S, 'oil-stain-decal', 1.25, 1.25, x+(x<0?0.75:-0.75), 0.012, z+0.1, {rx:-Math.PI/2, rz:z, opacity:0.62}); });
-      this.decal(S, 'oil-stain-decal', 0.9, 0.9, x, 0.163, 12.0, {rx:-Math.PI/2, rz:x, opacity:0.55}); });
-    // pole sign (Jamal pass 3): moved to (10.5, 17.8) so it reads from the title/forecourt cameras and past the canopy from inside
-    const SX = 10.5, SZ = 17.8;
+    this.pumps = [];
+    [-7,0,7].forEach((x,ii)=>{ this.block(S, x-0.45,x+0.45, 0,0.16, 10.0,14.4, curb, {cast:true});
+      [10.8,13.6].forEach((z,i)=>{ this.makePump(S, x, z, ii===1 ? i : 1-i); this.pumps.push([x,z]); this.decal(S, 'oil-stain-decal', 1.25, 1.25, x+(i?0.85:-0.85), 0.012, z+0.1, {rx:-Math.PI/2, rz:z+x, opacity:0.62}); });
+      this.decal(S, 'oil-stain-decal', 0.9, 0.9, x, 0.163, 12.2, {rx:-Math.PI/2, rz:x, opacity:0.55}); });
+    // parking stall lines (west + east, 2.5 x 5.5)
+    const lineM = this.flat(0xd8d2c2,0.7);
+    const stall = (x0,x1,z0)=>{ [z0, z0+2.5].forEach(z=>{ const m = new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,0.1).rotateX(-Math.PI/2), lineM); m.position.set((x0+x1)/2,0.009,z); S.add(m); }); };
+    [6.5,9.7,12.9].forEach(z=>{ stall(-15.5,-10.0,z); stall(10.5,16.0,z); });
+    // wheel stops
+    [7.75,10.95,14.15].forEach(z=>{ this.block(S, -15.3,-15.1, 0,0.12, z-0.8,z+0.8, curb, {collide:false}); this.block(S, 15.6,15.8, 0,0.12, z-0.8,z+0.8, curb, {collide:false}); });
+    // pole sign (12.8, 20.2)
+    const SX = 12.8, SZ = 20.2;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,12.2,12), this.flat(0x4a4a48,0.5,0.8)); pole.position.set(SX,6.1,SZ); S.add(pole);
-    this.colliders.push({x0:SX-0.2,x1:SX+0.2,z0:SZ-0.2,z1:SZ+0.2});
+    this.colliders.push({x0:SX-0.25,x1:SX+0.25,z0:SZ-0.25,z1:SZ+0.25});
     const signTex = this.canvasTex(512,256,(g,w,h)=>{ g.fillStyle='#efe3c8'; g.fillRect(0,0,w,h); g.fillStyle='#c8372d'; g.fillRect(0,0,w,90); g.fillStyle='#efe3c8'; g.font='bold 64px Georgia'; g.textAlign='center'; g.fillText('GAS-N-GO',w/2,66);
       g.fillStyle='#2b1e12'; g.font='bold 52px Courier New'; g.fillText('REGULAR  62⁹',w/2,150); g.fillText('ETHYL    66⁹',w/2,215); });
-    // GRAVE SHIFT neon (Jamal's logo-emissive: letters on black, used as color + emissive map)
     const logoT = this.texLoader.load('assets/logo-emissive.webp'); logoT.colorSpace = THREE.SRGBColorSpace;
-    const neonM = new THREE.MeshStandardMaterial({color:0x000000, emissive:0xffffff, emissiveMap:logoT, emissiveIntensity:1.6, toneMapped:false});
-    neonM.emissiveIntensity = 2.3;
+    const neonM = new THREE.MeshStandardMaterial({color:0x000000, emissive:0xffffff, emissiveMap:logoT, emissiveIntensity:2.3, toneMapped:false});
     const neonBox = new THREE.Mesh(new THREE.BoxGeometry(5.0,2.9,0.3), [this.flat(0x222222),this.flat(0x222222),this.flat(0x222222),this.flat(0x222222), neonM, neonM]);
-    neonBox.position.set(SX,10.8,SZ); neonBox.rotation.y = -0.35; S.add(neonBox); this.flickerables.push({mat:neonM, base:2.3, kind:'neon'});
+    neonBox.position.set(SX,10.8,SZ); neonBox.rotation.y = -0.35; S.add(neonBox); this.flickerables.push({mat:neonM, base:2.3, kind:'neon'}); this.neonMat = neonM;
     const neonL = new THREE.PointLight(0xe8a33d, 7, 14, 2); neonL.position.set(SX-0.6,10.4,SZ-1.4); S.add(neonL); this.neonLight = neonL;
-    // kitbashed phone booth by the lot (no CC0 1970s booth exists; built from primitives)
-    const booth = new THREE.Group(); booth.position.set(-8.6,0,6.2); S.add(booth);
+    // kitbashed phone booth (-12.0, 5.8)
+    const booth = new THREE.Group(); booth.position.set(-12.0,0,5.8); S.add(booth);
     const alu = this.flat(0x9a9a92,0.35,0.85), bGlass = this.glassM;
     [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]].forEach(([x,z])=> this.box(booth,0.06,2.2,0.06,alu,x,1.1,z,{cast:true}));
     this.box(booth,0.98,0.22,0.98,this.flat(0x2f4a6a,0.5,0.3),0,2.3,0);
@@ -392,10 +442,17 @@ export class World {
     [[0,0.45,0],[0.45,0,Math.PI/2],[-0.45,0,Math.PI/2],[0,-0.45,0]].forEach(([x,z,r])=>{ const g = new THREE.Mesh(new THREE.PlaneGeometry(0.86,1.7), bGlass); g.position.set(x,1.15,z); g.rotation.y=r; booth.add(g); });
     this.box(booth,0.2,0.3,0.1,this.flat(0x3a3a3a,0.4,0.7),0,1.4,-0.4);
     if(!this.Q.minLights){ const bl = new THREE.PointLight(0xd8e8c8, 1.2, 3, 2); bl.position.set(0,2.05,0); booth.add(bl); this.boothLight = bl; }
-    this.colliders.push({x0:-9.1,x1:-8.1,z0:5.7,z1:6.7});
+    this.colliders.push({x0:-12.5,x1:-11.5,z0:5.3,z1:6.3});
     const sgn = new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,0.3), [this.flat(0x333333),this.flat(0x333333),this.flat(0x333333),this.flat(0x333333),
       new THREE.MeshStandardMaterial({map:signTex, emissive:0xffffff, emissiveMap:signTex, emissiveIntensity:0.55}), new THREE.MeshStandardMaterial({map:signTex, emissive:0xffffff, emissiveMap:signTex, emissiveIntensity:0.55})]);
     sgn.scale.set(4.4/3.2, 1.8/1.6, 1); sgn.position.set(SX,8.3,SZ); sgn.rotation.y = -0.35; S.add(sgn); this.flickerables.push({mat:sgn.material[4], base:0.55, kind:'sign'}); this.flickerables.push({mat:sgn.material[5], base:0.55, kind:'sign'});
+    this.poleSignMats = [sgn.material[4], sgn.material[5]];
+    // back lot: receiving apron (-6.5..-3, z -13.5..-11.5) + dumpster (-8, -13.2)
+    plane(9, 4, conc, -5.5, -13.5, 3.5, 0.004);
+    const dump = new THREE.Group(); dump.position.set(-8.0,0,-13.2); S.add(dump);
+    const dg = this.flat(0x2f4a3a,0.6,0.5); this.box(dump, 1.8,1.2,1.2, dg, 0,0.65,0, {cast:true}); this.box(dump, 1.84,0.06,1.24, this.flat(0x1a1a1a,0.5), 0,1.28,0.0);
+    [-0.7,0.7].forEach(x=> this.box(dump, 0.08,0.1,0.08, this.flat(0x1a1a1a), x,0.05,-0.5)); this.dumpster = dump;
+    this.colliders.push({x0:-8.95,x1:-7.05,z0:-13.85,z1:-12.55});
     // telephone poles + trees (silhouettes) along the road
     const wood = this.flat(0x2a2016,0.9);
     for(let x=-60; x<=60; x+=20){ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,8,8), wood); p.position.set(x,4,31); S.add(p); const c = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.12,0.12), wood); c.position.set(x,7.6,31); S.add(c); }
@@ -406,7 +463,7 @@ export class World {
       if(z>14 && z<34) continue; const h = 6+ (i%5)*1.5; const t = new THREE.Mesh(new THREE.ConeGeometry(2+(i%3), h, 7), treeM); t.position.set(x, h/2+1, z); S.add(t);
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.25,1.2,6), trunk); tr.position.set(x,0.6,z); S.add(tr); }
     // bounds
-    this.colliders.push({x0:-26,x1:26,z0:33,z1:34},{x0:-27,x1:-26,z0:-9,z1:34},{x0:26,x1:27,z0:-9,z1:34},{x0:-27,x1:27,z0:-9.5,z1:-8.4});
+    this.colliders.push({x0:-26,x1:26,z0:33,z1:34},{x0:-27,x1:-26,z0:-17,z1:34},{x0:26,x1:27,z0:-17,z1:34},{x0:-27,x1:27,z0:-17.5,z1:-16.4});
     // building exterior collider (whole box except door handled by walls)
   }
 
@@ -441,49 +498,53 @@ export class World {
     const dyingTube = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xd8e8c8, emissiveIntensity:1.6, toneMapped:false});
     const lens = new THREE.MeshStandardMaterial({color:0xe8f0e0, emissive:0x9fd39a, emissiveIntensity:0.35, transparent:true, opacity:0.55, roughness:0.4});
     this.tubeMat = tubeOn;
-    const fixtures = [[-3.8,-0.6],[1.6,-0.6],[1.6,-3.2],[-3.0,-3.6],[7.4,-0.6],[7.4,-3.2],[11.0,-1.8]];   // overhaul: 3 more troffers over the east wing
-    this.rects = [];
-    fixtures.forEach(([x,z],i)=>{
+    // overhaul: 11 troffers on Jamal's plan; [x, z, alongZ]. The first Q.rect get real RectAreaLights, the rest are emissive (+ a few point fills)
+    const fixtures = [[-5.2,-0.6,0],[-1.0,-0.4,0],[2.66,-0.6,1],[6.74,-0.6,1],[2.66,-3.6,1],[6.74,-3.6,1],[-5.6,-4.6,0],[4.7,-5.3,0],[8.78,-2.0,1],[4.7,1.9,0],[-6.5,1.7,0]];
+    this.fixtures = fixtures; this.rects = []; this.troffers = [];
+    fixtures.forEach(([x,z,rz],i)=>{ const F = new THREE.Group(); F.position.set(x,0,z); if(rz) F.rotation.y = Math.PI/2; S.add(F); this.troffers.push(F);
       // simple 1'x4' troffer: steel housing, two tubes, prismatic lens with a couple of louvers (no CC0 source, built here)
       const steel = this.flat(0xc8c8be,0.5,0.4);
-      this.box(S, 1.34,0.1,0.36, steel, x,2.95,z, {receive:false});
-      const tm = (i===1) ? dyingTube : tubeOn;
-      [-0.07,0.07].forEach(dz=>{ const t = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.2,8).rotateZ(Math.PI/2), tm); t.position.set(x,2.89,z+dz); S.add(t); });
-      const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.28,0.3).rotateX(Math.PI/2), lens); ln.position.set(x,2.86,z); S.add(ln);
-      [-0.4,0,0.4].forEach(dx=> this.box(S, 0.015,0.04,0.3, steel, x+dx,2.88,z, {receive:false}));
-      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xd8e8c8, 4.5, 1.2, 0.3); L.position.set(x,2.85,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===1); L.userData.base = 4.5; this.rects.push(L); }
+      const Y = this.H - 0.05;
+      this.box(F, 1.34,0.1,0.36, steel, 0,Y,0, {receive:false});
+      const tm = (i===4) ? dyingTube : tubeOn;
+      [-0.07,0.07].forEach(dz=>{ const t = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.2,8).rotateZ(Math.PI/2), tm); t.position.set(0,Y-0.06,dz); F.add(t); });
+      const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.28,0.3).rotateX(Math.PI/2), lens); ln.position.set(0,Y-0.09,0); F.add(ln);
+      [-0.4,0,0.4].forEach(dx=> this.box(F, 0.015,0.04,0.3, steel, dx,Y-0.07,0, {receive:false}));
+      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xd8e8c8, 4.5, rz?0.3:1.2, rz?1.2:0.3); L.position.set(x,Y-0.1,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===4); L.userData.base = 4.5; this.rects.push(L); }
     });
     this.flickerables.push({mat:tubeOn, base:2.2, kind:'tube'}, {mat:dyingTube, base:1.6, kind:'tube', dying:true}, {mat:lens, base:0.35, kind:'tube'});
-    if(Q.rect < fixtures.length){ (Q.rect===0 ? [[-3.8,-0.6],[1.6,-1.9],[8.6,-1.9]] : [[1.6,-1.9],[-3.0,-3.6],[8.6,-1.9]].slice(Q.rect>=4 ? 2 : 0)).forEach(([x,z])=>{ const p = new THREE.PointLight(0x9fd39a, 2.2, 6, 2); p.position.set(x,2.6,z); p.userData.base = 2.2; S.add(p); this.rects.push(p); }); }
+    // point fills for fixtures without a RectAreaLight (low: 4 wide fills; med/high: the back half of the floor)
+    (Q.rect===0 ? [[-5.2,-0.6,7],[2.66,-1.6,8],[6.74,-1.6,8],[3.0,-5.0,8]] : Q.rect < 8 ? [[-5.6,-4.6,6],[4.7,-5.3,7],[8.78,-2.0,6]] : [[4.7,1.9,6]]).forEach(([x,z,r])=>{ const p = new THREE.PointLight(0x9fd39a, 2.2, r, 2); p.position.set(x,2.7,z); p.userData.base = 2.2; S.add(p); this.rects.push(p); });
     // CRT glow: one green point light by the monitor bank
-    this.crtLight = new THREE.PointLight(0x6ee86a, 0.5, 1.6, 2); this.crtLight.position.set(-5.3,1.5,-1.9); S.add(this.crtLight);
+    this.crtLight = new THREE.PointLight(0x6ee86a, 0.5, 1.6, 2); this.crtLight.position.set(-8.6,1.5,-1.8); S.add(this.crtLight);
     // shadow lights A (normal: shadow falls toward the door) and B (wrong-way)
     const mk = (x,y,z, tx,ty,tz, layer)=>{ const L = new THREE.SpotLight(0xd8e8c8, 6, 9, Math.PI/3.2, 0.6, 1.6); L.position.set(x,y,z); L.target.position.set(tx,ty,tz);
       L.castShadow = true; L.shadow.mapSize.set(Q.shadow, Q.shadow); L.shadow.bias = -0.0008; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.3; L.shadow.camera.far = 9;
       L.shadow.camera.layers.disableAll(); layer.forEach(l=>L.shadow.camera.layers.enable(l)); S.add(L, L.target); return L; };
-    this.spotA = mk(-3.8,2.85,-1.9, -3.8,0,1.8, [LAYER.ENV, LAYER.SHADOW_A]);
-    this.spotB = mk(-3.6,2.85,2.6, -3.8,0,-1.4, [LAYER.SHADOW_B]); this.spotB.intensity = 4;
+    this.spotA = mk(-5.2,2.95,-1.75, -5.2,0,1.95, [LAYER.ENV, LAYER.SHADOW_A]);
+    this.spotB = mk(-5.0,2.95,2.6, -5.2,0,-1.0, [LAYER.SHADOW_B]); this.spotB.intensity = 4;
     // back rooms
     const bulb = (x,z)=>{ const p = new THREE.PointLight(0xffd8a0, 2.2, 6, 1.8); p.position.set(x,2.6,z); S.add(p);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffd8a0, emissiveIntensity:4})); b.position.set(x,2.75,z); S.add(b); return p; };
-    this.backBulb = bulb(-3,-6.5); this.bathBulb = bulb(2.6,-6.5); this.stockBulb = bulb(8.5,-6.5); this.stockBulb.distance = 7;
-    // closet: a bare bulb you can see, lit by the stock-room bulb's spill (one fewer real light)
-    { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffd8a0, emissiveIntensity:3})); b.position.set(12,2.75,-6.5); S.add(b); this.closetBulbMat = b.material; }
+    // back of house: stock room (2 bulbs), hall/mop/office share one, restroom one; overflow cage is an emissive bulb only
+    this.backBulb = bulb(-6.8,-8.9); this.backBulb.distance = 7; this.stockBulb = bulb(-2.8,-9.6); this.stockBulb.distance = 6;
+    this.bathBulb = bulb(5.9,-9.6); this.hallBulb = Q.minLights ? null : bulb(1.6,-8.0);
+    { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffd8a0, emissiveIntensity:3})); b.position.set(8.9,2.85,-8.9); S.add(b); this.closetBulbMat = b.material; }
     // canopy sodium lights
     this.canopyLights = [];
-    (Q.minLights ? [[0,12]] : [[-2.6,12],[2.6,12]]).forEach(([x,z],i)=>{ const L = new THREE.SpotLight(i? 0xa86b1a : 0xe8a33d, i? 22 : 40, 14, 0.75, 0.6, 2); L.position.set(x,4.3,z); L.target.position.set(x,0,z);
+    (Q.minLights ? [[0,12]] : [[0,12],[-7,12],[7,12]]).forEach(([x,z],i)=>{ const L = new THREE.SpotLight(i===2? 0xa86b1a : 0xe8a33d, Q.minLights ? 55 : i? 26 : 40, Q.minLights ? 18 : 14, Q.minLights ? 1.0 : 0.75, 0.6, 2); L.position.set(x,4.3,z); L.target.position.set(x,0,z);
       if(i===0 && Q.shadowsEnv){ L.castShadow = true; L.shadow.mapSize.set(Q.shadow/2,Q.shadow/2); L.shadow.camera.far = 8; L.shadow.camera.layers.enableAll(); }
       S.add(L, L.target); this.canopyLights.push(L); });
     // street lamp light
     this.streetLight = new THREE.PointLight(0xe8a33d, 14, 14, 2); this.streetLight.position.set(-9,4.0,21.4); S.add(this.streetLight);
     // spill of interior light through the windows onto the forecourt
-    if(!Q.minLights){ const spill = new THREE.RectAreaLight(0x9fd39a, 0.8, 10, 1.6); spill.position.set(-1,1.5,3.2); spill.lookAt(-1,0.6,8); S.add(spill); }
+    if(!Q.minLights){ const spill = new THREE.RectAreaLight(0x9fd39a, 0.8, 18, 1.6); spill.position.set(0.5,1.5,3.2); spill.lookAt(0.5,0.6,8); S.add(spill); }
   }
 
   buildRain(){
     const Q = this.Q, n = Q.rain, pos = new Float32Array(n*6), seeds = new Float32Array(n*2), offs = new Float32Array(n*2);
     for(let i=0;i<n;i++){
-      let x,z; do { x = (Math.random()-0.5)*50; z = 3.6 + Math.random()*32; } while(x>-6.6 && x<6.6 && z>7.5 && z<16.5);
+      let x,z; do { x = (Math.random()-0.5)*50; z = 3.6 + Math.random()*32; } while(x>-11.2 && x<11.2 && z>6.6 && z<17.4);
       const y = Math.random()*14; pos.set([x,y,z, x-0.02,y,z], i*6); seeds[i*2]=seeds[i*2+1]=Math.random(); offs[i*2+1]=0.35;
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('seed', new THREE.BufferAttribute(seeds,1)); g.setAttribute('off', new THREE.BufferAttribute(offs,1));
@@ -493,7 +554,7 @@ export class World {
     // keep each segment's 2 verts together: offset the bottom vertex by its length inside the shader via position difference (approx: both fall at same rate)
     this.rain = new THREE.LineSegments(g, this.rainMat); this.rain.frustumCulled = false; this.scene.add(this.rain);
     // splash sprites on the ground (cheap): small points that blink
-    const sp = new Float32Array(600*3); for(let i=0;i<600;i++){ let x,z; do{ x=(Math.random()-0.5)*40; z=3.6+Math.random()*28; } while(x>-6.6&&x<6.6&&z>7.5&&z<16.5); sp.set([x,0.02,z],i*3); }
+    const sp = new Float32Array(600*3); for(let i=0;i<600;i++){ let x,z; do{ x=(Math.random()-0.5)*40; z=3.6+Math.random()*28; } while(x>-11.2&&x<11.2&&z>6.6&&z<17.4); sp.set([x,0.02,z],i*3); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp,3));
     this.splashMat = new THREE.PointsMaterial({color:0xaabbcc, size:0.05, transparent:true, opacity:0.5, depthWrite:false});
     this.splash = new THREE.Points(sg, this.splashMat); this.scene.add(this.splash);
@@ -503,10 +564,10 @@ export class World {
     // four real security cameras; each renders the scene into a render target
     const Q = this.Q, [w,h] = Q.cctv;
     const defs = [
-      {id:'store', label:'CAM 2 STORE', pos:[-0.9,2.8,2.6], look:[-3.9,0.9,0.4], fov:62},
-      {id:'pumps', label:'CAM 1 PUMPS', pos:[6.2,4.3,16.3], look:[0,0.4,12], fov:60},
-      {id:'lot',   label:'CAM 3 LOT',   pos:[-6.0,2.95,3.6], look:[-8,0.2,20], fov:65},
-      {id:'back',  label:'CAM 4 BACK',  pos:[-0.9,2.7,-5.4], look:[-4.5,0.6,-7.6], fov:70}
+      {id:'store', label:'CAM 2 STORE', pos:[-0.4,2.85,2.6], look:[-5.2,0.9,0.4], fov:66},
+      {id:'pumps', label:'CAM 1 PUMPS', pos:[10.6,4.3,16.8], look:[0,0.4,12.2], fov:64},
+      {id:'lot',   label:'CAM 3 LOT',   pos:[-10.8,2.95,3.6], look:[-8,0.2,16], fov:68},
+      {id:'back',  label:'CAM 4 BACK',  pos:[-1.3,2.7,-6.9], look:[-4.5,0.8,-9.5], fov:74}
     ];
     const housing = this.flat(0xd8d8d0,0.5,0.4);
     this.cams = defs.map(d=>{
@@ -528,30 +589,37 @@ export class World {
       m.position.set(...pos); m.lookAt(...look); S.add(m); this.mirrors.push(m); return m;
     };
     // convex shoplift mirror high in the front corner, angled at the counter
-    this.shopMirror = mk(new THREE.CircleGeometry(0.45, 40), [-2.1,2.4,2.8], [-3.8,1.2,-1.2], Q.mirror);
+    this.shopMirror = mk(new THREE.CircleGeometry(0.45, 40), [-2.4,2.45,2.75], [-5.2,1.2,-1.05], Q.mirror);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46,0.03,8,40), this.flat(0x1a1a1a,0.4,0.6)); ring.position.copy(this.shopMirror.position); ring.quaternion.copy(this.shopMirror.quaternion); S.add(ring);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.4,6), this.flat(0x333333,0.4,0.8)); arm.position.set(-2.1,2.75,2.9); arm.rotation.x=0.9; S.add(arm);
-    if(Q.mirrors > 1) this.bathMirror = mk(new THREE.PlaneGeometry(0.42,0.6), [2.75,1.55,-7.88], [2.75,1.55,0], Q.mirror/2);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.4,6), this.flat(0x333333,0.4,0.8)); arm.position.set(-2.4,2.8,2.85); arm.rotation.x=0.9; S.add(arm);
+    if(Q.mirrors > 1) this.bathMirror = mk(new THREE.PlaneGeometry(0.42,0.6), [6.6,1.55,-11.28], [6.6,1.55,0], Q.mirror/2);
   }
 
   propPromises(){
     const P = (...a)=>this.place(...a).catch(e=>console.warn('prop', a[0], e));
-    const out = [];
-    out.push(P('CashRegister_01', -2.45,1.0,-0.15, Math.PI*0.92, 0.9, {cast:true}).then(o=>this.register=o));
-    out.push(P('boombox', -5.65,1.0,-1.05, Math.PI*0.6, 0.45).then(o=>this.radio=o));
-    out.push(P('metal_stool_01', -4.6,0,-1.7, 0, 1));  // behind the counter: walk-through on purpose (no collider)
-    out.push(P('wall_clock', -5.94,2.35,-0.9, Math.PI/2, 1.2).then(o=>this.clock=o));
-    // CRT monitor bank on a shelf (left wall, behind counter)
-    this.block(this.scene, -5.98,-5.45, 1.08,1.12, -2.45,-1.35, this.flat(0x3a2414), {collide:false});
-    this.block(this.scene, -5.98,-5.45, 1.58,1.62, -2.45,-1.35, this.flat(0x3a2414), {collide:false});
+    const out = [], S = this.scene;
+    // ---- counter: register at Jamal's (-3.10, -0.15), radio, stool, clock ----
+    out.push(P('CashRegister_01', -3.12,1.0,-0.2, Math.PI*0.82, 0.9, {cast:true}).then(o=>this.register=o));
+    out.push(P('boombox', -8.1,1.0,-0.15, Math.PI*0.85, 0.45).then(o=>this.radio=o));
+    out.push(P('metal_stool_01', -6.4,0,-1.75, 0, 1));  // behind the counter: walk-through on purpose (no collider)
+    out.push(P('wall_clock', -9.37,2.45,-0.9, Math.PI/2, 1.2).then(o=>this.clock=o));
+    // register display (amber VFD readout above the register; scrolls LOW/OUT, see inventory.js)
+    { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.0625), new THREE.MeshBasicMaterial({map:t, toneMapped:false})); m.position.set(-3.55,1.42,-0.42); m.rotation.y = Math.PI*0.92; S.add(m);
+      this.box(S, 0.56,0.1,0.05, this.flat(0x120a03,0.6), -3.55,1.42,-0.39).rotation.y = Math.PI*0.92;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.4,6), this.flat(0x333333,0.4,0.6)); pole.position.set(-3.55,1.2,-0.39); S.add(pole);
+      this.regDisplay = {canvas:c, tex:t, mesh:m}; }
+    // CRT monitor bank on the west-wall shelf behind the counter
+    this.block(S, -9.4,-8.85, 1.08,1.12, -2.45,-1.15, this.flat(0x3a2414), {collide:false});
+    this.block(S, -9.4,-8.85, 1.58,1.62, -2.45,-1.15, this.flat(0x3a2414), {collide:false});
     this.crtScreens = [];
-    [[-1.65,1.12],[-2.15,1.12],[-1.65,1.62],[-2.15,1.62]].forEach(([z,y],i)=>{
-      out.push(P('Television_01', -5.7, y, z, Math.PI/2, 0.78).then(o=>{
+    [[-1.5,1.12],[-2.1,1.12],[-1.5,1.62],[-2.1,1.62]].forEach(([z,y],i)=>{
+      out.push(P('Television_01', -9.15, y, z, Math.PI/2, 0.78).then(o=>{
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.25), new THREE.MeshBasicMaterial({color:0x223322}));
-        scr.position.set(-5.7+0.21*0.78+0.005, y+0.24*0.78, z); scr.rotation.y = Math.PI/2; scr.layers.set(LAYER.MAIN); this.scene.add(scr); this.crtScreens[i] = scr; }));
+        scr.position.set(-9.15+0.21*0.78+0.005, y+0.24*0.78, z); scr.rotation.y = Math.PI/2; scr.layers.set(LAYER.MAIN); S.add(scr); this.crtScreens[i] = scr; }));
     });
-    // wall phone (procedural rotary)
-    const ph = new THREE.Group(); ph.position.set(-5.97,1.45,-0.55); ph.rotation.y = Math.PI/2; this.scene.add(ph);
+    // wall phone (procedural rotary) on the west wall, clerk side
+    const ph = new THREE.Group(); ph.position.set(-9.38,1.45,-0.75); ph.rotation.y = Math.PI/2; S.add(ph);
     const beige = this.flat(0xd9c9a0,0.35,0.05);
     this.box(ph, 0.2,0.28,0.09, beige, 0,0,0.045); const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.065,0.02,24).rotateX(Math.PI/2), this.flat(0xf0ead8,0.3)); dial.position.set(0,-0.03,0.1); ph.add(dial);
     const hand = new THREE.Mesh(new THREE.CapsuleGeometry(0.03,0.2,4,8), beige); hand.position.set(-0.07,0.02,0.11); ph.add(hand);
@@ -559,49 +627,51 @@ export class World {
     ph.add(new THREE.Mesh(new THREE.TubeGeometry(cordC,20,0.008,5), this.flat(0xd9c9a0)));
     const note = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.1), new THREE.MeshStandardMaterial({map:this.sign('SHERIFF  KL5-0144',256,64,'#f6edd4','#c8372d','bold 22px Courier New')})); note.position.set(0,0.22,0.01); ph.add(note);
     this.phone = ph;
-    out.push(P('Shelf_01', -4.3,0,-4.88, 0, 1, {cast:true}));
-    out.push(P('Shelf_01', -3.2,0,-4.88, 0, 1, {cast:true}));
-    out.push(P('worn_metal_rack', -2.0,0,-7.6, 0, 1, {cast:true}));
-    out.push(P('cardboard_box_01', -4.3,0.42,-4.75, 0.2, 0.7)); out.push(P('cardboard_box_01', -3.1,1.1,-4.75, -0.1, 0.6));
-    out.push(P('cardboard_box_01', -4.6,0,-7.3, 0.4, 1, {solid:true})); out.push(P('cardboard_box_01', -4.3,0,-6.8, 1.0, 0.9, {solid:true})); out.push(P('plastic_crate_01', -3.5,0,-7.5, 0.1, 1, {solid:true}));
-    out.push(P('plastic_crate_01', -3.5,0.33,-7.5, 0.3, 1));
-    out.push(P('metal_jerrycan', -1.6,0,-7.4, 0.5, 1, {solid:true})); out.push(P('WetFloorSign_01', 4.6,0,2.4, 0.6, 1, {solid:true}).then(o=>this.wetSign=o));
-    out.push(P('power_box_01', -5.92,1.55,-6.6, Math.PI/2, 1.4).then(o=>this.breaker=o));
-    out.push(P('metal_trash_can', 4.3,0,3.75, 0, 1, {solid:true})); out.push(P('utility_box_01', 13.35,0,-3, -Math.PI/2, 1, {solid:true}));
-    out.push(P('street_lamp_01', -9,0,21.6, 0, 1.15)); this.colliders.push({x0:-9.2,x1:-8.8,z0:21.4,z1:21.8}); out.push(P('metal_jerrycan', -2.5,0.16,12.0, 1.2, 0.9)); out.push(P('small_oil_can_01', 2.55,0.16,12.1, 0.3, 1));
-    out.push(P('CoffeeCart_01', 0.6,0,2.35, Math.PI, 1, {cast:true}));
-    out.push(P('k_freezer', 12.2,0,2.0, Math.PI/2, 2.2, {cast:true}));
-    out.push(P('k_shelf-bags', -5.3,0,2.3, Math.PI, 2.0, {cast:true}));
-    out.push(P('k_hand-truck', -0.2,0,-7.5, 0.6, 2.0, {solid:true}));
-    // ---- stock room (x 6..11, z -8..-5): racks of cases + a pallet you pull cases from ----
-    out.push(P('worn_metal_rack', 7.0,0,-7.6, 0, 1, {cast:true, solid:true})); out.push(P('worn_metal_rack', 9.6,0,-7.6, 0, 1, {cast:true, solid:true}));
-    [[6.7,0.42,-7.55,0.1,0.7],[7.3,0.42,-7.5,-0.2,0.7],[9.3,0.42,-7.55,0.3,0.7],[9.9,1.1,-7.5,0,0.6],[7.0,1.1,-7.55,0.15,0.6]].forEach(([x,y,z,r,sc])=> out.push(P('cardboard_box_01', x,y,z, r, sc)));
-    const pal = new THREE.Group(); pal.position.set(9.9,0,-5.95); this.scene.add(pal); const palW = this.pbr('dark_paneled_wood',{color:0x9a7a50});
+    // light switch bank (Aaliyah): four toggles on the east end of the back cabinet, facing the clerk
+    { const sb = new THREE.Group(); sb.position.set(-3.85,1.35,-2.78); S.add(sb);
+      this.box(sb, 0.42,0.16,0.02, this.flat(0xd9c9a0,0.4), 0,0,0);
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.42,0.06), new THREE.MeshStandardMaterial({map:this.sign('SALES · CANOPY · SIGN · BACK',512,72,'#efe3c8','#2b1e12','bold 30px "Courier New", monospace')})); lbl.position.set(0,0.12,0.012); sb.add(lbl);
+      this.switches = [-0.15,-0.05,0.05,0.15].map(x=>{ const t = this.box(sb, 0.025,0.05,0.025, this.flat(0xefe3c8,0.3), x,0,0.02); t.rotation.x = -0.4; return t; });
+      this.switchBank = sb; }
+    this.lights = {sales:true, canopy:true, sign:true, back:true};
+    // ---- sales floor extras ----
+    out.push(P('WetFloorSign_01', 2.75,0,-8.3, 0.6, 1).then(o=>{ this.wetSign = o; this.wetSignHome = o.position.clone(); }));
+    out.push(P('metal_trash_can', 0.35,0,2.5, 0, 0.9, {solid:true}).then(o=>this.trashCan=o));
+    out.push(P('metal_trash_can', 3.3,0,3.75, 0, 1, {solid:true}));
+    out.push(P('k_freezer', -7.6,0,-5.6, 0, 2.2, {cast:true, solid:true}));
+    out.push(P('k_shelf-bags', -5.8,0,-5.95, 0, 2.0, {cast:true, solid:true}));
+    out.push(P('utility_box_01', 10.75,0,-3, -Math.PI/2, 1, {solid:true}));
+    out.push(P('street_lamp_01', -9,0,21.6, 0, 1.15)); this.colliders.push({x0:-9.2,x1:-8.8,z0:21.4,z1:21.8});
+    out.push(P('metal_jerrycan', -7.5,0.16,12.6, 1.2, 0.9)); out.push(P('small_oil_can_01', 7.45,0.16,12.1, 0.3, 1));
+    // ---- stock room (x -9.3..-1.0, z -11.3..-6.5): case racks along the back wall, the rear exit between them ----
+    this.caseRacks = [[-8.0,-10.85],[-6.4,-10.85],[-2.6,-10.85]];
+    this.caseRacks.forEach(([x,z])=> out.push(P('worn_metal_rack', x,0,z, 0, 1, {cast:true, solid:true})));
+    [[-8.3,0.42,-10.8,0.1,0.7],[-7.7,0.42,-10.75,-0.2,0.7],[-6.6,0.42,-10.8,0.3,0.7],[-6.1,1.1,-10.75,0,0.6],[-8.0,1.1,-10.8,0.15,0.6],[-2.9,0.42,-10.8,0.2,0.7],[-2.3,1.1,-10.8,-0.1,0.6]].forEach(([x,y,z,r,sc])=> out.push(P('cardboard_box_01', x,y,z, r, sc)));
+    out.push(P('worn_metal_rack', -9.0,0,-8.3, Math.PI/2, 1, {cast:true, solid:true}));
+    out.push(P('cardboard_box_01', -2.0,0,-7.2, 0.4, 1, {solid:true})); out.push(P('plastic_crate_01', -2.0,0,-8.2, 0.1, 1, {solid:true})); out.push(P('plastic_crate_01', -2.0,0.33,-8.2, 0.3, 1));
+    out.push(P('k_hand-truck', -3.0,0,-7.1, 0.6, 2.0, {solid:true}));
+    out.push(P('metal_jerrycan', -1.5,0,-10.9, 0.5, 1, {solid:true}));
+    const caseSign = new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.2), new THREE.MeshStandardMaterial({map:this.sign('CASES → SHELVES',256,64,'#efe3c8','#2b1e12','bold 28px "Courier New", monospace')}));
+    caseSign.position.set(-6.4,2.1,-11.28); S.add(caseSign);
+    // overflow cage: pallets of cases (the 01:00 delivery lands here in phase 2)
+    const pal = new THREE.Group(); pal.position.set(9.0,0,-9.8); S.add(pal); const palW = this.pbr('dark_paneled_wood',{color:0x9a7a50});
     [-0.45,0,0.45].forEach(dz=> this.box(pal, 1.2,0.04,0.12, palW, 0,0.13,dz)); [-0.5,0,0.5].forEach(dx=> this.box(pal, 0.1,0.11,1.0, palW, dx,0.055,0));
-    this.stockPallet = pal; this.colliders.push({x0:9.3,x1:10.5,z0:-6.5,z1:-5.4});
-    [[-0.3,0.15,-0.25,0.1],[0.3,0.15,-0.25,-0.1],[-0.3,0.15,0.25,0.2],[0.3,0.15,0.25,0],[0,0.6,0,0.4]].forEach(([x,y,z,r])=> out.push(P('cardboard_box_01', 9.9+x, y, -5.95+z, r, 0.85)));
-    const caseSign = new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.18), new THREE.MeshStandardMaterial({map:this.sign('CASES → SHELVES',256,76,'#efe3c8','#2b1e12','bold 30px "Courier New", monospace')}));
-    caseSign.position.set(8.6,1.75,-7.88); this.scene.add(caseSign);
-    out.push(P('k_hand-truck', 10.6,0,-7.4, -0.4, 2.0, {solid:true}));
-    // ---- mop closet (x 11..13): bucket, mop on a hook, slop sink, bleach shelf ----
-    const cl = this.scene;
-    const sinkM = this.flat(0xc8c8be,0.35,0.6); this.block(cl, 12.3,12.95, 0,0.5, -7.95,-7.3, sinkM); this.block(cl, 12.35,12.9, 0.45,0.5, -7.9,-7.35, this.flat(0x202020,0.3,0.4), {collide:false});
-    const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.4,8), this.flat(0xb8b8b0,0.3,0.9)); tap.position.set(12.62,0.75,-7.92); cl.add(tap);
-    this.block(cl, 11.05,11.45, 1.2,1.23, -7.95,-6.6, this.flat(0x6b6a60,0.5,0.5), {collide:false});
-    out.push(P('bleach_bottle', 11.25,1.23,-7.6, 0, 1)); out.push(P('multi_cleaner_bottle', 11.25,1.23,-7.2, 0.4, 1)); out.push(P('bleach_bottle', 11.25,1.23,-6.85, 0.2, 1));
-    const bucket = new THREE.Group(); bucket.position.set(11.75,0,-6.2); cl.add(bucket);
+    this.stockPallet = pal; this.colliders.push({x0:8.4,x1:9.6,z0:-10.3,z1:-9.3});
+    [[-0.3,0.15,-0.25,0.1],[0.3,0.15,-0.25,-0.1],[-0.3,0.15,0.25,0.2],[0.3,0.15,0.25,0],[0,0.6,0,0.4]].forEach(([x,y,z,r])=> out.push(P('cardboard_box_01', 9.0+x, y, -9.8+z, r, 0.85)));
+    out.push(P('k_hand-truck', 8.2,0,-7.4, -0.4, 2.0, {solid:true}));
+    // ---- mop / utility room: bucket, mop on a hook, bleach shelf; breaker on the +X wall (4.1, -7.5) ----
+    out.push(P('power_box_01', 4.28,1.55,-7.5, -Math.PI/2, 1.4).then(o=>this.breaker=o));
+    out.push(P('bleach_bottle', 3.3,1.23,-8.25, 0, 1)); out.push(P('multi_cleaner_bottle', 3.65,1.23,-8.25, 0.4, 1)); out.push(P('bleach_bottle', 4.0,1.23,-8.2, 0.2, 1));
+    const bucket = new THREE.Group(); bucket.position.set(1.9,0,-8.1); S.add(bucket);
     const yel = this.flat(0xe8c23d,0.5,0.05); const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.18,0.32,16,1,true), yel); bk.position.y = 0.2; bk.material.side = THREE.DoubleSide; bucket.add(bk);
     const water = new THREE.Mesh(new THREE.CircleGeometry(0.2,16).rotateX(-Math.PI/2), this.flat(0x4a4234,0.1,0.1)); water.position.y = 0.3; bucket.add(water);
     [-0.2,0.2].forEach(dx=>{ const w = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.03,10).rotateZ(Math.PI/2), this.flat(0x1a1a1a)); w.position.set(dx,0.035,0.12); bucket.add(w); });
-    this.colliders.push({x0:11.5,x1:12.0,z0:-6.45,z1:-5.95}); this.mopBucket = bucket;
-    // the mop itself (carried by the player when taken; see js/cleaning.js)
+    this.colliders.push({x0:1.65,x1:2.15,z0:-8.35,z1:-7.85}); this.mopBucket = bucket;
     const mop = new THREE.Group(); const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,1.4,8), this.pbr('dark_paneled_wood',{color:0xc8a070})); handle.position.y = 0.75; mop.add(handle);
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.15,0.16,10), this.flat(0xd8d0b8,0.95,0)); head.position.y = 0.08; mop.add(head);
-    mop.position.set(12.85,0,-5.6); mop.rotation.z = 0.12; cl.add(mop); this.mop = mop; this.mopHome = mop.position.clone();
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.03,0.006,6,12), this.flat(0x888880,0.4,0.8)); hook.position.set(12.97,1.4,-5.6); hook.rotation.y = Math.PI/2; cl.add(hook);
-    this.colliders.push({x0:-0.2,x1:2.05,z0:1.8,z1:2.95},{x0:11.5,x1:12.9,z0:1.1,z1:2.9},{x0:-6,x1:-4.5,z0:1.6,z1:2.95});
-    out.push(P('ornate_mirror_01', 2.75,1.6,-7.92, 0, 1.25));
-    this.colliders.push({x0:-4.85,x1:-2.65,z0:-5,z1:-4.6},{x0:-2.5,x1:-1.5,z0:-7.95,z1:-7.25});
+    mop.position.set(2.5,0,-8.33); mop.rotation.x = -0.1; S.add(mop); this.mop = mop; this.mopHome = mop.position.clone(); this.mopHomeRot = mop.rotation.clone();
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.03,0.006,6,12), this.flat(0x888880,0.4,0.8)); hook.position.set(2.5,1.4,-8.38); S.add(hook);
+    out.push(P('ornate_mirror_01', 6.6,1.6,-11.3, 0, 1.25));
     return out;
   }
 
@@ -629,12 +699,20 @@ export class World {
       else if(o.kind==='static'){ }
       else if(ctx.signFlick && fx) o.mat.emissiveIntensity = o.base*(Math.random()<0.05?0.2:1); });
     this.crtLight.intensity = this.power ? 0.5 : 0;
-    this.backBulb.intensity = 2.2*(this.power?1:0.0); this.stockBulb.intensity = 2.2*(this.power?1:0); this.closetBulbMat.emissiveIntensity = this.power?3:0; this.bathBulb.intensity = 2.2*(this.power?(fx?0.85+Math.random()*0.15:1):0);
+    // light switch bank behind the counter (Aaliyah): SALES / CANOPY / SIGN / BACK
+    const Ls = this.lights || {sales:true, canopy:true, sign:true, back:true}, bk = this.power && Ls.back ? 1 : 0;
+    this.backBulb.intensity = 2.2*bk; this.stockBulb.intensity = 2.2*bk; if(this.hallBulb) this.hallBulb.intensity = 2.2*bk; this.closetBulbMat.emissiveIntensity = 3*bk; this.bathBulb.intensity = 2.2*bk*(fx?0.85+Math.random()*0.15:1);
+    if(!Ls.sales){ this.rects.forEach(L=>L.intensity = 0); this.spotA.intensity = 0; this.spotB.intensity = 0; this.flickerables.forEach(o=>{ if(o.kind==='tube') o.mat.emissiveIntensity = 0; }); }
+    this.canopyLights.forEach(L=>{ if(L.userData.base === undefined) L.userData.base = L.intensity; L.intensity = Ls.canopy ? L.userData.base : 0; });
+    if(this.canopyPanels) this.canopyPanels.forEach(m=>{ if(!Ls.canopy) m.emissiveIntensity = 0; else if(m.emissiveIntensity === 0) m.emissiveIntensity = 2.0; });
+    if(!Ls.sign){ [this.neonMat, this.fasciaMat, ...(this.poleSignMats||[])].forEach(m=>{ if(m) m.emissiveIntensity = 0; }); }
+    if(this.neonLight) this.neonLight.intensity = Ls.sign ? 7 : 0;
+    if(this.switches){ ['sales','canopy','sign','back'].forEach((k,i)=>{ this.switches[i].rotation.x = Ls[k] ? -0.4 : 0.4; }); }
     // doors: open when any agent within 1.4m on the approach line
     this.doors.forEach(d=>{
-      let near = false; for(const p of ctx.agents){ if(Math.abs(p.x - d.cx) < 0.9 && Math.abs(p.z - d.z) < 1.4) near = true; }
+      let near = false; for(const p of ctx.agents){ if(d.ax==='z' ? (Math.abs(p.z - d.cz) < 0.9 && Math.abs(p.x - d.cx) < 1.4) : (Math.abs(p.x - d.cx) < 0.9 && Math.abs(p.z - d.cz) < 1.4)) near = true; }
       d.target = near ? 1 : 0; d.open += (d.target - d.open) * Math.min(1, dt*6);
-      d.pivot.rotation.y = d.dir * d.open * 1.35;
+      d.pivot.rotation.y = d.base + d.dir * d.open * 1.35;
     });
   }
 }
