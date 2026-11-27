@@ -1,0 +1,328 @@
+/* GRAVE SHIFT — design tokens + utility classes
+   Jamal / App Creation Team  ·  drop-in for /workspace/grave-shift/css/palette.css
+   Keeps Malik's existing variable names (--black, --amber, --green, --red, --cream,
+   --mustard, --orange, --brown, --brown-dk, --wood, --paper, --ink, --font-hud,
+   --font-type, --font-logo) and adds named role aliases plus CRT / decision utilities.
+
+   Fonts (load once in the document head):
+
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Monoton&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+*/
+
+:root {
+  /* ── core (do not rename; prototype already uses these) ── */
+  --black: #0d0b08;
+  --amber: #e8a33d;
+  --green: #9fd39a;
+  --red: #c8372d;
+  --cream: #efe3c8;
+  --mustard: #c99a2e;
+  --orange: #c8641f;
+  --brown: #4a2f1b;
+  --brown-dk: #2a1a0e;
+  --wood: #6b4423;
+  --paper: #e9dcbc;
+  --ink: #2b1e12;
+
+  /* ── named roles (aliases + additions) ── */
+  --bg: var(--black);                 /* page / night interior background */
+  --bg-raised: #16130f;               /* HUD backing, dialogue box, raised panels */
+  --bg-lot: #121018;                  /* night sky / lot through the window */
+  --counter-wood: var(--wood);        /* worn plywood counter top */
+  --counter-wood-dark: var(--brown-dk);
+  --counter-wood-mid: var(--brown);
+  --counter-edge: #8a5c34;            /* nosing highlight */
+  --linoleum: #2c2418;
+  --fluorescent: #d8e8c8;             /* tube itself, sickly white-green */
+  --fluorescent-spill: var(--green);  /* wash on walls, skin, counter */
+  --sodium: var(--amber);             /* canopy / sign lamp */
+  --sodium-hot: #ffc45a;              /* core of a living tube */
+  --sodium-dim: #a86b1a;              /* dying tube, sign frame shade */
+  --crt-phosphor: #6ee86a;            /* P1-ish monitor green (brighter than --green) */
+  --crt-phosphor-dim: #2a6b2c;
+  --crt-black: #031406;               /* screen off / bezel interior */
+  --warning: var(--red);
+  --warning-hot: #ff4a3a;
+  --blood-dried: #5c1814;
+  --skin-pallor: #c9c6b8;             /* fluorescent-lit human, too little blood */
+  --skin-undertone: #8a9480;          /* green-grey mix for a multiply wash */
+  --skin-monster: #9aa892;            /* waxen, slightly more green than human */
+  --text: var(--cream);
+  --text-dim: #9a8d72;
+  --text-dark: var(--ink);
+  --glass: #1a2230;
+  --metal: #6e6a62;
+  --metal-dark: #3a342c;
+
+  /* ── typography ── */
+  --font-logo: "Monoton", "VT323", Impact, sans-serif;
+  --font-hud: "VT323", "IBM Plex Mono", "Courier New", monospace;
+  --font-type: "Special Elite", "Courier Prime", "Courier New", monospace;
+  --font-ui: "IBM Plex Mono", "VT323", "Courier New", monospace;
+
+  /* ── motion ── */
+  --flicker-duration: 7s;
+  --hold-duration: 600ms;
+}
+
+/* ========================================================================
+   .crt  — scanlines + vignette + chromatic flicker, for a screen or the stage
+   Markup:  <div class="crt"> …content… </div>
+   Honors prefers-reduced-motion and an ancestor/body without .fx-on if you
+   toggle effects globally (body.fx-on is how the prototype already does it).
+   ======================================================================== */
+.crt {
+  position: relative;
+  isolation: isolate;
+  background: var(--crt-black);
+  overflow: hidden;
+}
+.crt::before,
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+/* scanlines */
+.crt::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.22) 2px 3px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+/* vignette + faint phosphor wash */
+.crt::after {
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 48%, rgba(0, 0, 0, 0.72) 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(110, 232, 106, 0.06), transparent 55%);
+  box-shadow: inset 0 0 60px 12px rgba(0, 0, 0, 0.45);
+  animation: gs-crt-flicker var(--flicker-duration) infinite;
+}
+@keyframes gs-crt-flicker {
+  0%, 92%, 100% { opacity: 1; filter: none; }
+  93% { opacity: 0.82; filter: drop-shadow(1px 0 #c8372d) drop-shadow(-1px 0 #9fd39a); }
+  94% { opacity: 1; filter: none; }
+  96% { opacity: 0.9; filter: drop-shadow(-1px 0 #c8372d) drop-shadow(1px 0 #6ee86a); }
+  97% { opacity: 1; filter: none; }
+}
+
+/* ========================================================================
+   .vhs-noise  — tile the noise.png over a region (film grain / tracking snow)
+   Usage: add to the same element as .crt, or a full-screen overlay.
+          The element needs a positioned context; this uses ::before.
+   If you need a canvas-driven noise instead, keep this as the CSS fallback.
+   ======================================================================== */
+.vhs-noise {
+  position: relative;
+}
+.vhs-noise::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 5;
+  pointer-events: none;
+  background: url("noise.png") repeat;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  animation: gs-noise-drift 1.2s steps(2) infinite;
+}
+@keyframes gs-noise-drift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1%); }
+  50% { transform: translate(1%, -2%); }
+  75% { transform: translate(-1%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ========================================================================
+   .decision-panel  — "HUMAN OR MONSTER?" tray that sits in the thumb zone
+   ======================================================================== */
+.decision-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 22px),
+    linear-gradient(var(--brown), var(--brown-dk));
+  border-top: 3px solid var(--mustard);
+  color: var(--text);
+  font-family: var(--font-hud);
+  letter-spacing: 0.08em;
+}
+.decision-panel .panel-q,
+.decision-panel .decision-q {
+  color: var(--sodium);
+  letter-spacing: 0.14em;
+  font-size: 1.05em;
+}
+.decision-panel .row {
+  display: flex;
+  gap: 8px;
+}
+
+/* Human = SERVE (sickly green). Monster = REFUSE (warning red).
+   Never color alone: keep the icon + label. Hold-to-confirm is a .fill bar. */
+.btn-human,
+.btn-monster,
+.decision-panel .btn-human,
+.decision-panel .btn-monster {
+  position: relative;
+  flex: 1;
+  min-height: 64px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  font-family: var(--font-hud);
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--black);
+}
+.btn-human { background: var(--green); }
+.btn-monster { background: var(--red); color: var(--cream); }
+
+.btn-human:hover,
+.btn-human:focus-visible {
+  background: #b5e0b0;
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+.btn-monster:hover,
+.btn-monster:focus-visible {
+  background: #e04a3e;
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+.btn-human:active,
+.btn-monster:active { transform: translateY(1px); }
+
+/* Hold-to-confirm fill. Markup:
+   <button class="btn-human holding"><span class="fill"></span><span class="lbl">✔ SERVE</span></button>
+*/
+.btn-human .fill,
+.btn-monster .fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 1;
+  pointer-events: none;
+}
+.btn-human.holding .fill,
+.btn-monster.holding .fill,
+.btn-human:active .fill,
+.btn-monster:active .fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-duration) linear;
+}
+.btn-human .lbl,
+.btn-monster .lbl { position: relative; z-index: 2; }
+
+.btn-human:disabled,
+.btn-monster:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ========================================================================
+   .monitor-feed  — a single security-cam tile (active or thumbnail)
+   ======================================================================== */
+.monitor-feed {
+  position: relative;
+  isolation: isolate;
+  background: var(--crt-black);
+  color: var(--crt-phosphor);
+  font-family: var(--font-hud);
+  overflow: hidden;
+  border: 2px solid #0c1a0c;
+  box-shadow: inset 0 0 30px rgba(110, 232, 106, 0.08), 0 0 0 1px #010604;
+}
+.monitor-feed::before {
+  /* scanlines + slight barrel hint via vignette */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+  opacity: 0.9;
+}
+.monitor-feed::after {
+  /* rolling tracking bar, occasional */
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  height: 14%;
+  top: -20%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(110, 232, 106, 0.12), transparent);
+  animation: gs-track 9s linear infinite;
+  opacity: 0;
+}
+.monitor-feed .cam-label {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  z-index: 5;
+  font-size: 0.95em;
+  letter-spacing: 0.08em;
+  color: var(--crt-phosphor);
+  text-shadow: 0 0 6px var(--crt-phosphor);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.monitor-feed .cam-label .rec {
+  color: var(--warning);
+  animation: gs-rec 1.2s steps(1) infinite;
+}
+@keyframes gs-track {
+  0% { transform: translateY(0); opacity: 0; }
+  5% { opacity: 1; }
+  40% { transform: translateY(900%); opacity: 1; }
+  41%, 100% { opacity: 0; transform: translateY(900%); }
+}
+@keyframes gs-rec {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Global effect kill-switch, matching the prototype's body.fx-on pattern.
+   Also honor the user's reduced-motion preference. */
+body:not(.fx-on) .crt::after,
+body:not(.fx-on) .vhs-noise::before,
+body:not(.fx-on) .monitor-feed::after,
+body:not(.fx-on) .monitor-feed .cam-label .rec {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crt::after,
+  .vhs-noise::before,
+  .monitor-feed::after,
+  .monitor-feed .cam-label .rec,
+  .btn-human.holding .fill,
+  .btn-monster.holding .fill {
+    animation: none;
+  }
+  .btn-human.holding .fill,
+  .btn-monster.holding .fill {
+    /* still show the fill, just don't animate the tension */
+    transition: none;
+    transform: scaleX(1);
+  }
+}

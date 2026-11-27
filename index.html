@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0b08">
+<title>GRAVE SHIFT 3D — Night Attendant Wanted</title>
+<meta name="description" content="Walk the night shift at a 1977 gas station. Human or monster?">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&family=Monoton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/palette.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/loading.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body class="fx-on">
+<canvas id="gl"></canvas>
+<div id="ui">
+
+  <!-- LOADING (Jamal's VHS title card, driven by window.GSLoading.set) -->
+  <section id="loading" class="screen active">
+  <div id="vhs" class="crt vhs-noise">
+    <div class="letterbox top"></div>
+    <div class="tracking" aria-hidden="true"></div>
+    <div class="card">
+      <img class="sign" src="assets/logo.svg" alt="GRAVE SHIFT">
+      <p class="tag">NIGHT ATTENDANT WANTED &mdash; 10PM TO 6AM<br><span>Harlan County, October 1977</span></p>
+      <div class="tape" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tape">
+        <span class="rec">● REC</span><span class="counter" id="counter">0:00:00</span><span class="bar"><i id="bar"></i></span><span class="sp">SP</span>
+      </div>
+      <p class="status" id="status">THREADING TAPE…</p>
+    </div>
+    <div class="letterbox bot"></div>
+  </div>
+  </section>
+
+  <!-- TITLE -->
+  <section id="title" class="screen">
+    <div class="col">
+      <img class="logo-img" src="assets/logo.svg" alt="GRAVE SHIFT">
+      <p class="tagline">3D NIGHT SHIFT &mdash; 10PM TO 6AM<br><span>Route 9 Gas-N-Go, Harlan County, October 1977</span></p>
+      <div class="menu">
+        <button class="btn big" id="btn-start">CLOCK IN</button>
+        <button class="btn" id="btn-continue" hidden>CONTINUE</button>
+        <button class="btn" id="btn-howto">HOW TO PLAY</button>
+        <button class="btn ghost" id="btn-settings">SETTINGS</button>
+      </div>
+      <p class="fineprint" id="ctrl-hint"></p>
+    </div>
+  </section>
+
+  <section id="howto" class="screen paper-screen">
+    <div class="paper">
+      <h2>MEMO TO NEW NIGHT ATTENDANT</h2>
+      <p>Five nights at the Route 9 Gas-N-Go. Some of the folks who come in after dark <em>aren't folks.</em> Walk the store, but remember: <b>while you're away from the counter, the clock keeps running</b> and customers walk in unwatched.</p>
+      <ul>
+        <li><b>Move:</b> WASD and the mouse (click to look), or the left stick and a drag on the right side of the screen.</li>
+        <li><b>Use:</b> look at something and press <b>E</b> or click, or tap <b>USE</b>. Use the <b>register</b> or the customer to deal with them, the <b>monitors</b> for the cameras, and the <b>wall phone</b> to call the sheriff.</li>
+        <li><b>Tells:</b> check the shoplift mirror, the shadows on the floor, footprints, breath in the cold, fingers on the cash, and the camera feeds. Listen to what they say.</li>
+        <li><b>Decide:</b> HOLD <b>✔ SERVE</b> or <b>✖ REFUSE</b> at the register. If you're sure it's a monster, hold the phone to call the sheriff.</li>
+      </ul>
+      <p>Keep an eye on <b>SANITY</b>, <b>REP</b> (your job) and <b>SHERIFF'S TRUST</b>. From Night 3, every action costs 15 minutes.</p>
+      <p class="sig">&mdash; Mgmt. P.S. Don't let anybody back there.</p>
+      <button class="btn big" id="btn-howto-back">GOT IT</button>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <section id="hud-layer" class="screen">
+    <header id="hud">
+      <div class="hud-clock" id="hud-clock">10:00 PM</div>
+      <div class="hud-meters">
+        <div class="meter" id="m-sanity" title="Sanity"><span class="m-ico">◉</span><span class="m-lbl">SAN</span><span class="m-bar"><i></i></span></div>
+        <div class="meter" id="m-rep" title="Reputation"><span class="m-ico">$</span><span class="m-lbl">REP</span><span class="m-bar"><i></i></span></div>
+        <div class="meter" id="m-trust" title="Sheriff Trust"><span class="m-ico">★</span><span class="m-lbl">LAW</span><span class="m-bar"><i></i></span></div>
+      </div>
+      <div class="hud-pay" id="hud-pay">$0.00</div>
+      <button class="hud-btn" id="btn-log" aria-label="Logbook">📓</button>
+      <button class="hud-btn" id="btn-pause" aria-label="Pause">❚❚</button>
+    </header>
+    <div id="crosshair"></div>
+    <div id="prompt" hidden></div>
+    <div id="toast" hidden></div>
+    <div id="night-banner" class="night-banner"></div>
+    <div id="away" hidden>⚠ CUSTOMER WAITING AT THE COUNTER</div>
+    <!-- touch controls -->
+    <div id="touch" hidden>
+      <div id="stick"><div id="stick-knob"></div></div>
+      <div id="look-zone"></div>
+      <button id="btn-use" class="btn big" hidden>USE</button>
+      <button id="btn-wait" class="btn" hidden>⏩ WAIT</button>
+    </div>
+    <button id="btn-wait-desk" class="btn" hidden>⏩ WAIT (Z)</button>
+    <div id="clicklock" hidden>Click to look around &bull; WASD to move &bull; E to use</div>
+
+    <!-- dialogue -->
+    <div id="dialogue" hidden tabindex="0">
+      <div class="dlg-speaker" id="dlg-speaker"></div>
+      <div class="dlg-text" id="dlg-text"></div>
+      <div class="dlg-more">▼</div>
+    </div>
+
+    <!-- counter panel -->
+    <div id="panel" hidden>
+      <div class="panel-top">
+        <button class="qbtn" id="btn-panel-close" aria-label="Step away">✕</button>
+        <span class="panel-q">HUMAN OR MONSTER?</span>
+        <span class="calls" id="calls-left">CALLS: 3</span>
+        <button class="qbtn" id="btn-rules" aria-label="Rulebook">?</button>
+      </div>
+      <div class="row actions">
+        <button class="btn act" id="act-observe"><span class="ai">👁</span>OBSERVE</button>
+        <button class="btn act" id="act-talk"><span class="ai">💬</span>TALK</button>
+        <button class="btn act" id="act-items"><span class="ai">🛒</span>ITEMS</button>
+        <button class="btn act" id="act-phone" aria-label="Call the sheriff"><span class="ai">☎</span>PHONE</button>
+      </div>
+      <div class="row decide">
+        <button class="btn hold serve" id="dec-serve" data-dec="serve"><span class="fill"></span><span class="lbl">✔ SERVE</span></button>
+        <button class="btn hold refuse" id="dec-refuse" data-dec="refuse"><span class="fill"></span><span class="lbl">✖ REFUSE</span></button>
+      </div>
+      <div class="hold-hint">hold to confirm &bull; sheriff: tap PHONE</div>
+    </div>
+
+    <!-- phone -->
+    <div id="phone" class="overlay dim" hidden>
+      <div class="paper small">
+        <h2>☎ SHERIFF'S OFFICE</h2>
+        <p id="phone-txt"></p>
+        <button class="btn hold call" id="dec-call" data-dec="call"><span class="fill"></span><span class="lbl">★ HOLD TO CALL SHERIFF</span></button>
+        <button class="btn ghost dark" id="phone-close">HANG UP</button>
+      </div>
+    </div>
+
+    <!-- cams -->
+    <div id="cams" class="overlay" hidden>
+      <div class="cams-head">
+        <button class="xbtn" id="cams-close" aria-label="Close cameras">✕</button>
+        <span class="cams-title">SECURITY MONITOR</span>
+        <span class="bell" id="cams-bell" hidden>🔔 CUSTOMER</span>
+      </div>
+      <div class="cams-body">
+        <div class="cam-main" id="cam-main">
+          <div class="cam-label"><span class="rec">●</span> <span id="cam-main-label">CAM 2 STORE</span></div>
+          <div class="cam-time" id="cam-time"></div>
+          <div class="cam-nosignal" id="cam-nosignal" hidden>NO SIGNAL<small>breaker tripped in the back room</small></div>
+        </div>
+        <div class="cam-thumbs" id="cam-thumbs"></div>
+        <div class="cam-caption" id="cam-caption"></div>
+      </div>
+    </div>
+
+    <!-- sheet -->
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-card" role="dialog" aria-modal="true">
+        <div class="sheet-grab"></div>
+        <h3 id="sheet-title"></h3>
+        <div id="sheet-body"></div>
+        <button class="btn dark" id="sheet-close">CLOSE</button>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay dim" hidden>
+      <div class="paper small">
+        <h2>BREAK ROOM</h2>
+        <div class="settings" id="settings-pause"></div>
+        <button class="btn big" id="btn-resume">BACK TO WORK</button>
+        <button class="btn ghost dark" id="btn-quit">CLOCK OUT (TITLE)</button>
+      </div>
+    </div>
+    <div id="flash"></div>
+  </section>
+
+  <section id="report-screen" class="screen paper-screen"><div class="paper" id="report"></div></section>
+  <section id="ending-screen" class="screen"><div class="ending" id="ending"></div></section>
+
+  <div id="settings-modal" class="overlay dim" hidden>
+    <div class="paper small">
+      <h2>SETTINGS</h2>
+      <div class="settings" id="settings-title"></div>
+      <button class="btn big" id="settings-close">DONE</button>
+    </div>
+  </div>
+  <div id="fx"><div class="scanlines"></div><div class="lowsan"></div></div>
+</div>
+<script src="js/v1-data.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+// GRAVE SHIFT 3D — boot, render loop, interaction, settings.
+import * as THREE from 'three';
+import { PRESETS, LAYER, IS_TOUCH, loadSettings, saveSettings } from './config.js';
+import { World } from './world.js';
+import { Actors } from './actors.js';
+import { Player } from './player.js';
+import { FX } from './fx.js';
+import { Audio as AU } from './audio.js';
+import { Game } from './game.js';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const settings = loadSettings();
+if(IS_TOUCH) document.body.classList.add('touch');
+if(params.get('q') && PRESETS[params.get('q')]) settings.quality = params.get('q');
+const Q = PRESETS[settings.quality] || PRESETS.med;
+
+/* ---------- loading card (Jamal) ---------- */
+window.GSLoading = {
+  set(p, msg){ p = Math.max(0, Math.min(1, p)); const total = Math.round(p*180);
+    $('counter').textContent = `${Math.floor(total/3600)}:${String(Math.floor(total%3600/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+    $('bar').style.transform = `scaleX(${p})`; $('tape').setAttribute('aria-valuenow', Math.round(p*100)); if(msg) $('status').textContent = msg;
+    if(p >= 1) $('loading').classList.add('ready'); }
+};
+const STAGES = [[0.15,'CALIBRATING HEADS…'],[0.4,'LOADING THE LOT…'],[0.7,'THREADING INTERIOR…'],[0.92,'SYNCING TAPE…'],[1,'CLOCK IN']];
+
+/* ---------- renderer ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr)); renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.7;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; // refreshed at ~15 Hz, never per flicker (LIGHTING.md)
+const camera = new THREE.PerspectiveCamera(IS_TOUCH ? 72 : 68, innerWidth/innerHeight, 0.05, 120);
+camera.layers.enable(LAYER.MAIN);
+
+const manager = new THREE.LoadingManager();
+manager.onProgress = (url, done, total)=>{ const p = done/total*0.95; GSLoading.set(p, (STAGES.find(s=>p<=s[0])||STAGES[4])[1]); };
+
+const world = new World(renderer, Q, manager);
+const actors = new Actors(world);
+const player = new Player(camera, canvas, world.colliders, settings);
+const fx = new FX(renderer, world.scene, camera, Q);
+fx.setSize(innerWidth, innerHeight);
+
+const eng = { settings, world, actors, player, renderer, camera, testMode: params.has('test'), counterPos: new THREE.Vector3(-3.8,0,-1.15), monitorPos: new THREE.Vector3(-5.6,0,-1.9),
+  show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); },
+  setControl(on, modal){ player.enabled = on && !modal; if(!on || modal){ player.unlock(); } updateTouchUI(); },
+  resetPlayer(){ player.pos.set(-3.8,0,-1.15); player.yaw = Math.PI; player.pitch = -0.12; },
+  toTitle(){ game.G.phase = 'idle'; game.closeAll(); this.setControl(false); this.show('title'); $('btn-continue').hidden = !localStorage.getItem('gs3d_save'); },
+  sting(){ if(!settings.fx) return; glitch = 1.0; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); this.shake(); },
+  shake(){ if(!settings.fx) return; document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
+};
+const game = new Game(eng);
+let glitch = 0, shadowT = 1;
+
+/* ---------- interactables ---------- */
+const V = (x,y,z)=>new THREE.Vector3(x,y,z);
+const G = ()=>game.G;
+const active = ()=>G().phase==='active';
+const curAt = ()=>{ const c = G().cur; return c && c.state==='counter' ? c : null; };
+const INTER = [
+  { id:'customer', pos:()=>{ const c = G().cur; return c && c.actor && c.state!=='arriving' ? c.actor.root.position.clone().setY(1.45) : null; }, range:3.2,
+    label:()=>{ const c = G().cur; return c.state==='counter' ? (c.greeted ? `Deal with ${c.name}` : `Serve ${c.name}`) : `Look at ${c.name}`; },
+    use:()=>{ const c = G().cur; if(c.state==='counter'){ if(player.area==='counter') game.greet(); else game.observe(); } else game.sheet('LOOKING', `<p>${c.appearance}</p>`); } },
+  { id:'register', pos:()=>V(-2.45,1.15,-0.1), range:2.2, ok:()=>!!curAt(), label:()=>'Use the register', use:()=>game.greet() },
+  { id:'monitors', pos:()=>V(-5.65,1.45,-1.9), range:2.4, label:()=>'Watch the security monitors', use:()=>game.openCams() },
+  { id:'phone', pos:()=>V(-5.95,1.45,-0.55), range:2.0, label:()=>'Wall phone: call the sheriff', use:()=>game.openPhone() },
+  { id:'radio', pos:()=>V(-5.65,1.1,-1.05), range:1.8, label:()=>'Turn the radio dial', use:()=>game.radio() },
+  { id:'mirror', pos:()=>V(-2.1,2.4,2.8), range:7, cone:0.08, label:()=>'Check the shoplift mirror', use:()=>game.lookMirror() },
+  { id:'floor', pos:()=>{ const c = G().cur; return c && c.actor ? c.actor.root.position.clone().setY(0.02).add(V(0,0,0.7)) : V(3,0.02,2.2); }, range:3.5, cone:0.12, label:()=>'Look at the floor', use:()=>game.lookFloor() },
+  { id:'doorglass', pos:()=>V(3.0,1.4,3.0), range:3.5, cone:0.12, label:()=>'Look at the door glass', use:()=>game.lookDoor() },
+  { id:'breaker', pos:()=>V(-5.85,1.65,-6.6), range:2.2, label:()=>!world.power ? 'Reset the breaker' : (game.eventAt('breaker') ? 'Check the breaker box' : 'Breaker box'), use:()=>{ const ev = game.eventAt('breaker'); if(ev) game.resolveEvent(ev); else if(!world.power){ world.power = true; AU.breaker(); } else game.toastMsg('Every switch is on. The labels are in a dead man\'s handwriting.'); } },
+  { id:'backroom', pos:()=>V(-3.6,0.8,-7.3), range:2.6, ok:()=>!!game.eventAt('back-room'), label:()=>'Check the noise', use:()=>game.resolveEvent(game.eventAt('back-room')) },
+  { id:'bathroom', pos:()=>V(2.4,1.0,-6.8), range:2.8, label:()=>'Check the restroom', use:()=>game.bathroom() },
+  { id:'pumps', pos:()=>V(0,1.0,12.2), range:4.0, ok:()=>!!game.eventAt('pumps') || !!(G().cur && G().cur.car), label:()=>game.eventAt('pumps') ? 'Check the car at the pumps' : 'Look in the car', use:()=>{ const ev = game.eventAt('pumps'); if(ev) return game.resolveEvent(ev); const c = G().cur; const t = c.tells.find(t=>t.id.endsWith('noHeadlights')); if(t) game.sheet('THE CAR', `<p>${game.reveal(c,t)}</p>`); else game.sheet('THE CAR', `<p>${c.id==='n2-c6-hank-loomis' ? 'There is somebody sitting in the passenger seat, perfectly still, facing the store.' : 'A normal car. Fast-food wrappers, a map of Kentucky, a rosary on the mirror.'}</p>`); } },
+  { id:'booth', pos:()=>V(-8.6,1.4,6.2), range:2.2, label:()=>'Pay phone', use:()=>game.toastMsg('The pay phone is dead. The cord has been cut, neatly, from the inside of the booth.') }
+];
+let hot = null;
+const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+function pickInteract(){
+  hot = null; if(!active() || !player.enabled && !game.panelOpen) return;
+  camera.getWorldDirection(fwd); let best = 1e9;
+  for(const it of INTER){
+    if(it.ok && !it.ok()) continue; const p = it.pos(); if(!p) continue;
+    tmp.subVectors(p, camera.position); const d = tmp.length(); if(d > it.range) continue;
+    const ang = Math.acos(Math.min(1, tmp.normalize().dot(fwd))); const cone = (it.cone || 0.32) + (IS_TOUCH ? 0.1 : 0) + 0.25/Math.max(d,0.6);
+    if(ang > cone) continue; const score = ang*3 + d*0.1; if(score < best){ best = score; hot = it; }
+  }
+  const pr = $('prompt');
+  if(hot){ pr.hidden = false; pr.textContent = (IS_TOUCH ? '' : '[E] ') + hot.label(); $('crosshair').classList.add('hot'); }
+  else { pr.hidden = true; $('crosshair').classList.remove('hot'); }
+  $('btn-use').hidden = !hot || !IS_TOUCH; if(hot) $('btn-use').textContent = 'USE';
+}
+function use(){ if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot){ AU.click(); hot.use(); } }
+
+/* ---------- input ---------- */
+player.onTap = ()=>use();
+player.onStep = (p)=>AU.step(p, p.z > 3.05);
+player.onLockChange = (l)=>{ $('clicklock').hidden = l || IS_TOUCH || !active() || !player.enabled; };
+canvas.addEventListener('click', ()=>{ AU.start(); if(IS_TOUCH) return; if(!player.locked && active() && player.enabled){ player.lock(); return; } if(player.locked) use(); });
+addEventListener('keydown', e=>{
+  AU.start();
+  if(game._bannerRes && (e.code==='KeyE' || e.code==='Space' || e.code==='Enter')){ game._bannerRes(); return; }
+  if(e.code==='Escape'){ if(!$('sheet').hidden) game.closeSheet(); else if(game.camsOpen) game.closeCams(); else if(!$('phone').hidden){ $('phone').hidden = true; eng.setControl(true); } else if(game.panelOpen) game.closePanel(); else if(active()) togglePause(); return; }
+  if(e.repeat) return;
+  if(e.code==='KeyE' || e.code==='Space'){ if(!$('sheet').hidden && e.code==='KeyE'){ game.closeSheet(); return; } use(); }
+  if(!active()) return;
+  if(e.code==='KeyL') game.showLog();
+  if(e.code==='KeyZ') game.toggleWait();
+  if(game.panelOpen && $('sheet').hidden){ if(e.code==='KeyO') game.observe(); if(e.code==='KeyT') game.talk(); if(e.code==='KeyI') game.items();
+    if(e.code==='KeyF') $('dec-serve')._hold.start(); if(e.code==='KeyX') $('dec-refuse')._hold.start(); }
+  if(game.camsOpen){ const ids = ['store','pumps','lot','back']; const k = '1234'.indexOf(e.key); if(k>=0) game.selectCam(ids[k]); }
+  if(!$('phone').hidden && e.code==='KeyH') $('dec-call')._hold.start();
+});
+addEventListener('keyup', e=>{ if(e.code==='KeyF') $('dec-serve')._hold.cancel(); if(e.code==='KeyX') $('dec-refuse')._hold.cancel(); if(e.code==='KeyH') $('dec-call')._hold.cancel(); });
+$('btn-use').addEventListener('click', e=>{ e.stopPropagation(); use(); });
+$('night-banner').addEventListener('click', ()=>AU.start());
+function updateTouchUI(){ $('touch').hidden = !IS_TOUCH || !active(); $('btn-wait').hidden = !IS_TOUCH || !active(); $('btn-wait-desk').hidden = IS_TOUCH || !active();
+  $('clicklock').hidden = IS_TOUCH || player.locked || !active() || !player.enabled; }
+function togglePause(){ const p = $('pause'); const show = p.hidden; p.hidden = !show; G().paused = show; AU.suspend(show); eng.setControl(!show, show); if(show) renderSettings($('settings-pause')); }
+$('btn-pause').onclick = togglePause; $('btn-resume').onclick = togglePause; $('btn-quit').onclick = ()=>{ $('pause').hidden = true; G().paused = false; AU.suspend(false); eng.toTitle(); };
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && active() && $('pause').hidden) togglePause(); });
+
+/* ---------- settings ---------- */
+function applySettings(){ document.body.classList.toggle('fx-on', settings.fx); document.body.classList.toggle('big-text', settings.big); AU.setMuted(settings.muted);
+  document.documentElement.style.setProperty('--hold-duration', settings.hold+'ms'); saveSettings(settings); }
+function renderSettings(el){
+  el.innerHTML = '';
+  const rows = [['muted','SOUND', v=>!v?'ON':'OFF', ()=>settings.muted = !settings.muted],
+    ['fx','FLICKER / STATIC', v=>v?'ON':'OFF', ()=>settings.fx = !settings.fx],
+    ['big','BIG TEXT', v=>v?'ON':'OFF', ()=>settings.big = !settings.big],
+    ['hold','HOLD TO CONFIRM', v=>v+' ms', ()=>settings.hold = {400:600,600:900,900:400}[settings.hold] || 600],
+    ['quality','QUALITY', v=>PRESETS[v].name + (v!==settings._loaded ? ' (reload)' : ''), ()=>{ const o = ['low','med','high']; settings.quality = o[(o.indexOf(settings.quality)+1)%3]; }],
+    ['sens','LOOK SPEED', v=>v.toFixed(1)+'×', ()=>settings.sens = {0.6:1.0,1:1.4,1.4:0.6}[settings.sens] || 1.0],
+    ['invertY','INVERT LOOK', v=>v?'ON':'OFF', ()=>settings.invertY = !settings.invertY]];
+  rows.forEach(([k,l,f,t])=>{ const b = document.createElement('button'); b.className = 'toggle'; b.innerHTML = `${l} <b>${f(settings[k])}</b>`; b.onclick = ()=>{ t(); applySettings(); renderSettings(el); }; el.appendChild(b); });
+  if(settings.quality !== settings._loaded){ const b = document.createElement('button'); b.className = 'btn dark'; b.textContent = 'RELOAD NOW'; b.onclick = ()=>location.reload(); el.appendChild(b); }
+}
+settings._loaded = settings.quality;
+applySettings();
+
+/* ---------- title wiring ---------- */
+$('ctrl-hint').textContent = IS_TOUCH ? 'Left stick to walk • drag right side to look • tap USE' : 'WASD walk • mouse look • E use • Z wait • Esc pause';
+$('btn-start').onclick = ()=>{ AU.start(); game.newGame(); if(!IS_TOUCH) player.lock(); };
+$('btn-continue').onclick = ()=>{ AU.start(); game.continueGame(); if(!IS_TOUCH) player.lock(); };
+$('btn-howto').onclick = ()=>eng.show('howto'); $('btn-howto-back').onclick = ()=>eng.show('title');
+$('btn-settings').onclick = ()=>{ renderSettings($('settings-title')); $('settings-modal').hidden = false; };
+$('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
+
+/* ---------- CCTV ---------- */
+let camTick = 0, camIdx = 0;
+function crtUpdate(t, dt){
+  // in-world monitors: refresh one feed at a time, ~12 fps total, only when you're inside
+  camTick += dt; const inside = player.pos.distanceTo(eng.monitorPos) < 3.2;
+  if(world.crtScreens.length && !world.crtMats){ world.crtMats = world.cams.map(c=>fx.crtMaterial(c.rt.texture)); world.crtScreens.forEach((s,i)=>{ if(s) s.material = world.crtMats[i]; }); }
+  if(world.crtMats){ world.crtMats.forEach(m=>{ m.uniforms.uTime.value = t; m.uniforms.uOff.value = world.power ? 0 : 1; }); }
+  if(!world.power) return;
+  const period = game.camsOpen ? 1/15 : 1/8;
+  if(camTick >= period && (inside || game.camsOpen)){ camTick = 0;
+    if(game.camsOpen){ world.cams.forEach(c=>fx.renderCam(world.scene, c)); }
+    else { fx.renderCam(world.scene, world.cams[camIdx]); camIdx = (camIdx+1) % world.cams.length; }
+  }
+}
+function drawCamOverlay(t){
+  if(!game.camsOpen) return;
+  const sel = world.cams.find(c=>c.id===game.camSel);
+  fx.blitToRect(sel.rt.texture, $('cam-main').getBoundingClientRect(), t, 0.12 + (100-G().sanity)/400, !world.power);
+  document.querySelectorAll('.cam-thumb').forEach(b=>{ const c = world.cams.find(x=>x.id===b.dataset.cam); fx.blitToRect(c.rt.texture, b.getBoundingClientRect(), t, 0.15, !world.power); });
+  $('cam-time').textContent = `OCT ${26+G().night} 1977  ${$('hud-clock').textContent}`;
+}
+
+/* ---------- main loop ---------- */
+const clock = { last: performance.now(), elapsedTime: 0, getDelta(){ const n = performance.now(), d = (n - this.last)/1000; this.last = n; this.elapsedTime += d; return d; } }; let fpsAcc = 0, fpsN = 0; eng.fps = 0;
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+  fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
+  if(G().paused){ return; }
+  player.update(dt);
+  game.update(dt);
+  actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
+  world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:[player.pos, ...actors.list.map(a=>a.root.position)] });
+  AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
+  if(game.dripT > 0){ game.dripT -= dt; if(Math.random() < dt*1.5) AU.drip(); }
+  pickInteract();
+  updateViewOffset(dt);
+  shadowT += dt; if(shadowT > 1/15){ shadowT = 0; renderer.shadowMap.needsUpdate = true; }
+  // mirrors only when you could plausibly see them
+  world.mirrors.forEach(m=>{ m.visible = camera.position.distanceTo(m.position) < 9 && camera.position.z < 3.2; });
+  crtUpdate(t, dt);
+  glitch = Math.max(0, glitch - dt*1.5);
+  const san = G().phase==='idle' ? 100 : G().sanity;
+  if(game.camsOpen){ renderer.setRenderTarget(null); renderer.setClearColor(0x030503); renderer.clear(); drawCamOverlay(t); }
+  else fx.render(t, (100-san)/100*0.8 + (G().lingering?0.1:0), glitch + (G().flickerT>0?0.3:0), settings.fx);
+}
+addEventListener('resize', ()=>{ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; viewOff = 0; camera.clearViewOffset(); camera.updateProjectionMatrix(); fx.setSize(innerWidth, innerHeight); updateViewOffset(); });
+
+/* ---------- framing with the counter panel open ----------
+   Shift the projection so the look point (the customer) sits in the middle of the strip
+   between the HUD and the dialogue/panel, instead of behind the panel. Eased, restored on close. */
+let viewOff = 0;
+function updateViewOffset(dt){
+  let target = 0;
+  if(game.panelOpen && !game.camsOpen){
+    const H = innerHeight, top = $('hud').getBoundingClientRect().bottom;
+    const dl = $('dialogue'), pn = $('panel');
+    let bottom = pn.getBoundingClientRect().top;
+    if(!dl.hidden){ const r = dl.getBoundingClientRect(); if(r.height > 0) bottom = Math.min(bottom, r.top); }
+    if(bottom > top + 80) target = Math.max(0, H/2 - (top + bottom)/2);
+  }
+  let next = dt == null ? target : viewOff + (target - viewOff) * Math.min(1, dt*8);
+  if(Math.abs(target - next) < 0.5) next = target;
+  if(next === viewOff) return;
+  viewOff = next;
+  if(viewOff === 0) camera.clearViewOffset();
+  else camera.setViewOffset(innerWidth, innerHeight, 0, viewOff, innerWidth, innerHeight);
+  camera.updateProjectionMatrix();
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  GSLoading.set(0.02, 'CALIBRATING HEADS…');
+  try{
+    await game.load();
+    await world.build();
+    await actors.preload();
+    // title backdrop: slow drift on the forecourt
+    // pass 3: from the road shoulder so the moved pole sign and the canopy share the frame (portrait phones favour the sign)
+    player.pos.set(-5, 0, 29.5); player.yaw = IS_TOUCH ? -0.85 : -0.22; player.pitch = IS_TOUCH ? -0.08 : 0.2;
+    renderer.compile(world.scene, camera);
+  }catch(e){ console.error(e); $('status').textContent = 'TAPE JAMMED: '+e.message; return; }
+  GSLoading.set(1, 'CLOCK IN');
+  setTimeout(()=>{ eng.show('title'); $('btn-continue').hidden = !localStorage.getItem('gs3d_save'); }, eng.testMode ? 50 : 700);
+  loop();
+})();
+
+window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q,
+  teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
+  hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
+  // headless helper: advance the simulation (no rendering) in 0.1 s steps
+  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1});
+    world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
+  state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

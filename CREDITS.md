@@ -1,0 +1,79 @@
+# GRAVE SHIFT 3D: credits and licenses
+
+Every third-party file in this build is either CC0 (public domain dedication) or CC-BY. No Mixamo or other non-free content is used. Anything not listed here (the building, counter, gondolas, cigarette gantry, pumps, canopy, pole sign, phone booth, rotary wall phone, fluorescent troffers, doors, rain, CRT/VHS shaders, all audio) is procedural code written for this project.
+
+## Required attribution (CC-BY)
+
+- **Old Car** by **Attila Dobák**, via Poly Pizza (https://poly.pizza/m/3knnxGlixiJ). License: **CC-BY 3.0** (https://creativecommons.org/licenses/by/3.0/). Changes: re-centred, scaled to 4.6 m, simplified and meshopt-compressed; headlights and passenger added in engine.
+
+## Characters (CC0)
+
+| Asset | Author | License | Source |
+|---|---|---|---|
+| Man (animated) | Quaternius | CC0 1.0 | https://poly.pizza/m/HMnuH5geEG |
+| Animated Woman | Quaternius | CC0 1.0 | https://poly.pizza/m/9kF7eTDbhO |
+| Farmer (animated) | Quaternius | CC0 1.0 | https://poly.pizza/m/7pn3R6hPvE |
+
+The pale, sickly, and monster looks are runtime tints, scale changes, and props on these same models.
+
+## Poly Haven models, textures and HDRI (CC0 1.0)
+
+| Asset | Type | Author(s) | License | Source |
+|---|---|---|---|---|
+| Cash Register 01 | model | Joe Seabuhr | CC0 1.0 | https://polyhaven.com/a/CashRegister_01 |
+| Coffee Cart 01 | model | Joe Seabuhr | CC0 1.0 | https://polyhaven.com/a/CoffeeCart_01 |
+| Shelf 01 | model | Gabriel Radić | CC0 1.0 | https://polyhaven.com/a/Shelf_01 |
+| Television 01 | model | Gabriel Radić | CC0 1.0 | https://polyhaven.com/a/Television_01 |
+| Wet Floor Sign 01 | model | Fran Calvente | CC0 1.0 | https://polyhaven.com/a/WetFloorSign_01 |
+| Bleach Bottle | model | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/bleach_bottle |
+| Boombox | model | Thomas Paul Mouilleron | CC0 1.0 | https://polyhaven.com/a/boombox |
+| Can Rusted | model | Rahul Chaudhary | CC0 1.0 | https://polyhaven.com/a/can_rusted |
+| Cardboard Box 01 | model | Rahul Chaudhary | CC0 1.0 | https://polyhaven.com/a/cardboard_box_01 |
+| Long Life Food | model | Mia Pecina Zorko | CC0 1.0 | https://polyhaven.com/a/long_life_food |
+| Metal Jerrycan | model | Sean Buckley | CC0 1.0 | https://polyhaven.com/a/metal_jerrycan |
+| Metal Stool 01 | model | Ulan Cabanilla | CC0 1.0 | https://polyhaven.com/a/metal_stool_01 |
+| Metal Trash Can | model | GurJas Studios | CC0 1.0 | https://polyhaven.com/a/metal_trash_can |
+| Multi Cleaner Bottle | model | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/multi_cleaner_bottle |
+| Ornate Mirror 01 | model | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/ornate_mirror_01 |
+| Plastic Bottle Gallon | model | Rahul Chaudhary | CC0 1.0 | https://polyhaven.com/a/plastic_bottle_gallon |
+| Plastic Crate 01 | model | PierreB3D | CC0 1.0 | https://polyhaven.com/a/plastic_crate_01 |
+| Power Box 01 | model | Rico Cilliers, Yann Kervran | CC0 1.0 | https://polyhaven.com/a/power_box_01 |
+| Russian Food Cans 01 | model | Kosan Aziz | CC0 1.0 | https://polyhaven.com/a/russian_food_cans_01 |
+| Small Oil Can 01 | model | Raven van de Werken | CC0 1.0 | https://polyhaven.com/a/small_oil_can_01 |
+| Street Lamp 01 | model | Josh Dean | CC0 1.0 | https://polyhaven.com/a/street_lamp_01 |
+| Utility Box 01 | model | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/utility_box_01 |
+| Wall Clock | model | PierreB3D | CC0 1.0 | https://polyhaven.com/a/wall_clock |
+| Worn Metal Rack | model | Luca B | CC0 1.0 | https://polyhaven.com/a/worn_metal_rack |
+| Asphalt 02 | texture (1K/2K, resized to WebP) | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/asphalt_02 |
+| Brushed Concrete  | texture (1K/2K, resized to WebP) | Dario Barresi, Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/brushed_concrete |
+| Ceiling Interior | texture (1K/2K, resized to WebP) | Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/ceiling_interior |
+| Concrete Floor Worn 001 | texture (1K/2K, resized to WebP) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/concrete_floor_worn_001 |
+| Corrugated Iron | texture (1K/2K, resized to WebP) | Jenelle van Heerden, Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/corrugated_iron |
+| Dark Paneled Wood | texture (1K/2K, resized to WebP) | Dimitrios Savva | CC0 1.0 | https://polyhaven.com/a/dark_paneled_wood |
+| Long White Tiles | texture (1K/2K, resized to WebP) | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | https://polyhaven.com/a/long_white_tiles |
+| Old Linoleum Flooring 01 | texture (1K/2K, resized to WebP) | Charlotte Baglioni | CC0 1.0 | https://polyhaven.com/a/old_linoleum_flooring_01 |
+| Painted Plaster Wall | texture (1K/2K, resized to WebP) | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/painted_plaster_wall |
+| Plastered Wall | texture (1K/2K, resized to WebP) | Amal Kumar | CC0 1.0 | https://polyhaven.com/a/plastered_wall |
+| Moonless Golf | HDRI (1K) | Greg Zaal | CC0 1.0 | https://polyhaven.com/a/moonless_golf |
+
+## Kenney (CC0 1.0)
+
+- **Mini Shop** kit by Kenney (www.kenney.nl): freezer (`k_freezer`), bag shelf (`k_shelf-bags`), hand truck (`k_hand-truck`). License: CC0 1.0, see the kit's License.txt.
+
+## Art direction and 2D (team, original work)
+
+- Pass-3 textures and decals (`counter-laminate`, `counter-wear-decal`, `pump-face-regular`/`-ethyl`, `pump-globe-regular`/`-ethyl`, `canopy-fascia`, `grime-decal`, `oil-stain-decal`): Jamal, original procedural rasters, **CC0 1.0** (see the `pass3/LICENSE.txt` that ships with them). These are packed into `assets/tex-{hi,lo}.glb` as `p3_*` materials.
+- Customer identity cards (pass 3: clothes, patterns, hats, beards, hair, glasses, badges and props on the Quaternius rigs) are procedural code in `js/identity.js` and `js/actors.js`, written for this project.
+- Logo (`logo.svg`, `logo-broken.svg`), neon sign texture (`logo-emissive.webp`), noise texture, palette and VHS loading card: Jamal (GRAVE SHIFT team).
+- Customer roster, tells and night data (`data/customers3d.json`): Imani (GRAVE SHIFT team).
+- UI and accessibility notes: Aaliyah (GRAVE SHIFT team).
+
+## Code and fonts
+
+- **three.js** r187 (bundled), MIT License, (c) 2010-2026 three.js authors, https://github.com/mrdoob/three.js
+- **meshoptimizer** decoder (bundled through three.js), MIT License, Arseny Kapoulkine.
+- Fonts loaded from Google Fonts under the SIL Open Font License 1.1: **Monoton** (Vernon Adams), **Special Elite** (Astigmatic), **VT323** (Peter Hull).
+
+## Tools (not shipped)
+
+glTF-Transform (MIT), sharp (Apache-2.0), esbuild (MIT), Playwright (Apache-2.0).

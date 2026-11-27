@@ -1,0 +1,17 @@
+GRAVE SHIFT pass-3 textures
+Jamal / App Creation Team · 27 November 2026
+
+All PNG and JPG files in this folder (pump faces, globes, canopy fascia,
+grime and oil decals, counter laminate and wear) are original work,
+generated procedurally, and released under CC0 1.0 Universal:
+
+    https://creativecommons.org/publicdomain/zero/1.0/
+
+No third-party photographs or trademarks are included. Grades are
+period-generic (REGULAR / ETHYL). Prices match the in-world totem
+(62.9¢ / 66.9¢, October 1977).
+
+_gen.py is the generator used to make them; also CC0. Fonts used at
+generate-time (Courier Prime, Special Elite) are SIL OFL and are not
+redistributed in this folder; the rasterized letterforms in the PNGs
+are part of these textures.
