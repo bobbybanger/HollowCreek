@@ -33,7 +33,6 @@ export class Actors {
   async preload(){
     const L = this.w.gltf;
     await Promise.all(['man','woman','farmer'].map(async n=>{ this.base[n] = await L.loadAsync(`assets/chars/${n}.glb`); }));
-    this.carBase = await this.w.loadModel('oldcar');
     // footprint textures (procedural): shoe + bare/long
     const mk = (bare)=> this.w.canvasTex(64,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='rgba(255,255,255,1)';
       if(bare){ g.beginPath(); g.ellipse(32,78,13,40,0,0,Math.PI*2); g.fill(); for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(14+i*9,26-Math.abs(i-2)*3,4,9,0,0,Math.PI*2); g.fill(); } }
@@ -87,6 +86,7 @@ export class Actors {
       twin.layers.set(LAYER.SHADOW_B); twin.scale.copy(body.scale).multiplyScalar(1.0); this.S.add(twin);
       a.shadowTwin = twin; a.twinMixer = new THREE.AnimationMixer(twin); a.twinMixer.clipAction(clips.find(c=>A.idle.test(c.name))||clips[0]).play();
     }
+    a.body = {type:'circle', x:0, z:0, r:0.24, npc:true}; if(this.phys) this.phys.add(a.body);
     this.S.add(root); this.list.push(a); return a;
   }
 
@@ -228,8 +228,15 @@ export class Actors {
     }
   }
 
-  walkTo(a, pts, then){ a.path = pts.map(p=>new THREE.Vector3(p[0],0,p[1])); a.onArrive = then; }
-  remove(a){ this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
+  // overhaul P1: each waypoint is a leg; legs are routed through the nav grid (A* + string pulling) when they start
+  walkTo(a, pts, then){ a.legs = pts.map(p=>[p[0],p[1]]); a.path = []; a.onArrive = then; a.stuck = 0; this.nextLeg(a); }
+  nextLeg(a){
+    if(!a.legs || !a.legs.length) return false; const [tx, tz] = a.legs.shift(); const p = a.root.position;
+    const route = this.nav ? this.nav.findPath(p.x, p.z, tx, tz) : null;
+    a.path = (route || [[tx, tz]]).map(q=>new THREE.Vector3(q[0],0,q[1]));
+    a.path[a.path.length-1].set(tx, 0, tz); return true;
+  }
+  remove(a){ if(a.body && this.phys) this.phys.remove(a.body); if(a.carry) this.S.remove(a.carry); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
 
   /* ---------- hand on the counter (fingers tell) ---------- */
   handOnCounter(a, fingers){
@@ -248,34 +255,11 @@ export class Actors {
     this.S.add(g); a.hand = g;
   }
 
-  /* ---------- cars ---------- */
-  spawnCar(a, opts={}){
-    const car = new THREE.Group(); const body = this.carBase.scene.clone(true);
-    body.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(body); const sz = bb.getSize(new THREE.Vector3());
-    const long = Math.max(sz.x, sz.z); body.scale.multiplyScalar(4.6/long); if(sz.x > sz.z) body.rotation.y = Math.PI/2;
-    body.updateMatrixWorld(true); const bb2 = new THREE.Box3().setFromObject(body); const c = bb2.getCenter(new THREE.Vector3()); body.position.x -= c.x; body.position.z -= c.z; body.position.y -= bb2.min.y;
-    body.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.receiveShadow = true; } });
-    car.add(body);
-    // headlights: two emissive discs + a spot (sweeps across the windows as it pulls in)
-    const lightsOn = !opts.dark;
-    const hlMat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff0c0, emissiveIntensity: lightsOn?4:0});
-    [-0.6,0.6].forEach(x=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.09,14), hlMat); d.position.set(x,0.68,2.31); car.add(d); });
-    const tl = new THREE.MeshStandardMaterial({color:0x400000, emissive:0xff1010, emissiveIntensity:lightsOn?1.5:0});
-    [-0.62,0.62].forEach(x=>{ const d = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.08), tl); d.position.set(x,0.75,-2.31); d.rotation.y = Math.PI; car.add(d); });
-    if(lightsOn){ const sp = new THREE.SpotLight(0xfff0c8, 60, 30, Math.PI/7, 0.5, 1.4); sp.position.set(0,0.7,2.2); sp.target.position.set(0,0,10); car.add(sp, sp.target); car.userData.spot = sp; }
-    // still figure in the passenger seat (Hank's)
-    if(opts.passenger){ const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.45,4,8), new THREE.MeshStandardMaterial({color:0x111111, roughness:1})); f.position.set(0.4,1.0,0.1); car.add(f);
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd.position.set(0.4,1.5,0.1); car.add(hd); }
-    car.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
-    // path: from the road to the pump lane
-    const fromLeft = Math.random()<0.5;
-    car.position.set(fromLeft?-70:70, 0, fromLeft?27.8:24.2); car.rotation.y = fromLeft?Math.PI/2:-Math.PI/2;
-    this.S.add(car);
-    const C = {car, lightsOn, hlMat, tl, t:0, state:'in', path:[ [fromLeft?-14:14, fromLeft?27.8:24.2], [fromLeft?-4:4, 22], [0,17], [0,12.2] ], seg:0, speed:13, a, dir:fromLeft?1:-1 };
-    this.cars.push(C); return C;
-  }
-  leaveCar(C){ C.state='out'; C.seg = 0; const right = Math.random()<0.5; C.path = [[0,8.5+0.01],[0,17],[right?4:-4,22],[right?14:-14, right?24.2:27.8],[right?80:-80, right?24.2:27.8]]; C.reverse = false; C.speed=4; }
-  removeCar(C){ this.S.remove(C.car); this.cars = this.cars.filter(x=>x!==C); }
+  /* ---------- cars (overhaul P1: js/traffic.js owns every car; these are the old entry points) ---------- */
+  spawnCar(a, opts={}){ return this.traffic.spawnCustomer(a.cust.archetype, opts); }
+  leaveCar(C){ this.traffic.leave(C); }
+  removeCar(C){ this.traffic.remove(C); }
+  get cars(){ return this.traffic ? this.traffic.cars : []; }
 
   dropPrint(a, pos, yaw){
     const bare = false;
@@ -298,10 +282,18 @@ export class Actors {
     for(const a of this.list){
       a.mixer.update(dt); if(a.twinMixer) a.twinMixer.update(dt);
       let moving = false;
+      if(!a.path.length && a.legs && a.legs.length) this.nextLeg(a);
       if(a.path.length){
         const tgt = a.path[0], p = a.root.position; tmp.subVectors(tgt, p); tmp.y = 0; const d = tmp.length();
-        if(d < 0.06){ a.path.shift(); if(!a.path.length){ a.onArrive && a.onArrive(); } }
-        else { moving = true; const step = Math.min(d, a.speed*dt); tmp.normalize(); p.addScaledVector(tmp, step);
+        if(d < 0.08){ a.path.shift(); if(!a.path.length && !(a.legs && a.legs.length)){ a.legs = null; const f = a.onArrive; a.onArrive = null; f && f(); } }
+        else { moving = true; const step = Math.min(d, a.speed*dt); tmp.normalize(); const ox = p.x, oz = p.z; p.addScaledVector(tmp, step);
+          // local avoidance: circle vs the player, other walkers and cars (statics are already routed around)
+          if(this.phys && a.body){
+            if(a.ghost > 0) a.ghost -= dt;      // squeezed past someone for too long: brush through for a moment instead of deadlocking
+            else { const [rx, rz] = this.phys.resolve(p.x, p.z, a.body.r, a.body, {statics:false});
+              if(Math.hypot(rx - p.x, rz - p.z) > step*0.9){ a.stuck += dt; p.x = ox + (rx - ox)*0.5; p.z = oz + (rz - oz)*0.5; if(a.stuck > 2.0){ a.stuck = 0; a.ghost = 1.2; } }
+              else { a.stuck = Math.max(0, a.stuck - dt); p.x = rx; p.z = rz; } }
+            a.body.x = p.x; a.body.z = p.z; }
           const yaw = Math.atan2(tmp.x, tmp.z); a.root.rotation.y = lerpAngle(a.root.rotation.y, yaw, Math.min(1, dt*8));
           // wet prints (indoors only, when it's raining or the thing is wet)
           // wet shoe prints on rainy nights; the 'footprints' tell (Imani) is their absence: bone dry, no tracks on the mat
@@ -333,7 +325,7 @@ export class Actors {
       if(a.shadowTwin){ a.lag.lerp(a.root.position, Math.min(1, dt*1.2)); a.shadowTwin.position.copy(a.lag); a.shadowTwin.rotation.y = a.root.rotation.y + Math.sin(ctx.t*0.7)*0.4; }
       if(a.cctvProxy){
         if(a.kinds.has('camFacing')){ a.cctvProxy.position.copy(a.root.position); a.cctvProxy.rotation.y = a.root.rotation.y + Math.PI; }
-        else { a.cctvProxy.position.set(2.8, 0, -2.55); a.cctvProxy.rotation.y = -Math.PI/2; } // in the wrong place: standing in the aisle
+        else { a.cctvProxy.position.set(-2.3, 0, -0.3); a.cctvProxy.rotation.y = -Math.PI/2; } // in the wrong place: standing in the aisle
       }
     }
     // cars

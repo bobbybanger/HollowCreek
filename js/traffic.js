@@ -1,0 +1,222 @@
+// GRAVE SHIFT 3D — traffic (overhaul P1). Cars follow sampled paths with look-ahead braking against every other car's
+// oriented box, a hard no-overlap check each step, a lot mutex (one car maneuvering in the lot at a time), pump-bay
+// reservations, and a merge gate. Models: Grab3D 1970s sedan/hatchback/coupe + tevy muscle/classic coupe/pickup (CC0),
+// Kenney Car Kit (CC0) for the wreck. Paint + damage variants per car; pooled headlight spots (no shader recompiles).
+import * as THREE from 'three';
+import { LAYER } from './config.js';
+import { Physics } from './collision.js';
+import { R } from './rng.js';
+
+export const CAR_MODELS = {
+  c_sedan:     {len:5.45, paint:'tex', w:3},
+  c_hatchback: {len:4.06, paint:'tex', w:2},
+  c_coupe:     {len:5.0,  paint:'tex', w:2},
+  c_muscle:    {len:4.9,  paint:'mat', w:1.5},
+  c_classic:   {len:4.65, paint:'mat', w:2},
+  c_pickup:    {len:5.3,  paint:'mat', w:2},
+  k_sedan:     {len:4.6,  paint:'none', w:0}
+};
+// 1977 palette (hue shift targets for textured bodies; flat colours for material-painted bodies)
+const PALETTE = [0x6b7a4a, 0x8b2e1f, 0x2f4a6a, 0xc8a070, 0x5a3e24, 0xd8d0b8, 0x2b2b2e, 0x7a5a8a, 0xa86b1a, 0x3c6a5a, 0x9a9a92, 0xc8641f];
+const ARCH_CAR = { trucker:'c_pickup', farmer:'c_pickup', 'mill-worker':'c_pickup', mom:'c_sedan', 'salesman-from-1952':'c_classic', suit:'c_coupe', priest:'c_sedan', teen:'c_muscle', hippie:'c_hatchback', oldlady:'c_sedan', nurse:'c_hatchback' };
+export const PUMP_BAYS = [[-5.35,12.2],[-1.65,12.2],[1.65,12.2],[5.35,12.2]];
+export const STALLS = [[-12.75,7.75,Math.PI/2],[-12.75,10.95,Math.PI/2],[-12.75,14.15,Math.PI/2],[13.25,7.75,-Math.PI/2],[13.25,10.95,-Math.PI/2],[13.25,14.15,-Math.PI/2],[-13.0,18.8,Math.PI/2]];
+const WB = 24.2, EB = 27.8, ROADX = 75;
+
+// Catmull-Rom sample a polyline into ~0.25 m steps; returns {pts:[[x,z]], s:[cum], len}
+export function samplePath(P, step = 0.25){
+  const pts = []; const n = P.length;
+  const get = i => P[Math.max(0, Math.min(n-1, i))];
+  for(let i=0;i<n-1;i++){ const p0 = get(i-1), p1 = get(i), p2 = get(i+1), p3 = get(i+2);
+    const segLen = Math.hypot(p2[0]-p1[0], p2[1]-p1[1]); const k = Math.max(2, Math.ceil(segLen/step));
+    for(let j=0;j<k;j++){ const t = j/k, t2 = t*t, t3 = t2*t;
+      const f = (a,b,c,d)=> 0.5*((2*b) + (-a + c)*t + (2*a - 5*b + 4*c - d)*t2 + (-a + 3*b - 3*c + d)*t3);
+      pts.push([f(p0[0],p1[0],p2[0],p3[0]), f(p0[1],p1[1],p2[1],p3[1])]); } }
+  pts.push(P[n-1].slice());
+  const s = [0]; for(let i=1;i<pts.length;i++) s.push(s[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+  return {pts, s, len:s[s.length-1]};
+}
+function poseAt(path, s){
+  const S = path.s; s = Math.max(0, Math.min(path.len, s));
+  let lo = 0, hi = S.length-1; while(hi - lo > 1){ const m = (lo+hi)>>1; if(S[m] <= s) lo = m; else hi = m; }
+  const a = path.pts[lo], b = path.pts[hi], seg = (S[hi]-S[lo]) || 1, t = (s - S[lo])/seg;
+  return [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, Math.atan2(b[0]-a[0], b[1]-a[1])];
+}
+
+export class Traffic {
+  constructor(world, opts = {}){
+    this.w = world; this.S = world.scene; this.Q = world.Q; this.cars = []; this.models = {}; this.nextId = 1;
+    this.lot = null; this.bays = new Map(); this.throughT = 6; this.ambientT = 90; this.enabled = true; this.stats = {spawned:0, maxOverlap:0};
+    this.pool = []; const nPool = this.Q.minLights ? 1 : 2;
+    for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff0c8, 0, 28, Math.PI/7, 0.5, 1.4); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
+  }
+  async preload(){
+    for(const name of Object.keys(CAR_MODELS)){ try{ const g = await this.w.loadModel(name); this.models[name] = g.scene; }catch(e){ console.warn('car model', name, e); } }
+    this.hueUniformsKey = 'gs-carpaint';
+  }
+  setPhysics(phys, nav){ this.phys = phys; this.nav = nav; }
+
+  /* ---------- building a car ---------- */
+  build(name, opts = {}){
+    const rng = opts.rng || R.traffic; const spec = CAR_MODELS[name] || CAR_MODELS.c_sedan; const src = this.models[name] || Object.values(this.models)[0];
+    const g = new THREE.Group(); const body = src.clone(true);
+    body.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(body); const sz = bb.getSize(new THREE.Vector3());
+    if(sz.x > sz.z){ body.rotation.y = Math.PI/2; body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz); }
+    const k = spec.len / Math.max(sz.z, 0.1); if(Math.abs(k - 1) > 0.15) body.scale.multiplyScalar(k);
+    body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); const c = bb.getCenter(new THREE.Vector3());
+    body.position.x -= c.x; body.position.z -= c.z; body.position.y -= bb.min.y; g.add(body);
+    body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz);
+    const hw = sz.x/2, hd = sz.z/2;
+    // paint + damage variant
+    const col = new THREE.Color(opts.color ?? rng.pick(PALETTE)); const variant = opts.variant || rng.weighted(['clean','dirty','rusty','oneLight'], v=>({clean:5, dirty:3, rusty:2, oneLight:1})[v]);
+    const dirt = variant==='dirty' ? 0.35 : variant==='rusty' ? 0.2 : 0.05, rust = variant==='rusty' ? 0.45 : 0;
+    body.traverse(n=>{ if(!n.isMesh) return; n.castShadow = true; n.receiveShadow = true;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      const out = mats.map(m=>{ const nm = (m.name||'').toLowerCase(); const mm = m.clone();
+        if(spec.paint==='mat' && /paint/.test(nm) && !/rim/.test(nm)){ mm.color.copy(col).lerp(new THREE.Color(0x5a3422), rust); mm.roughness = Math.min(1, (mm.roughness ?? 0.4) + dirt); }
+        else if(spec.paint==='tex' && /body/.test(nm)){ this.paintShader(mm, col, rust); mm.roughness = Math.min(1, (mm.roughness ?? 0.5) + dirt); }
+        else if(spec.paint==='none'){ mm.color && mm.color.multiplyScalar(0.55).lerp(new THREE.Color(0x5a3422), 0.4); mm.roughness = 1; }
+        if(dirt > 0.2 && mm.color && !/glass/.test(nm)) mm.color.multiplyScalar(1 - dirt*0.5);
+        return mm; });
+      n.material = Array.isArray(n.material) ? out : out[0]; });
+    // headlights + tail lights (emissive discs on the bumpers)
+    const lightsOn = opts.lights !== false;
+    const hl = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfff0c0, emissiveIntensity: lightsOn ? 4 : 0});
+    const hlDead = new THREE.MeshStandardMaterial({color:0x333333, emissive:0x000000});
+    [-1,1].forEach((sx,i)=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.085,12), (variant==='oneLight' && i===0) ? hlDead : hl); d.position.set(sx*(hw-0.32), 0.68, hd+0.01); g.add(d); });
+    const tl = new THREE.MeshStandardMaterial({color:0x400000, emissive:0xff1010, emissiveIntensity: lightsOn ? 1.5 : 0});
+    [-1,1].forEach(sx=>{ const d = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.08), tl); d.position.set(sx*(hw-0.3), 0.78, -hd-0.01); d.rotation.y = Math.PI; g.add(d); });
+    if(opts.passenger){ const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.45,4,8), new THREE.MeshStandardMaterial({color:0x111111, roughness:1})); f.position.set(-0.4,0.95,0.1); g.add(f);
+      const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd2.position.set(-0.4,1.45,0.1); g.add(hd2); }
+    g.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
+    const wheels = []; body.traverse(n=>{ if(/wheel_(f|r)[lr]$/i.test(n.name) || /wheel_(FL|FR|RL|RR)$/.test(n.name)) wheels.push(n); });
+    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels,
+      body:{type:'obb', x:0, z:0, hw, hd, yaw:0, car:true}};
+  }
+  // hue/saturation remap for textured bodies: shift the texture's paint toward the target colour, leave greys/chrome alone
+  paintShader(m, col, rust){
+    const hsl = {}; col.getHSL(hsl); m.userData.paint = {h:hsl.h, s:hsl.s, l:hsl.l, rust};
+    m.onBeforeCompile = (sh)=>{ sh.uniforms.uPaint = {value: new THREE.Vector4(hsl.h, hsl.s, hsl.l, rust)};
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float sat = mx > 0.0 ? (mx - mn)/mx : 0.0;
+          float lum = dot(c, vec3(0.299, 0.587, 0.114));
+          float H = uPaint.x*6.0; vec3 tgt = clamp(vec3(abs(H-3.0)-1.0, 2.0-abs(H-2.0), 2.0-abs(H-4.0)), 0.0, 1.0);
+          tgt = mix(vec3(1.0), tgt, uPaint.y) * (0.35 + 1.3*uPaint.z);
+          vec3 painted = tgt * lum * 1.6; painted = mix(painted, vec3(0.35,0.2,0.13)*lum*1.8, uPaint.w);
+          diffuseColor.rgb = mix(c, painted, smoothstep(0.12, 0.3, sat)); }`).replace('void main() {', 'uniform vec4 uPaint;\nvoid main() {');
+    };
+    m.customProgramCacheKey = ()=> 'gs-carpaint';
+  }
+  place(C, x, z, yaw){ C.x = x; C.z = z; C.yaw = yaw; C.g.position.set(x, 0, z); C.g.rotation.y = yaw; Object.assign(C.body, {x, z, yaw}); }
+  add(C){ this.S.add(C.g); this.cars.push(C); if(this.phys) this.phys.add(C.body); this.stats.spawned++; return C; }
+  remove(C){ this.S.remove(C.g); this.cars = this.cars.filter(x=>x!==C); if(this.phys) this.phys.remove(C.body); if(this.nav) this.nav.unstampOBB(C.body);
+    if(this.lot === C) this.lot = null; for(const [k,v] of this.bays) if(v === C) this.bays.delete(k); }
+  clear(){ [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); }
+  park(C){ C.state = 'parked'; C.v = 0; if(this.nav) this.nav.stampOBB(C.body, 0.3, 1); }
+  unpark(C){ if(this.nav) this.nav.unstampOBB(C.body); }
+  setPath(C, pts, dir, vmax, next){ C.path = samplePath(pts); C.s = 0; C.dir = dir; C.vmax = vmax; C.next = next; const [x,z,yaw] = poseAt(C.path, 0); this.place(C, x, z, dir > 0 ? yaw : yaw + Math.PI); }
+
+  /* ---------- night setup: a couple of parked cars in the stalls, a wreck ---------- */
+  setupNight(rng = R.traffic){
+    this.clear(); this.throughT = rng.range(4, 14); this.ambientT = rng.range(80, 200);
+    const stalls = rng.shuffle(STALLS.slice(0, 6)); const n = rng.int(1, 2);
+    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.park(C); }
+    const T = this.build('c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])}); T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.park(T);
+    // the wreck: a Kenney sedan with no lights, out past the east stalls
+    if(this.models.k_sedan){ const W = this.build('k_sedan', {rng, lights:false, variant:'rusty'}); W.kind = 'static'; this.place(W, 14.8, 19.0, 0.4); this.add(W); this.park(W); }
+  }
+
+  /* ---------- customers + ambient pump visits ---------- */
+  freeBay(rng = R.traffic){ const free = PUMP_BAYS.filter(b=>!this.bays.has(b[0]));
+    if(!free.length) return null; return rng.weighted(free, b=> 4 - Math.abs(b[0] - 3)*0.4); }
+  // returns a car handle compatible with the old actors.spawnCar (C.car, C.onPark, C.state, C.door)
+  spawnCustomer(arch, opts = {}){
+    const rng = R.traffic; const name = opts.model || ARCH_CAR[arch] || rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w);
+    const C = this.build(name, {rng, lights: !opts.dark, passenger: opts.passenger}); C.kind = 'customer'; C.state = 'waiting'; C.wantLot = true; C.onPark = null;
+    C.door = [0,0]; this.add(C); C.g.visible = false; this.place(C, ROADX+20, WB, -Math.PI/2); C.body.off = true; return C;
+  }
+  beginEntry(C){
+    const bay = this.freeBay(); if(!bay) return false; this.bays.set(bay[0], C); C.bay = bay; this.lot = C;
+    const bx = bay[0], bz = bay[1];
+    this.setPath(C, [[ROADX, WB], [bx+16, WB], [bx+6, WB], [bx+1.2, 21.0], [bx, 17.5], [bx, bz]], 1, 12, 'arrived');
+    C.state = 'in'; C.g.visible = true; C.body.off = false; C.door = [bx + C.hw + 0.35, bz + 0.4]; return true;
+  }
+  leave(C){ C.state = 'wantOut'; }
+  beginExit(C){
+    const bx = C.bay ? C.bay[0] : C.x, bz = C.z; this.unpark(C); this.lot = C;
+    this.setPath(C, [[bx, bz], [bx, bz+4.5], [bx+1.2, bz+7.4], [bx+4.0, bz+8.8]], -1, 2.2, 'reversed'); C.state = 'out';
+  }
+  spawnThrough(rng = R.traffic){
+    const east = rng.chance(0.5), lane = east ? EB : WB, x0 = east ? -ROADX : ROADX;
+    if(this.cars.some(c=>c.state!=='parked' && Math.abs(c.z - lane) < 1.5 && Math.abs(c.x - x0) < 14)) return null;
+    if(!east && this.mergeLock > 0) return null;
+    const C = this.build(rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w), {rng}); C.kind = 'through';
+    this.setPath(C, [[x0, lane], [-x0, lane]], 1, rng.range(11, 15), 'gone'); C.state = 'drive'; C.v = C.vmax; this.add(C); return C;
+  }
+  laneClearUpstream(x, dist){ return !this.cars.some(c=>c.kind==='through' && Math.abs(c.z - WB) < 1.0 && c.x > x - 2 && c.x < x + dist); }
+
+  /* ---------- per frame ---------- */
+  update(dt, ctx = {}){
+    if(!this.enabled) return;
+    const rng = R.traffic;
+    this.mergeLock = Math.max(0, (this.mergeLock||0) - dt);
+    // through traffic: a car every 15-45 s (quiet county road at night)
+    this.throughT -= dt; if(this.throughT <= 0){ this.throughT = rng.range(15, 45) * (ctx.busy || 1); this.spawnThrough(rng); }
+    // ambient pump visits (nobody gets out; they idle a minute and pull away)
+    this.ambientT -= dt; if(this.ambientT <= 0 && ctx.ambient !== false){ this.ambientT = rng.range(120, 300);
+      if(!this.lot && !this.cars.some(c=>c.state==='waiting') && this.freeBay(rng)){ const C = this.spawnCustomer(null); C.kind = 'ambient'; C.idle = rng.range(30, 70); } }
+    // the lot mutex: one car entering/leaving at a time
+    if(!this.lot){
+      const out = this.cars.find(c=>c.state==='wantOut');
+      if(out && this.laneClearUpstream(out.bay ? out.bay[0] : out.x, 120)){ this.beginExit(out); this.mergeLock = 14; }
+      else if(!out){ const w = this.cars.find(c=>c.state==='waiting'); if(w && this.laneClearUpstream(PUMP_BAYS[3][0], 30) && !this.cars.some(c=>c.kind==='through' && Math.abs(c.z-WB)<1 && c.x > ROADX-25)) this.beginEntry(w); }
+    }
+    for(const C of this.cars){
+      if(C.state==='parked' || C.state==='waiting' || C.state==='wantOut') { if(C.kind==='ambient' && C.state==='parked'){ C.idle -= dt; if(C.idle <= 0) C.state = 'wantOut'; } continue; }
+      if(!C.path) continue;
+      this.drive(C, dt);
+    }
+    this.cars.filter(c=>c.state==='gone').forEach(c=>this.remove(c));
+    this.updateLights(ctx.camPos);
+  }
+  ahead(C, sFrom, sTo, pad){
+    for(let s = sFrom; s <= sTo; s += 0.5){ const [x,z,yaw0] = poseAt(C.path, s); const yaw = C.dir > 0 ? yaw0 : yaw0 + Math.PI; const me = {x, z, yaw, hw:C.hw, hd:C.hd};
+      for(const o of this.cars){ if(o === C || o.body.off) continue; if(Math.hypot(o.x - x, o.z - z) > 8) continue;
+        if(Physics.obbOverlap(me, o.body, pad)) return s - C.s; } }
+    return Infinity;
+  }
+  drive(C, dt){
+    const A = 3.0, B = 5.5, remain = C.path.len - C.s;
+    const look = C.v*C.v/(2*B) + 3;
+    const block = this.ahead(C, C.s + 0.5, C.s + look, 0.35);
+    let vt = C.vmax;
+    if(block < Infinity) vt = Math.min(vt, Math.sqrt(2*B*Math.max(0, block - 1.0)));
+    if(C.next !== 'gone') vt = Math.min(vt, Math.sqrt(2*A*Math.max(0, remain)) + 0.05);
+    // pedestrians: slow to a crawl near people in the lot
+    if(this.agents) for(const p of this.agents){ const [x,z] = poseAt(C.path, C.s + C.dir*0 + 2.5); if(Math.hypot(p.x - x, p.z - z) < 2.2 + C.hd*0.3) vt = Math.min(vt, 0.0); }
+    C.v = vt > C.v ? Math.min(vt, C.v + A*dt) : Math.max(vt, C.v - B*dt*1.6);
+    const ns = Math.min(C.path.len, C.s + C.v*dt);
+    const [x,z,yaw0] = poseAt(C.path, ns); const yaw = C.dir > 0 ? yaw0 : yaw0 + Math.PI;
+    // hard no-overlap: never take a step that intersects another car
+    const me = {x, z, yaw, hw:C.hw, hd:C.hd};
+    for(const o of this.cars){ if(o === C || o.body.off) continue; if(Math.hypot(o.x - x, o.z - z) < 7 && Physics.obbOverlap(me, o.body, 0.02)){ C.v = 0; return; } }
+    const moved = ns - C.s; C.s = ns; this.place(C, x, z, yaw);
+    C.wheels.forEach(w=> w.rotation.x += moved/0.33*C.dir);
+    if(C === this.lot && C.state==='fwdOut' && C.z > 23.2){ this.lot = null; }
+    if(C.s >= C.path.len - 0.02){
+      if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; C.onPark && C.onPark(); }
+      else if(C.next === 'reversed'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0-2.5, z0+0.6], [x0-6.5, WB], [x0-14, WB], [-ROADX, WB]], 1, 12, 'gone'); C.state = 'fwdOut'; }
+      else if(C.next === 'gone'){ C.state = 'gone'; if(C === this.lot) this.lot = null; }
+    }
+  }
+  updateLights(camPos){
+    const lit = this.cars.filter(c=>c.lightsOn && c.state!=='parked' && c.state!=='waiting' && c.g.visible && c.z < 32 && c.z > -2);
+    if(camPos) lit.sort((a,b)=> Math.hypot(a.x-camPos.x, a.z-camPos.z) - Math.hypot(b.x-camPos.x, b.z-camPos.z));
+    this.pool.forEach((sp,i)=>{ const C = lit[i];
+      if(!C){ sp.intensity = 0; return; }
+      const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), f = C.dir < 0 && C.state==='out' ? 1 : 1;
+      sp.position.set(C.x + fx*(C.hd-0.1), 0.7, C.z + fz*(C.hd-0.1)); sp.target.position.set(C.x + fx*(C.hd+10)*f, 0, C.z + fz*(C.hd+10)*f); sp.intensity = 60; });
+  }
+  // test helper: any two cars overlapping right now?
+  overlaps(){ let n = 0; for(let i=0;i<this.cars.length;i++) for(let j=i+1;j<this.cars.length;j++){ const a = this.cars[i], b = this.cars[j]; if(a.body.off || b.body.off) continue; if(Physics.obbOverlap(a.body, b.body, -0.01)) n++; } return n; }
+}
