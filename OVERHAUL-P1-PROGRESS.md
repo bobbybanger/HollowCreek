@@ -23,3 +23,13 @@ Jamal floor plan (/workspace/grave-shift-overhaul/art/): not present at start.
 - Stock: Imani's chores.json SKUs (copied to data/chores.json) + data/stock-layout.json (SKU -> shelf mapping on Jamal's fixtures; easy to edit).
 - UI: Aaliyah's overhaul.css (after styles.css), #btn-use = single verb button with wireHold, DROP (touch) / Q, clipboard replaces #btn-log (CHORES/LOG tabs, n/m count),
   shelf tags LOW/OUT, stock-room tally board, register display, light switch bank behind counter. Fonts self-hosted.
+
+## Checkpoints (after re-plan)
+- [x] 1 world.js re-laid to Jamal's plan (interior, BOH rooms + 9 doors incl. z-axis doors, counter/hatch/coffee run, G1-G4 + back run + coolers, ice chest, map rack, canopy 22x10.4 / 6 posts / 3 islands / 6 pumps, stalls, pole sign (12.8,20.2), booth, dumpster + receiving apron, troffers x11, CCTV per spots.json, light switch bank + world.lights)
+  Deviations: ceiling 3.1 OK; clerk spot z -1.05 (not -1.4) so proximity tell (2.0 m) still works; register rack = back cabinet behind clerk (CRT shelf on west wall);
+  hatch = 0.9 m gap in the counter return (z -1.75..-0.85) + gap to coffee run; CAM 4 moved inside the stock room (-1.3,2.7,-6.9) because Jamal's (-0.4,-6.2) sits outside the BOH wall.
+- [x] 2 config SPOT from spots.json; player.areaAt for the new rooms; KeyQ no longer turns (Q = set down)
+- [x] 3 data/chores.json (Imani v2 copy, shelf pos remapped, v1pos kept) + data/store-layout.json (faces -> SKUs, 19 period filler SKUs, purchase keyword map)
+- [x] 4 fonts self-hosted (css/fonts.css + assets/fonts/*.woff2, OFL)
+- [x] 5 CC0 cars: Grab3D sedan/hatchback/coupe + tevy muscle/classic-coupe/pickup (lod1 hi, lod2 lo) as c_*.glb; oldcar + unused props moved to gs3d-src/tiers/unused; props repacked (hi 3.56 MB x2, lo 1.0 MB x2)
+- [ ] 6 traffic.js  [ ] 7 actors nav/physics + main wiring  [ ] 8 inventory.js  [ ] 9 chores/cleaning  [ ] 10 UI (clipboard, use verb, carry, tally, name entry)  [ ] 11 RNG in game  [ ] 12 tests  [ ] 13 release/deploy/zip
