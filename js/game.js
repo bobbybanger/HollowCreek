@@ -60,7 +60,7 @@ export class Game {
     if(G.sleepless){ this.change('sanity', -5); this.log('You barely slept. Something followed you home. (-5 Sanity)', 'SHIFT'); G.sleepless = false; }
     this.save();
     const W = this.e.world; W.power = true; W.weather = G.cfg.weather; this.e.actors.clearPrints(); this.e.resetPlayer();
-    [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
+    [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); if(this.e.traffic) this.e.traffic.setupNight(); else [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
     this.e.show('hud-layer'); this.closeAll(); this.hud();
     const b = $('night-banner');
     b.innerHTML = `NIGHT ${n}<small>${G.cfg.date}, 1977 &bull; ${G.cfg.weather==='rain'?'Heavy rain':'Clear and cold'}</small><small>${G.cfg.intro}</small><small class="tapcue">tap or press E to clock in</small>`;
@@ -198,11 +198,12 @@ export class Game {
     if(c.isMonster || Math.random()<0.2){ G.humSilence = 25; }        // the hum goes quiet before monsters (and sometimes humans)
     const a = c.actor = A.spawn(c, c.kinds);
     a.root.visible = false;
-    const toDoor = ()=>{ a.root.visible = true; const p = c.car ? [1.25,12.6] : [9.5,22.5]; a.root.position.set(p[0],0,p[1]);
-      const route = [[2.4,6.5],[3.0,4.1],[3.0,2.2]];
+    const toDoor = ()=>{ a.root.visible = true; const p = c.car ? (c.car.door || SPOT.carDoor) : SPOT.footStart; a.root.position.set(p[0],0,p[1]);
+      if(a.body){ a.body.x=p[0]; a.body.z=p[1]; }
+      const route = [[SPOT.door[0], 6.5], SPOT.doorOut, SPOT.doorIn];
       A.walkTo(a, route, ()=>{ AU.bell(); this.log(`${c.name} came in.`, 'DOOR'); c.sawEnter = this.e.player.area==='counter' || this.e.player.area==='store';
         const wander = c.tells.some(t=>t.location==='aisle') || Math.random()<0.35;
-        const inside = wander ? [[2.0,-0.6],[3.8,-2.6],[0.6,-2.6],[-1.0,-0.7],[-1.6,0.9],[SPOT.customer[0],SPOT.customer[1]]] : [[0.5,1.2],[-1.6,0.95],[SPOT.customer[0],SPOT.customer[1]]];
+        const inside = wander ? [SPOT.aisleMouths[0], SPOT.aisleMouths[2], [SPOT.aisleMouths[2][0], -2.2], SPOT.hatch, SPOT.customer] : [[3.2, 1.4], SPOT.hatch, SPOT.customer];
         c.state = wander ? 'aisle' : 'walking';
         A.walkTo(a, inside, ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
           if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); }); }); };
@@ -215,7 +216,8 @@ export class Game {
   }
   leave(c, quick){
     const A = this.e.actors, a = c.actor; this.G.cur = null; this.closePanel(); if(a.hand){ A.S.remove(a.hand); a.hand = null; }
-    const out = c.boss && c.result==='refuse' ? [[-1.6,0.95],[3.0,2.2],[3.0,4.2],[0,9.0]] : [[-1.6,0.95],[3.0,2.2],[3.0,4.2],[2.4,6.5], c.car?[1.25,12.6]:[9.5,22.5]];
+    const toCar = c.car && c.car.door ? c.car.door : SPOT.footStart;
+    const out = c.boss && c.result==='refuse' ? [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [0,9.0]] : [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0], 6.5], toCar];
     c.state = 'leaving';
     A.walkTo(a, out, ()=>{
       if(c.boss && c.result==='refuse'){ a.faceYaw = Math.PI; c.state = 'watching'; return; }     // he waits under the canopy until dawn

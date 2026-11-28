@@ -28,7 +28,7 @@ const LOOK = {
 const ANIM = {man:{walk:/Man_Walk/, idle:/Man_Idle/}, woman:{walk:/Walking/, idle:/Idle$/}, farmer:{walk:/Walk$/, idle:/\|Idle$/}};
 
 export class Actors {
-  constructor(world){ this.w = world; this.S = world.scene; this.list = []; this.cars = []; this.prints = []; this.puffs = []; this.base = {}; }
+  constructor(world){ this.w = world; this.S = world.scene; this.list = []; this.prints = []; this.puffs = []; this.base = {}; }
 
   async preload(){
     const L = this.w.gltf;
@@ -251,7 +251,7 @@ export class Actors {
     if(id && id.fingers){ const st = new THREE.MeshStandardMaterial({color: new THREE.Color(tone).lerp(new THREE.Color(id.fingers), 0.55), roughness:0.6}); g.children.slice(1,3).forEach(f=>f.material = st); }
     if(id && id.ring==='R'){ const r = new THREE.Mesh(new THREE.TorusGeometry(0.0105,0.0028,6,14), new THREE.MeshStandardMaterial({color:0xc9a35a, metalness:0.9, roughness:0.25})); const f = g.children[1+Math.min(fingers-1, 3)]; if(f){ r.position.copy(f.position); r.position.z += 0.012; r.rotation.x = 0; g.add(r); } }
     const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.01,0.045,3,6), skin); thumb.rotation.z = Math.PI/2.6; thumb.position.set(0.06,0,0.005); g.add(thumb);
-    const p = a.root.position; g.position.set(p.x+0.15, 1.015, 0.12); g.rotation.y = Math.PI + 0.15; g.traverse(n=>{ n.layers.enable(LAYER.MAIN); n.castShadow = true; });
+    const p = a.root.position; g.position.set(p.x+0.15, 1.015, 0.38); g.rotation.y = Math.PI + 0.15; g.traverse(n=>{ n.layers.enable(LAYER.MAIN); n.castShadow = true; });
     this.S.add(g); a.hand = g;
   }
 
@@ -328,18 +328,6 @@ export class Actors {
         else { a.cctvProxy.position.set(-2.3, 0, -0.3); a.cctvProxy.rotation.y = -Math.PI/2; } // in the wrong place: standing in the aisle
       }
     }
-    // cars
-    for(const C of this.cars){
-      if(C.state==='in' || C.state==='out'){
-        const p = C.car.position, tgt = C.path[C.seg]; if(!tgt){ continue; }
-        const v = new THREE.Vector3(tgt[0]-p.x, 0, tgt[1]-p.z); const d = v.length();
-        const sp = C.state==='in' ? (C.seg>=2 ? Math.max(1.2, Math.min(C.speed, d*1.2+1)) : C.speed) : Math.min(9, (C.speedNow||2) + dt*3);
-        C.speedNow = sp;
-        if(d < 0.15){ C.seg++; if(C.seg >= C.path.length){ if(C.state==='in'){ C.state='parked'; C.onPark && C.onPark(); } else { C.state='gone'; } } }
-        else { v.normalize(); p.addScaledVector(v, Math.min(d, sp*dt)); C.car.rotation.y = lerpAngle(C.car.rotation.y, Math.atan2(v.x, v.z), Math.min(1, dt*3)); }
-      }
-    }
-    this.cars.filter(c=>c.state==='gone').forEach(c=>this.removeCar(c));
     // prints fade, breath puffs rise
     for(const m of this.prints){ m.userData.t += dt*ctx.timeScale; if(m.userData.life < 9999) m.material === this.printMat[0] && (m.visible = m.userData.t < m.userData.life); }
     this.puffs = this.puffs.filter(s=>{ s.userData.t += dt; s.position.y += dt*0.05; s.scale.setScalar(0.08 + s.userData.t*0.25); s.material.opacity = 0.35*(1 - s.userData.t/1.6);

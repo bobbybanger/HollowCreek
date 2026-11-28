@@ -1,6 +1,7 @@
 // GRAVE SHIFT 3D — world: station interior, forecourt, road, lights, rain, props, CCTV rigs.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
@@ -18,6 +19,8 @@ export class World {
     this.colliders = []; this.interact = []; this.doors = []; this.flickerables = []; this.mirrors = [];
     this.texLoader = new THREE.TextureLoader(manager);
     this.gltf = new GLTFLoader(manager); this.gltf.setMeshoptDecoder(MeshoptDecoder);
+    const ktx2 = new KTX2Loader().setTranscoderPath('vendor/three/examples/jsm/libs/basis/');
+    ktx2.detectSupport(this.r); this.gltf.setKTX2Loader(ktx2);
     this.models = {}; this.matCache = {}; this.texCache = {};
     this.time = 0; this.flicker = 1; this.power = true; this.weather = 'rain';
   }
@@ -74,8 +77,10 @@ export class World {
   // all props for a quality tier live in two GLBs (assets/props-<tier>-0/1.glb), one scene per model (see tools/pack.mjs)
   async loadModel(name){
     if(!this.propPack) this.propPack = Promise.all([0,1].map(i=>this.gltf.loadAsync(`assets/props-${this.Q.models}-${i}.glb`)));
-    const packs = await this.propPack; let sc = null; for(const g of packs){ sc = sc || g.scenes.find(x=>x.name===name); }
-    if(!sc) throw new Error('missing prop '+name);
+    const packs = await this.propPack;
+    if(!this._propNames) this._propNames = packs.flatMap(g=> (g.scenes||[]).map(x=>x.name));
+    let sc = null; for(const g of packs){ sc = sc || (g.scenes||[]).find(x=>x.name===name); }
+    if(!sc) throw new Error('missing prop '+name+' (have: '+(this._propNames||[]).join(',')+')');
     return { scene: sc };
   }
   async loadTextures(){
@@ -316,7 +321,7 @@ export class World {
 
   makeDoor(S, x0, x1, z, kind, axis){
     // axis 'z': a door in a wall that runs along z at x = z-arg; x0 = hinge end, x1 = latch end (z values)
-    const zax = axis==='z', w = Math.abs(x1-x0), pivot = new THREE.Group(), base = zax ? Math.PI/2 : 0;
+    const zax = axis==='z', w = Math.abs(x1-x0), pivot = new THREE.Group(), base = zax ? (x1>=x0 ? Math.PI/2 : -Math.PI/2) : 0;
     if(zax) pivot.position.set(z, 0, x0); else pivot.position.set(x0, 0, z); pivot.rotation.y = base; S.add(pivot);
     let mat;
     if(kind==='front'){
@@ -596,13 +601,13 @@ export class World {
   }
 
   propPromises(){
-    const P = (...a)=>this.place(...a).catch(e=>console.warn('prop', a[0], e));
+    const P = (...a)=>this.place(...a).catch(e=>{ console.warn('prop', a[0], e); return null; });
     const out = [], S = this.scene;
     // ---- counter: register at Jamal's (-3.10, -0.15), radio, stool, clock ----
-    out.push(P('CashRegister_01', -3.12,1.0,-0.2, Math.PI*0.82, 0.9, {cast:true}).then(o=>this.register=o));
-    out.push(P('boombox', -8.1,1.0,-0.15, Math.PI*0.85, 0.45).then(o=>this.radio=o));
+    out.push(P('CashRegister_01', -3.12,1.0,-0.2, Math.PI*0.82, 0.9, {cast:true}).then(o=>{ if(o) this.register=o; }));
+    out.push(P('boombox', -8.1,1.0,-0.15, Math.PI*0.85, 0.45).then(o=>{ if(o) this.radio=o; }));
     out.push(P('metal_stool_01', -6.4,0,-1.75, 0, 1));  // behind the counter: walk-through on purpose (no collider)
-    out.push(P('wall_clock', -9.37,2.45,-0.9, Math.PI/2, 1.2).then(o=>this.clock=o));
+    out.push(P('wall_clock', -9.37,2.45,-0.9, Math.PI/2, 1.2).then(o=>{ if(o) this.clock=o; }));
     // register display (amber VFD readout above the register; scrolls LOW/OUT, see inventory.js)
     { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.0625), new THREE.MeshBasicMaterial({map:t, toneMapped:false})); m.position.set(-3.55,1.42,-0.42); m.rotation.y = Math.PI*0.92; S.add(m);
@@ -635,8 +640,8 @@ export class World {
       this.switchBank = sb; }
     this.lights = {sales:true, canopy:true, sign:true, back:true};
     // ---- sales floor extras ----
-    out.push(P('WetFloorSign_01', 2.75,0,-8.3, 0.6, 1).then(o=>{ this.wetSign = o; this.wetSignHome = o.position.clone(); }));
-    out.push(P('metal_trash_can', 0.35,0,2.5, 0, 0.9, {solid:true}).then(o=>this.trashCan=o));
+    out.push(P('WetFloorSign_01', 2.75,0,-8.3, 0.6, 1).then(o=>{ if(!o) return; this.wetSign = o; this.wetSignHome = o.position.clone(); }));
+    out.push(P('metal_trash_can', 0.35,0,2.5, 0, 0.9, {solid:true}) .then(o=>{ if(o) this.trashCan=o; }));
     out.push(P('metal_trash_can', 3.3,0,3.75, 0, 1, {solid:true}));
     out.push(P('k_freezer', -7.6,0,-5.6, 0, 2.2, {cast:true, solid:true}));
     out.push(P('k_shelf-bags', -5.8,0,-5.95, 0, 2.0, {cast:true, solid:true}));
@@ -660,7 +665,7 @@ export class World {
     [[-0.3,0.15,-0.25,0.1],[0.3,0.15,-0.25,-0.1],[-0.3,0.15,0.25,0.2],[0.3,0.15,0.25,0],[0,0.6,0,0.4]].forEach(([x,y,z,r])=> out.push(P('cardboard_box_01', 9.0+x, y, -9.8+z, r, 0.85)));
     out.push(P('k_hand-truck', 8.2,0,-7.4, -0.4, 2.0, {solid:true}));
     // ---- mop / utility room: bucket, mop on a hook, bleach shelf; breaker on the +X wall (4.1, -7.5) ----
-    out.push(P('power_box_01', 4.28,1.55,-7.5, -Math.PI/2, 1.4).then(o=>this.breaker=o));
+    out.push(P('power_box_01', 4.28,1.55,-7.5, -Math.PI/2, 1.4).then(o=>{ if(o) this.breaker=o; }));
     out.push(P('bleach_bottle', 3.3,1.23,-8.25, 0, 1)); out.push(P('multi_cleaner_bottle', 3.65,1.23,-8.25, 0.4, 1)); out.push(P('bleach_bottle', 4.0,1.23,-8.2, 0.2, 1));
     const bucket = new THREE.Group(); bucket.position.set(1.9,0,-8.1); S.add(bucket);
     const yel = this.flat(0xe8c23d,0.5,0.05); const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.18,0.32,16,1,true), yel); bk.position.y = 0.2; bk.material.side = THREE.DoubleSide; bucket.add(bk);

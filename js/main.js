@@ -1,12 +1,14 @@
 // GRAVE SHIFT 3D — boot, render loop, interaction, settings.
 import * as THREE from 'three';
-import { PRESETS, LAYER, IS_TOUCH, loadSettings, saveSettings } from './config.js';
+import { PRESETS, LAYER, IS_TOUCH, loadSettings, saveSettings, SPOT, NAV_BOUNDS } from './config.js';
 import { World } from './world.js';
 import { Actors } from './actors.js';
 import { Player } from './player.js';
 import { FX } from './fx.js';
 import { Audio as AU } from './audio.js';
 import { Game } from './game.js';
+import { Physics, NavGrid } from './collision.js';
+import { Traffic } from './traffic.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -42,10 +44,10 @@ const player = new Player(camera, canvas, world.colliders, settings);
 const fx = new FX(renderer, world.scene, camera, Q);
 fx.setSize(innerWidth, innerHeight);
 
-const eng = { settings, world, actors, player, renderer, camera, testMode: params.has('test'), counterPos: new THREE.Vector3(-3.8,0,-1.15), monitorPos: new THREE.Vector3(-5.6,0,-1.9),
+const eng = { settings, world, actors, player, renderer, camera, testMode: params.has('test'), counterPos: new THREE.Vector3(SPOT.clerk[0],0,SPOT.clerk[1]), monitorPos: new THREE.Vector3(-9.0,0,-1.8),
   show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); },
   setControl(on, modal){ player.enabled = on && !modal; if(!on || modal){ player.unlock(); } updateTouchUI(); },
-  resetPlayer(){ player.pos.set(-3.8,0,-1.15); player.yaw = Math.PI; player.pitch = -0.12; },
+  resetPlayer(){ player.pos.set(SPOT.playerStart[0],0,SPOT.playerStart[1]); player.yaw = Math.PI; player.pitch = -0.12; if(player.body){ player.body.x=player.pos.x; player.body.z=player.pos.z; } },
   toTitle(){ game.G.phase = 'idle'; game.closeAll(); this.setControl(false); this.show('title'); $('btn-continue').hidden = !localStorage.getItem('gs3d_save'); },
   sting(){ if(!settings.fx) return; glitch = 1.0; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); this.shake(); },
   shake(){ if(!settings.fx) return; document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
@@ -62,18 +64,18 @@ const INTER = [
   { id:'customer', pos:()=>{ const c = G().cur; return c && c.actor && c.state!=='arriving' ? c.actor.root.position.clone().setY(1.45) : null; }, range:3.2,
     label:()=>{ const c = G().cur; return c.state==='counter' ? (c.greeted ? `Deal with ${c.name}` : `Serve ${c.name}`) : `Look at ${c.name}`; },
     use:()=>{ const c = G().cur; if(c.state==='counter'){ if(player.area==='counter') game.greet(); else game.observe(); } else game.sheet('LOOKING', `<p>${c.appearance}</p>`); } },
-  { id:'register', pos:()=>V(-2.45,1.15,-0.1), range:2.2, ok:()=>!!curAt(), label:()=>'Use the register', use:()=>game.greet() },
-  { id:'monitors', pos:()=>V(-5.65,1.45,-1.9), range:2.4, label:()=>'Watch the security monitors', use:()=>game.openCams() },
-  { id:'phone', pos:()=>V(-5.95,1.45,-0.55), range:2.0, label:()=>'Wall phone: call the sheriff', use:()=>game.openPhone() },
-  { id:'radio', pos:()=>V(-5.65,1.1,-1.05), range:1.8, label:()=>'Turn the radio dial', use:()=>game.radio() },
-  { id:'mirror', pos:()=>V(-2.1,2.4,2.8), range:7, cone:0.08, label:()=>'Check the shoplift mirror', use:()=>game.lookMirror() },
-  { id:'floor', pos:()=>{ const c = G().cur; return c && c.actor ? c.actor.root.position.clone().setY(0.02).add(V(0,0,0.7)) : V(3,0.02,2.2); }, range:3.5, cone:0.12, label:()=>'Look at the floor', use:()=>game.lookFloor() },
-  { id:'doorglass', pos:()=>V(3.0,1.4,3.0), range:3.5, cone:0.12, label:()=>'Look at the door glass', use:()=>game.lookDoor() },
-  { id:'breaker', pos:()=>V(-5.85,1.65,-6.6), range:2.2, label:()=>!world.power ? 'Reset the breaker' : (game.eventAt('breaker') ? 'Check the breaker box' : 'Breaker box'), use:()=>{ const ev = game.eventAt('breaker'); if(ev) game.resolveEvent(ev); else if(!world.power){ world.power = true; AU.breaker(); } else game.toastMsg('Every switch is on. The labels are in a dead man\'s handwriting.'); } },
-  { id:'backroom', pos:()=>V(-3.6,0.8,-7.3), range:2.6, ok:()=>!!game.eventAt('back-room'), label:()=>'Check the noise', use:()=>game.resolveEvent(game.eventAt('back-room')) },
-  { id:'bathroom', pos:()=>V(2.4,1.0,-6.8), range:2.8, label:()=>'Check the restroom', use:()=>game.bathroom() },
-  { id:'pumps', pos:()=>V(0,1.0,12.2), range:4.0, ok:()=>!!game.eventAt('pumps') || !!(G().cur && G().cur.car), label:()=>game.eventAt('pumps') ? 'Check the car at the pumps' : 'Look in the car', use:()=>{ const ev = game.eventAt('pumps'); if(ev) return game.resolveEvent(ev); const c = G().cur; const t = c.tells.find(t=>t.id.endsWith('noHeadlights')); if(t) game.sheet('THE CAR', `<p>${game.reveal(c,t)}</p>`); else game.sheet('THE CAR', `<p>${c.id==='n2-c6-hank-loomis' ? 'There is somebody sitting in the passenger seat, perfectly still, facing the store.' : 'A normal car. Fast-food wrappers, a map of Kentucky, a rosary on the mirror.'}</p>`); } },
-  { id:'booth', pos:()=>V(-8.6,1.4,6.2), range:2.2, label:()=>'Pay phone', use:()=>game.toastMsg('The pay phone is dead. The cord has been cut, neatly, from the inside of the booth.') }
+  { id:'register', pos:()=>V(SPOT.register[0],1.15,SPOT.register[1]), range:2.2, ok:()=>!!curAt(), label:()=>'Use the register', use:()=>game.greet() },
+  { id:'monitors', pos:()=>V(-9.15,1.45,-1.8), range:2.6, label:()=>'Watch the security monitors', use:()=>game.openCams() },
+  { id:'phone', pos:()=>V(-9.38,1.45,-0.75), range:2.0, label:()=>'Wall phone: call the sheriff', use:()=>game.openPhone() },
+  { id:'radio', pos:()=>V(-8.1,1.1,-0.15), range:1.8, label:()=>'Turn the radio dial', use:()=>game.radio() },
+  { id:'mirror', pos:()=>V(-2.4,2.45,2.75), range:7, cone:0.08, label:()=>'Check the shoplift mirror', use:()=>game.lookMirror() },
+  { id:'floor', pos:()=>{ const c = G().cur; return c && c.actor ? c.actor.root.position.clone().setY(0.02).add(V(0,0,0.7)) : V(SPOT.door[0],0.02,2.2); }, range:3.5, cone:0.12, label:()=>'Look at the floor', use:()=>game.lookFloor() },
+  { id:'doorglass', pos:()=>V(SPOT.door[0],1.4,SPOT.door[1]), range:3.5, cone:0.12, label:()=>'Look at the door glass', use:()=>game.lookDoor() },
+  { id:'breaker', pos:()=>V(SPOT.breaker[0],1.65,SPOT.breaker[1]), range:2.2, label:()=>!world.power ? 'Reset the breaker' : (game.eventAt('breaker') ? 'Check the breaker box' : 'Breaker box'), use:()=>{ const ev = game.eventAt('breaker'); if(ev) game.resolveEvent(ev); else if(!world.power){ world.power = true; AU.breaker(); } else game.toastMsg('Every switch is on. The labels are in a dead man\'s handwriting.'); } },
+  { id:'backroom', pos:()=>V(-6.0,0.8,-8.5), range:2.8, ok:()=>!!game.eventAt('back-room'), label:()=>'Check the noise', use:()=>game.resolveEvent(game.eventAt('back-room')) },
+  { id:'bathroom', pos:()=>V(SPOT.restroomDoor[0],1.0,-7.2), range:2.8, label:()=>'Check the restroom', use:()=>game.bathroom() },
+  { id:'pumps', pos:()=>V(SPOT.carPark[0],1.0,SPOT.carPark[1]), range:5.0, ok:()=>!!game.eventAt('pumps') || !!(G().cur && G().cur.car), label:()=>game.eventAt('pumps') ? 'Check the car at the pumps' : 'Look in the car', use:()=>{ const ev = game.eventAt('pumps'); if(ev) return game.resolveEvent(ev); const c = G().cur; const t = c.tells.find(t=>t.id.endsWith('noHeadlights')); if(t) game.sheet('THE CAR', `<p>${game.reveal(c,t)}</p>`); else game.sheet('THE CAR', `<p>${c.id==='n2-c6-hank-loomis' ? 'There is somebody sitting in the passenger seat, perfectly still, facing the store.' : 'A normal car. Fast-food wrappers, a map of Kentucky, a rosary on the mirror.'}</p>`); } },
+  { id:'booth', pos:()=>V(SPOT.booth[0],1.4,SPOT.booth[1]), range:2.2, label:()=>'Pay phone', use:()=>game.toastMsg('The pay phone is dead. The cord has been cut, neatly, from the inside of the booth.') }
 ];
 let hot = null;
 const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -179,6 +181,7 @@ function loop(){
   player.update(dt);
   game.update(dt);
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
+  if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
   world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:[player.pos, ...actors.list.map(a=>a.root.position)] });
   AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
   if(game.dripT > 0){ game.dripT -= dt; if(Math.random() < dt*1.5) AU.drip(); }
@@ -224,9 +227,17 @@ function updateViewOffset(dt){
     await game.load();
     await world.build();
     await actors.preload();
-    // title backdrop: slow drift on the forecourt
-    // pass 3: from the road shoulder so the moved pole sign and the canopy share the frame (portrait phones favour the sign)
-    player.pos.set(-5, 0, 29.5); player.yaw = IS_TOUCH ? -0.85 : -0.22; player.pitch = IS_TOUCH ? -0.08 : 0.2;
+    // collision + nav + traffic (Jamal's layout). Built after props so every collider is in.
+    const phys = new Physics(world.colliders); phys.build();
+    const nav = new NavGrid(NAV_BOUNDS[0], NAV_BOUNDS[1], NAV_BOUNDS[2], NAV_BOUNDS[3], 0.25);
+    nav.build(world.colliders, 0.28);
+    player.phys = phys; player.body = phys.add({type:'circle', x:player.pos.x, z:player.pos.z, r:player.radius, player:true});
+    actors.phys = phys; actors.nav = nav;
+    const traffic = new Traffic(world); await traffic.preload(); traffic.setPhysics(phys, nav);
+    actors.traffic = traffic; eng.traffic = traffic; eng.phys = phys; eng.nav = nav;
+    traffic.setupNight();
+    // title backdrop: from the road, so the pole sign at (12.8, 20.2) and the new 22 m canopy share the frame
+    player.pos.set(6.5, 0, 28.8); player.yaw = IS_TOUCH ? -0.55 : -0.35; player.pitch = IS_TOUCH ? -0.08 : 0.18;
     renderer.compile(world.scene, camera);
   }catch(e){ console.error(e); $('status').textContent = 'TAPE JAMMED: '+e.message; return; }
   GSLoading.set(1, 'CLOCK IN');
@@ -239,5 +250,6 @@ window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q,
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps
   sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1});
+    if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

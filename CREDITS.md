@@ -59,6 +59,16 @@ The pale, sickly, and monster looks are runtime tints, scale changes, and props 
 ## Kenney (CC0 1.0)
 
 - **Mini Shop** kit by Kenney (www.kenney.nl): freezer (`k_freezer`), bag shelf (`k_shelf-bags`), hand truck (`k_hand-truck`). License: CC0 1.0, see the kit's License.txt.
+- **Car Kit** 3.1 by Kenney (www.kenney.nl): used only as a distant wreck (`k_sedan`). License: CC0 1.0. https://kenney.nl/assets/car-kit
+
+## Cars (CC0 1.0) — overhaul Phase 1
+
+The previous `oldcar.glb` has been removed (its license was not confirmed). In-world cars are:
+
+- **Grab3D 1970s Sedan, Hatchback and Coupe** by Grab3D, CC0 1.0. https://grab3d.com/models/vehicles/1970s-sedan/ (and `/1970s-hatchback/`, `/1970s-coupe/`)
+- **tevy Muscle Car, Classic 1970s Coupe and Crew-Cab Pickup** by tevy, CC0 1.0 (LOD1 in the forecourt, LOD2 on Low quality). https://tevy.dev/models/muscle-car , https://tevy.dev/models/classic-coupe , https://tevy.dev/models/pickup-truck
+
+Paint and damage variants are applied in `js/traffic.js`.
 
 ## Art direction and 2D (team, original work)
 
@@ -72,7 +82,7 @@ The pale, sickly, and monster looks are runtime tints, scale changes, and props 
 
 - **three.js** r187 (bundled), MIT License, (c) 2010-2026 three.js authors, https://github.com/mrdoob/three.js
 - **meshoptimizer** decoder (bundled through three.js), MIT License, Arseny Kapoulkine.
-- Fonts loaded from Google Fonts under the SIL Open Font License 1.1: **Monoton** (Vernon Adams), **Special Elite** (Astigmatic), **VT323** (Peter Hull).
+- Fonts (self-hosted under the SIL Open Font License 1.1, in `assets/fonts/`): **Monoton** (Vernon Adams), **Special Elite** (Astigmatic), **VT323** (Peter Hull). No Google Fonts request is made at runtime.
 
 ## Tools (not shipped)
 

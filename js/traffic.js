@@ -51,7 +51,7 @@ export class Traffic {
     for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff0c8, 0, 28, Math.PI/7, 0.5, 1.4); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
   }
   async preload(){
-    for(const name of Object.keys(CAR_MODELS)){ try{ const g = await this.w.loadModel(name); this.models[name] = g.scene; }catch(e){ console.warn('car model', name, e); } }
+    for(const name of Object.keys(CAR_MODELS)){ try{ const g = await this.w.loadModel(name); this.models[name] = g.scene; }catch(e){ console.warn('car model', name, e && e.message); } } console.info('traffic models', Object.keys(this.models));
     this.hueUniformsKey = 'gs-carpaint';
   }
   setPhysics(phys, nav){ this.phys = phys; this.nav = nav; }
@@ -59,6 +59,7 @@ export class Traffic {
   /* ---------- building a car ---------- */
   build(name, opts = {}){
     const rng = opts.rng || R.traffic; const spec = CAR_MODELS[name] || CAR_MODELS.c_sedan; const src = this.models[name] || Object.values(this.models)[0];
+    if(!src){ console.warn('no car model', name, Object.keys(this.models)); return null; }
     const g = new THREE.Group(); const body = src.clone(true);
     body.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(body); const sz = bb.getSize(new THREE.Vector3());
     if(sz.x > sz.z){ body.rotation.y = Math.PI/2; body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz); }
@@ -120,10 +121,12 @@ export class Traffic {
   setupNight(rng = R.traffic){
     this.clear(); this.throughT = rng.range(4, 14); this.ambientT = rng.range(80, 200);
     const stalls = rng.shuffle(STALLS.slice(0, 6)); const n = rng.int(1, 2);
-    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.park(C); }
-    const T = this.build('c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])}); T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.park(T);
+    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); if(!C) continue; C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.park(C); }
+    const T = this.build('c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])});
+    if(T){ T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.park(T); }
     // the wreck: a Kenney sedan with no lights, out past the east stalls
-    if(this.models.k_sedan){ const W = this.build('k_sedan', {rng, lights:false, variant:'rusty'}); W.kind = 'static'; this.place(W, 14.8, 19.0, 0.4); this.add(W); this.park(W); }
+    if(this.models.k_sedan){ const W = this.build('k_sedan', {rng, lights:false, variant:'rusty'}); if(W){ W.kind = 'static'; this.place(W, 14.8, 19.0, 0.4); this.add(W); this.park(W); } }
+    if(!Object.keys(this.models).length) console.warn('traffic: no car models loaded', this.w._propNames);
   }
 
   /* ---------- customers + ambient pump visits ---------- */
@@ -132,7 +135,8 @@ export class Traffic {
   // returns a car handle compatible with the old actors.spawnCar (C.car, C.onPark, C.state, C.door)
   spawnCustomer(arch, opts = {}){
     const rng = R.traffic; const name = opts.model || ARCH_CAR[arch] || rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w);
-    const C = this.build(name, {rng, lights: !opts.dark, passenger: opts.passenger}); C.kind = 'customer'; C.state = 'waiting'; C.wantLot = true; C.onPark = null;
+    const C = this.build(name, {rng, lights: !opts.dark, passenger: opts.passenger}); if(!C) return null;
+    C.kind = 'customer'; C.state = 'waiting'; C.wantLot = true; C.onPark = null;
     C.door = [0,0]; this.add(C); C.g.visible = false; this.place(C, ROADX+20, WB, -Math.PI/2); C.body.off = true; return C;
   }
   beginEntry(C){

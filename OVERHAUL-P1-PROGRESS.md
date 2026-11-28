@@ -43,3 +43,37 @@ Done (written, not integrated/tested): world layout to Jamal's plan + light swit
   data/chores.json (Imani v2, remapped) + data/store-layout.json; CC0 cars packed (oldcar removed from packs; CREDITS not yet updated); self-hosted fonts; rng.js.
 Left: main.js wiring (phys/nav/traffic/inventory, INTER coords, hold-USE verb button, carry/DROP/Q), game.js (routes via SPOT, NPC shopping, seeded queue, chores tick), chores+cleaning module, clipboard/tally UI + overhaul.css,
   CREDITS update, release.sh (fonts.css/data files/overhaul.css), tests, then smoke Night 1 desktop + 390px, deploy, zip.
+
+## 2026-11-27 19:38 ET — first ship increment (layout + collision + customer traffic)
+
+Wired Jamal's floor plan and collision into the playable loop, then smoke-tested and prepared to publish.
+
+### What is in this increment
+- `js/main.js` / `js/game.js`: SPOT positions for player, clerk, counter, cams, INTER (register, monitors, phone, radio, mirror, door, breaker, restroom, pumps, booth), arrival/leave routes, hatch pathing.
+- `Physics` + `NavGrid` built after `world.build()`, attached to player and actors.
+- `Traffic` preloaded and ticked (needed for customer cars; old `actors` car stepper removed). `setupNight` parks a few CC0 cars + wreck. `oldcar.glb` stays out of the pack.
+- KTX2: tevy car textures left `KHR_texture_basisu` on the props packs, which broke every prop load. Vendored Three.js `KTX2Loader` + Basis transcoder (`vendor/three/examples/jsm/libs/basis/`) and hooked it in `World`.
+- `CREDITS.md`: Grab3D / tevy / Kenney Car Kit; `oldcar` removed; fonts marked self-hosted.
+- `tools/release.sh`: fonts.css + `assets/fonts`, chores/store-layout data, Basis transcoder files.
+
+### Held back (not wired into the loop, not shipped as features)
+- Shelf inventory / NPC pickup / player restock (aisles are empty Gondolas).
+- Chores, cleaning, clipboard, Aaliyah's overhaul.css.
+- Ambient through-traffic is in `traffic.js` but not the focus of this test; lot cars and customer arrivals are on.
+- Name entry, permadeath, gore toggle (Phase 2).
+
+### Tests (src server :8778, `?test&q=low`)
+- Desktop Night 1 (`play.js`): 0 console errors. Walk from clerk. All 5 customers decided correctly (Earl/Diane/Ray/Red serve, Walter refuse). Cam caption matched. Night 2 started. Rep 72, Sanity 96.
+- 390px Night 1 (`play.js low m`): 0 errors, same 5/5 correct, Night 2 started.
+- Collision: 98 static colliders; player is blocked by the counter in normal steps (a one-shot 1.5 m teleport can tunnel, which is expected of the AABB resolver).
+- Judgment loop (greet, observe, items, talk, cams, serve/refuse) intact.
+
+### Notes / rough
+- Clerk-counter walk on the first 2.5 s W-hold only moved ~0.4–0.8 m (cabinet / tight clerk aisle). Still reachable; worth a follow-up if movement feels sticky.
+- Stock-room and back-of-house doors now swing the correct way on z-axis hinges.
+- Next, if credits remain after publish: tighten traffic, then inventory pickup/restock, then chores/clipboard. `pass3-live` stays the rollback tag.
+
+### Published 2026-11-27 19:42 ET
+- Production: https://grave-shift-3d.vercel.app (deployment `dpl_8XCb5yX6mZeWnceKvin5Y9x9p27K`, READY, aliases include grave-shift-3d.vercel.app).
+- Live smoke (`?test&q=low`): 0 console errors; title at the new pole sign; 98 colliders; traffic models loaded (3 parked at title, 4 after clock-in); Night 1 starts at the clerk spot (-5.2, -1.05).
+- Zip refreshed: `/workspace/grave-shift-3d.zip` (and `/workspace/grave-shift-3d-release.zip`). Pass-3 fallback remains `/workspace/grave-shift-3d-pass3.zip` and git tag `pass3-live`.
