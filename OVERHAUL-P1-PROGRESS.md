@@ -310,3 +310,10 @@ Live build dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP, app.js SHA1 44c16d8e73aec29c6570b19
 - opening m: errors 0
 - bernieHide + blackoutCharge on live (dbg-scenes): hide true, phase active, bc true, power restored, errs []
 - N2/N4/N5 beats on live at 390 px (dbg-beats): hide, lore and the Night 5 call all fire and return to active, errs []
+
+## Round P1-6 (Dec 4, 1:29 PM ET onward)
+- js/collguard.js: swept slide-along-wall resolution every frame for the player (after player.update) and every actor (after p2), teleports (>2.5 m) are only pushed out of geometry; GS3D.teleport snaps; actors.nextLeg snaps targets onto free ground and never falls back to a straight line through walls; spawns of Bernie / the wrong customer / monsters / crowd are snapped (crowd also clear of parked cars). New colliders: 6 pump-island end posts. Walkers' local avoidance now ignores parked-car OBBs (they pinned customers against the guard; nav grid already routes around cars).
+- Red eyes + grin removed everywhere (actors.setEyes, grin mesh, p2rt calls, blackoutCharge keeps the lights-out charge with thuds/rumble and a faint ambient so the silhouette reads).
+- Bernie hide: waits for the whole line (min 8.6 s), B1 re-mastered at 160 kbps (crisper, volume 1.0). Crowd: 70% in the front lot, rest at sides/back, 14 figures verified in fog.
+- GS3D.cine.backroomEscape(): lights out, monster scream (assets/audio/monster-scream.mp3 + synth screech), flinch, then the player runs back room -> stock door -> cross aisle -> long aisle -> front door -> lot on an A* path through the guard with head bob, footsteps, doors held open (world door.hold). Verified: 0 collider violations, doors open to 0.9.
+- tests: test-dir collision-check.js (0 violations over ~32.6k samples incl. a simulated night + tunnel + monsters + crowd), dbg-escape.js, dbg-scenes.js. Local gate rel5: play d, cliff d/m, open, collision, scenes, escape, beats all green; play m failed (customer pinned at the pump island by a car OBB) -> fixed (b64bed5); rel6 rerun: play m + play d green.
