@@ -148,7 +148,7 @@ export class P2Runtime {
     if(this.hideInfo) this.tickHide(dt);
     this.tickStamina(dt);
     this.tickVisuals(dt);
-    if(this.on('director')){ const d = this.game.dlgEng(); if(d && d.tick){ const c = G.cur; try { d.tick(dt, P.area, { chore: !!this.game.carry, counterUnattended: !!(c && c.state === 'counter' && P.area !== 'counter') }); } catch(e){ /* ignore */ } } }
+    if(this.on('director')){ const d = this.game.dlgEng(); if(d && d.tick){ const c = G.cur; try { d.tick(dt, P.area, { chore: !!this.game.carry || performance.now() < (this.game.choreBusyUntil||0), counterUnattended: !!(c && c.state === 'counter' && P.area !== 'counter') }); } catch(e){ /* ignore */ } } }
   }
 
   /* ---------- chase triggers (chase.md §2) ---------- */

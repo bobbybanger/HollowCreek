@@ -125,7 +125,7 @@ export class World {
       const pm = new THREE.PMREMGenerator(this.r); const env = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
       S.environment = env; S.environmentIntensity = 0.7;
     });
-    S.add(new THREE.HemisphereLight(0x5a6b82, 0x2b2a28, 0.6));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
+    S.add(this.hemi = new THREE.HemisphereLight(0x5a6b82, 0x2b2a28, 0.6));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
     // face fill over the customer spot: the troffer above the counter, read as soft bounce so faces hold at 1.9 m (pass 3)
     const faceFill = new THREE.PointLight(0xe8efe0, 3.0, 4.0, 2); faceFill.position.set(-5.2, 2.5, 0.2); S.add(faceFill); this.faceFill = faceFill;
 
@@ -149,7 +149,7 @@ export class World {
     const floorG = new THREE.PlaneGeometry(FW, FD); floorG.rotateX(-Math.PI/2);
     const uv = floorG.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*FW/1.6, uv.getY(i)*FD/1.6);
     const floor = new THREE.Mesh(floorG, floorM); floor.position.set((BX0+BX1)/2,0,(BZ0+BZ1)/2); floor.receiveShadow = true; S.add(floor); this.floorMesh = floor;
-    const ceil = new THREE.Mesh(floorG.clone(), ceilM); ceil.rotation.x = Math.PI; ceil.position.set((BX0+BX1)/2,H,(BZ0+BZ1)/2); S.add(ceil);
+    const ceil = new THREE.Mesh(floorG.clone(), ceilM); ceil.rotation.x = Math.PI; ceil.position.set((BX0+BX1)/2,H-0.012,(BZ0+BZ1)/2); S.add(ceil);   // 12 mm under the roof slab: coplanar with its underside caused the ceiling/roof z-fight
     const boh = new THREE.Mesh(new THREE.PlaneGeometry(FW,5).rotateX(-Math.PI/2), this.pbr('concrete_floor_worn_001',{metal:0})); this.mats.boh = boh.material; boh.position.set((BX0+BX1)/2,0.002,-9.0); boh.receiveShadow=true; S.add(boh);
     // walls: lower paneling (0-1.2) + upper plaster on the sales floor; grey plaster in back of house; tile in the restroom
     const wall = (x0,x1,z0,z1, yA=0, yB=H, inner='store')=>{
@@ -187,8 +187,8 @@ export class World {
     this.block(S, 4.5,7.5, 0,2.2, -11.38,-11.32, tiles, {collide:false}); // restroom tile wainscot
     // exterior skin + roof + fascia
     const roofM = this.pbr('corrugated_iron', {color:0x6b6050, rough:0.8});
-    this.block(S, BX0-0.4,BX1+0.4, H,H+0.3, BZ0-0.4,3.5, roofM, {collide:false});
-    this.block(S, BX0-0.4,BX1+0.4, H-0.15,H+0.75, 3.1,3.5, this.flat(0xe9dcc0,0.6), {collide:false});
+    this.block(S, BX0-0.4,BX1+0.4, H,H+0.3, BZ0-0.4,3.25, roofM, {collide:false});   // ends inside the parapet block: no coplanar end faces
+    this.block(S, BX0-0.38,BX1+0.38, H-0.15,H+0.75, 3.1,3.5, this.flat(0xe9dcc0,0.6), {collide:false});
     const band = new THREE.Mesh(new THREE.PlaneGeometry(9,0.75), new THREE.MeshStandardMaterial({color:0x5a1418, roughness:0.5, emissive:0x3a0c0e, emissiveIntensity:0.6}));
     band.position.set(0.5,H+0.3,3.505); S.add(band);
     const storeT = this.t2k('store-sign-2005');

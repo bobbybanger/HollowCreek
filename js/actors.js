@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { LAYER } from './config.js';
+import { dressBernie, BERNIE_ID } from './bernie.js';
 import { ID, skinTone, handTone, patternize, womanTexture, textTex, PALLOR, MONSTER } from './identity.js';
 
 // archetype -> body model, tint, height, accessories
@@ -57,6 +58,7 @@ export class Actors {
 
   /* ---------- customer ---------- */
   pick2k(cust, id, look){
+    if(cust._rig && this.base2k && this.base2k[cust._rig]) return cust._rig;
     const female = (id ? id.m : look.m) === 'woman';
     const A = cust.archetype; const want = female ? (CLERK_F.has(A) ? 'female-clerk' : SPORTY_F.has(A) ? 'female-tracksuit' : 'female-denim') : (CLERK_M.has(A) ? 'male-clerk' : WORKWEAR.has(A) ? 'male-trucker' : 'male-hoodie');
     if(this.base2k && this.base2k[want]) return want;
@@ -65,7 +67,7 @@ export class Actors {
   }
   spawn(cust, tellKinds){
     const look = LOOK[cust.archetype] || LOOK.regular;
-    const id = ID[cust.id] || null; const H = id ? id.h : look.h;
+    const id = cust.id === 'miss-bernie' ? BERNIE_ID : (ID[cust.id] || null); const H = id ? id.h : look.h;
     const monId = (cust._monGlb && this.baseMon && this.baseMon[cust._monGlb]) ? cust._monGlb : null;   // p2 monsters: Jamal's rigged monster
     const v2k = monId ? null : this.pick2k(cust, id, look);
     const model = (v2k || monId) ? 'p2' : (id ? id.m : look.m);
@@ -94,11 +96,11 @@ export class Actors {
     const acc = new THREE.Group(); root.add(acc);
     const headY = H - 0.12;
     if(monId){ /* the monster rig brings its own hat, veil, badge */ }
-    else if(id){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
+    else if(id && !id.bernie){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
     else this.legacyHead(acc, look, tellKinds);
     // the trucker rig wears a cap; drop it when the identity card brings its own hat or mask
     if(v2k && acc.userData && (acc.userData.hat || acc.userData.mask)) body.traverse(n=>{ if(/^prop_cap/.test(n.name)) n.visible = false; });
-    if(id && !monId) this.dressProps(root, id, cust, model, H);
+    if(id && !monId && !id.bernie) this.dressProps(root, id, cust, model, H, !!v2k);
     // animation
     const mixer = new THREE.AnimationMixer(body); const clips = base.animations; const A = ANIM[model];
     const walk = mixer.clipAction(clips.find(c=>A.walk.test(c.name)) || clips[0]); const idle = mixer.clipAction(clips.find(c=>A.idle.test(c.name)) || clips[0]);
@@ -107,10 +109,11 @@ export class Actors {
     if(v2k){ const cw = clips.find(c=>c.name==='carry_walk'), ci = clips.find(c=>c.name==='carry_idle');
       if(cw && ci){ walkC = mixer.clipAction(cw); idleC = mixer.clipAction(ci); walkC.play(); idleC.play(); walkC.weight = 0; idleC.weight = 0; } }
     const headAnimated = !!head && clips.some(c=>c.tracks.some(t=>t.name.startsWith(head.name+'.quaternion')));
-    const a = { cust, root, body, model: body, head, acc, accY:headY, mixer, walk, idle, walkC, idleC, p2: !!(v2k || monId), variant: v2k || (monId && 'mon:'+monId), mon: monId, clips, H, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
+    const a = { cust, root, body, model: body, head, acc, accY:headY, mixer, walk, idle, walkC, idleC, p2: !!(v2k || monId), clipSpeed: monId ? 1.1 : (v2k && /^female/.test(v2k) ? 0.886*H/1.64 : 0.975*H/1.76), vel:0, variant: v2k || (monId && 'mon:'+monId), mon: monId, clips, H, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
       kinds:tellKinds, headAnimated, headBase: head ? head.quaternion.clone() : null, stride:0, lastPrint:null, breathT:Math.random()*3, lag:new THREE.Vector3(), shadowTwin:null, wet: (this.w.weather==='rain') };
     if(cust.archetype==='the-gentleman' || cust.archetype==='kid-in-mask') a.onFoot = true;
     this.setLayers(a);
+    if(id && id.bernie && v2k){ dressBernie(this, a); this.setLayers(a); }
     // shadow tell: lagging / wrong-way shadow twin (shadow-only), body casts nothing on layer A
     if(tellKinds.has('shadow')){
       const twin = skClone(body); twin.traverse(n=>{ if(n.isMesh){ n.material = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false}); n.castShadow = true; n.frustumCulled=false; n.layers.set(LAYER.SHADOW_B); } });
@@ -143,9 +146,9 @@ export class Actors {
       const mats = Array.isArray(n.material) ? n.material : [n.material];
       const out = mats.map(m0=>{ const m = m0.clone(); const nm = (m.name||'').toLowerCase();
         if(nm === 'skin') m.color.copy(white).lerp(skin, 0.7);
-        else if(nm === 'top' && top !== undefined) m.color.copy(white).lerp(new THREE.Color(top), 0.75);
-        else if(nm === 'bottom' && bottom !== undefined) m.color.copy(white).lerp(new THREE.Color(bottom), 0.7);
-        else if(nm === 'shoes' && shoes !== undefined) m.color.copy(white).lerp(new THREE.Color(shoes), 0.6);
+        else if(nm === 'top' && top !== undefined) m.color.copy(white).lerp(new THREE.Color(cust.isMonster ? top : (id && id.cardigan) || top), 0.95);
+        else if(nm === 'bottom' && bottom !== undefined) m.color.copy(white).lerp(new THREE.Color(bottom), 0.95);
+        else if(nm === 'shoes' && shoes !== undefined) m.color.copy(white).lerp(new THREE.Color(shoes), 0.9);
         if(m.color && !/phone_screen|ember/.test(nm)){ m.color.lerp(m.color.clone().multiply(pallor), 0.25); if(mon) m.color.lerp(monC, 0.1); }
         if(id && id.wet && m.roughness !== undefined) m.roughness = Math.min(m.roughness, 0.35);
         return m; });
@@ -224,8 +227,8 @@ export class Actors {
       const r = new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.165,0.012,20), m); r.scale.z = 1.1; const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.24), m); ridge.position.y = 0.118; g.add(c, r, ridge); g.position.y = 0.05; }
     else if(h.t==='scarf' || h.t==='bonnet'){ const clear = h.t==='bonnet';
       const m = new THREE.MeshStandardMaterial({color:h.col, roughness: clear?0.15:0.9, transparent:clear, opacity: clear?0.45:1, side:THREE.DoubleSide});
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.128,18,12,0,Math.PI*2,0,Math.PI*0.55), m); c.scale.set(1,1.02,1.08); c.rotation.x = -0.5;
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.025,8,6), m); knot.position.set(0,-0.15,0.06); g.add(c, knot); g.position.y = 0.0; }
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.128,18,12,0,Math.PI*2,0,Math.PI*0.55), m); c.scale.set(1,1.02,1.08); c.rotation.x = acc.userData.lite ? 0.12 : -0.5;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.025,8,6), m); knot.position.set(0,-0.15,acc.userData.lite ? -0.09 : 0.06); if(acc.userData.lite) knot.position.y = -0.09; g.add(c, knot); g.position.y = acc.userData.lite ? 0.035 : 0.0; }
     else if(h.t==='bandana'){ const m = mat(h.col, 0.9); const b = new THREE.Mesh(new THREE.SphereGeometry(0.124,18,8,0,Math.PI*2,0,Math.PI*0.42), m); b.scale.set(1,0.9,1.08); b.rotation.x = -0.25;
       const tail = new THREE.Mesh(new THREE.ConeGeometry(0.04,0.09,4), m); tail.position.set(0,-0.02,-0.12); tail.rotation.x = 2.6; g.add(b, tail); g.position.y = 0.02; }
   }
@@ -235,7 +238,7 @@ export class Actors {
     [-1,1].forEach(sd=>{ const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03,0.11,6), m.material); ear.position.set(sd*0.13,0.05,0); ear.rotation.z = -sd*1.1; acc.add(ear); });
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02,0.07,6), m.material); nose.position.set(0,-0.005,0.15); nose.rotation.x = Math.PI/2; acc.add(nose, m); acc.userData.mask = m; }
   dressHead(acc, id, cust, model, lite){
-    const mon = cust.isMonster;
+    const mon = cust.isMonster; acc.userData.lite = !!lite;
     if(id.hat && id.hat.t!=='straw') this.hat(acc, id.hat);
     if(id.mask) this.mask(acc, id.mask);
     const hairMat = new THREE.MeshStandardMaterial({color: new THREE.Color(id.hair||0x2a2018), roughness: id.wet||id.plastered ? 0.3 : 0.8});
@@ -249,7 +252,7 @@ export class Actors {
       if(id.bun){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8), hairMat); b.position.set(0,0.04,-0.115); acc.add(b); }
       if(id.ponytail){ const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.03,0.13,4,8), hairMat); p.position.set(0,-0.02,-0.13); p.rotation.x = 0.35; acc.add(p);
         const tie = new THREE.Mesh(new THREE.TorusGeometry(0.03,0.008,6,12), new THREE.MeshStandardMaterial({color:0xd890a8})); tie.position.set(0,0.05,-0.12); tie.rotation.x = Math.PI/2; acc.add(tie); } }
-    if(id.glasses){ const gy = model==='woman' ? 0.045 : 0; const thick = id.glasses==='thick'; const gm = new THREE.MeshStandardMaterial({color: thick?0x2a2018:0xb8a878, metalness: thick?0:0.8, roughness:0.35});
+    if(id.glasses){ const gy = model==='woman' ? 0.045 : 0; const thick = id.glasses==='thick'; const gm = new THREE.MeshStandardMaterial({color: thick?0x2a2018:0x7a6a48, metalness: thick?0:0.25, roughness:0.45});
       const lens = new THREE.MeshStandardMaterial({color:0xdde8e8, transparent:true, opacity: thick?0.45:0.18, roughness:0.05});
       [-1,1].forEach(sd=>{ const r = new THREE.Mesh(new THREE.TorusGeometry(thick?0.027:0.022, thick?0.005:0.0025, 6, 18), gm); r.position.set(sd*0.036, 0.012+gy, 0.112); acc.add(r);
         const l = new THREE.Mesh(new THREE.CircleGeometry(thick?0.026:0.021, 16), lens); l.position.set(sd*0.036, 0.012+gy, 0.113); acc.add(l);
@@ -259,24 +262,25 @@ export class Actors {
     if(!mon && !lite){ const hl = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.55});
       [-1,1].forEach(sd=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.0035, 6), hl); d.position.set(sd*0.034+0.004, 0.016+(model==='woman'?0.045:0), 0.116); acc.add(d); }); }
   }
-  dressProps(root, id, cust, model, H){
+  dressProps(root, id, cust, model, H, lite){
     const w = id.w || 1, front = 0.115 * Math.sqrt(w) + (model==='woman'?0.02:0);
     const chestY = H - (model==='woman'?0.36:0.4);
+    const nk = lite ? 0.075 : 0;      // assets-p2 rig: neck/collar sits lower than the old rigs (tee/collar planes used to land on the chin and mouth)
     const flat = (wd, ht, tex, col, x, y, z, rx=0)=>{ const m = new THREE.Mesh(new THREE.PlaneGeometry(wd, ht), new THREE.MeshStandardMaterial({map:tex||null, color:col||0xffffff, roughness:0.8, polygonOffset:true, polygonOffsetFactor:-2})); m.position.set(x,y,z); m.rotation.x = rx; root.add(m); return m; };
-    if(id.tee) flat(0.09, 0.05, null, id.tee, 0, chestY+0.13, front+0.012, -0.15);
+    if(id.tee && !lite) flat(0.09, 0.05, null, id.tee, 0, chestY+0.13, front+0.012, -0.15);
     if(id.tie){ const t = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.32,0.008), new THREE.MeshStandardMaterial({color:id.tie, roughness:0.5})); t.position.set(0, chestY-0.04, front+0.012); root.add(t);
-      const sh = flat(0.08, 0.06, null, 0xe8e4da, 0, chestY+0.12, front+0.006, -0.1); }
-    if(id.collar==='roman') flat(0.05, 0.022, null, 0xffffff, 0, H-0.255, front+0.0, -0.2);
-    if(id.collar==='wide'){ [-1,1].forEach(sd=>{ const c = new THREE.Mesh(new THREE.ConeGeometry(0.05,0.12,3), new THREE.MeshStandardMaterial({color:0xe0d4b0, roughness:0.8})); c.position.set(sd*0.05, H-0.32, front+0.01); c.rotation.set(Math.PI, 0, sd*0.4); c.scale.z = 0.15; root.add(c); }); }
+      const sh = lite ? null : flat(0.08, 0.06, null, 0xe8e4da, 0, chestY+0.12, front+0.006, -0.1); }
+    if(id.collar==='roman') flat(0.05, 0.022, null, 0xffffff, 0, H-0.255-nk-(lite?0.02:0), front+(lite?-0.02:0.0), -0.2);
+    if(id.collar==='wide'){ [-1,1].forEach(sd=>{ const c = new THREE.Mesh(new THREE.ConeGeometry(0.05,0.12,3), new THREE.MeshStandardMaterial({color:0xe0d4b0, roughness:0.8})); c.position.set(sd*0.05, H-0.32-nk*0.6, front+0.01); c.rotation.set(Math.PI, 0, sd*0.4); c.scale.z = 0.15; root.add(c); }); }
     if(id.badge || id.tag || id.button){ const txt = id.tag || id.badge || id.button;
       const t = textTex(128,48,(c,wd,ht)=>{ c.fillStyle = id.button ? '#e8e0c8' : '#f4f0e4'; c.fillRect(0,0,wd,ht); c.fillStyle = id.tag ? '#2a2a2a' : '#1f3c6a'; c.font = `bold ${id.tag?30:20}px "Courier New", monospace`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt, wd/2, ht/2+1); if(!id.tag){ c.strokeStyle='#c8372d'; c.lineWidth=4; c.strokeRect(2,2,wd-4,ht-4); } });
       flat(id.button?0.05:0.07, id.button?0.05:0.026, t, null, 0.075, chestY+0.05, front+0.014, -0.08); }
     if(id.letter){ const t = textTex(64,64,(c,wd)=>{ c.fillStyle='#e8e0c8'; c.fillRect(0,0,wd,wd); c.fillStyle='#a8201a'; c.font='bold 56px Georgia'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(id.letter, wd/2, wd/2+3); });
       flat(0.1, 0.1, t, null, -0.06, chestY+0.02, front+0.016, -0.05); }
     if(id.corsage){ const c = new THREE.Mesh(new THREE.SphereGeometry(0.03,8,6), new THREE.MeshStandardMaterial({color:0xe8c8d0, roughness:0.6, emissive:0x2a1a1a, emissiveIntensity:0.2})); c.position.set(0.09, chestY+0.1, front+0.02); root.add(c); }
-    if(id.cardigan){ [-1,1].forEach(sd=>{ const p = flat(0.085, 0.36, null, id.cardigan, sd*0.105, chestY-0.07, front+0.004, 0); p.rotation.y = sd*0.35; }); }
+    if(id.cardigan && !lite){ [-1,1].forEach(sd=>{ const p = flat(0.085, 0.36, null, id.cardigan, sd*0.105, chestY-0.07, front+0.004, 0); p.rotation.y = sd*0.35; }); }
     if(id.patch){ const p = flat(0.06, 0.05, null, id.patch, -0.17*Math.sqrt(w), chestY+0.02, 0.0, 0); p.rotation.y = -Math.PI/2.4; }
-    if(id.neckerchief){ const n = new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,3), new THREE.MeshStandardMaterial({color:id.neckerchief, roughness:0.85})); n.rotation.x = Math.PI; n.scale.z = 0.2; n.position.set(0, H-0.28, front+0.01); root.add(n); }
+    if(id.neckerchief){ const n = new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,3), new THREE.MeshStandardMaterial({color:id.neckerchief, roughness:0.85})); n.rotation.x = Math.PI; n.scale.z = 0.2; n.position.set(0, H-0.28-nk, front+0.01); root.add(n); }
     if(id.cb){ const mic = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.07,0.03), new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.5})); mic.position.set(-0.09, chestY+0.02, front+0.02); root.add(mic); }
     if(id.program){ const pr = flat(0.07, 0.1, null, 0xf0ece0, -0.08, chestY+0.04, front+0.016, 0); }
     if(id.bundle){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10), new THREE.MeshStandardMaterial({color:id.bundle, roughness:1})); b.scale.set(1.25,0.75,0.8); b.position.set(0.02, chestY-0.18, front+0.1); root.add(b); }
@@ -352,9 +356,10 @@ export class Actors {
   }
   clearPrints(){ this.prints.forEach(p=>this.S.remove(p)); this.prints = []; }
 
-  breath(pos){
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:this.puffTex, color:0xdfe6ee, transparent:true, opacity:0.35, depthWrite:false}));
-    s.position.copy(pos); s.scale.setScalar(0.08); s.userData.t = 0; s.layers.enable(LAYER.MAIN); this.S.add(s); this.puffs.push(s);
+  // breath vapor: a small soft puff that leaves the mouth and drifts away (it used to be a big blob parked on the face)
+  breath(pos, dir){
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map:this.puffTex, color:0xdfe6ee, transparent:true, opacity:0.0, depthWrite:false, fog:true}));
+    s.position.copy(pos); s.scale.setScalar(0.04); s.userData.t = 0; s.userData.dir = dir ? dir.clone() : new THREE.Vector3(0,0.02,0.1); s.layers.enable(LAYER.MAIN); this.S.add(s); this.puffs.push(s);
   }
 
   update(dt, camPos, ctx){
@@ -367,7 +372,8 @@ export class Actors {
       if(a.path.length){
         const tgt = a.path[0], p = a.root.position; tmp.subVectors(tgt, p); tmp.y = 0; const d = tmp.length();
         if(d < 0.08){ a.path.shift(); if(!a.path.length && !(a.legs && a.legs.length)){ a.legs = null; const f = a.onArrive; a.onArrive = null; f && f(); } }
-        else { moving = true; const step = Math.min(d, a.speed*dt); tmp.normalize(); const ox = p.x, oz = p.z; p.addScaledVector(tmp, step);
+        else { moving = true; const lastLeg = a.path.length === 1 && !(a.legs && a.legs.length); const tv = a.speed * (lastLeg ? Math.min(1, Math.max(0.45, d/0.7)) : 1);
+          a.vel = Math.max(0.2, (a.vel||0) + (tv - (a.vel||0)) * (1 - Math.exp(-dt*5))); const step = Math.min(d, a.vel*dt); tmp.normalize(); const ox = p.x, oz = p.z; p.addScaledVector(tmp, step);
           // local avoidance: circle vs the player, other walkers and cars (statics are already routed around)
           if(this.phys && a.body){
             if(a.ghost > 0) a.ghost -= dt;      // squeezed past someone for too long: brush through for a moment instead of deadlocking
@@ -375,23 +381,24 @@ export class Actors {
               if(Math.hypot(rx - p.x, rz - p.z) > step*0.9){ a.stuck += dt; p.x = ox + (rx - ox)*0.5; p.z = oz + (rz - oz)*0.5; if(a.stuck > 2.0){ a.stuck = 0; a.ghost = 1.2; } }
               else { a.stuck = Math.max(0, a.stuck - dt); p.x = rx; p.z = rz; } }
             a.body.x = p.x; a.body.z = p.z; }
-          const yaw = Math.atan2(tmp.x, tmp.z); a.root.rotation.y = lerpAngle(a.root.rotation.y, yaw, Math.min(1, dt*8));
+          const yaw = Math.atan2(tmp.x, tmp.z); a.root.rotation.y = lerpAngle(a.root.rotation.y, yaw, 1 - Math.exp(-dt*7));
           // wet prints (indoors only, when it's raining or the thing is wet)
           // wet shoe prints on rainy nights; the 'footprints' tell (Imani) is their absence: bone dry, no tracks on the mat
           if(p.z < 3.0 && p.z > -1 && a.wet && !a.kinds.has('footprints') && (!a.lastPrint || a.lastPrint.distanceTo(p) > 0.42)){ this.dropPrint(a, p, a.root.rotation.y); a.lastPrint = p.clone(); }
         }
-      } else if(a.faceYaw !== undefined){ a.root.rotation.y = lerpAngle(a.root.rotation.y, a.faceYaw, Math.min(1, dt*5)); }
+      } else if(a.faceYaw !== undefined){ a.root.rotation.y = lerpAngle(a.root.rotation.y, a.faceYaw, 1 - Math.exp(-dt*4.5)); }
+      if(!moving && a.vel) a.vel *= Math.exp(-dt*8);
       if(a.p2){
-        const k = Math.min(1, dt*6); a.mv = (a.mv||0) + ((moving?1:0) - (a.mv||0))*k;
+        const k = 1 - Math.exp(-dt*9); a.mv = (a.mv||0) + ((moving?1:0) - (a.mv||0))*k;
         a.pw = (a.pw||0) + (((a.pose && !moving)?1:0) - (a.pw||0))*k;
         if(!a.pose && a.poseAct && a.pw < 0.02){ a.poseAct.stop(); a.poseAct = null; }
         const cr = (a.carry && a.walkC) ? 1 : 0, rest = 1 - a.pw;
         a.walk.weight = a.mv*(1-cr)*rest; a.idle.weight = (1-a.mv)*(1-cr)*rest;
-        if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; a.walkC.timeScale = a.speed/1.1; }
+        if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; a.walkC.timeScale = Math.max(0.55, (a.vel||a.speed)/a.clipSpeed); }
         if(a.poseAct) a.poseAct.weight = a.pw;
-        a.walk.timeScale = a.speed/1.1;
+        a.walk.timeScale = Math.max(0.55, (a.vel||a.speed)/a.clipSpeed);
       } else {
-      const wW = moving ? 1 : 0; a.walk.weight += (wW - a.walk.weight)*Math.min(1,dt*6); a.idle.weight = 1 - a.walk.weight;
+      const wW = moving ? 1 : 0; a.walk.weight += (wW - a.walk.weight)*(1 - Math.exp(-dt*9)); a.idle.weight = 1 - a.walk.weight;
       a.walk.timeScale = a.speed/1.1;
       }
       // head: humans glance, monsters with stare tells lock onto the player
@@ -400,18 +407,21 @@ export class Actors {
         if(!a.headAnimated) a.head.quaternion.copy(a.headBase);
         const stare = a.kinds.has('noBlink') || a.kinds.has('stare') || a.cust.boss;
         const near = a.root.position.distanceTo(camPos) < 6;
+        // glance toward the player when near; ease back to neutral otherwise (no snap when the glance condition flips)
+        let want = 0, rate = 3;
         if(near && (stare || (!moving && Math.sin(ctx.t*0.4 + a.root.id) > -0.3))){
-          const hp = a.head.getWorldPosition(tmp); const want = new THREE.Vector3().subVectors(camPos, hp);
-          const localYaw = Math.atan2(want.x, want.z) - a.root.rotation.y; const clamp = stare ? 1.4 : 0.6;
-          a.headYaw = lerp(a.headYaw||0, Math.max(-clamp, Math.min(clamp, wrap(localYaw))), Math.min(1, dt*(stare?12:3)));
-          a.head.rotateOnWorldAxis(new THREE.Vector3(0,1,0), a.headYaw);
+          const hp0 = a.head.getWorldPosition(tmp); const wv = new THREE.Vector3().subVectors(camPos, hp0);
+          const localYaw = Math.atan2(wv.x, wv.z) - a.root.rotation.y; const clamp = stare ? 1.4 : 0.6;
+          want = Math.max(-clamp, Math.min(clamp, wrap(localYaw))); rate = stare ? 10 : 3;
         }
+        a.headYaw = lerp(a.headYaw||0, want, 1 - Math.exp(-dt*rate));
+        if(Math.abs(a.headYaw) > 0.0005) a.head.rotateOnWorldAxis(new THREE.Vector3(0,1,0), a.headYaw);
         // accessories follow the head bone
         a.head.updateMatrixWorld(true); const hp = a.head.getWorldPosition(new THREE.Vector3());
         a.acc.position.copy(hp).sub(a.root.position).applyAxisAngle(new THREE.Vector3(0,1,0), -a.root.rotation.y); a.acc.position.y += 0.08;
         a.acc.rotation.y = (a.headYaw||0) * (a.kinds.has('noBlink')?1:0.8);
         // breath puffs when it's cold and they're near the counter
-        if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.6+Math.random(); const f = new THREE.Vector3(0,0.02,0.12).applyAxisAngle(new THREE.Vector3(0,1,0), a.root.rotation.y + (a.headYaw||0)); this.breath(hp.clone().add(f)); } }
+        if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.8+Math.random(); const yawB = a.root.rotation.y + (a.headYaw||0); const f = new THREE.Vector3(0,a.p2?0.07:0.02,a.p2?0.14:0.12).applyAxisAngle(new THREE.Vector3(0,1,0), yawB); const dir = new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0), yawB); this.breath(hp.clone().add(f), dir); } }
       }
       // lagging / wrong shadow twin
       if(a.shadowTwin){ a.lag.lerp(a.root.position, Math.min(1, dt*1.2)); a.shadowTwin.position.copy(a.lag); a.shadowTwin.rotation.y = a.root.rotation.y + Math.sin(ctx.t*0.7)*0.4; }
@@ -422,8 +432,9 @@ export class Actors {
     }
     // prints fade, breath puffs rise
     for(const m of this.prints){ m.userData.t += dt*ctx.timeScale; if(m.userData.life < 9999) m.material === this.printMat[0] && (m.visible = m.userData.t < m.userData.life); }
-    this.puffs = this.puffs.filter(s=>{ s.userData.t += dt; s.position.y += dt*0.05; s.scale.setScalar(0.08 + s.userData.t*0.25); s.material.opacity = 0.35*(1 - s.userData.t/1.6);
-      if(s.userData.t > 1.6){ this.S.remove(s); return false; } return true; });
+    this.puffs = this.puffs.filter(s=>{ s.userData.t += dt; const u = s.userData.t / 1.3; s.position.addScaledVector(s.userData.dir, dt*0.22); s.position.y += dt*0.03; s.scale.setScalar(0.04 + u*0.11);
+      s.material.opacity = 0.2 * Math.sin(Math.min(1, u) * Math.PI);
+      if(u >= 1){ this.S.remove(s); s.material.dispose(); return false; } return true; });
   }
 }
 const lerp = (a,b,t)=>a+(b-a)*t;

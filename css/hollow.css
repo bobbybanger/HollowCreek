@@ -66,3 +66,12 @@ body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-o
 .report-logo-hc{margin:0 auto 6px}
 .hc-note{display:block;color:#3a6a64;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.hc-credit,.hc-logo-title{animation:none;opacity:.9}#cliff-card .st{animation:none;opacity:.92}}
+
+/* Opening cutscene (Miss Bernie): black fade under the letterbox overlay */
+#open-fade{position:fixed;inset:0;z-index:69;background:#000;opacity:1;pointer-events:none;transition:opacity 1.2s ease}
+#open-fade.clear{opacity:0}
+#cliff-cap.bernie b{color:#e9c07a}
+
+/* HOLLOW CREEK: weekday on the HUD clock (MON 10:00 PM). A pseudo-element, so the DVR timestamp that copies the clock text stays clean. */
+.hud-clock[data-day]::before{content:attr(data-day);font-size:.52em;letter-spacing:.12em;opacity:.78;margin-right:.55em;vertical-align:.18em}
+@media (max-width:430px){.hud-clock[data-day]::before{margin-right:.35em;letter-spacing:.06em}}

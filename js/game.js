@@ -1,4 +1,6 @@
 // GRAVE SHIFT 3D — game logic + 2D overlays. Data: data/customers3d.json (Imani). v1 balance with Imani's playtest fixes.
+import { Ledger, DOW, day as dayInfo } from './hollow.js';
+import { Chores3D } from './chores3d.js';
 import { Audio as AU } from './audio.js';
 import { SPOT, saveSettings, IS_TOUCH } from './config.js';
 import { EV, emit, dateForNight } from './gs2k/index.js';
@@ -106,7 +108,8 @@ export class Game {
       const c = (ch.chores || []).find(x => x.id === id) || {};
       return { id, text: c.name || id, where: c.zone || '', when: c.when || '', state: 'new' };
     });
-    emit(EV.CHORE, { list, night: n, reset: true });
+    if(!this.chores3d) this.chores3d = new Chores3D(this);
+    this.chores3d.startNight(n, ids);
   }
 
   /* ================= night flow ================= */
@@ -161,7 +164,7 @@ export class Game {
     G.startMeters = {sanity:G.sanity, rep:G.rep, trust:G.trust}; G.bossDone = !G.queue.some(c=>c.boss); G.overtime = 0; G.unattended = 0;
     if(G.sleepless){ this.change('sanity', -5); this.log('You barely slept. Something followed you home. (-5 Sanity)', 'SHIFT'); G.sleepless = false; }
     if(this.gs) this.gs.startNight(n, { meters: G.startMeters, state: this.snapshot(), resumed });
-    const W = this.e.world; W.power = true; W.weather = G.cfg.weather; this.e.actors.clearPrints(); this.e.resetPlayer();
+    const W = this.e.world; W.power = true; W.weather = G.cfg.weather; W._skyKey = null; G._schedFired = null; this.e.actors.clearPrints(); this.e.resetPlayer();
     [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); if(this.e.traffic) this.e.traffic.setupNight(); else [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
     if(this.e.inv) this.e.inv.startNight(n); this.dropCarry(true);
     this.e.show('hud-layer'); this.closeAll(); this.hud();
@@ -171,6 +174,8 @@ export class Game {
     this.syncClock(); this.emitChores(n);
     this.log(`NIGHT ${n} begins. ${G.cfg.intro}`, 'SHIFT');
     if(this.story && this.mode==='story') this.story.startNight(n);
+    // Hollow Creek: Miss Bernie's opening cutscene (fresh Night 1 of a Story run), before the clock-in banner and before control
+    if(this.story && this.mode==='story' && n === 1 && !resumed && !this.noCutscene){ b.classList.remove('show'); await this.story.openingCutscene(); b.classList.add('show'); }
     await Promise.race([sleep(this.e.testMode ? 300 : 6000), new Promise(r=>{ b.onclick = r; this._bannerRes = r; })]);
     b.classList.remove('show'); this._bannerRes = null;
     G.phase = 'active'; this.e.setControl(true);
@@ -183,7 +188,8 @@ export class Game {
     // Imani fix: unserved customers count as mistakes (-8 Rep each)
     const unserved = G.queue.filter(c=>!c.boss && !c.resolved);
     unserved.forEach(c=>{ G.mistakes++; G.totalMistakes++; this.change('rep', -8); G.results.push({name:c.name, monster:c.isMonster, dec:'none', correct:false, tells:this.tellNames(c), outcome:'Never dealt with'}); });
-    G.completeNights = (G.completeNights||0) + 1;
+    const choreRep = this.chores3d ? this.chores3d.finish() : null;
+    G.completeNights = (G.completeNights||0) + 1; Ledger.endNight(G.night); if(this.story && this.mode==='story' && this.story.plateReady && !this.story.plateEaten) Ledger.note('plateIgnored');
     const hn = (name)=>{ const c = G.queue.find(x=>x.name===name); const a = c && c.p2Arch && this.monsters && this.monsters.archetypes.find(m=>m.id===c.p2Arch); return a && a.hollowNote ? `<br><small class="hc-note">${a.hollowNote}</small>` : ''; };
     const rows = G.results.map(r=>`<tr><td>${r.name}<br><small>${r.tells.join('; ')||'no tells found'}</small>${r.monster?hn(r.name):''}</td><td>${r.monster?'<b class="bad">MONSTER</b>':'HUMAN'}</td>
       <td>${{serve:'Served',refuse:'Refused',call:'Sheriff',none:'—',left:'Walked out'}[r.dec]}</td><td class="${r.correct?'ok':'bad'}">${r.correct?'✔':'✖'}</td></tr>`).join('');
@@ -196,7 +202,7 @@ export class Game {
       ${unserved.length?`<p class="bad">${unserved.length} customer(s) never got dealt with. (-${8*unserved.length} Rep)</p>`:''}
       <div class="stat-grid"><span>◉ Sanity: ${Math.round(G.sanity)} (${dm('sanity')})</span><span>$ Rep: ${Math.round(G.rep)} (${dm('rep')})</span>
       <span>★ Sheriff trust: ${Math.round(G.trust)} (${dm('trust')})</span><span>Monsters served (total): ${G.served}/3</span>
-      <span>Wages: $${wage.toFixed(2)}</span><span>Earned tonight: $${G.nightPay.toFixed(2)}</span></div>
+      <span>Wages: $${wage.toFixed(2)}</span><span>Earned tonight: $${G.nightPay.toFixed(2)}</span><span>SHIFTS KEPT: ${Math.min(5, Ledger.d.shiftsKept||G.night)}/5</span>${choreRep ? choreRep.html : ''}</div>
       <p><b>Away from the counter:</b></p><ul>${evs}</ul>${this.p2 ? this.p2.reportHtml() : ''}
       ${G.results.some(r=>!r.correct)?'':'<p class="ok">A clean night. Mgmt. is pleased.</p>'}
       ${G.sleepless?'<p class="bad">You let something in tonight. You won\'t sleep well.</p>':''}
@@ -276,7 +282,7 @@ export class Game {
   walkingIn(){ const c = this.G.cur; return !!(c && ['arriving','aisle','walking'].includes(c.state)); }
   advance(min){
     const G = this.G; if(min<=0) return;
-    G.clock += min; this.hudClock();
+    G.clock += min; this.hudClock(); if(this.chores3d) this.chores3d.tick();
     if(this.story && this.mode==='story') this.story.tick(G.clock);
     if(this.e.inv && min>0) this.e.inv.tick(min, (n,msg)=>{ this.change('rep', n); this.log(msg, 'STOCK'); });
     // events
@@ -535,7 +541,7 @@ export class Game {
       if(G.trust < minTrust){ this.closeAll(); this.log('The sheriff refused to come out.', 'SHERIFF'); await this.say('DISPATCH', `"Sheriff Boone says he's done driving out for you tonight." Click. You're on your own with this one.`, {wait:true}); return; }
     }
     if(dec==='call' && this.p2 && this.p2.interceptCall(c)) return;   // echo-trucker answers for dispatch
-    G.phase = 'resolving'; this.closeAll(); let correct, text, outcome; c.result = dec;
+    G.phase = 'resolving'; this.closeAll(); let correct, text, outcome; c.result = dec; Ledger.note({serve:'served',refuse:'refused',call:'sheriff'}[dec] || dec, c.isMonster ? 'monster' : 'human');
     if(dec==='serve'){
       if(c.isMonster){ correct = false; G.served++; this.change('sanity', c.boss ? -100 : -30); G.lingering = true; G.sleepless = true; if(c.boss) G.bossServed = true;
         AU.sting(); this.e.sting(); vib([80,40,160]);
@@ -582,7 +588,7 @@ export class Game {
     const G = this.G; ev.state = 'active';
     const cue = { 'back-room':'A knock from the back room. Then a slow drip.', pumps:'Out at the pumps, a car\'s lights are doing something they shouldn\'t.', breaker:'The tubes stutter. Something in the back hall clacks.', bathroom:'The restroom tap turns on by itself.' }[ev.type];
     if(ev.type==='back-room'){ AU.knock(); this.dripT = 8; }
-    if(ev.type==='breaker'){ AU.breaker(); if(ev.subtype==='power-flicker' || G.night>=4){ this.e.world.power = false; if(this.p2) this.p2.onBlackout('breaker'); if(ev.subtype==='power-flicker') ev.restoreAt = G.clock + 20; this.toastMsg('⚡ The power is out. The breaker box is in the back room.'); } else G.flickerT = 3; }
+    if(ev.type==='breaker'){ AU.breaker(); if(ev.subtype==='power-flicker' || G.night>=4){ Ledger.note('blackout'); this.e.world.power = false; if(this.p2) this.p2.onBlackout('breaker'); if(ev.subtype==='power-flicker') ev.restoreAt = G.clock + 20; this.toastMsg('⚡ The power is out. The breaker box is in the back room.'); } else G.flickerT = 3; }
     if(ev.type==='bathroom') AU.noise(1.5, 0.15, 900, [2.6,1,-7,1,15]);
     if(ev.type==='pumps') AU.car(0,12);
     if(ev.type!=='breaker' || this.e.world.power) this.toastMsg('⚠ ' + cue);
@@ -591,7 +597,7 @@ export class Game {
   resolveEvent(ev){
     const G = this.G; if(ev.state!=='active') return;
     ev.state = 'done'; this.spend(ev.timeCostMinutes);
-    if(ev.type==='breaker'){ this.e.world.power = true; AU.breaker(); G.flickerT = 0.6; }
+    if(ev.type==='breaker'){ this.e.world.power = true; Ledger.note('breakerFlip'); AU.breaker(); G.flickerT = 0.6; }
     if(ev.type==='back-room') this.change('sanity', -2);
     this.log(`${ev.description} CLUE: ${ev.clue.text}`, 'CLUE');
     this.sheet({ 'back-room':'BACK ROOM', pumps:'THE PUMPS', breaker:'BREAKER BOX', bathroom:'RESTROOM' }[ev.type], `<p>${ev.description}</p><p class="closeup"><b>CLUE:</b> ${ev.clue.text}</p>`);
@@ -635,7 +641,7 @@ export class Game {
   tickerHide(){ clearTimeout(this.dlgHide); this.dlgHide = setTimeout(()=>{ const el = $('dialogue'); if(!this.dlg.wait && !this.panelOpen && el.classList.contains('ticker')){ el.hidden = true; el.classList.remove('ticker','expanded'); } }, 6000); }
   tapDialogue(){ const d = this.dlg; if(d.typing) return this.finishTyping();
     if(d.waiting){ d.waiting = false; d.wait = false; $('dialogue').classList.remove('waiting'); if(!this.panelOpen) $('dialogue').hidden = true; const r = d.res; d.res = null; this.e.setControl(true); r && r(); return true; } return false; }
-  hudClock(){ $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
+  hudClock(){ $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').dataset.day = DOW(this.G.night||1); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
   hud(){
     const G = this.G; this.hudClock();
     $('hud-pay').childNodes[0].nodeValue = '$'+G.pay.toFixed(2);

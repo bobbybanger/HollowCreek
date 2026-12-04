@@ -7,6 +7,8 @@ import { Actors } from './actors.js';
 import { Player } from './player.js';
 import { FX } from './fx.js';
 import { Audio as AU } from './audio.js';
+import { Radio } from './radio.js';
+import { Ledger, applySky, scheduleTick, trafficGap, DOW } from './hollow.js';
 import { Game } from './game.js';
 import { Physics, NavGrid } from './collision.js';
 import { Traffic } from './traffic.js';
@@ -45,13 +47,13 @@ const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreferen
 renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr)); renderer.setSize(innerWidth, innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; // refreshed at ~15 Hz, never per flicker (LIGHTING.md)
-const camera = new THREE.PerspectiveCamera(IS_TOUCH ? 72 : 68, innerWidth/innerHeight, 0.05, 260);
+const camera = new THREE.PerspectiveCamera(IS_TOUCH ? 72 : 68, innerWidth/innerHeight, 0.1, 220);
 camera.layers.enable(LAYER.MAIN);
 
 const manager = new THREE.LoadingManager();
 manager.onProgress = (url, done, total)=>{ const p = done/total*0.95; GSLoading.set(p, (STAGES.find(s=>p<=s[0])||STAGES[4])[1]); };
 
-const world = new World(renderer, Q, manager);
+const world = new World(renderer, Q, manager); Ledger.mount();
 const actors = new Actors(world);
 const player = new Player(camera, canvas, world.colliders, settings);
 const fx = new FX(renderer, world.scene, camera, Q);
@@ -81,7 +83,8 @@ const INTER = [
   { id:'register', pos:()=>V(SPOT.register[0],1.15,SPOT.register[1]), range:2.2, ok:()=>!!curAt(), label:()=>'Use the register', use:()=>game.greet() },
   { id:'monitors', pos:()=>V(-9.15,1.45,-1.8), range:2.6, label:()=>'Watch the security monitors', use:()=>game.openCams() },
   { id:'phone', pos:()=>V(-9.38,1.45,-0.75), range:2.0, label:()=>'Wall phone: call the sheriff', use:()=>game.openPhone() },
-  { id:'radio', pos:()=>V(-8.1,1.1,-0.15), range:1.8, label:()=>'Turn the radio dial', use:()=>game.radio() },
+  { id:'radio', pos:()=>V(-8.1,1.1,-0.15), range:1.8, label:()=>'Turn the radio dial', use:()=>{ const m = Radio.next(); if(m){ Radio.userOff = (m==='RADIO OFF'); game.toastMsg('📻 '+m); } else game.radio(); } },
+  { id:'chore', hold:true, btn:'DO IT / HOLD', cone:0.7, range:2.6, pos:()=>game.chores3d ? game.chores3d.inter(V, player).pos() : null, ok:()=>!!game.chores3d && game.chores3d.inter(V, player).ok(), label:()=>game.chores3d.inter(V, player).label(), use:()=>game.chores3d.inter(V, player).use() },
   { id:'mirror', pos:()=>V(-2.4,2.45,2.75), range:7, cone:0.08, label:()=>'Check the shoplift mirror', use:()=>game.lookMirror() },
   { id:'floor', pos:()=>{ const c = G().cur; return c && c.actor ? c.actor.root.position.clone().setY(0.02).add(V(0,0,0.7)) : V(SPOT.door[0],0.02,2.2); }, range:3.5, cone:0.12, label:()=>'Look at the floor', use:()=>game.lookFloor() },
   { id:'doorglass', pos:()=>V(SPOT.door[0],1.4,SPOT.door[1]), range:3.5, cone:0.12, label:()=>'Look at the door glass', use:()=>game.lookDoor() },
@@ -132,7 +135,7 @@ function pickInteract(){
   else { pr.hidden = true; pr.classList.remove('bad'); $('crosshair').classList.remove('hot'); }
   const showUse = !!hot && (IS_TOUCH || hot.hold);
   btn.hidden = !showUse || (game.panelOpen && !ch);
-  if(hot){ btn.textContent = hot.hold ? 'STOCK / HOLD' : (hot.id==='case' ? 'PICK UP' : 'USE'); btn.classList.toggle('hold', !!hot.hold); btn.disabled = !!hot.disabled; }
+  if(hot){ btn.textContent = hot.hold ? (hot.btn || 'STOCK / HOLD') : (hot.id==='case' ? 'PICK UP' : 'USE'); btn.classList.toggle('hold', !!hot.hold); btn.disabled = !!hot.disabled; }
   if($('btn-drop')) $('btn-drop').hidden = !game.carry;
 }
 function use(){ if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot && !hot.disabled && !hot.hold){ AU.click(); hot.use(); } }
@@ -243,6 +246,29 @@ on(EV.CALL_DROPPED, d => { const san = (d && d.sanity) || 1; const mins = (d && 
 on(EV.UI_SETTINGS, d => { if(d && d.gore) game.gore = d.gore; });
 
 let lastPlace = '';
+// WGHC/WHCR/WSOL beds: on while the shift is live, ducked under dialogue, off for report/cliffhanger/pause
+function radioTick(){
+  try{
+    const ph = G().phase, live = ph==='active' && !G().paused;
+    if(live && AU.started && !Radio.on && !Radio.userOff) Radio.start(Radio.idx||0);
+    else if(!live && Radio.on) Radio.stop();
+    if(Radio.on){ const d = game.dlg; Radio.duck(!!(d && (d.timer || d.wait)) || !!(game.cur && game.cur.state==='counter')); Radio.mute(AU.muted); }
+  }catch(e){}
+}
+// time-of-day sky + weekday schedule (live shift only; story cutscenes and the cliffhanger own the sky otherwise)
+function skyTick(){
+  try{
+    const g = G(); if(g.phase !== 'active' || eng.camOverride) return;
+    applySky(world, renderer, g.clock, g.night);
+    if(eng.traffic) eng.traffic.gapMul = trafficGap(g.night, g.clock);
+    scheduleTick(g, e => {
+      game.log(e.text, 'SCHEDULE'); if(e.fx !== 'radio') game.toastMsg('🕐 ' + e.text);
+      if(e.fx === 'through' && eng.traffic) for(let i = 0; i < (e.n||1); i++) setTimeout(()=>{ try{ eng.traffic.spawnThrough(); }catch(_){} }, i*2200);
+      else if(e.fx === 'pumps' && eng.traffic) for(let i = 0; i < (e.n||1); i++) setTimeout(()=>{ try{ if(eng.traffic.lot) return; const C = eng.traffic.spawnCustomer(null); if(C){ C.kind = 'ambient'; C.idle = 25 + Math.random()*20; } }catch(_){} }, 4000 + i*6000);
+      else if(e.fx === 'radio' && Radio.on) Radio.glitch('bleed', 2.5);
+    });
+  }catch(e){ console.warn('skyTick', e); }
+}
 function syncSignal(){
   if(!game.G || game.G.phase === 'idle') return;
   const place = game.playerPlace ? game.playerPlace() : 'counter';
@@ -289,6 +315,7 @@ function loop(){
   if(game.story) game.story.update(dt, t);
   syncSignal();
   game.update(dt);
+  radioTick(); skyTick();
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
   if(game.p2) game.p2.update(dt);
   if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
@@ -388,7 +415,7 @@ const CINE = { shots:{
   'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
   go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
   to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); } };
-window.GS3D = { cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
+window.GS3D = { radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
   teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps

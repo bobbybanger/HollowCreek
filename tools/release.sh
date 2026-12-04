@@ -21,6 +21,7 @@ PY
 cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json $OUT/data/
 mkdir -p $OUT/assets/fonts; cp assets/fonts/*.woff2 $OUT/assets/fonts/
 cp assets/favicon.svg assets/logo.svg assets/logo-broken.svg assets/logo-emissive.webp assets/noise.png assets/props-*.glb assets/tex-*.glb $OUT/assets/
+mkdir -p $OUT/assets/audio; cp assets/audio/*.mp3 $OUT/assets/audio/
 mkdir -p $OUT/assets/chars $OUT/assets/env; cp assets/chars/*.glb $OUT/assets/chars/; cp assets/env/*.hdr $OUT/assets/env/
 cp CREDITS.md README.md $OUT/ 2>/dev/null || true; cp assets/LICENSE-pass3.txt $OUT/assets/
 # assets-p2 (Jamal): 4 customer rigs, 2005 + modern cars (desktop + -mobile), 2005 textures

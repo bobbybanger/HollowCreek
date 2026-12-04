@@ -306,7 +306,7 @@ export class Traffic {
     const rng = R.traffic;
     this.mergeLock = Math.max(0, (this.mergeLock||0) - dt);
     // through traffic: a car every 15-45 s (quiet county road at night)
-    this.throughT -= dt; if(this.throughT <= 0){ this.throughT = rng.range(15, 45) * (ctx.busy || 1); this.spawnThrough(rng); }
+    this.throughT -= dt; if(this.throughT <= 0){ this.throughT = rng.range(15, 45) * (ctx.busy || this.gapMul || 1); this.spawnThrough(rng); }
     // ambient pump visits (nobody gets out; they idle a minute and pull away)
     this.ambientT -= dt; if(this.ambientT <= 0 && ctx.ambient !== false){ this.ambientT = rng.range(120, 300);
       if(!this.lot && !this.cars.some(c=>c.state==='waiting') && this.freeBay(rng)){ const C = this.spawnCustomer(null); if(C){ C.kind = 'ambient'; C.idle = rng.range(30, 70); } } }

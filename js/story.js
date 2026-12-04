@@ -1,6 +1,7 @@
 // HOLLOW CREEK: Act I story layer. Beats woven into the 5 nights (visits, calls, radio interruptions), the plate, the broom,
 // the office wall (time clock + corkboard notes), and the Night 5 cliffhanger ("SHIFT CHANGE"). Source of truth: /workspace/hollow-creek/*.md
 // Charter: no jump-scares with the enslaved dead, no slurs, church/gospel never distorted; history texts are neutral placeholders until reviewed.
+import { Ledger } from './hollow.js';
 import * as THREE from 'three';
 import { SPOT } from './config.js';
 import { Audio as AU } from './audio.js';
@@ -10,7 +11,7 @@ const MIN = (h, m = 0) => ((h - 22 + 24) % 24) * 60 + m;     // clock minutes si
 
 // beats: n = night, at = minutes since 10 PM, kind = say | radio | phone | broom
 export const BEATS = [
-  { n:1, at:5,  kind:'say', who:'MISS BERNIE', wait:true, text:`Evening, baby. I'm Bernie, Mr. Luke's girl. Eat this before midnight and don't set it down by the door. (She sets a foil-wrapped plate on the counter. Fried whiting, greens, cornbread.) Broom stays by the front door, straws up. Canopy stays on all night. And the front stays unlocked, I don't care who tells you different. There's a note on the corkboard in the office. Earl wrote it.`, plate:true },
+  { n:1, at:5,  kind:'say', opening:true, who:'MISS BERNIE', wait:true, text:`Evening, baby. I'm Bernie, Mr. Luke's girl. Eat this before midnight and don't set it down by the door. (She sets a foil-wrapped plate on the counter. Fried whiting, greens, cornbread.) Broom stays by the front door, straws up. Canopy stays on all night. And the front stays unlocked, I don't care who tells you different. There's a note on the corkboard in the office. Earl wrote it.`, plate:true },
   { n:1, at:70, kind:'radio', who:'WHCR 101.3', text:`…Hornets up fourteen at the half, y'all, and it's cold out here in Hollow Creek… (under the music, a second voice, very low) …count it twice…` },
   { n:1, at:190, kind:'radio', who:'WHCR 101.3', text:`…Big Reg on the late shift, keeping your windows down and your radio up… somebody call in, I know you're out there…` },
   { n:2, at:5,  kind:'say', who:'MISS BERNIE', wait:true, text:`Smothered chops tonight. Eat before midnight, baby. Check the broom for me. Wind gets at it.`, plate:true },
@@ -104,13 +105,13 @@ export class Story {
   }
   // ---- per-night ----
   startNight(n){
-    this.n = n; this.fired = new Set(); this.plateReady = false; this.plateEaten = false; this.pending.length = 0;
+    this.n = n; this.openingDone = false; this.fired = new Set(); this.plateReady = false; this.plateEaten = false; this.pending.length = 0;
     this.plateMesh.visible = false; this.setBroom(true);
     this.g.log(`OPENING NOTE: broom by the door. Canopy on all night. Front door stays unlocked. Eat before midnight. Count the till twice.`, 'CLIPBOARD');
   }
   tick(clock){
     const G = this.g.G; if(!this.n || G.phase !== 'active') return;
-    for(const b of BEATS){ if(b.n !== this.n || this.fired.has(b) || clock < b.at) continue; this.pending.push(b); this.fired.add(b); }
+    for(const b of BEATS){ if(b.n !== this.n || this.fired.has(b) || clock < b.at) continue; if(b.opening && this.openingDone){ this.fired.add(b); continue; } this.pending.push(b); this.fired.add(b); }
     if(!this.pending.length || this.busy) return;
     if(this.g.dlg.waiting || this.g.dlg.typing || this.g.panelOpen || this.g.camsOpen || !$('sheet').hidden) return;
     const b = this.pending.shift(); this.play(b);
@@ -130,8 +131,8 @@ export class Story {
   interactions(V){
     return [
       { id:'plate', pos:()=>V(-4.0,1.05,-0.1), range:2.6, ok:()=>this.plateReady && !this.plateEaten, label:()=>'Eat the plate', use:()=>{
-          this.plateEaten = true; this.plateMesh.visible = false; this.g.change('sanity', 6); this.g.toastMsg('You eat. It is still warm. +6 Sanity.'); this.g.log('You ate before midnight.', 'ROUTINE'); AU.click(); } },
-      { id:'broom', pos:()=>V(SPOT.door[0]+1.15, 0.7, SPOT.door[1]+0.35), range:2.4, ok:()=>!this.broomOK, label:()=>'Stand the broom back up', use:()=>{ this.setBroom(true); this.g.toastMsg('Straws up, by the door.'); this.g.log('You stood the broom back up.', 'ROUTINE'); AU.click(); } },
+          this.plateEaten = true; Ledger.note('plateEaten'); this.plateMesh.visible = false; this.g.change('sanity', 6); this.g.toastMsg('You eat. It is still warm. +6 Sanity.'); this.g.log('You ate before midnight.', 'ROUTINE'); AU.click(); } },
+      { id:'broom', pos:()=>V(SPOT.door[0]+1.15, 0.7, SPOT.door[1]+0.35), range:2.4, ok:()=>!this.broomOK, label:()=>'Stand the broom back up', use:()=>{ this.setBroom(true); Ledger.note('broomRestored'); this.g.toastMsg('Straws up, by the door.'); this.g.log('You stood the broom back up.', 'ROUTINE'); AU.click(); } },
       { id:'office-wall', pos:()=>V(2.4,1.4,-10.9), range:2.4, label:()=>'Read the time clock and corkboard', use:()=>this.openWall() }
     ];
   }
@@ -142,6 +143,97 @@ export class Story {
     const cards = `<p><b>TIME CLOCK</b></p><ul><li>${this.g.PLAYER || 'NEW CLERK'}: IN 10:00 PM (this week)</li><li>DALE: day shift</li><li>E. DUKES: RETIRED 2003</li><li style="opacity:.85">D. ALBRIGHT: IN 10/21/68 ... <i>no OUT</i></li></ul>`;
     this.g.sheet('OFFICE WALL', cards + `<p><b>CORKBOARD</b></p>` + notes.map(x => `<p><b>${x.title}</b><br>${x.text}</p>`).join(''));
   }
+
+  // ---- Miss Bernie: shared actor helper (opening cutscene + Night 5 cliffhanger) ----
+  spawnBernie(x, z, yaw = Math.PI){
+    const A = this.e.actors; if(!A.base2k || !A.base2k['female-denim']) return null;
+    const a = A.spawn({ id:'miss-bernie', archetype:'mom', isMonster:false, name:'Miss Bernie', tells:[], _rig:'female-denim' }, new Set());
+    a.root.position.set(x, 0, z); if(a.body && a.body.x !== undefined){ a.body.x = x; a.body.z = z; } a.root.rotation.y = yaw; a.faceYaw = yaw; a.path = []; a.speed = 1.4; a.carry = false;
+    return a;
+  }
+  // ---- Opening cutscene (Night 1, Story mode): Bernie walks in out of the fog, sets the plate down, warns, leaves. 44 s, skippable. ----
+  async openingCutscene(){
+    const g = this.g, eng = this.e, A = eng.actors, G = g.G, test = !!eng.testMode, k = test ? 0.04 : 1;
+    const ov = $('cliff'), cap = $('cliff-cap'), fade = $('open-fade'), skipBtn = $('cliff-skip');
+    let skipped = false; const onSkip = (ev) => { if(ev){ ev.stopPropagation(); ev.preventDefault && ev.preventDefault(); } skipped = true; };
+    const onKey = (ev) => { if(ev.code === 'Escape' || ev.code === 'Enter' || ev.code === 'Space'){ onSkip(ev); } };
+    const wait = async (ms) => { const end = performance.now() + ms * k; while(performance.now() < end && !skipped) await sleep(30); };
+    const saved = { bg:this.world.scene.background.clone(), fog:this.world.scene.fog.color.clone() };
+    G.phase = 'resolving'; g.closeAll(); eng.setControl(false);
+    ov.hidden = false; ov.classList.add('on'); document.body.classList.add('cliff-on'); fade.hidden = false; fade.classList.remove('clear');
+    skipBtn.hidden = false; skipBtn.textContent = 'SKIP'; skipBtn.onclick = onSkip; addEventListener('keydown', onKey, true);
+    const traffic = eng.traffic; let car = null, bernie = null, voice = null;
+    const say = (who, txt) => { cap.className = 'on bernie'; cap.innerHTML = `<b>${who}</b>${txt}`; };
+    const hush = () => { cap.className = ''; cap.innerHTML = ''; };
+    const camAt = (p, l) => { eng.camOverride = { pos:new THREE.Vector3(...p), look:new THREE.Vector3(...l) }; };
+    // smooth camera moves between two framings over `ms`
+    const move = async (p0, l0, p1, l1, ms) => { const t0 = performance.now(); const P = new THREE.Vector3(), L = new THREE.Vector3(); const dur = ms * k;
+      while(!skipped){ const u = Math.min(1, (performance.now() - t0) / Math.max(1, dur)); const e = u * u * (3 - 2 * u);
+        P.set(p0[0] + (p1[0]-p0[0])*e, p0[1] + (p1[1]-p0[1])*e, p0[2] + (p1[2]-p0[2])*e); L.set(l0[0] + (l1[0]-l0[0])*e, l0[1] + (l1[1]-l0[1])*e, l0[2] + (l1[2]-l0[2])*e); eng.camOverride = { pos:P.clone(), look:L.clone() };
+        if(u >= 1) break; await sleep(16); } };
+    const speak = (i, who, txt) => { say(who, txt); if(test || AU.muted || this.noVoice) return; try{ voice = new Audio(`assets/audio/bernie-${i}.mp3`); voice.volume = 0.95; voice.play().catch(()=>{}); }catch(e){} };
+    try{
+      // set: Bernie's car pulled up on the east shoulder, lights on, fog; the plate is NOT on the counter yet
+      this.plateMesh.visible = false; this.plateReady = false;
+      if(traffic){ car = traffic.build('sedan-2000s', { color:0x6a3038, variant:'clean', lights:true }) || traffic.build('estate-2000s', { color:0x6a3038, variant:'clean', lights:true });
+        if(car){ traffic.place(car, 13.4, 7.4, 0); traffic.add(car); car.state = 'story'; car.v = 0.5; car.lampHold = 99; } }
+      bernie = this.spawnBernie(11.6, 9.6, -Math.PI * 0.55);
+      if(bernie){ bernie.carry = true; bernie.setPlateInHand && bernie.setPlateInHand(true); }
+      AU.noise(3.0, 0.04, 180);
+      camAt([2.2, 1.45, 11.0], [9.5, 1.3, 8.2]);
+      await sleep(60); fade.classList.add('clear');
+      // ---- shot 1 (0-7 s): the lot, her car, she walks toward the store ----
+      const route = [[SPOT.door[0] + 2.2, 6.6], SPOT.doorOut, SPOT.doorIn, SPOT.hatch, SPOT.customer];
+      if(bernie){ A.walkTo(bernie, route, () => { bernie.faceYaw = Math.PI; }); }
+      const shot1 = move([2.2, 1.45, 11.0], [9.5, 1.3, 8.2], [3.0, 1.5, 9.4], [6.6, 1.4, 6.0], 6800);
+      await wait(1800); speak(1, 'MISS BERNIE', 'Well, evenin\', baby. Welcome to Hollow Creek. Come on in out of that fog... let me look at you.');
+      await shot1;
+      // ---- shot 2 (7-13.5 s): inside, she crosses the store toward the counter ----
+      AU.bell();
+      const shot2 = move([-2.8, 1.5, -0.4], [2.2, 1.35, 1.8], [-3.6, 1.5, -0.5], [-0.5, 1.35, 1.2], 6200);
+      await wait(6000);
+      // ---- shot 3 (13.5-36 s): the counter, from where the clerk stands ----
+      if(bernie){ bernie.faceYaw = Math.PI; A.stopPose(bernie); }
+      camAt([-4.7, 1.62, -0.55], [-5.2, 1.45, 0.85]);
+      const slow = move([-4.7, 1.62, -0.55], [-5.2, 1.45, 0.85], [-4.95, 1.6, -0.1], [-5.2, 1.5, 0.85], 22000);
+      if(bernie){ bernie.carry = false; bernie.setPlateInHand && bernie.setPlateInHand(true); A.play(bernie, 'reach', { once:true }); }
+      speak(2, 'MISS BERNIE', 'Now eat this. Whiting, greens, and cornbread, still warm. You eat it before midnight, you hear me?');
+      await wait(900); AU.click && AU.click(); this.plateMesh.visible = true; this.plateReady = true; if(bernie && bernie.setPlateInHand) bernie.setPlateInHand(false); AU.bell && AU.tone(660, 0.18, 'triangle', 0.1, 0);
+      await wait(5400); if(bernie){ A.play(bernie, 'loiter_talk'); }
+      speak(3, 'MISS BERNIE', 'And keep that broom by the door. Straws up. Don\'t ask me why. Just keep it there.');
+      await wait(6800);
+      speak(4, 'MISS BERNIE', 'And, baby... if somebody come in here after three... and they know your name... don\'t say it back.');
+      this.world.scene.fog.color.lerp(new THREE.Color(0x1c242e), 0.5);
+      await wait(8900); hush();
+      await wait(500);
+      // ---- shot 4 (36-41 s): she goes; "goodnight" ----
+      if(bernie){ A.stopPose(bernie); A.walkTo(bernie, [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0] + 2.2, 6.6]], () => {}); }
+      speak(5, 'MISS BERNIE', 'Goodnight now. Lord keep you.');
+      await move([-3.6, 1.5, -0.4], [2.4, 1.3, 1.8], [-1.6, 1.52, -0.3], [3.6, 1.2, 2.0], 4800);
+      hush();
+      // ---- shot 5 (41-44 s): outside, her lights pull away into the fog ----
+      if(bernie) bernie.root.visible = false;
+      AU.car(13, 8);
+      camAt([6.2, 1.4, 4.6], [13.4, 1.0, 12]);
+      if(car){ const t0 = performance.now(); const dur = 3600 * k; car.state = 'story';
+        const tick = async () => { while(!skipped){ const u = Math.min(1, (performance.now() - t0) / dur); const e = u * u; car.z = 7.4 + e * 55; car.x = 13.4 + Math.sin(u * 2.2) * 0.8; traffic.place(car, car.x, car.z, 0.0); car.brk = u < 0.2 ? 1 : 0; if(u >= 1) break; await sleep(16); } };
+        await Promise.all([tick(), move([6.2, 1.4, 4.6], [13.4, 1.0, 12], [7.0, 1.45, 4.8], [13.4, 1.0, 26], 3600)]); }
+      else await wait(3200);
+      fade.classList.remove('clear'); await wait(900);
+    }catch(e){ console.warn('openingCutscene', e); }
+    // ---- cleanup (also the skip path): everything lands in the same final state ----
+    removeEventListener('keydown', onKey, true); skipBtn.onclick = null;
+    if(voice){ try{ voice.pause(); }catch(e){} voice = null; }
+    if(bernie) A.remove(bernie);
+    if(car && traffic) traffic.remove(car);
+    this.plateMesh.visible = true; this.plateReady = true; this.plateEaten = false;
+    this.world.scene.background.copy(saved.bg); this.world.scene.fog.color.copy(saved.fog);
+    eng.camOverride = null; hush(); ov.classList.remove('on'); ov.hidden = true; document.body.classList.remove('cliff-on'); skipBtn.hidden = true;
+    fade.classList.add('clear'); setTimeout(() => { fade.hidden = true; }, 1300);
+    G.phase = 'intro'; this.openingDone = true; this.openingSeen = true; this.save();
+    return !skipped;
+  }
+
   // ---- Night 5 cliffhanger ----
   async shiftChange(){
     const g = this.g, eng = this.e, G = g.G, test = !!eng.testMode, k = test ? 0.04 : 1;
@@ -153,7 +245,7 @@ export class Story {
     const cam = (pos, look) => { eng.camOverride = { pos: new THREE.Vector3(...pos), look: new THREE.Vector3(...look) }; };
     const camText = (a, b) => { frame.hidden = false; frame.innerHTML = `<span>${a}</span><span class="rec">● REC</span><i>${b}</i>`; };
     G.phase = 'resolving'; g.closeAll(); eng.setControl(false); ov.hidden = false; ov.classList.add('on'); document.body.classList.add('cliff-on');
-    const A = this.g.e.actors; let clone = null;
+    const A = this.g.e.actors; let clone = null, bern = null;
     const savedBg = this.world.scene.background.clone(), savedFog = this.world.scene.fog.color.clone();
     try{
       // 1. CAM 4: the low ground, the fog moving in and out
@@ -174,10 +266,12 @@ export class Story {
       await wait(3500);
       if(ragged){ cap.innerHTML = '<b>CAM 2</b> The name tag is on the wrong side.'; cap.classList.add('on'); await wait(2400); cap.classList.remove('on'); }
       // 5. Bernie
+      bern = this.spawnBernie(-5.2, 1.0, Math.PI); if(bern){ bern.root.position.x = -5.2; this.e.actors.play(bern, 'idle'); this.e.actors.stopPose(bern); bern.setPlateInHand && bern.setPlateInHand(false); }
       AU.bell(); await say('MISS BERNIE', '"Morning, baby."', 2200);
       await say('MISS BERNIE', 'She says it to the clerk at the register. Then she sees you in the hall. Her smile goes.', 3200);
       await say('MISS BERNIE', '"Come here. Don\'t look at the register. Don\'t say anything to it."', 3400);
       // 6. out the back at dawn
+      if(bern){ bern.root.position.set(-5.3, 0, -15.0); if(bern.body && bern.body.x !== undefined){ bern.body.x = -5.3; bern.body.z = -15.0; } bern.root.rotation.y = 0; bern.faceYaw = 0; this.e.actors.play(bern, 'loiter_talk'); }
       frame.hidden = true; cam([SPOT.rearExit[0], 1.6, SPOT.rearExit[1] - 1.4], [-8, 0.9, -34]);
       this.world.scene.background.set(0x3a4a5a); this.world.scene.fog.color.set(0x4e5e6e);
       await say('MISS BERNIE', '(She presses a packet of salt into your hand.) "Those are our people down there. They\'ve been waiting a long time to be counted. Don\'t thank it. Don\'t dig."', 5200);
@@ -188,7 +282,7 @@ export class Story {
       // 7. dale at six
       await say('', 'At six, Dale walks in the front, hangs up his jacket, and says <i>"Morning"</i> to the register. He does not look toward the hall.', 4200);
     }catch(e){ console.warn('shiftChange', e); }
-    this.breathe(false); if(clone) A.remove(clone);
+    this.breathe(false); if(clone) A.remove(clone); if(bern) A.remove(bern);
     this.world.scene.background.copy(savedBg); this.world.scene.fog.color.copy(savedFog);
     eng.camOverride = null; cap.classList.remove('on'); frame.hidden = true; stamp.hidden = true; ov.classList.remove('on'); ov.hidden = true; document.body.classList.remove('cliff-on');
     this.act1Seen = true; this.save();
