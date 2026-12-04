@@ -79,7 +79,7 @@ export function installTrailerHooks(GS3D){
     const z0 = -4.35; const h = spawn(type, [ax, z0], { face:[ax, 9], freeze:true, sway:false }); const a = h.actor; const startX = h.pos()[0];
     stage('bc-lit'); await sleep(o.hold !== undefined ? o.hold : 1200);
     AU.breaker && AU.breaker(); W.power = false; const savedL = W.lights; W.lights = { sales:false, canopy:false, sign:false, back:false };
-    const savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity]; if(W.hemi) W.hemi.intensity = 0.2; W.scene.environmentIntensity = 0.1;
+    const savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity]; if(W.hemi) W.hemi.intensity = 0.34; W.scene.environmentIntensity = 0.17;
     AU.noise && AU.noise(1.6, 0.16, 70); AU.tone && AU.tone(42, 1.8, 'sine', 0.16, 0); stage('bc-dark');
     await sleep(o.dark !== undefined ? o.dark : 1500);
     // dead still, then the head tilts, slowly, too far
@@ -99,6 +99,46 @@ export function installTrailerHooks(GS3D){
     h.remove(); W.power = true; W.lights = savedL; if(W.hemi) W.hemi.intensity = savedAmb[0]; W.scene.environmentIntensity = savedAmb[1]; stage('done');
     if(fade){ fade.classList.add('clear'); setTimeout(() => { fade.style.transition = ''; fade.hidden = true; }, 600); }
     return true;
+  };
+  // GS3D.cine.backroomEscape({ speed, dark, scream, from }) -> Promise (~12 s). First person. The lights die, a monster scream hits, then the player bolts from the
+  // back/stock room, through the stock-room door, down the cross aisle and the long aisle, out the front door and into the lit lot. The route is a nav-grid path
+  // (A*, string-pulled) through waypoints snapped onto free ground, every step goes through the collision guard (slides along walls and shelves), the doors are held open
+  // as the runner approaches, the camera runs on a natural head bob (vertical + side sway + a little yaw wobble) and each stride lands a footstep and a breath.
+  GS3D.cine.backroomEscape = async (o = {}) => {
+    const W = GS3D.world, P = GS3D.player, N = GS3D.eng.nav, G = GS3D.guard, speed = o.speed || 5.4;
+    const way = (o.route || [[-4.3, -9.4], [-4.1, -6.2], [-3.0, -5.3], [2.66, -5.2], [2.66, 1.7], [4.6, 2.1], [4.6, 4.4], [4.4, 8.5], [3.6, 15]]).map(p => G.snap(p[0], p[1], 0.3));
+    let pts = [way[0]]; for(let i = 1; i < way.length; i++){ const r = N ? N.findPath(way[i - 1][0], way[i - 1][1], way[i][0], way[i][1]) : null; (r || [way[i]]).forEach(q => pts.push(q)); }
+    const segs = []; let total = 0; for(let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if(d > 1e-3){ segs.push({ a:pts[i - 1], b:pts[i], d, s:total }); total += d; } }
+    const at = (u) => { u = Math.min(total, Math.max(0, u)); const sg = segs.find(s => u <= s.s + s.d) || segs[segs.length - 1]; const t = (u - sg.s) / sg.d; return [sg.a[0] + (sg.b[0] - sg.a[0]) * t, sg.a[1] + (sg.b[1] - sg.a[1]) * t, Math.atan2(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1])]; };
+    // lights out
+    const savedL = W.lights, savedPow = W.power, savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity];
+    P.enabled = false; P.pos.set(way[0][0], 0, way[0][1]); if(P.body){ P.body.x = P.pos.x; P.body.z = P.pos.z; } let yaw = at(0.6)[2];
+    const cam = (x, z, y, yw, pitch, roll) => { const lx = x + Math.sin(yw) * 3, lz = z + Math.cos(yw) * 3; GS3D.cine.to([x, y, z], [lx, y - 3 * Math.tan(-pitch), lz]); };
+    cam(P.pos.x, P.pos.z, 1.6, yaw, 0, 0); stage('esc-lit'); await sleep(o.lit !== undefined ? o.lit : 900);
+    AU.breaker && AU.breaker(); W.power = false; W.lights = { sales:false, canopy:false, sign:false, back:false };
+    if(W.hemi) W.hemi.intensity = 0.34; W.scene.environmentIntensity = 0.17; stage('esc-dark');
+    await sleep(o.dark !== undefined ? o.dark : 1100);
+    // the scream: the file plus a synthesized low screech under it, a flinch (camera snaps to the side), then a beat of held breath
+    stage('esc-scream'); try{ const a = new Audio('assets/audio/monster-scream.mp3'); a.volume = 1.0; a.play().catch(() => {}); }catch(e){}
+    AU.tone && AU.tone(180, 1.6, 'sawtooth', 0.12, 0); AU.tone && AU.tone(95, 2.0, 'sawtooth', 0.1, 0.1); AU.noise && AU.noise(1.4, 0.3, 1800);
+    const flinch = performance.now(); while(performance.now() - flinch < 700 * (window.__cineSlow || 1)){ const u = (performance.now() - flinch) / (700 * (window.__cineSlow || 1)); cam(P.pos.x, P.pos.z, 1.6 - 0.12 * Math.sin(u * 3.1), yaw + 0.45 * Math.sin(u * 3.1) * (1 - u), 0.05, 0); await sleep(16); }
+    await sleep(o.beat !== undefined ? o.beat : 500);
+    // run
+    stage('esc-run'); let u = 0, phase = 0, last = performance.now(), stepD = 0, lit = false, v = 0;
+    const holdDoors = (x, z) => W.doors.forEach(d => { d.hold = Math.hypot(x - d.cx, z - d.cz) < 3.2; });
+    while(u < total){ const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000) / (window.__cineSlow || 1); last = now;
+      v = Math.min(speed, v + 9 * dt); const du = v * dt; u += du; const [x, z, yw] = at(u);
+      let dy = yw - yaw; while(dy > Math.PI) dy -= 2 * Math.PI; while(dy < -Math.PI) dy += 2 * Math.PI; yaw += dy * Math.min(1, dt * 7);
+      P.pos.set(x, 0, z); G.player(); holdDoors(P.pos.x, P.pos.z);
+      phase += du * 4.1; stepD += du; const bob = Math.abs(Math.sin(phase)); const sway = Math.sin(phase) * 0.035;
+      const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      cam(P.pos.x + rx * sway, P.pos.z + rz * sway, 1.58 + bob * 0.075, yaw + Math.sin(phase * 0.5) * 0.035, -0.04 + Math.sin(phase) * 0.025, 0);
+      if(stepD > 0.95){ stepD = 0; AU.step && AU.step(P.pos, false); AU.noise && AU.noise(0.18, 0.1, 500); }
+      if(!lit && P.pos.z > 3.6){ lit = true; W.lights = Object.assign({}, savedL, { sales:false }); W.power = true; stage('esc-lot'); }   // out the front door: the canopy and sign are on
+      await sleep(16); }
+    await sleep(o.settle !== undefined ? o.settle : 400);
+    W.doors.forEach(d => { d.hold = false; }); W.lights = savedL; W.power = savedPow; if(W.hemi) W.hemi.intensity = savedAmb[0]; W.scene.environmentIntensity = savedAmb[1];
+    P.enabled = true; P.yaw = yaw; GS3D.cine.free(); stage('done'); return true;
   };
   return true;
 }

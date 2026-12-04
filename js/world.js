@@ -773,7 +773,8 @@ export class World {
     // doors: open when any agent within 1.4m on the approach line
     this.doors.forEach(d=>{
       let near = false; for(const p of ctx.agents){ if(d.ax==='z' ? (Math.abs(p.z - d.cz) < 0.9 && Math.abs(p.x - d.cx) < 1.4) : (Math.abs(p.x - d.cx) < 0.9 && Math.abs(p.z - d.cz) < 1.4)) near = true; }
-      if(d.kind==='front' && this.frontLocked) near = false;   // p2 survival lock-in
+      if(d.hold) near = true;                                   // cine scripts (backroomEscape) keep doors open for a runner
+      if(d.kind==='front' && this.frontLocked && !d.hold) near = false;   // p2 survival lock-in
       d.target = near ? 1 : 0; d.open += (d.target - d.open) * Math.min(1, dt*6);
       d.pivot.rotation.y = d.base + d.dir * d.open * 1.35;
     });
