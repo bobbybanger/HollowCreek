@@ -219,3 +219,18 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - **Published:** deployment `dpl_5NWjgubaYX2GRRtk4krfumBt84Qe`, app.js SHA1 `13bad386…`. All 144 servable files match. Rollback: `dpl_G22TU1nYL3tua4Ua8R4eCEgfN4Xi`.
 - **Box:** esbuild and playwright-core now live in `/workspace/gs3d-pw`. Both were previously symlinked into /tmp and were lost in the reboot.
 - **Held back (budget):** chore completion and ui-p2 extras (loading-2005 screen, UI frames, price-card atlas: dropped). The full-night bot only covers Night 1, so later-night triggers were verified only through p2-check.
+
+## 2026-12-04 — Hollow Creek Phase 1 (commit 47e9854 on p1-wip)
+- MUST tier shipped: rename + start page (BOBBYBANGERR PRESENTS above title), brighter lighting + fog + distant town, car lights (pooled SpotLights + beams + brake taillights), UI cleanup, Act 1 story (notes, radio WGHC 1170, Miss Bernie's plate, broom, H1-H4 real texts), Night 5 cliffhanger, END OF ACT I card, Coming Soon screen (also on the start menu), ?cinematic=1.
+- Re-dated to Mon Oct 24 – Fri Oct 28, 2005.
+- Deployment `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`; rollback `dpl_5NWjgubaYX2GRRtk4krfumBt84Qe`. All 144 servable files match live by SHA1.
+- Live URL: https://grave-shift-3d.vercel.app
+- Live tests (2026-12-04, America/New_York, this deployment):
+  - play.js full Night 1 desktop (`?test&q=low`): PASS, 0 errors, decided 6, Night 2 started.
+  - play.js full Night 1 at 390 px: first run hit a Playwright screenshot timeout (fonts, not a page error). Retry with 90s screenshot timeout: PASS, 0 errors, decided 5, Night 2 started.
+  - hc-cliff.js forced Night 5, real-time desktop (`?q=low`, no `?test`): PASS, 0 errors, date 10/28/2005, played through the cliffhanger, END OF SHIFT report, and Coming Soon.
+  - hc-cliff.js forced Night 5 at 390 px (`?test&q=low`): PASS, 0 errors, reached Coming Soon.
+- Start-page lockup (BOBBYBANGERR PRESENTS above HOLLOW CREEK) does not overlap the title or buttons at 1280×720 or 390×844.
+- Screenshots: `/workspace/hollow-creek/shots/live-d-title.png`, `live-m-title.png`, `live-d-lotfog.png` (lit lot + car), `live-d-headlights.png`, `cliff-d-3.png` (Miss Bernie / clone clerk), `live-cliff-contact.png`.
+- `?cinematic=1` hides `#ui`, `#fx`, `.crt`. Trailer cameras: `GS3D.cine.go(name)` — list in `/workspace/hollow-creek/trailer/SHOTLIST.md`.
+- SHOULD this week (day/night clock + schedule, pattern/debt hooks) and CUT (walkable town, home stub, new monster types) were left as planned. No second deploy.
