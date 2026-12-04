@@ -128,3 +128,27 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - Production: https://grave-shift-3d.vercel.app (deployment `dpl_9QNaQFoD9b5KbVrRKhsqi6YS1wUp`, READY, aliases include grave-shift-3d.vercel.app).
 - Live smoke (`?test&q=low`): 0 console errors; name gate; Pat / 2005 / Thu Oct 27 / DVR 10/27/2005 / wage 48 / 29 SKUs; NPC life parking; Night 1 starts. app.js/app.css SHAs match the release.
 - Zip refreshed: `/workspace/grave-shift-3d.zip` and `/workspace/grave-shift-3d-release.zip`. Fallback remains `pass3-live` and `/workspace/grave-shift-3d-pass3.zip`.
+
+## 2026-12-04 02:47 ET — Hotfix: first-customer crash + stuck cars (commit 69137a9)
+
+### What was broken in 02:17
+- The first customer arrival threw `this.dlg is not a function`: the `dlg` property (dialogue state) shadowed the `dlg()` dialogue-engine method, which froze Night 1. The 02:17 live smoke only reached Night 1 start, so it missed this; the full-night `play.js` had not been re-run.
+- A customer car pulling into a parking space drove straight down the space column through the other spaces, got blocked by the overlap check and stayed in `arriving`, which froze the clock.
+
+### Fix (only game.js + traffic.js; nothing else from the unfinished assets-p2 work)
+- `dlg()` → `dlgEng()`.
+- Parking spaces: lane approach and exit paths (`[ROADX,WB] → lane → nose-in`; exit reverses toward the lane, then drives out forward).
+- Failsafe: a non-through car stalled for over 10 s (no movement or overlap-blocked) snaps to its path end and passes through other cars until it parks (`traffic: unstuck` warning). It did not fire in any test run.
+
+### Tests
+- Full-night `play.js` (`?test&q=low`) on the hotfix release (:8781), desktop + 390px: decided 5/5 (Earl serve, Diane serve, Walter refuse, Ray serve, Red serve), report phase, Night 2 started, 0 errors.
+- Same full-night `play.js` against **live production**, desktop + 390px: decided 5/5, Night 2 started, 0 errors. Live `app.js` SHA1 `dda2eb17…` = release.
+
+### Published 2026-12-04 02:47 ET
+- https://grave-shift-3d.vercel.app — deployment `dpl_FXYUJrDvg2DVXx2ZbZx55FkBytkw` (only app.js changed vs 02:17).
+- Zips refreshed from 69137a9 / the hotfix release. `/workspace/grave-shift-3d-release` now mirrors live (the previous one is at `-release.prev`). Rollback is still `pass3-live`.
+
+### Held back (next increment, in progress in the working tree)
+- assets-p2: 4 rigged 2005 customers with clips and hidden props, 2005 cars with manifest doors (driver exits, doors swing), waypoints-2000s, 2005 pump, canopy, pole and store-sign textures. Not yet full-night tested.
+- era-2000s batch (logo, palette-2000s.css, 17 props, PBR sets, DVRPost replacing VHS, sheriff patrol car); the sedan/minivan mobile LOD rule (desktop GLB only on high quality).
+- p2 modules behind `?p2=1`, chore completion / mop, the remaining ui-p2 wiring (Replay incl. endless, seed/share, attempt count).
