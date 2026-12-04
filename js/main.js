@@ -8,6 +8,7 @@ import { Player } from './player.js';
 import { FX } from './fx.js';
 import { Audio as AU } from './audio.js';
 import { Radio } from './radio.js';
+import { installTrailerHooks } from './trailerhooks.js';
 import { Ledger, applySky, scheduleTick, trafficGap, DOW } from './hollow.js';
 import { Game } from './game.js';
 import { Physics, NavGrid } from './collision.js';
@@ -423,3 +424,4 @@ window.GS3D = { radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, w
     if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };
+try{ installTrailerHooks(window.GS3D); }catch(e){ console.warn('trailer hooks', e); }
