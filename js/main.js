@@ -11,8 +11,10 @@ import { Physics, NavGrid } from './collision.js';
 import { Traffic } from './traffic.js';
 import { Inventory } from './inventory.js';
 import { holdMs } from './game.js';
-import { mountGS2K, EV, emit, on, getSettings } from './gs2k/index.js';
-import { createGameSession, bridgeWindow, seedFromLocation } from './integration/index.js';
+import { mountGS2K, EV, emit, on, getSettings, renderSettings as renderGS2KSettings } from './gs2k/index.js';
+import { createGameSession, bridgeWindow, seedFromLocation, getSharedStorage } from './integration/index.js';
+// one shared storage adapter for the UI prefs, saves, dialogue memory and the director (Forget me wipes run data, keeps gore)
+const sharedStorage = getSharedStorage();
 import { GSGen } from './generator.js';
 
 const $ = id => document.getElementById(id);
@@ -200,9 +202,8 @@ function renderSettings(el){
     ['invertY','INVERT LOOK', v=>v?'ON':'OFF', ()=>settings.invertY = !settings.invertY]];
   rows.forEach(([k,l,f,t])=>{ const b = document.createElement('button'); b.className = 'toggle'; b.innerHTML = `${l} <b>${f(settings[k])}</b>`; b.onclick = ()=>{ t(); applySettings(); renderSettings(el); }; el.appendChild(b); });
   if(settings.quality !== settings._loaded){ const b = document.createElement('button'); b.className = 'btn dark'; b.textContent = 'RELOAD NOW'; b.onclick = ()=>location.reload(); el.appendChild(b); }
-  const forget = document.createElement('button'); forget.className = 'btn dark'; forget.textContent = 'FORGET ME';
-  forget.onclick = ()=>{ if(!gs) return; if(!confirm('Wipe saves, your name, and remembered dialogue? Your gore setting is kept.')) return; gs.forgetMe(); $('settings-modal').hidden = true; eng.toTitle(); };
-  el.appendChild(forget);
+  // Aaliyah's block: Gore, Reduced motion, run code + Share, Forget me (two-step confirm sheet -> gs:ui-forget -> session.forgetMe)
+  el.appendChild(renderGS2KSettings());
 }
 settings._loaded = settings.quality;
 applySettings();
@@ -217,6 +218,7 @@ $('btn-settings').onclick = ()=>{ renderSettings($('settings-title')); $('settin
 $('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
 
 const ui = mountGS2K({
+  storage: sharedStorage,
   hud: $('hud'),
   dvr: { cam: 1, label: 'REGISTER', date: '10/27/2005', night: 1, h: 22, m: 0, s: 0 },
   clerk: () => (game.PLAYER || '').toUpperCase()
@@ -250,10 +252,14 @@ function crtUpdate(t, dt){
   if(world.crtScreens.length && !world.crtMats){ world.crtMats = world.cams.map(c=>fx.crtMaterial(c.rt.texture)); world.crtScreens.forEach((s,i)=>{ if(s) s.material = world.crtMats[i]; }); }
   if(world.crtMats){ world.crtMats.forEach(m=>{ m.uniforms.uTime.value = t; m.uniforms.uOff.value = world.power ? 0 : 1; }); }
   if(!world.power) return;
+  // DVR OSD follows the shift clock (night date + game time); low sanity adds macroblock glitching
+  { const G0 = G(); fx.dvrGlitch = Math.max(0, (60 - (G0.sanity ?? 100)) / 120);
+    const ds = game.dvrDate ? game.dvrDate() : '10/27/2005', mm = /^(\d+)\/(\d+)\/(\d+)/.exec(ds) || [0,10,27,2005];
+    const mins = (G0.clock || 0); fx.dvrTime = new Date(+mm[3], +mm[1]-1, +mm[2], 22, 0, 0); fx.dvrTime.setMinutes(fx.dvrTime.getMinutes() + mins); fx.dvrTime.setSeconds(Math.floor((t*7) % 60)); }
   const period = game.camsOpen ? 1/15 : 1/8;
   if(camTick >= period && (inside || game.camsOpen)){ camTick = 0;
-    if(game.camsOpen){ world.cams.forEach(c=>fx.renderCam(world.scene, c)); }
-    else { fx.renderCam(world.scene, world.cams[camIdx]); camIdx = (camIdx+1) % world.cams.length; }
+    if(game.camsOpen){ world.cams.forEach(c=>fx.renderCam(world.scene, c, period)); }
+    else { fx.renderCam(world.scene, world.cams[camIdx], period*world.cams.length); camIdx = (camIdx+1) % world.cams.length; }
   }
 }
 function drawCamOverlay(t){
@@ -324,12 +330,16 @@ function updateViewOffset(dt){
     const inv = new Inventory(world); await inv.load(); inv.build();
     eng.inv = inv; actors.inv = inv;
     gs = createGameSession({
+      storage: sharedStorage,
       GSGen, data: game.authored, monsters: game.monsters, chores: inv.chores,
       year: 2005, shareBase: location.origin + location.pathname.replace(/index\.html$/, ''),
       directorMode: 'off', sheriffName: 'Boone'
     });
     bridgeWindow(gs.bus);
     gs.attachUi();
+    // boot: tell the UI the authoritative gore level once (session/director blob, else the UI's stored choice)
+    { const gore0 = (gs.director && gs.director.goreLevel && gs.director.goreLevel()) || getSettings().gore || 'explicit'; game.gore = gore0; emit(EV.SETTINGS, { gore: gore0 }); }
+    on(EV.FORGET, ()=>{ $('btn-continue').hidden = !hasContinue(); });
     game.attachSession(gs);
     const urlSeed = seedFromLocation(location);
     if(urlSeed && urlSeed.ok) gs.setPendingSeed(urlSeed.code);

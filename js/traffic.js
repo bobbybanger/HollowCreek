@@ -1,12 +1,28 @@
 // GRAVE SHIFT 3D — traffic (overhaul P1). Cars follow sampled paths with look-ahead braking against every other car's
 // oriented box, a hard no-overlap check each step, a lot mutex (one car maneuvering in the lot at a time), pump-bay
-// reservations, and a merge gate. Models: Grab3D 1970s sedan/hatchback/coupe + tevy muscle/classic coupe/pickup (CC0),
-// Kenney Car Kit (CC0) for the wreck. Paint + damage variants per car; pooled headlight spots (no shader recompiles).
+// reservations, and a merge gate. Models: Jamal's assets-p2 2005 + modern cars (tevy.dev / Kenney, CC0) with hinged
+// door nodes from data/vehicles.json (desktop GLB, -mobile on low quality); the old props-pack cars stay as a fallback.
+// Paint + damage variants per car; pooled headlight spots (no shader recompiles).
 import * as THREE from 'three';
 import { LAYER } from './config.js';
 import { Physics } from './collision.js';
 import { R } from './rng.js';
 
+// 2005 cars (assets-p2). w = weight for ambient/through traffic, cust = weight for customers (needs split doors).
+export const CARS_2K = {
+  'sedan-2000s':          {w:4,   cust:4},
+  'minivan-2000s':        {w:2,   cust:2},
+  'compact-hatch-2000s':  {w:2,   cust:2},
+  'offroad-4x4-2000s':    {w:1.5, cust:2},
+  'pickup-2000s':         {w:2.5, cust:0},
+  'estate-2000s':         {w:2,   cust:0},
+  'patrol-car-2000s':     {w:0,   cust:0},
+  'supercar-modern':      {w:0.3, cust:0.3},
+  'electric-gt-modern':   {w:0.3, cust:0},
+  'crossover-suv-modern': {w:0.5, cust:0},
+  'kenney-suv-luxury-modern':   {w:0.3, cust:0},
+  'kenney-sedan-sports-modern': {w:0.3, cust:0}
+};
 export const CAR_MODELS = {
   c_sedan:     {len:5.45, paint:'tex', w:3},
   c_hatchback: {len:4.06, paint:'tex', w:2},
@@ -18,7 +34,10 @@ export const CAR_MODELS = {
 };
 // 1977 palette (hue shift targets for textured bodies; flat colours for material-painted bodies)
 const PALETTE = [0x6b7a4a, 0x8b2e1f, 0x2f4a6a, 0xc8a070, 0x5a3e24, 0xd8d0b8, 0x2b2b2e, 0x7a5a8a, 0xa86b1a, 0x3c6a5a, 0x9a9a92, 0xc8641f];
-const ARCH_CAR = { trucker:'c_pickup', farmer:'c_pickup', 'mill-worker':'c_pickup', mom:'c_sedan', 'salesman-from-1952':'c_classic', suit:'c_coupe', priest:'c_sedan', teen:'c_muscle', hippie:'c_hatchback', oldlady:'c_sedan', nurse:'c_hatchback' };
+const ARCH_CAR_OLD = { trucker:'c_pickup', farmer:'c_pickup', 'mill-worker':'c_pickup', mom:'c_sedan', 'salesman-from-1952':'c_classic', suit:'c_coupe', priest:'c_sedan', teen:'c_muscle', hippie:'c_hatchback', oldlady:'c_sedan', nurse:'c_hatchback' };
+// customers need a car whose driver door opens (pickup/estate are parked-only in the source)
+const ARCH_CAR = { trucker:'offroad-4x4-2000s', farmer:'offroad-4x4-2000s', 'mill-worker':'offroad-4x4-2000s', worker:'offroad-4x4-2000s', mom:'minivan-2000s', oldlady:'sedan-2000s', teen:'compact-hatch-2000s', hippie:'compact-hatch-2000s', nurse:'compact-hatch-2000s', priest:'sedan-2000s', suit:'sedan-2000s', 'salesman-from-1952':'sedan-2000s', regular:'sedan-2000s', 'mimic-regular':'sedan-2000s' };
+const DEG = Math.PI / 180;
 export const PUMP_BAYS = [[-5.35,12.2],[-1.65,12.2],[1.65,12.2],[5.35,12.2]];
 export const STALLS = [[-12.75,7.75,Math.PI/2],[-12.75,10.95,Math.PI/2],[-12.75,14.15,Math.PI/2],[13.25,7.75,-Math.PI/2],[13.25,10.95,-Math.PI/2],[13.25,14.15,-Math.PI/2],[-13.0,18.8,Math.PI/2]];
 // spots.json parking ids → stall pose. NPCs never use carPark / carDoor (center island).
@@ -66,8 +85,32 @@ export class Traffic {
     for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff0c8, 0, 28, Math.PI/7, 0.5, 1.4); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
   }
   async preload(){
-    for(const name of Object.keys(CAR_MODELS)){ try{ const g = await this.w.loadModel(name); this.models[name] = g.scene; }catch(e){ console.warn('car model', name, e && e.message); } } console.info('traffic models', Object.keys(this.models));
+    // 2005 cars from assets-p2 (mobile LODs on low quality)
+    try{
+      const man = await fetch('data/vehicles.json').then(r=>r.json());
+      this.manifest = {}; (man.cars || []).forEach(c=>{ this.manifest[c.id] = c; });
+      const mobile = this.Q.models === 'lo';
+      await Promise.all(Object.keys(CARS_2K).filter(id=>this.manifest[id]).map(async id=>{
+        try{ const g = await this.w.gltf.loadAsync(`assets/cars2k/${id}${mobile ? '-mobile' : ''}.glb`); this.models[id] = g.scene;
+          const m = this.manifest[id]; CAR_MODELS[id] = {len:m.sizeM.z, paint:'mat', w:CARS_2K[id].w, era:m.era, split:!!m.doorsSplit && !m.ambientOnly, doors:m.doors || [], k2:true}; }
+        catch(e){ console.warn('car2k', id, e && e.message); } }));
+    }catch(e){ console.warn('vehicles manifest', e && e.message); }
+    // fallback: the old props-pack cars (+ the Kenney wreck)
+    const need = this.has2k() ? ['k_sedan'] : ['c_sedan','c_hatchback','c_coupe','c_muscle','c_classic','c_pickup','k_sedan'];
+    for(const name of need){ try{ const g = await this.w.loadModel(name); this.models[name] = g.scene; }catch(e){ console.warn('car model', name, e && e.message); } }
+    console.info('traffic models', Object.keys(this.models));
     this.hueUniformsKey = 'gs-carpaint';
+  }
+  has2k(){ return Object.keys(this.models).some(k=>CAR_MODELS[k] && CAR_MODELS[k].k2); }
+  // weighted pick among loaded cars; cust=true limits to cars with an opening driver door
+  pickCar(rng, cust){
+    const ids = Object.keys(this.models).filter(k=>CAR_MODELS[k] && CAR_MODELS[k].k2 && (cust ? CARS_2K[k].cust > 0 && CAR_MODELS[k].split : CARS_2K[k].w > 0));
+    if(ids.length) return rng.weighted(ids, k=> cust ? CARS_2K[k].cust : CARS_2K[k].w);
+    return rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'].filter(k=>this.models[k]), m=>CAR_MODELS[m].w);
+  }
+  pickParked(rng){
+    const ids = Object.keys(this.models).filter(k=>CAR_MODELS[k] && CAR_MODELS[k].k2 && CARS_2K[k].w > 0);
+    return ids.length ? rng.weighted(ids, k=>CARS_2K[k].w) : rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']);
   }
   setPhysics(phys, nav){ this.phys = phys; this.nav = nav; }
 
@@ -77,8 +120,8 @@ export class Traffic {
     if(!src){ console.warn('no car model', name, Object.keys(this.models)); return null; }
     const g = new THREE.Group(); const body = src.clone(true);
     body.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(body); const sz = bb.getSize(new THREE.Vector3());
-    if(sz.x > sz.z){ body.rotation.y = Math.PI/2; body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz); }
-    const k = spec.len / Math.max(sz.z, 0.1); if(Math.abs(k - 1) > 0.15) body.scale.multiplyScalar(k);
+    if(!spec.k2 && sz.x > sz.z){ body.rotation.y = Math.PI/2; body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz); }
+    const k = spec.len / Math.max(sz.z, 0.1); if(!spec.k2 && Math.abs(k - 1) > 0.15) body.scale.multiplyScalar(k);
     body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); const c = bb.getCenter(new THREE.Vector3());
     body.position.x -= c.x; body.position.z -= c.z; body.position.y -= bb.min.y; g.add(body);
     body.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(body); bb.getSize(sz);
@@ -89,7 +132,7 @@ export class Traffic {
     body.traverse(n=>{ if(!n.isMesh) return; n.castShadow = true; n.receiveShadow = true;
       const mats = Array.isArray(n.material) ? n.material : [n.material];
       const out = mats.map(m=>{ const nm = (m.name||'').toLowerCase(); const mm = m.clone();
-        if(spec.paint==='mat' && /paint/.test(nm) && !/rim/.test(nm)){ mm.color.copy(col).lerp(new THREE.Color(0x5a3422), rust); mm.roughness = Math.min(1, (mm.roughness ?? 0.4) + dirt); }
+        if(spec.paint==='mat' && /paint/.test(nm) && !/rim/.test(nm) && mm.color){ mm.color.copy(col).lerp(new THREE.Color(0x5a3422), rust); mm.roughness = Math.min(1, (mm.roughness ?? 0.4) + dirt); }
         else if(spec.paint==='tex' && /body/.test(nm)){ this.paintShader(mm, col, rust); mm.roughness = Math.min(1, (mm.roughness ?? 0.5) + dirt); }
         else if(spec.paint==='none'){ mm.color && mm.color.multiplyScalar(0.55).lerp(new THREE.Color(0x5a3422), 0.4); mm.roughness = 1; }
         if(dirt > 0.2 && mm.color && !/glass/.test(nm)) mm.color.multiplyScalar(1 - dirt*0.5);
@@ -106,15 +149,23 @@ export class Traffic {
       const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd2.position.set(-0.4,1.45,0.1); g.add(hd2); }
     g.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
     const wheels = []; body.traverse(n=>{ if(/wheel_(f|r)[lr]$/i.test(n.name) || /wheel_(FL|FR|RL|RR)$/.test(n.name)) wheels.push(n); });
-    // Code-built door pivots until Jamal's hinged 2000s cars land in assets-p2.
-    const doorMat = new THREE.MeshLambertMaterial({color:0x1a1a1a});
-    const doors = [-1, 1].map(side => {
-      const pivot = new THREE.Group(); pivot.position.set(side * hw * 0.92, 0.72, 0.15);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, Math.min(hd * 0.7, 1.15)), doorMat);
-      mesh.position.set(side * 0.04, 0, -0.15); pivot.add(mesh); g.add(pivot);
-      return { pivot, side, ang: 0, target: 0 };
-    });
-    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels, doors,
+    // Doors: assets-p2 cars have hinge-pivoted door nodes (manifest axis/openDeg, slide for minivan rears).
+    // Parked-only cars (ambientOnly) have none. Old pack cars keep the code-built pivots.
+    let doors = [];
+    if(spec.k2){
+      for(const d of spec.doors){ const node = body.getObjectByName(d.node); if(!node) continue; const ax = (d.axis||'Y').toLowerCase();
+        doors.push({ node, def:d, ax, rot0:node.rotation[ax], pos0:node.position.clone(), ang:0, target:0, driver:d.node==='door_FL', pass:d.node==='door_FR' }); }
+    } else {
+      const doorMat = new THREE.MeshLambertMaterial({color:0x1a1a1a});
+      doors = [-1, 1].map(side => {
+        const pivot = new THREE.Group(); pivot.position.set(side * hw * 0.92, 0.72, 0.15);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, Math.min(hd * 0.7, 1.15)), doorMat);
+        mesh.position.set(side * 0.04, 0, -0.15); pivot.add(mesh); g.add(pivot);
+        return { pivot, side, ang: 0, target: 0, driver: side > 0, pass: side < 0 };
+      });
+    }
+    const exitDriver = body.getObjectByName('exit_driver'), seatDriver = body.getObjectByName('seat_driver');
+    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels, doors, exitDriver, seatDriver, passenger:!!opts.passenger,
       body:{type:'obb', x:0, z:0, hw, hd, yaw:0, car:true}};
   }
   // hue/saturation remap for textured bodies: shift the texture's paint toward the target colour, leave greys/chrome alone
@@ -135,7 +186,7 @@ export class Traffic {
   add(C){ this.S.add(C.g); this.cars.push(C); if(this.phys) this.phys.add(C.body); this.stats.spawned++; return C; }
   remove(C){ this.S.remove(C.g); this.cars = this.cars.filter(x=>x!==C); if(this.phys) this.phys.remove(C.body); if(this.nav) this.nav.unstampOBB(C.body);
     if(this.lot === C) this.lot = null; for(const [k,v] of this.bays) if(v === C) this.bays.delete(k); for(const [k,v] of this.stalls) if(v === C) this.stalls.delete(k); }
-  clear(){ [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); this.stalls.clear(); }
+  clear(){ this.sheriffLeave(); [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); this.stalls.clear(); }
   park(C){ C.state = 'parked'; C.v = 0; C.ghost = false; if(this.nav) this.nav.stampOBB(C.body, 0.3, 1); }
   unpark(C){ if(this.nav) this.nav.unstampOBB(C.body); }
   setPath(C, pts, dir, vmax, next){ C.path = samplePath(pts); C.s = 0; C.dir = dir; C.vmax = vmax; C.next = next; const [x,z,yaw] = poseAt(C.path, 0); this.place(C, x, z, dir > 0 ? yaw : yaw + Math.PI); }
@@ -145,8 +196,8 @@ export class Traffic {
     this.clear(); this.throughT = rng.range(4, 14); this.ambientT = rng.range(80, 200);
     this.stalls.clear(); this.bays.clear();
     const stalls = rng.shuffle(STALLS.slice(0, 6)); const n = rng.int(1, 2);
-    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); if(!C) continue; C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.claimStall(C, x+','+z); this.park(C); }
-    const T = this.build('c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])});
+    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(this.pickParked(rng), {rng, lights:false}); if(!C) continue; C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.claimStall(C, x+','+z); this.park(C); }
+    const T = this.build(this.models['pickup-2000s'] ? 'pickup-2000s' : 'c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])});
     if(T){ T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.claimStall(T, STALLS[6][0]+','+STALLS[6][1]); this.park(T); }
     // the wreck: a Kenney sedan with no lights, out past the east stalls
     if(this.models.k_sedan){ const W = this.build('k_sedan', {rng, lights:false, variant:'rusty'}); if(W){ W.kind = 'static'; this.place(W, 14.8, 19.0, 0.4); this.add(W); this.park(W); } }
@@ -172,12 +223,25 @@ export class Traffic {
     const d = Math.max(C.hw, C.hd) + 0.45;
     C.door = [x + tx/len*d, z + tz/len*d];
   }
-  openDoors(C){ if(!C.doors) return; C.doors.forEach(d => { d.target = d.side < 0 ? 1.15 : -1.15; }); C.doorWait = 0.55; }
+  // where the driver steps out: the car's exit_driver empty (driver side = model +X), once parked
+  driverExit(C){
+    if(!C.exitDriver) return C.door;
+    C.g.updateMatrixWorld(true); const p = C.exitDriver.getWorldPosition(new THREE.Vector3());
+    if(this.nav){ const k = this.nav.idx(p.x, p.z); if(k < 0 || this.nav.blocked(k)) return C.door; }
+    return [p.x, p.z];
+  }
+  // open the driver door (+ passenger door if someone rides along)
+  openDoors(C){ if(!C.doors || !C.doors.length) return; C.doors.forEach(d => { if(d.driver || (C.passenger && d.pass)) d.target = 1; }); C.doorWait = 0.6; }
   closeDoors(C){ if(!C.doors) return; C.doors.forEach(d => { d.target = 0; }); }
-  tickDoors(C, dt){ if(!C.doors) return; C.doors.forEach(d => { d.ang += (d.target - d.ang) * Math.min(1, dt * 8); d.pivot.rotation.y = d.ang; }); }
+  tickDoors(C, dt){ if(!C.doors) return; C.doors.forEach(d => { d.ang += (d.target - d.ang) * Math.min(1, dt * 6);
+    if(d.node){ const df = d.def; if(df.type === 'slide' && df.slide){ d.node.position.set(d.pos0.x + df.slide[0]*d.ang, d.pos0.y + df.slide[1]*d.ang, d.pos0.z + df.slide[2]*d.ang); }
+      else d.node.rotation[d.ax] = d.rot0 + (df.openDeg || 0) * DEG * d.ang; }
+    else d.pivot.rotation.y = d.ang * (d.side < 0 ? 1.15 : -1.15); }); }
+  doorOpen(C){ return !!(C.doors && C.doors.some(d => d.ang > 0.5)); }
   // returns a car handle compatible with the old actors.spawnCar (C.car, C.onPark, C.state, C.door)
   spawnCustomer(arch, opts = {}){
-    const rng = R.traffic; const name = opts.model || ARCH_CAR[arch] || rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w);
+    const rng = R.traffic; const pref = opts.model || (this.has2k() ? ARCH_CAR[arch] : ARCH_CAR_OLD[arch]);
+    const name = (pref && this.models[pref]) ? pref : this.pickCar(rng, true);
     const C = this.build(name, {rng, lights: !opts.dark, passenger: opts.passenger}); if(!C) return null;
     C.kind = 'customer'; C.state = 'waiting'; C.wantLot = true; C.onPark = null;
     C.parkKind = opts.parkKind || 'pumps'; C.parkingSpot = opts.parkingSpot || null;
@@ -223,7 +287,7 @@ export class Traffic {
     const east = rng.chance(0.5), lane = east ? EB : WB, x0 = east ? -ROADX : ROADX;
     if(this.cars.some(c=>c.state!=='parked' && Math.abs(c.z - lane) < 1.5 && Math.abs(c.x - x0) < 14)) return null;
     if(!east && this.mergeLock > 0) return null;
-    const C = this.build(rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w), {rng}); C.kind = 'through';
+    const C = this.build(this.pickCar(rng, false), {rng}); if(!C) return null; C.kind = 'through';
     this.setPath(C, [[x0, lane], [-x0, lane]], 1, rng.range(11, 15), 'gone'); C.state = 'drive'; C.v = C.vmax; this.add(C); return C;
   }
   laneClearUpstream(x, dist){ return !this.cars.some(c=>c.kind==='through' && Math.abs(c.z - WB) < 1.0 && c.x > x - 2 && c.x < x + dist); }
@@ -237,7 +301,7 @@ export class Traffic {
     this.throughT -= dt; if(this.throughT <= 0){ this.throughT = rng.range(15, 45) * (ctx.busy || 1); this.spawnThrough(rng); }
     // ambient pump visits (nobody gets out; they idle a minute and pull away)
     this.ambientT -= dt; if(this.ambientT <= 0 && ctx.ambient !== false){ this.ambientT = rng.range(120, 300);
-      if(!this.lot && !this.cars.some(c=>c.state==='waiting') && this.freeBay(rng)){ const C = this.spawnCustomer(null); C.kind = 'ambient'; C.idle = rng.range(30, 70); } }
+      if(!this.lot && !this.cars.some(c=>c.state==='waiting') && this.freeBay(rng)){ const C = this.spawnCustomer(null); if(C){ C.kind = 'ambient'; C.idle = rng.range(30, 70); } } }
     // the lot mutex: one car entering/leaving at a time
     if(!this.lot){
       const out = this.cars.find(c=>c.state==='wantOut');
@@ -250,6 +314,7 @@ export class Traffic {
       this.drive(C, dt);
     }
     this.cars.filter(c=>c.state==='gone').forEach(c=>this.remove(c));
+    this.tickPatrol(dt);
     this.updateLights(ctx.camPos);
   }
   ahead(C, sFrom, sTo, pad){
@@ -279,7 +344,7 @@ export class Traffic {
     C.wheels.forEach(w=> w.rotation.x += moved/0.33*C.dir);
     if(C === this.lot && C.state==='fwdOut' && C.z > 23.2){ this.lot = null; }
     if(C.s >= C.path.len - 0.02){
-      if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; this.openDoors(C); C.next = 'doors'; }
+      if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; C.door = this.driverExit(C); if(C.kind !== 'ambient') this.openDoors(C); C.next = 'doors'; if(C.kind === 'ambient') C.doorWait = 0; }
       else if(C.next === 'reversedStall'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0, Math.max(z0 + 1, WB - 2.5)], [x0 - 4, WB], [x0 - 12, WB], [-ROADX, WB]], 1, 10, 'gone'); C.state = 'fwdOut'; }
       else if(C.next === 'reversed'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0-2.5, z0+0.6], [x0-6.5, WB], [x0-14, WB], [-ROADX, WB]], 1, 12, 'gone'); C.state = 'fwdOut'; }
       else if(C.next === 'gone'){ C.state = 'gone'; if(C === this.lot) this.lot = null; }
@@ -293,6 +358,23 @@ export class Traffic {
       const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), f = C.dir < 0 && C.state==='out' ? 1 : 1;
       sp.position.set(C.x + fx*(C.hd-0.1), 0.7, C.z + fz*(C.hd-0.1)); sp.target.position.set(C.x + fx*(C.hd+10)*f, 0, C.z + fz*(C.hd+10)*f); sp.intensity = 60; });
   }
+  // Sheriff Boone's cruiser (assets-p2 patrol livery): visual-only (no collider, no nav stamp) so it can never block a customer.
+  sheriffVisit(secs = 45){
+    if(this.patrol){ this.patrol.t = secs; return this.patrol; }
+    if(!this.models['patrol-car-2000s']) return null;
+    const C = this.build('patrol-car-2000s', {color:0xffffff, variant:'clean', lights:true}); if(!C) return null;
+    this.place(C, 6.6, 5.0, -Math.PI/2); this.S.add(C.g); C.t = secs; C.ph = 0;
+    const red = new THREE.PointLight(0xff2020, 0, 9, 2), blue = new THREE.PointLight(0x2050ff, 0, 9, 2);
+    red.position.set(-0.45, 1.75, 0); blue.position.set(0.45, 1.75, 0); C.g.add(red, blue); C.bar = [red, blue];
+    C.barMats = []; C.g.traverse(n=>{ if(!n.isMesh) return; const ms = Array.isArray(n.material) ? n.material : [n.material];
+      ms.forEach(m=>{ const nm = (m.name||'') + ' ' + n.name; if(/light.?bar|lightbar|beacon|siren/i.test(nm) && m.emissive) C.barMats.push({m, red:/red|_l\b|left/i.test(nm)}); }); });
+    this.patrol = C; return C;
+  }
+  sheriffLeave(){ if(this.patrol){ this.S.remove(this.patrol.g); this.patrol = null; } }
+  tickPatrol(dt){ const C = this.patrol; if(!C) return; C.t -= dt; if(C.t <= 0){ this.sheriffLeave(); return; }
+    C.ph += dt; const on = Math.floor(C.ph * 4) % 2;
+    C.bar[0].intensity = on ? 6 : 0; C.bar[1].intensity = on ? 0 : 6;
+    C.barMats.forEach(b=>{ b.m.emissiveIntensity = (b.red ? on : !on) ? 3 : 0.3; }); }
   // test helper: any two cars overlapping right now?
   overlaps(){ let n = 0; for(let i=0;i<this.cars.length;i++) for(let j=i+1;j<this.cars.length;j++){ const a = this.cars[i], b = this.cars[j]; if(a.body.off || b.body.off) continue; if(Physics.obbOverlap(a.body, b.body, -0.01)) n++; } return n; }
 }

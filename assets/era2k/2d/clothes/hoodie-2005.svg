@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" role="img" aria-label="Clothes, 2005 zip hoodie">
+  <title>Clothes, 2005 zip hoodie</title>
+  <desc>Grey zip-up hoodie with the hood bunched behind the neck, kangaroo pocket and drawstrings. Same layer slot and viewBox 0 0 360 320 as the round-1 customers/clothes/*.svg (counter canvas W=360,H=320). Transparent. Wear instead of shirt-70s / jacket-70s.</desc>
+  <defs><style>
+    svg { --skin:#c9c6b8; --skin-shade:#9aa090; --skin-dark:#8a9480; --lip:#6a4a48; --eye-white:#e8e6dc; --iris:#2a2418; --hair:#3b2414; --shirt:#4a5e8a; --collar:#efe3c8; --cuff:var(--shirt); }
+</style></defs>
+  <g id="clothes-hoodie-2005">
+    <path fill="#3b4048" d="M130.0,162 C127.2,184 130.0,224 134.2,240 L195.8,240 C200.0,224 202.8,184 200.0,162 L183,158 L147,158 Z"/><path fill="#3b4048" d="M131.4,166 C124.4,190 128.6,212 136,222 L152,222 C144.0,200 141.2,182 144.0,168 Z"/>
+    <path fill="#2e3238" d="M143,160 Q165,150 187,160 L184,176 Q165,166 146,176 Z"/>
+    <path fill="#2a2e34" d="M148,158 Q165,146 182,158 L176,166 Q165,160 154,166 Z"/>
+    <rect x="164" y="170" width="2" height="70" fill="#c8c4a8" opacity=".7"/>
+    <path fill="#323740" d="M142,214 L188,214 L194,238 L136,238 Z"/><path d="M156,176 L155,196 M174,176 L175,196" stroke="#d8d4c0" stroke-width="1.6" fill="none"/>
+    <rect x="136" y="222" width="16" height="4" fill="#2a2e34"/></g>
+</svg>

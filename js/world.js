@@ -1,5 +1,6 @@
 // GRAVE SHIFT 3D — world: station interior, forecourt, road, lights, rain, props, CCTV rigs.
 import * as THREE from 'three';
+import { applyEra2k } from './era2k.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -42,6 +43,9 @@ export class World {
     return this.matCache[key] = m;
   }
   // Jamal's pass-3 textures (CC0) live in the tex pack as materials named p3_<file>
+  // assets-p2 2005 textures (assets/tex2k/*.png)
+  t2k(name, rx=1, ry=1){ const t = this.texLoader.load(`assets/tex2k/${name}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.Q.aniso;
+    if(rx !== 1 || ry !== 1){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); } return t; }
   p3(name, rx=1, ry=1){ const src = this.texMats && this.texMats['p3_'+name]; if(!src || !src.map) return null; const t = src.map.clone(); t.repeat.set(rx, ry); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; }
   decal(parent, name, w, h, x, y, z, o={}){ const t = this.p3(name); if(!t) return null;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map:t, transparent:true, opacity:o.opacity??1, depthWrite:false, roughness:o.rough??0.9, polygonOffset:true, polygonOffsetFactor:-4, color:o.color||0xffffff}));
@@ -127,6 +131,8 @@ export class World {
 
     this.buildInterior(); this.buildExterior(); this.buildLights(); this.buildRain(); this.buildCCTV(); this.buildMirrors();
     await Promise.all(this.propPromises());
+    // October 2005 art pass (Jamal's era-2000s props + PBR sets); never fatal: the procedural world stays if anything fails
+    try{ await applyEra2k(this); }catch(e){ console.warn('era2k', e && e.message); }
     return this;
   }
 
@@ -137,14 +143,14 @@ export class World {
     const exterior = this.pbr('brushed_concrete', {color:0xd8cdb8, metal:0});
     const floorM = this.pbr('old_linoleum_flooring_01', {rough:0.85});
     const ceilM = this.pbr('ceiling_interior', {color:0xd8d4c0, metal:0});
-    this.mats = {panel, plaster, exterior, floorM};
+    this.mats = {panel, plaster, exterior, floorM, ceilM, plasterGrey, tiles};
     // ---- Jamal's overhaul plan: building x -9.5..10.5, z -11.5..3.0, ceiling 3.1; sales floor z -6.3..2.9, back of house behind z -6.5 ----
     const BX0 = -9.5, BX1 = 10.5, BZ0 = -11.5, BZ1 = 3.0, FW = BX1-BX0, FD = BZ1-BZ0;
     const floorG = new THREE.PlaneGeometry(FW, FD); floorG.rotateX(-Math.PI/2);
     const uv = floorG.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*FW/1.6, uv.getY(i)*FD/1.6);
     const floor = new THREE.Mesh(floorG, floorM); floor.position.set((BX0+BX1)/2,0,(BZ0+BZ1)/2); floor.receiveShadow = true; S.add(floor); this.floorMesh = floor;
     const ceil = new THREE.Mesh(floorG.clone(), ceilM); ceil.rotation.x = Math.PI; ceil.position.set((BX0+BX1)/2,H,(BZ0+BZ1)/2); S.add(ceil);
-    const boh = new THREE.Mesh(new THREE.PlaneGeometry(FW,5).rotateX(-Math.PI/2), this.pbr('concrete_floor_worn_001',{metal:0})); boh.position.set((BX0+BX1)/2,0.002,-9.0); boh.receiveShadow=true; S.add(boh);
+    const boh = new THREE.Mesh(new THREE.PlaneGeometry(FW,5).rotateX(-Math.PI/2), this.pbr('concrete_floor_worn_001',{metal:0})); this.mats.boh = boh.material; boh.position.set((BX0+BX1)/2,0.002,-9.0); boh.receiveShadow=true; S.add(boh);
     // walls: lower paneling (0-1.2) + upper plaster on the sales floor; grey plaster in back of house; tile in the restroom
     const wall = (x0,x1,z0,z1, yA=0, yB=H, inner='store')=>{
       const lowM = inner==='store'?panel: inner==='bath'?tiles: plasterGrey, upM = inner==='store'?plaster: inner==='bath'?tiles: plasterGrey;
@@ -183,9 +189,11 @@ export class World {
     const roofM = this.pbr('corrugated_iron', {color:0x6b6050, rough:0.8});
     this.block(S, BX0-0.4,BX1+0.4, H,H+0.3, BZ0-0.4,3.5, roofM, {collide:false});
     this.block(S, BX0-0.4,BX1+0.4, H-0.15,H+0.75, 3.1,3.5, this.flat(0xe9dcc0,0.6), {collide:false});
-    const fascia = new THREE.Mesh(new THREE.PlaneGeometry(9,0.75), new THREE.MeshStandardMaterial({map:this.sign('GAS-N-GO  ★  24 HRS',1024,96,'#e9dcc0','#c8372d'), emissive:0xffffff, emissiveIntensity:0.9,
-      emissiveMap:this.sign('GAS-N-GO  ★  24 HRS',1024,96,'#000','#ff5a40')}));
-    fascia.position.set(0.5,H+0.3,3.51); S.add(fascia); this.fasciaMat = fascia.material; this.flickerables.push({mat:fascia.material, base:0.9, kind:'sign'});
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(9,0.75), new THREE.MeshStandardMaterial({color:0x5a1418, roughness:0.5, emissive:0x3a0c0e, emissiveIntensity:0.6}));
+    band.position.set(0.5,H+0.3,3.505); S.add(band);
+    const storeT = this.t2k('store-sign-2005');
+    const fascia = new THREE.Mesh(new THREE.PlaneGeometry(3.0,0.75), new THREE.MeshStandardMaterial({map:storeT, emissive:0xffffff, emissiveMap:storeT, emissiveIntensity:0.9}));
+    fascia.position.set(0.5,H+0.3,3.515); S.add(fascia); this.fasciaMat = fascia.material; this.flickerables.push({mat:fascia.material, base:0.9, kind:'sign'});
     this.block(S,BX0-0.4,BX1+0.4,H-0.18,H-0.12,3.1,3.52,this.flat(0xc8641f,0.5),{collide:false});
     this.block(S,BX0-0.25,BX0-0.1,0,H,BZ0-0.2,3.1,exterior,{s:2,collide:false}); this.block(S,BX1+0.1,BX1+0.25,0,H,BZ0-0.2,3.1,exterior,{s:2,collide:false});
     this.block(S,BX0-0.25,BX1+0.25,0,H,BZ0-0.25,BZ0-0.1,exterior,{s:2,collide:false});
@@ -204,7 +212,7 @@ export class World {
     // ---- counter: 5.90 m main run, return with the 0.90 m hatch, coffee / hot-dog run ----
     const counterFront = this.pbr('dark_paneled_wood', {color:0x8a5a35});
     const lam = this.p3('counter-laminate', 5.9, 0.85);
-    const topM = lam ? new THREE.MeshStandardMaterial({map:lam, color:0xffffff, roughness:0.46, metalness:0}) : this.flat(0xc99a2e, 0.46, 0);
+    const topM = lam ? new THREE.MeshStandardMaterial({map:lam, color:0xffffff, roughness:0.46, metalness:0}) : this.flat(0xc99a2e, 0.46, 0); this.mats.counterTop = topM;
     const nose = this.flat(0x6b4423, 0.5, 0);
     this.block(S, -9.3,-2.9, 0,0.96, -0.45,0.3, counterFront, {cast:true});
     this.colliders[this.colliders.length-1] = {x0:-9.3,x1:-2.9,z0:-0.5,z1:0.35};
@@ -218,7 +226,7 @@ export class World {
     const flap = this.box(S, 0.5,0.04,0.9, topM, -3.15,1.22,-1.3); flap.rotation.z = 1.25; flap.position.set(-3.42,1.22,-1.3);
     this.hatch = {x0:-3.4, x1:-2.9, z0:-1.75, z1:-0.85};
     // rubber mat in front of the register side of the counter
-    this.block(S, -6.6,-3.9, 0.001,0.012, 0.38,1.35, this.flat(0x1a1714,0.95), {collide:false});
+    this.mats.mat = this.block(S, -6.6,-3.9, 0.001,0.012, 0.38,1.35, this.flat(0x1a1714,0.95), {collide:false}).material;
     // back cabinet = the register rack (smokes, pills, candy): closes the clerk zone on the south side
     const cab = this.pbr('dark_paneled_wood',{color:0x6b4423});
     this.block(S, -9.3,-3.4, 0,0.92, -3.15,-2.8, cab, {cast:true});
@@ -229,13 +237,14 @@ export class World {
     this.block(S, -9.4,-8.85, 0,0.9, -2.5,-1.1, cab, {cast:true});
     // posters
     const poster = (txt, sub, x,y,z, ry, bg, fg)=>{ const t = this.canvasTex(256,360,(g,w,h)=>{ g.fillStyle=bg; g.fillRect(0,0,w,h); g.fillStyle=fg; g.textAlign='center'; g.font='bold 54px Georgia'; g.fillText(txt,w/2,140); g.font='26px Georgia'; g.fillText(sub,w/2,200); g.strokeStyle=fg; g.lineWidth=6; g.strokeRect(12,12,w-24,h-24); });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.7), new THREE.MeshStandardMaterial({map:t, roughness:0.8})); m.position.set(x,y,z); m.rotation.y = ry; S.add(m); };
-    poster('NEHI','ice cold', 10.38,2.35,1.9,-Math.PI/2,'#c8641f','#efe3c8');
-    poster('PEPSI','have a pepsi day', 6.9,2.2,-6.38,0,'#2f4a6a','#efe3c8');
-    poster('OCT','1977', -9.38,2.2,-3.6,Math.PI/2,'#efe3c8','#c8372d');
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.7), new THREE.MeshStandardMaterial({map:t, roughness:0.8})); m.position.set(x,y,z); m.rotation.y = ry; S.add(m); (this.posters ||= {})[txt] = m; };
+    poster('ENERGY','ice cold · 2 for $3', 10.38,2.35,1.9,-Math.PI/2,'#1f3c6a','#e8f0f8');
+    poster('COLA','20 oz · $1.29', 6.9,2.2,-6.38,0,'#8a1a1e','#f4f0e8');
+    poster('OCT','2005', -9.38,2.2,-3.6,Math.PI/2,'#efe3c8','#c8372d');
     poster('NO SHIRT','no shoes · no service', 3.2,2.55,2.88,Math.PI,'#efe3c8','#2b1e12');
-    poster('PRESTONE','winter is coming', -2.2,2.2,-6.38,0,'#2f4a6a','#e8c23d');
+    poster('ANTIFREEZE','winter is coming', -2.2,2.2,-6.38,0,'#2f4a6a','#e8c23d');
     // ---- coffee / hot-dog run (x -2.0..-0.2, z 0.25..1.0) ----
+    const _cf0 = S.children.length;
     this.block(S, -2.0,-0.2, 0,0.92, 0.25,1.0, counterFront, {cast:true});
     this.block(S, -2.05,-0.15, 0.92,0.96, 0.2,1.05, topM, {collide:false});
     const steel = this.flat(0xb8b8b0,0.3,0.85);
@@ -245,8 +254,9 @@ export class World {
     this.coffeeUrns = [-1.55,-1.05];
     const roller = this.box(S, 0.5,0.18,0.4, steel, -0.5,1.05,0.62); [0,1,2,3,4].forEach(k=>{ const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,8).rotateZ(Math.PI/2), this.flat(0xa04a2a,0.4,0.2)); r.position.set(-0.5,1.16,0.48+k*0.07); S.add(r); });
     const cupStack = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.035,0.3,10), this.flat(0xefe3c8,0.6)); cupStack.position.set(-1.85,1.11,0.4); S.add(cupStack);
-    const csign = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.28), new THREE.MeshStandardMaterial({map:this.sign('HOT COFFEE 35¢ · DOGS 40¢',512,120,'#2b1e12','#e8a33d','bold 44px Georgia')})); csign.position.set(-1.1,2.15,1.02); S.add(csign);
+    const csign = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.28), new THREE.MeshStandardMaterial({map:this.sign('COFFEE 99¢ · DOGS 2/$3',512,120,'#2b1e12','#e8a33d','bold 44px Arial')})); csign.position.set(-1.1,2.15,1.02); S.add(csign);
 
+    this.oldCoffee = S.children.slice(_cf0); this.coffeeSign = csign;
     // ---- shelving: four 0.80 x 5.85 m double-sided gondolas, back run, wall coolers (inventory.js stocks them) ----
     const gm = this.flat(0x6b6a60, 0.5, 0.6), boardM = this.flat(0x8a8778, 0.45, 0.5), stripM = this.flat(0xe9dcc0), baseM = this.flat(0x2a2a26);
     this.shelfBoards = [0.15,0.55,0.95,1.35];
@@ -393,6 +403,7 @@ export class World {
       [[ -3,6.5,3],[4,18,4],[-9,15,3.5],[1,9,2],[ -1,20.5,5],[7,8,2.5]].forEach(([x,z,s])=>{ const m = new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.7).rotateX(-Math.PI/2), pm); m.position.set(x,0.006,z); m.rotation.y = x; S.add(m); });
     }
     // ---- canopy (Jamal overhaul): 22.0 x 10.4 m, slab y 4.40-4.90, six posts, three islands / six pumps at x -7, 0, +7 ----
+    const _cn0 = S.children.length;
     const CX0 = -11, CX1 = 11, CZ0 = 6.8, CZ1 = 17.2, CY = 4.4;
     this.canopyRect = {x0:CX0, x1:CX1, z0:CZ0, z1:CZ1};
     const post = this.flat(0xe9e4d8,0.5,0.3), rust = this.flat(0x5a3422,0.95,0.3);
@@ -401,7 +412,7 @@ export class World {
       const r0 = new THREE.Mesh(new THREE.CylinderGeometry(0.192,0.2,0.04,14), rust); r0.position.set(x,0.02,z); S.add(r0);
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.06,14), rust); t.position.set(x,CY-0.28,z); S.add(t); });
     this.block(S, CX0,CX1, CY+0.05,CY+0.5, CZ0,CZ1, this.flat(0xe9e4d8,0.6,0.2), {collide:false, cast:true});
-    const fasM = (rx)=>{ const t = this.p3('canopy-fascia', rx, 1); return t ? new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.5, roughness:0.6})
+    const fasM = (rx)=>{ const t = this.t2k('canopy-fascia-2005', Math.max(1, Math.round(rx/2.5)), 1); return t ? new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.5, roughness:0.6})
       : new THREE.MeshStandardMaterial({color:0xc8372d, emissive:0xc8372d, emissiveIntensity:0.5, roughness:0.5}); };
     const fLong = fasM(13), fShort = fasM(6.4);
     const fasc = (w, x, z, ry, m)=>{ const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.5), m); p.position.set(x, CY+0.25, z); p.rotation.y = ry; S.add(p); };
@@ -415,6 +426,7 @@ export class World {
     [[-7,9.6,1],[-7,14.8,0.9],[0,9.6,1.05],[0,14.8,0.95],[7,9.6,0.6],[7,14.8,1],[-3.5,12.2,0.95],[3.5,12.2,1]].forEach(([x,z,k])=>{ const m = k===1 ? panelM : panelM.clone(); m.emissiveIntensity = 2.0*k;
       const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5).rotateX(Math.PI/2), m); p.position.set(x,CY-0.06,z); S.add(p); this.canopyPanels.push(m);
       if(k!==1) this.flickerables.push({mat:m, base:2.0*k, kind:k<0.7?'dying-sodium':'static'}); });
+    this.oldCanopy = S.children.slice(_cn0);
     // islands + pumps (pump faces point along x, toward the lanes on either side of each island)
     const curb = this.flat(0xb0aa98,0.7);
     this.pumps = [];
@@ -433,6 +445,7 @@ export class World {
     this.colliders.push({x0:SX-0.25,x1:SX+0.25,z0:SZ-0.25,z1:SZ+0.25});
     const signTex = this.canvasTex(512,256,(g,w,h)=>{ g.fillStyle='#efe3c8'; g.fillRect(0,0,w,h); g.fillStyle='#c8372d'; g.fillRect(0,0,w,90); g.fillStyle='#efe3c8'; g.font='bold 64px Georgia'; g.textAlign='center'; g.fillText('GAS-N-GO',w/2,66);
       g.fillStyle='#2b1e12'; g.font='bold 52px Courier New'; g.fillText('REGULAR  62⁹',w/2,150); g.fillText('ETHYL    66⁹',w/2,215); });
+    const priceT = this.t2k('price-sign-2005'); void signTex;
     const logoT = this.texLoader.load('assets/logo-emissive.webp'); logoT.colorSpace = THREE.SRGBColorSpace;
     const neonM = new THREE.MeshStandardMaterial({color:0x000000, emissive:0xffffff, emissiveMap:logoT, emissiveIntensity:2.3, toneMapped:false});
     const neonBox = new THREE.Mesh(new THREE.BoxGeometry(5.0,2.9,0.3), [this.flat(0x222222),this.flat(0x222222),this.flat(0x222222),this.flat(0x222222), neonM, neonM]);
@@ -449,9 +462,9 @@ export class World {
     if(!this.Q.minLights){ const bl = new THREE.PointLight(0xd8e8c8, 1.2, 3, 2); bl.position.set(0,2.05,0); booth.add(bl); this.boothLight = bl; }
     this.colliders.push({x0:-12.5,x1:-11.5,z0:5.3,z1:6.3});
     const sgn = new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,0.3), [this.flat(0x333333),this.flat(0x333333),this.flat(0x333333),this.flat(0x333333),
-      new THREE.MeshStandardMaterial({map:signTex, emissive:0xffffff, emissiveMap:signTex, emissiveIntensity:0.55}), new THREE.MeshStandardMaterial({map:signTex, emissive:0xffffff, emissiveMap:signTex, emissiveIntensity:0.55})]);
-    sgn.scale.set(4.4/3.2, 1.8/1.6, 1); sgn.position.set(SX,8.3,SZ); sgn.rotation.y = -0.35; S.add(sgn); this.flickerables.push({mat:sgn.material[4], base:0.55, kind:'sign'}); this.flickerables.push({mat:sgn.material[5], base:0.55, kind:'sign'});
-    this.poleSignMats = [sgn.material[4], sgn.material[5]];
+      new THREE.MeshStandardMaterial({map:priceT, emissive:0xffffff, emissiveMap:priceT, emissiveIntensity:0.55}), new THREE.MeshStandardMaterial({map:priceT, emissive:0xffffff, emissiveMap:priceT, emissiveIntensity:0.55})]);
+    sgn.scale.set(2.4/3.2, 3.0/1.6, 1); sgn.position.set(SX,7.6,SZ); sgn.rotation.y = -0.35; S.add(sgn); this.flickerables.push({mat:sgn.material[4], base:0.55, kind:'sign'}); this.flickerables.push({mat:sgn.material[5], base:0.55, kind:'sign'});
+    this.poleSignMats = [sgn.material[4], sgn.material[5]]; this.oldPole = [pole, neonBox, sgn];
     // back lot: receiving apron (-6.5..-3, z -13.5..-11.5) + dumpster (-8, -13.2)
     plane(9, 4, conc, -5.5, -13.5, 3.5, 0.004);
     const dump = new THREE.Group(); dump.position.set(-8.0,0,-13.2); S.add(dump);
@@ -474,10 +487,10 @@ export class World {
 
   makePump(S, x, z, i){
     // Jamal pass 3: 1977 island pump proportions (0.78 x 1.50 x 0.52), brand-free computer faces, round globe, fat hose
-    const g = new THREE.Group(); g.position.set(x, 0.16, z); g.rotation.y = x<0 ? Math.PI/2 : -Math.PI/2; S.add(g);
+    const g = new THREE.Group(); g.position.set(x, 0.16, z); g.rotation.y = x<0 ? Math.PI/2 : -Math.PI/2; S.add(g); (this.pumpGroups ||= []).push(g);
     const body = this.flat(i? 0xc8372d : 0xe9e4d8, 0.45, 0.2), trim = this.flat(0xd8d8d0, 0.25, 0.9), dark=this.flat(0x1a1a1a,0.6);
     this.box(g, 0.78,1.5,0.52, body, 0,0.75,0, {cast:true}); this.box(g, 0.82,0.08,0.56, trim, 0,1.54,0); this.box(g,0.82,0.12,0.56,dark,0,0.06,0);
-    const faceT = this.p3(i ? 'pump-face-ethyl' : 'pump-face-regular') || this.canvasTex(256,256,(c,w,h)=>{ c.fillStyle='#efe3c8'; c.fillRect(0,0,w,h); });
+    const faceT = this.t2k(i ? 'pump-face-2005-premium' : 'pump-face-2005-regular') || this.canvasTex(256,256,(c,w,h)=>{ c.fillStyle='#efe3c8'; c.fillRect(0,0,w,h); });
     const fm = new THREE.MeshStandardMaterial({map:faceT, roughness:0.3, emissive:0xffffff, emissiveMap:faceT, emissiveIntensity:0.38});
     [0.262,-0.262].forEach((zz,k)=>{ const p = new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.52), fm); p.position.set(0,1.05,zz); if(k) p.rotation.y=Math.PI; g.add(p);
       const bez = this.flat(0xd8d8d0,0.3,0.9); [[0.56,0.025,0,1.32],[0.56,0.025,0,0.78],[0.025,0.56,-0.27,1.05],[0.025,0.56,0.27,1.05]].forEach(([bw,bh,bx,by])=> this.box(g, bw,bh,0.012, bez, bx,by,zz+(k?-0.004:0.004))); });
@@ -487,7 +500,7 @@ export class World {
     const gT = this.p3(i ? 'pump-globe-ethyl' : 'pump-globe-regular');
     const globeTex = gT ? this.canvasTex(512,256,(c,w,h)=>{ c.fillStyle = i ? '#f4c8b8' : '#f6eedc'; c.fillRect(0,0,w,h); const img = gT.image; if(img){ c.save(); c.scale(1,-1); c.drawImage(img, w*0.25-h*0.45, -h*0.95, h*0.9, h*0.9); c.drawImage(img, w*0.75-h*0.45, -h*0.95, h*0.9, h*0.9); c.restore(); } }) : null;
     const globe = new THREE.Mesh(new THREE.SphereGeometry(0.17,24,16), new THREE.MeshStandardMaterial({color:0xffffff, map:globeTex, emissive:i?0xff8a70:0xfff0d0, emissiveMap:globeTex, emissiveIntensity:1.4, roughness:0.2}));
-    globe.position.set(0,1.78,0); globe.scale.set(0.85,0.95,1.0); g.add(globe); this.flickerables.push({mat:globe.material, base:1.4, kind:'sign'});
+    globe.position.set(0,1.78,0); globe.scale.set(0.85,0.95,1.0); globe.visible = false; // 2005 dispensers have no globe
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.06,16), trim); collar.position.set(0,1.6,0); g.add(collar);
     // hose (r 0.03, dark rubber) + nozzle in a 0.08 x 0.16 boot
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.39,1.1,0), new THREE.Vector3(0.56,0.55,0.05), new THREE.Vector3(0.52,0.22,0.12), new THREE.Vector3(0.45,0.95,0.2)]);
@@ -499,9 +512,9 @@ export class World {
   buildLights(){
     const S = this.scene, Q = this.Q;
     // fluorescent fixtures: emissive tube housings + RectAreaLights
-    const tubeOn = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xd8e8c8, emissiveIntensity:2.2, toneMapped:false});
-    const dyingTube = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xd8e8c8, emissiveIntensity:1.6, toneMapped:false});
-    const lens = new THREE.MeshStandardMaterial({color:0xe8f0e0, emissive:0x9fd39a, emissiveIntensity:0.35, transparent:true, opacity:0.55, roughness:0.4});
+    const tubeOn = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xc8c4a8, emissiveIntensity:2.2, toneMapped:false});
+    const dyingTube = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xc8c4a8, emissiveIntensity:1.6, toneMapped:false});
+    const lens = new THREE.MeshStandardMaterial({color:0xe8f0e0, emissive:0xa9b39a, emissiveIntensity:0.35, transparent:true, opacity:0.55, roughness:0.4});
     this.tubeMat = tubeOn;
     // overhaul: 11 troffers on Jamal's plan; [x, z, alongZ]. The first Q.rect get real RectAreaLights, the rest are emissive (+ a few point fills)
     const fixtures = [[-5.2,-0.6,0],[-1.0,-0.4,0],[2.66,-0.6,1],[6.74,-0.6,1],[2.66,-3.6,1],[6.74,-3.6,1],[-5.6,-4.6,0],[4.7,-5.3,0],[8.78,-2.0,1],[4.7,1.9,0],[-6.5,1.7,0]];
@@ -515,13 +528,13 @@ export class World {
       [-0.07,0.07].forEach(dz=>{ const t = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.2,8).rotateZ(Math.PI/2), tm); t.position.set(0,Y-0.06,dz); F.add(t); });
       const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.28,0.3).rotateX(Math.PI/2), lens); ln.position.set(0,Y-0.09,0); F.add(ln);
       [-0.4,0,0.4].forEach(dx=> this.box(F, 0.015,0.04,0.3, steel, dx,Y-0.07,0, {receive:false}));
-      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xd8e8c8, 4.5, rz?0.3:1.2, rz?1.2:0.3); L.position.set(x,Y-0.1,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===4); L.userData.base = 4.5; this.rects.push(L); }
+      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xc8c4a8, 4.5, rz?0.3:1.2, rz?1.2:0.3); L.position.set(x,Y-0.1,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===4); L.userData.base = 4.5; this.rects.push(L); }
     });
     this.flickerables.push({mat:tubeOn, base:2.2, kind:'tube'}, {mat:dyingTube, base:1.6, kind:'tube', dying:true}, {mat:lens, base:0.35, kind:'tube'});
     // point fills for fixtures without a RectAreaLight (low: 4 wide fills; med/high: the back half of the floor)
-    (Q.rect===0 ? [[-5.2,-0.6,7],[2.66,-1.6,8],[6.74,-1.6,8],[3.0,-5.0,8]] : Q.rect < 8 ? [[-5.6,-4.6,6],[4.7,-5.3,7],[8.78,-2.0,6]] : [[4.7,1.9,6]]).forEach(([x,z,r])=>{ const p = new THREE.PointLight(0x9fd39a, 2.2, r, 2); p.position.set(x,2.7,z); p.userData.base = 2.2; S.add(p); this.rects.push(p); });
+    (Q.rect===0 ? [[-5.2,-0.6,7],[2.66,-1.6,8],[6.74,-1.6,8],[3.0,-5.0,8]] : Q.rect < 8 ? [[-5.6,-4.6,6],[4.7,-5.3,7],[8.78,-2.0,6]] : [[4.7,1.9,6]]).forEach(([x,z,r])=>{ const p = new THREE.PointLight(0xc8c4a8, 2.2, r, 2); p.position.set(x,2.7,z); p.userData.base = 2.2; S.add(p); this.rects.push(p); });
     // CRT glow: one green point light by the monitor bank
-    this.crtLight = new THREE.PointLight(0x6ee86a, 0.5, 1.6, 2); this.crtLight.position.set(-8.6,1.5,-1.8); S.add(this.crtLight);
+    this.crtLight = new THREE.PointLight(0x4b6e8a, 0.5, 1.6, 2); this.crtLight.position.set(-8.6,1.5,-1.8); S.add(this.crtLight);
     // shadow lights A (normal: shadow falls toward the door) and B (wrong-way)
     const mk = (x,y,z, tx,ty,tz, layer)=>{ const L = new THREE.SpotLight(0xd8e8c8, 6, 9, Math.PI/3.2, 0.6, 1.6); L.position.set(x,y,z); L.target.position.set(tx,ty,tz);
       L.castShadow = true; L.shadow.mapSize.set(Q.shadow, Q.shadow); L.shadow.bias = -0.0008; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.3; L.shadow.camera.far = 9;
@@ -579,8 +592,8 @@ export class World {
       const cam = new THREE.PerspectiveCamera(d.fov, 4/3, 0.1, 60); cam.position.set(...d.pos); cam.lookAt(...d.look);
       cam.layers.disableAll(); cam.layers.enable(LAYER.ENV); cam.layers.enable(LAYER.CCTV);
       const rt = new THREE.WebGLRenderTarget(w, h, {type:THREE.HalfFloatType}); rt.texture.colorSpace = THREE.SRGBColorSpace;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.26), housing); body.position.copy(cam.position); body.quaternion.copy(cam.quaternion); this.scene.add(body);
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.012,6,6), new THREE.MeshBasicMaterial({color:0xff2020})); led.position.copy(cam.position).add(new THREE.Vector3(0,0.06,0)); this.scene.add(led);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.26), housing); body.position.copy(cam.position); body.quaternion.copy(cam.quaternion); this.scene.add(body); d.housing = [body];
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.012,6,6), new THREE.MeshBasicMaterial({color:0xff2020})); led.position.copy(cam.position).add(new THREE.Vector3(0,0.06,0)); this.scene.add(led); d.housing.push(led);
       return Object.assign({cam, rt}, d);
     });
   }
@@ -605,6 +618,7 @@ export class World {
     const out = [], S = this.scene;
     // ---- counter: register at Jamal's (-3.10, -0.15), radio, stool, clock ----
     out.push(P('CashRegister_01', -3.12,1.0,-0.2, Math.PI*0.82, 0.9, {cast:true}).then(o=>{ if(o) this.register=o; }));
+    this.regDisplayParts = [];
     out.push(P('boombox', -8.1,1.0,-0.15, Math.PI*0.85, 0.45).then(o=>{ if(o) this.radio=o; }));
     out.push(P('metal_stool_01', -6.4,0,-1.75, 0, 1));  // behind the counter: walk-through on purpose (no collider)
     out.push(P('wall_clock', -9.37,2.45,-0.9, Math.PI/2, 1.2).then(o=>{ if(o) this.clock=o; }));
@@ -619,7 +633,7 @@ export class World {
     this.block(S, -9.4,-8.85, 1.58,1.62, -2.45,-1.15, this.flat(0x3a2414), {collide:false});
     this.crtScreens = [];
     [[-1.5,1.12],[-2.1,1.12],[-1.5,1.62],[-2.1,1.62]].forEach(([z,y],i)=>{
-      out.push(P('Television_01', -9.15, y, z, Math.PI/2, 0.78).then(o=>{
+      out.push(P('Television_01', -9.15, y, z, Math.PI/2, 0.78).then(o=>{ (this.tvs ||= [])[i] = o;
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.25), new THREE.MeshBasicMaterial({color:0x223322}));
         scr.position.set(-9.15+0.21*0.78+0.005, y+0.24*0.78, z); scr.rotation.y = Math.PI/2; scr.layers.set(LAYER.MAIN); S.add(scr); this.crtScreens[i] = scr; }));
     });
@@ -630,7 +644,7 @@ export class World {
     const hand = new THREE.Mesh(new THREE.CapsuleGeometry(0.03,0.2,4,8), beige); hand.position.set(-0.07,0.02,0.11); ph.add(hand);
     const cordC = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.07,-0.12,0.11), new THREE.Vector3(-0.05,-0.35,0.13), new THREE.Vector3(0.02,-0.4,0.1), new THREE.Vector3(0.05,-0.12,0.08)]);
     ph.add(new THREE.Mesh(new THREE.TubeGeometry(cordC,20,0.008,5), this.flat(0xd9c9a0)));
-    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.1), new THREE.MeshStandardMaterial({map:this.sign('SHERIFF  KL5-0144',256,64,'#f6edd4','#c8372d','bold 22px Courier New')})); note.position.set(0,0.22,0.01); ph.add(note);
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.1), new THREE.MeshStandardMaterial({map:this.sign('SHERIFF (606) 555-0144',256,64,'#f6edd4','#c8372d','bold 22px Courier New')})); note.position.set(0,0.22,0.01); ph.add(note);
     this.phone = ph;
     // light switch bank (Aaliyah): four toggles on the east end of the back cabinet, facing the clerk
     { const sb = new THREE.Group(); sb.position.set(-3.85,1.35,-2.78); S.add(sb);
@@ -643,7 +657,7 @@ export class World {
     out.push(P('WetFloorSign_01', 2.75,0,-8.3, 0.6, 1).then(o=>{ if(!o) return; this.wetSign = o; this.wetSignHome = o.position.clone(); }));
     out.push(P('metal_trash_can', 0.35,0,2.5, 0, 0.9, {solid:true}) .then(o=>{ if(o) this.trashCan=o; }));
     out.push(P('metal_trash_can', 3.3,0,3.75, 0, 1, {solid:true}));
-    out.push(P('k_freezer', -7.6,0,-5.6, 0, 2.2, {cast:true, solid:true}));
+    out.push(P('k_freezer', -7.6,0,-5.6, 0, 2.2, {cast:true, solid:true}).then(o=>{ this.freezer = o; }));
     out.push(P('k_shelf-bags', -5.8,0,-5.95, 0, 2.0, {cast:true, solid:true}));
     out.push(P('utility_box_01', 10.75,0,-3, -Math.PI/2, 1, {solid:true}));
     out.push(P('street_lamp_01', -9,0,21.6, 0, 1.15)); this.colliders.push({x0:-9.2,x1:-8.8,z0:21.4,z1:21.8});

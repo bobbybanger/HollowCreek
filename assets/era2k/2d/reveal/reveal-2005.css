@@ -1,0 +1,18 @@
+/* GRAVE SHIFT — serve-a-monster reveal sting, October 2005 (DVR). Replaces reveal.css (round-1 untouched).
+   <div id="monster-reveal" hidden><img src="reveal-serve-monster-2005.svg" alt=""></div>
+   Show it, add class "play", remove after ~1.4 s (or animationend). No scanlines. Reduced motion: one still frame. */
+#monster-reveal{position:fixed;inset:0;z-index:80;pointer-events:none;background:#0a0d0f;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0}
+#monster-reveal img,#monster-reveal svg{width:100%;height:100%;object-fit:cover;display:block}
+#monster-reveal.play{animation:gs2k-reveal-fade 1.4s ease-out both}
+#monster-reveal.play img,#monster-reveal.play svg{animation:gs2k-reveal-jolt .4s steps(5) .08s both,gs2k-reveal-chroma .7s steps(2) .08s both}
+/* 0-80 ms: cool-white flash like an auto-iris dumping */
+#monster-reveal.play::before{content:"";position:absolute;inset:0;z-index:2;background:#e8e8e0;animation:gs2k-reveal-flash .5s ease-out both}
+/* macroblock tear: a horizontal band of blocky smear sweeps down once */
+#monster-reveal.play::after{content:"";position:absolute;left:0;right:0;height:14%;z-index:3;background:repeating-linear-gradient(90deg,rgba(75,110,138,.55) 0 16px,rgba(10,13,15,.55) 16px 32px,rgba(232,232,224,.2) 32px 48px);animation:gs2k-reveal-tear .5s steps(8) .1s both}
+@keyframes gs2k-reveal-flash{0%{opacity:.9}18%{opacity:.65}100%{opacity:0}}
+@keyframes gs2k-reveal-fade{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes gs2k-reveal-jolt{0%{transform:translate(0,0) scale(1.04)}20%{transform:translate(-12px,0) scale(1.05)}40%{transform:translate(10px,0) scale(1.04)}60%{transform:translate(-6px,0) scale(1.03)}80%{transform:translate(4px,0) scale(1.01)}100%{transform:translate(0,0) scale(1)}}
+@keyframes gs2k-reveal-chroma{0%,100%{filter:none}25%{filter:drop-shadow(5px 0 #d8281e) drop-shadow(-4px 0 #4b6e8a)}50%{filter:drop-shadow(-6px 0 #d8281e) drop-shadow(4px 0 #8fb4c8)}75%{filter:drop-shadow(3px 0 #d8281e) drop-shadow(-5px 0 #4b6e8a)}}
+@keyframes gs2k-reveal-tear{0%{top:-14%;opacity:1}100%{top:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){#monster-reveal.play,#monster-reveal.play img,#monster-reveal.play svg,#monster-reveal.play::before,#monster-reveal.play::after{animation:none}#monster-reveal.play{opacity:1}#monster-reveal.play::before,#monster-reveal.play::after{opacity:0}}
+/* Timing: 0 confirm; 0-80 flash; 80-480 jolt + chroma + tear; 480-980 hold (audio sting); 980-1400 fade, then night report / death beat. */

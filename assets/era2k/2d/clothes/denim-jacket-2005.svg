@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" role="img" aria-label="Clothes, 2005 denim jacket">
+  <title>Clothes, 2005 denim jacket</title>
+  <desc>Faded blue denim trucker jacket, contrast stitching, chest pockets, white tee underneath. Same layer slot and viewBox 0 0 360 320 as the round-1 customers/clothes/*.svg (counter canvas W=360,H=320). Transparent. Wear instead of shirt-70s / jacket-70s.</desc>
+  <defs><style>
+    svg { --skin:#c9c6b8; --skin-shade:#9aa090; --skin-dark:#8a9480; --lip:#6a4a48; --eye-white:#e8e6dc; --iris:#2a2418; --hair:#3b2414; --shirt:#4a5e8a; --collar:#efe3c8; --cuff:var(--shirt); }
+</style></defs>
+  <g id="clothes-denim-2005">
+    <path fill="#e6e4da" d="M155,160 L175,160 L172,186 L158,186 Z"/>
+    <path fill="#3d5f86" d="M130.0,162 C127.2,184 130.0,224 134.2,240 L195.8,240 C200.0,224 202.8,184 200.0,162 L183,158 L147,158 Z"/><path fill="#3d5f86" d="M131.4,166 C124.4,190 128.6,212 136,222 L152,222 C144.0,200 141.2,182 144.0,168 Z"/>
+    <path fill="#2f4c6e" d="M165,190 L143,158 L157,154 L165,170 L173,154 L187,158 Z"/>
+    <path d="M165,170 L165,240" stroke="#c8a860" stroke-width="1.2"/>
+    <rect x="140" y="180" width="16" height="14" fill="none" stroke="#c8a860" stroke-width="1.1"/><rect x="174" y="180" width="16" height="14" fill="none" stroke="#c8a860" stroke-width="1.1"/>
+    <rect x="136" y="220" width="16" height="4" fill="#2f4c6e"/></g>
+</svg>

@@ -1,0 +1,18 @@
+/* GRAVE SHIFT v2 — DVR "booting" loading card, October 2005. Replaces 3d/loading.css (round-1 untouched).
+   Needs ../palette-2000s.css (one level up). Hook window.GSLoading.set(0..1,"status") from the three.js LoadingManager. No scanlines. */
+html,body{margin:0;height:100%;background:var(--dvr-black,#0a0d0f);color:var(--dvr-white,#e8e8e0);font-family:"IBM Plex Mono","Share Tech Mono",monospace;overflow:hidden}
+#dvr-load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1c2428 0%,#0a0d0f 72%)}
+#dvr-load .osd{position:absolute;left:4vw;right:4vw;display:flex;justify-content:space-between;font-size:clamp(12px,1.6vw,20px);letter-spacing:.08em}
+#dvr-load .osd.top{top:4vh}#dvr-load .osd.bot{bottom:4vh}
+#dvr-load .rec{color:var(--dvr-rec,#d8281e)}#dvr-load .rec::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;background:currentColor;margin-right:.5em;animation:gs2k-blink 1.2s steps(1) infinite}
+.card{position:relative;z-index:3;width:min(900px,90vw);display:flex;flex-direction:column;align-items:center;gap:20px}
+.sign{width:100%;height:auto;display:block}
+.tag{font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(14px,2.2vw,22px);color:var(--cfl,#c8c4a8);text-align:center;margin:0}
+.tag span{display:block;margin-top:.4em;font-family:"IBM Plex Mono",monospace;font-size:.7em;letter-spacing:.1em;color:var(--dvr-teal,#4b6e8a)}
+.hdd{width:min(620px,84vw);display:flex;align-items:center;gap:14px;font-size:clamp(12px,1.5vw,16px)}
+.hdd .bar{flex:1;height:14px;border:2px solid var(--dvr-white,#e8e8e0);padding:2px}
+.hdd .bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:repeating-linear-gradient(90deg,var(--dvr-teal,#4b6e8a) 0 10px,transparent 10px 12px)}
+.status{margin:0;font-size:clamp(12px,1.5vw,16px);letter-spacing:.12em;color:var(--dvr-white,#e8e8e0)}
+body.ready .status{color:var(--green,#b8e0c8)}
+@keyframes gs2k-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#dvr-load .rec::before{animation:none}}

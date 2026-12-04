@@ -75,6 +75,8 @@ export function mountChores(root, { hud, clerk = () => '' } = {}) {
     paint();
   });
   on(EV.LOG, d => { log.insertAdjacentHTML('afterbegin', `<li><span>${esc(d.time || '')}</span> ${esc(d.text)}</li>`); });
+  // Forget me: the night log and tracked chore are session memory too; the chore list itself is rebuilt by the game's next gs:chore {list}
+  on(EV.FORGET, () => { log.innerHTML = ''; tracked = null; paint(); });
   on(EV.CHASE, d => { if (d.on) close(); });
   on(EV.HIDE, d => { if (d.spot) close(); });
   paint();

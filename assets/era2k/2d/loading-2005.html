@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAVE SHIFT — loading</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../palette-2000s.css"><link rel="stylesheet" href="loading-2005.css"></head>
+<body><div id="dvr-load">
+ <div class="osd top"><span>CAM 01</span><span id="clock">10/14/2005  02:13:47</span><span class="rec">REC</span></div>
+ <div class="card"><img class="sign" src="../logo/logo-2005.svg" alt="GRAVE SHIFT">
+  <p class="tag">Night attendant wanted — 10 PM to 6 AM<span>Route 9 Gas-N-Go · Harlan County · October 2005</span></p>
+  <div class="hdd" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hdd"><span>HDD</span><span class="bar"><i id="bar"></i></span><span id="pct">0%</span></div>
+  <p class="status" id="status">STARTING DVR…</p></div>
+ <div class="osd bot"><span>CH1 CH2 CH3 CH4</span><span>NTSC  320x240</span></div></div>
+<script>
+const bar=document.getElementById('bar'),pct=document.getElementById('pct'),hdd=document.getElementById('hdd'),status=document.getElementById('status');
+window.GSLoading={set(p,msg){p=Math.max(0,Math.min(1,p));bar.style.transform='scaleX('+p+')';pct.textContent=Math.round(p*100)+'%';hdd.setAttribute('aria-valuenow',Math.round(p*100));if(msg)status.textContent=msg;if(p>=1)document.body.classList.add('ready');}};
+// demo only: remove when wired to LoadingManager
+if(location.hash==='#demo'){let p=0;const S=[[.15,'CHECKING HDD…'],[.4,'LOADING THE LOT…'],[.7,'LOADING INTERIOR…'],[.9,'SYNCING CAMERAS…'],[1,'CLOCK IN']];const t=setInterval(()=>{p+=.02;const s=S.find(x=>p<=x[0])||S[4];GSLoading.set(p,s[1]);if(p>=1)clearInterval(t)},120)}
+</script></body></html>

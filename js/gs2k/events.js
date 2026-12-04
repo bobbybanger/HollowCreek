@@ -16,7 +16,13 @@ export const EV = Object.freeze({
   SIGNAL: 'gs:signal',    // {bars:0..4, location?}           cell signal bars (4-bar display)
   LOCATION: 'gs:location',// {place, bars?}                   maps place→bars; landline only at counter
   LANDLINE: 'gs:landline',// {open} | {state:'connected'|'busy'|'ended', text?}
-  CALL_DROPPED: 'gs:callDropped', // UI→game {source:'cell', number, contact, bars, location, reason, sanity:1}
+  CALL_DROPPED: 'gs:callDropped', // UI→game {source:'cell', number, contact, bars, location, reason, sanity:1, minutes:10}
+  // persistence / run (integration/EVENTS.md names and payloads)
+  RUN_NEW: 'gs:run:new',   // game→UI {mode, seed:{code,label,daily,...}|code, daily?, attempt?}   a run just started
+  SEED: 'gs:seed',         // game→UI {seed, code, mode?, daily?, label?, shareText?, shareUrl?}  answer to gs:ui-seed
+  FORGET: 'gs:forget',     // game→UI {removed?, goreLevel?, directorReset?}                      answer to gs:ui-forget
+  SETTINGS: 'gs:settings', // game→UI {gore?, directorMode?}                                       authoritative gore (director blob)
+  NEWGAME_ERROR: 'gs:newgame:error', // game→UI {code:'bad-seed'|'name-required'|..., message?, field?}
   CHORE: 'gs:chore',     // {id,state:'new'|'done'|'late'|'failed',text,where?,when?} | {list:[...],night,reset:true}
   LOG: 'gs:log',         // {text, time?}                      LOG tab line
   DEATH: 'gs:death',     // {mode,cause,name,night,stats?}     instant, no knockout
@@ -35,6 +41,8 @@ export const EV = Object.freeze({
   UI_CLIPBOARD: 'gs:ui-clipboard',   // {open}
   UI_CHORE_TRACK: 'gs:ui-chore-track', // {id, tracked}
   UI_BACK: 'gs:ui-back',             // {from:'newgame'}  player backed out of a menu
+  UI_FORGET: 'gs:ui-forget',         // {keepGore:true}   Forget me confirmed (two-step)
+  UI_SEED: 'gs:ui-seed',             // {input, action:'set'|'share'|'replay', mode?, url?, method?}  typed / Share (no pending) / Replay (old-day Graveyard: mode:'endless')
   UI_DEATH: 'gs:ui-death',           // {action:'retry'|'newrun'|'newgame'|'menu', mode}
 });
 
@@ -46,13 +54,3 @@ export const h = html => { const t = document.createElement('template'); t.inner
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const live = text => { const r = document.getElementById('gs-live'); if (r) { r.textContent = ''; requestAnimationFrame(() => { r.textContent = text; }); } };
 export const isRM = () => document.body.classList.contains('rm');
-
-// Cell signal by location (4-bar display). Malik: 3 bars at the counter, 50% in the lot, 0 in the cooler.
-// Explicit `bars` on gs:signal / gs:location always wins. Unlisted indoor places default to 3.
-export const SIGNAL_BY_PLACE = Object.freeze({ cooler: 0, lot: 2, pumps: 2, counter: 3, register: 3 });
-export const DEFAULT_BARS = 3;
-export function barsForPlace(place, bars) {
-  if (bars != null && bars !== '') return Math.max(0, Math.min(4, bars | 0));
-  if (place && Object.prototype.hasOwnProperty.call(SIGNAL_BY_PLACE, place)) return SIGNAL_BY_PLACE[place];
-  return DEFAULT_BARS;
-}

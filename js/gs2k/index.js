@@ -11,10 +11,15 @@ import { mountLandline } from './landline.js';
 import { mountChores } from './chores.js';
 import { mountDeath } from './death.js';
 import { holdMs, wireHold } from './hold.js';
+import { setStorage, storageKind, validateUi2k, defaultUi2k, UI2K_VERSION } from './prefs.js';
+import { getSeed, shareUrlFor } from './seedbox.js';
+import { barsForPlace, SIGNAL_BY_PLACE, DEFAULT_BARS } from './phone.js';
 
-export { EV, emit, on, holdMs, wireHold, getSettings, setGore, setReducedMotion, renderSettings, openSettings, NIGHT_DATES, dateForNight, shortDate };
+export { EV, emit, on, holdMs, wireHold, setStorage, storageKind, validateUi2k, defaultUi2k, UI2K_VERSION, barsForPlace, SIGNAL_BY_PLACE, DEFAULT_BARS, getSeed, shareUrlFor, getSettings, setGore, setReducedMotion, renderSettings, openSettings, NIGHT_DATES, dateForNight, shortDate };
 
-export function mountGS2K({ root = document.body, hud = null, dvr = {}, clerk = null } = {}) {
+// storage: optional localStorage-shaped adapter (integration's getSharedStorage()). Omit it in standalone demos: falls back to localStorage, then memory.
+export function mountGS2K({ root = document.body, hud = null, dvr = {}, clerk = null, storage = null } = {}) {
+  setStorage(storage);
   let ui = document.getElementById('gs2k');
   if (!ui) { ui = h(`<div id="gs2k" class="gs2k"></div>`); root.append(ui); }
   if (!document.getElementById('gs-live')) ui.append(h(`<div id="gs-live" class="sr-only" aria-live="polite"></div>`));
@@ -36,6 +41,6 @@ export function mountGS2K({ root = document.body, hud = null, dvr = {}, clerk = 
   const touch = matchMedia('(pointer: coarse)');
   const setTouch = () => document.body.classList.toggle('touch', touch.matches);
   setTouch(); touch.addEventListener('change', setTouch);
-  api.root = ui;
+  api.root = ui; api.storageKind = storageKind();
   return api;
 }

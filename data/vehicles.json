@@ -1,0 +1,1450 @@
+{
+  "schema": 1,
+  "generated": "2026-12-04T07:37:22.494Z",
+  "units": "meters",
+  "up": "+Y",
+  "forward": "+Z (rotate the root with waypoints-2000s.json carRotY)",
+  "driverSide": "Car left = +X in model space (US left-hand drive). seat_driver/exit_driver empties are children of the root.",
+  "hingeMath": "Door pivots sit on the hinge. Opening = rotate the door node about its local axis by openDeg (three.js right-handed: R_y maps (0,0,-1) to (-sin a, 0, -cos a), so left-side doors use negative angles).",
+  "tiers": {
+    "desktop": "<id>.glb",
+    "mobile": "<id>-mobile.glb"
+  },
+  "requires": [
+    "MeshoptDecoder (EXT_meshopt_compression)",
+    "KTX2Loader + basis transcoder for tevy textures (KHR_texture_basisu)"
+  ],
+  "cars": [
+    {
+      "id": "sedan-2000s",
+      "era": "2000s",
+      "label": "Mid-size family sedan",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/family-sedan",
+        "file": "https://tevy.dev/models/family-sedan/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.1,
+        "y": 1.45,
+        "z": 4.91
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.66,
+            0.895
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.66,
+            0.895
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.66,
+            -0.365
+          ]
+        },
+        {
+          "node": "door_RR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.66,
+            -0.365
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "boot",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 60,
+          "pivot": [
+            0,
+            1.058,
+            -1.875
+          ]
+        },
+        {
+          "node": "bonnet",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": -55,
+          "pivot": [
+            0,
+            0.949,
+            1.095
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.535
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.6,
+            0,
+            0.445
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.535
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.6,
+            0,
+            0.445
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "sedan-2000s.glb",
+          "tris": 29346,
+          "MB": 0.868
+        },
+        "mobile": {
+          "path": "sedan-2000s-mobile.glb",
+          "tris": 8439,
+          "MB": 0.681
+        }
+      }
+    },
+    {
+      "id": "patrol-car-2000s",
+      "era": "2000s",
+      "label": "US-style county sheriff patrol sedan: white body, solid black lower band, red/blue light bar, SHERIFF door decals (re-livered from the UK checker source)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/police-car",
+        "file": "https://tevy.dev/models/police-car/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.13,
+        "y": 1.6,
+        "z": 5.22
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.66,
+            0.825
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.66,
+            0.825
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.66,
+            -0.375
+          ]
+        },
+        {
+          "node": "door_RR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.66,
+            -0.375
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "boot",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 60,
+          "pivot": [
+            0,
+            1.018,
+            -1.895
+          ]
+        },
+        {
+          "node": "bonnet",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": -55,
+          "pivot": [
+            0,
+            0.919,
+            1.065
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.435
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.615,
+            0,
+            0.375
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.435
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.615,
+            0,
+            0.375
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "patrol-car-2000s.glb",
+          "tris": 15448,
+          "MB": 0.352
+        },
+        "mobile": {
+          "path": "patrol-car-2000s-mobile.glb",
+          "tris": 8306,
+          "MB": 0.294
+        }
+      }
+    },
+    {
+      "id": "minivan-2000s",
+      "era": "2000s",
+      "label": "Seven-seat minivan, sliding rear doors",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/family-minivan",
+        "file": "https://tevy.dev/models/family-minivan/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.25,
+        "y": 1.74,
+        "z": 5.15
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.962,
+            0.749,
+            1.051
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.962,
+            0.749,
+            1.051
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "slide",
+          "axis": "Z",
+          "openDeg": 0,
+          "pivot": [
+            0.939,
+            1.061,
+            -1.008
+          ],
+          "slide": [
+            0.1,
+            0,
+            -0.78
+          ],
+          "note": "Sliding door: translate by slide (meters) along the rail; no rotation."
+        },
+        {
+          "node": "door_RR",
+          "type": "slide",
+          "axis": "Z",
+          "openDeg": 0,
+          "pivot": [
+            -0.939,
+            1.061,
+            -1.008
+          ],
+          "slide": [
+            -0.1,
+            0,
+            -0.78
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "bonnet",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": -55,
+          "pivot": [
+            0,
+            1.102,
+            1.613
+          ]
+        },
+        {
+          "node": "tailgate",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 80,
+          "pivot": [
+            0,
+            1.688,
+            -2.364
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.4,
+            0.558,
+            -0.109
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.675,
+            0,
+            0.601
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.4,
+            0.558,
+            -0.109
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.675,
+            0,
+            0.601
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "minivan-2000s.glb",
+          "tris": 29321,
+          "MB": 0.979
+        },
+        "mobile": {
+          "path": "minivan-2000s-mobile.glb",
+          "tris": 8706,
+          "MB": 0.769
+        }
+      }
+    },
+    {
+      "id": "compact-hatch-2000s",
+      "era": "2000s",
+      "label": "3-door compact hatchback (rally-trim source; plain white/blue)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/rally-car",
+        "file": "https://tevy.dev/models/rally-car/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.08,
+        "y": 1.49,
+        "z": 4.05
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.6,
+            0.715
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.6,
+            0.715
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "boot",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 60,
+          "pivot": [
+            0,
+            1.391,
+            -1.455
+          ]
+        },
+        {
+          "node": "bonnet",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": -55,
+          "pivot": [
+            0,
+            0.868,
+            0.805
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.42,
+            -0.555
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.59,
+            0,
+            0.265
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.42,
+            -0.555
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.59,
+            0,
+            0.265
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "compact-hatch-2000s.glb",
+          "tris": 17770,
+          "MB": 0.351
+        },
+        "mobile": {
+          "path": "compact-hatch-2000s-mobile.glb",
+          "tris": 8418,
+          "MB": 0.282
+        }
+      }
+    },
+    {
+      "id": "pickup-2000s",
+      "era": "2000s",
+      "label": "Mid-size crew-cab pickup, four hinged doors (carved from the single-skin source)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/pickup-truck",
+        "file": "https://tevy.dev/models/pickup-truck/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.21,
+        "y": 1.82,
+        "z": 5.3
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.949,
+            1.141,
+            0.8
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.949,
+            1.141,
+            0.8
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.948,
+            1.147,
+            -0.12
+          ]
+        },
+        {
+          "node": "door_RR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.948,
+            1.147,
+            -0.12
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "tailgate",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 80,
+          "pivot": [
+            0,
+            0.655,
+            -2.527
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            0.03
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.655,
+            0,
+            0.35
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            0.03
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.655,
+            0,
+            0.35
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "pickup-2000s.glb",
+          "tris": 12654,
+          "MB": 0.364
+        },
+        "mobile": {
+          "path": "pickup-2000s-mobile.glb",
+          "tris": 8335,
+          "MB": 0.331
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "good: closed car is visually identical; opening shows the cabin interior mesh behind the door",
+        "pivotSpace": "root-local = metres"
+      }
+    },
+    {
+      "id": "estate-2000s",
+      "era": "2000s",
+      "label": "Family estate / wagon, four hinged doors (carved from the single-skin source)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/estate-car",
+        "file": "https://tevy.dev/models/estate-car/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.08,
+        "y": 1.5,
+        "z": 4.7
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.922,
+            0.959,
+            0.45
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.922,
+            0.959,
+            0.45
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.925,
+            1.034,
+            -0.55
+          ]
+        },
+        {
+          "node": "door_RR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.925,
+            1.034,
+            -0.55
+          ]
+        }
+      ],
+      "otherParts": [],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.32
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.59,
+            0,
+            0
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.32
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.59,
+            0,
+            0
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "estate-2000s.glb",
+          "tris": 12272,
+          "MB": 0.251
+        },
+        "mobile": {
+          "path": "estate-2000s-mobile.glb",
+          "tris": 8346,
+          "MB": 0.221
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "good: closed car is visually identical; opening shows the cabin interior mesh behind the door",
+        "pivotSpace": "root-local = metres"
+      }
+    },
+    {
+      "id": "supercar-modern",
+      "era": "modern",
+      "label": "Mid-engine supercar, scissor doors",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/supercar",
+        "file": "https://tevy.dev/models/supercar/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.24,
+        "y": 1.27,
+        "z": 4.56
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "scissor",
+          "axis": "X",
+          "openDeg": 75,
+          "pivot": [
+            0.83,
+            0.74,
+            0.775
+          ],
+          "note": "Scissor door: hinge at the front of the door, rotate up about local X."
+        },
+        {
+          "node": "door_FR",
+          "type": "scissor",
+          "axis": "X",
+          "openDeg": 75,
+          "pivot": [
+            -0.83,
+            0.74,
+            0.775
+          ],
+          "note": "Scissor door."
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "boot",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": 60,
+          "pivot": [
+            0,
+            1.104,
+            -0.685
+          ]
+        },
+        {
+          "node": "bonnet",
+          "type": "hinge",
+          "axis": "X",
+          "openDeg": -55,
+          "pivot": [
+            0,
+            0.698,
+            0.935
+          ]
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.26,
+            -0.465
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.67,
+            0,
+            0.325
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.26,
+            -0.465
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.67,
+            0,
+            0.325
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "modern/supercar-modern.glb",
+          "tris": 13714,
+          "MB": 0.319
+        },
+        "mobile": {
+          "path": "modern/supercar-modern-mobile.glb",
+          "tris": 8337,
+          "MB": 0.276
+        }
+      }
+    },
+    {
+      "id": "electric-gt-modern",
+      "era": "modern",
+      "label": "Electric grand tourer, two long hinged doors (carved from the single-skin source)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/electric-gt",
+        "file": "https://tevy.dev/models/electric-gt/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.14,
+        "y": 1.3,
+        "z": 4.67
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.969,
+            0.747,
+            0.3
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.967,
+            0.765,
+            0.3
+          ]
+        }
+      ],
+      "otherParts": [],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.38,
+            -0.9
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.62,
+            0,
+            -0.15
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.38,
+            -0.9
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.62,
+            0,
+            -0.15
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "modern/electric-gt-modern.glb",
+          "tris": 29213,
+          "MB": 0.822
+        },
+        "mobile": {
+          "path": "modern/electric-gt-modern-mobile.glb",
+          "tris": 8479,
+          "MB": 0.656
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "good: closed car is visually identical; opening shows the cabin interior mesh behind the door",
+        "pivotSpace": "root-local = metres"
+      }
+    },
+    {
+      "id": "crossover-suv-modern",
+      "era": "modern",
+      "label": "Mid-size crossover SUV, four hinged doors (carved from the single-skin source)",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/suv",
+        "file": "https://tevy.dev/models/suv/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.14,
+        "y": 1.7,
+        "z": 4.65
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.935,
+            1.109,
+            0.48
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.935,
+            1.109,
+            0.48
+          ]
+        },
+        {
+          "node": "door_RL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.938,
+            1.115,
+            -0.55
+          ]
+        },
+        {
+          "node": "door_RR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.938,
+            1.115,
+            -0.55
+          ]
+        }
+      ],
+      "otherParts": [],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.29
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.62,
+            0,
+            0.03
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.29
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.62,
+            0,
+            0.03
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "modern/crossover-suv-modern.glb",
+          "tris": 13318,
+          "MB": 0.268
+        },
+        "mobile": {
+          "path": "modern/crossover-suv-modern-mobile.glb",
+          "tris": 8328,
+          "MB": 0.229
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "good: closed car is visually identical; opening shows the cabin interior mesh behind the door",
+        "pivotSpace": "root-local = metres"
+      }
+    },
+    {
+      "id": "kenney-suv-luxury-modern",
+      "era": "modern",
+      "label": "Kenney Car Kit luxury SUV (stylized low-poly), two front doors",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "Kenney",
+        "page": "https://kenney.nl/assets/car-kit",
+        "file": "kenney_car-kit_3.1.zip: Models/GLB format/suv-luxury.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.43,
+        "y": 2.11,
+        "z": 4.62
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.55,
+            0.9,
+            0.4
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.55,
+            0.9,
+            0.4
+          ]
+        }
+      ],
+      "otherParts": [],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.122
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.765,
+            0,
+            0.198
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.122
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.765,
+            0,
+            0.198
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "modern/kenney-suv-luxury-modern.glb",
+          "tris": 2764,
+          "MB": 0.044
+        },
+        "mobile": {
+          "path": "modern/kenney-suv-luxury-modern-mobile.glb",
+          "tris": 2764,
+          "MB": 0.044
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "rough: stylised low-poly body, boxy cuts, visible hole when open",
+        "pivotSpace": "root-local (root carries scale 1.62)"
+      }
+    },
+    {
+      "id": "kenney-sedan-sports-modern",
+      "era": "modern",
+      "label": "Kenney Car Kit sports sedan (stylized low-poly), two doors",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "Kenney",
+        "page": "https://kenney.nl/assets/car-kit",
+        "file": "kenney_car-kit_3.1.zip: Models/GLB format/sedan-sports.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.11,
+        "y": 1.78,
+        "z": 4.13
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.55,
+            0.7,
+            0.3
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.65,
+            0.738,
+            0.3
+          ]
+        }
+      ],
+      "otherParts": [],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.37,
+            0.5,
+            -0.284
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.603,
+            0,
+            0.036
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.37,
+            0.5,
+            -0.284
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.603,
+            0,
+            0.036
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "modern/kenney-sedan-sports-modern.glb",
+          "tris": 2772,
+          "MB": 0.046
+        },
+        "mobile": {
+          "path": "modern/kenney-sedan-sports-modern-mobile.glb",
+          "tris": 2772,
+          "MB": 0.046
+        }
+      },
+      "doorsCarved": {
+        "method": "door-skin triangles clipped at the seam planes and moved to separate nodes with hinge pivots (source is a single-skin body)",
+        "quality": "rough: stylised low-poly body, boxy cuts, visible hole when open",
+        "pivotSpace": "root-local (root carries scale 1.62)"
+      }
+    },
+    {
+      "id": "offroad-4x4-2000s",
+      "era": "2000s",
+      "label": "Two-door boxy 4x4",
+      "ambientOnly": false,
+      "doorsSplit": true,
+      "source": {
+        "author": "tevy.dev",
+        "page": "https://tevy.dev/models/offroad-4x4",
+        "file": "https://tevy.dev/models/offroad-4x4/v1/lod1.glb",
+        "license": "CC0-1.0"
+      },
+      "sizeM": {
+        "x": 2.15,
+        "y": 2.52,
+        "z": 4.57
+      },
+      "doors": [
+        {
+          "node": "door_FL",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": -65,
+          "pivot": [
+            0.86,
+            0.98,
+            0.5
+          ]
+        },
+        {
+          "node": "door_FR",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 65,
+          "pivot": [
+            -0.86,
+            0.98,
+            0.5
+          ]
+        }
+      ],
+      "otherParts": [
+        {
+          "node": "tailgate",
+          "type": "hinge",
+          "axis": "Y",
+          "openDeg": 100,
+          "pivot": [
+            -0.82,
+            1.2,
+            -1.89
+          ],
+          "note": "Side-hinged rear door."
+        }
+      ],
+      "anchors": [
+        {
+          "name": "seat_driver",
+          "pos": [
+            0.44,
+            0.838,
+            -0.434
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_driver",
+          "pos": [
+            1.625,
+            0,
+            0.05
+          ],
+          "faces": "+X (out of the car)"
+        },
+        {
+          "name": "seat_passenger",
+          "pos": [
+            -0.44,
+            0.838,
+            -0.434
+          ],
+          "faces": "+Z (car forward)"
+        },
+        {
+          "name": "exit_passenger",
+          "pos": [
+            -1.625,
+            0,
+            0.05
+          ],
+          "faces": "-X (out of the car)"
+        }
+      ],
+      "files": {
+        "desktop": {
+          "path": "offroad-4x4-2000s.glb",
+          "tris": 23416,
+          "MB": 1.096
+        },
+        "mobile": {
+          "path": "offroad-4x4-2000s-mobile.glb",
+          "tris": 8680,
+          "MB": 0.993
+        }
+      }
+    }
+  ]
+}

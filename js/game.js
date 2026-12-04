@@ -3,6 +3,8 @@ import { Audio as AU } from './audio.js';
 import { SPOT, saveSettings, IS_TOUCH } from './config.js';
 import { EV, emit, dateForNight } from './gs2k/index.js';
 import { attachLifeToQueue, resolveSpot, ptsFromIds, ARCH_OCC, occupationOf } from './npclife.js';
+// npc-life loiter kinds -> assets-p2 clips (props shown per clip)
+const LOITER_CLIP = { smoking:'smoke', phoneCall:'phone', lotAmbience:'loiter_lean' };
 import { newSeed, seedAll, hashStr } from './rng.js';
 
 const $ = id => document.getElementById(id);
@@ -40,12 +42,15 @@ export class Game {
     this.ui();
   }
   async load(){
-    const [D, monsters, life] = await Promise.all([
+    const [D, monsters, life, wp] = await Promise.all([
       fetch('data/customers3d.json').then(r=>r.json()),
       fetch('data/monsters.json').then(r=>r.json()),
-      fetch('data/npc-life.json').then(r=>r.json())
+      fetch('data/npc-life.json').then(r=>r.json()),
+      fetch('data/waypoints-2000s.json').then(r=>r.json()).catch(()=>null)
     ]);
     this.authored = D; this.D = D; this.monsters = monsters; this.lifeData = life;
+    // Jamal's waypoints-2000s.json only adds ids (pump bays, parks, queue, loiter, grab points); never overrides art/spots
+    if(wp && wp.SPOT){ for(const [k, v] of Object.entries(wp.SPOT)) if(!(k in SPOT)) SPOT[k] = v; this.spotMeta = wp.spotMeta || {}; }
     this.YEAR = (D.meta && D.meta.year) || 2005;
     this.mode = 'story';
   }
@@ -182,7 +187,7 @@ export class Game {
     const dm = k => { const d = Math.round(G[k]-G.startMeters[k]); return (d>=0?'+':'')+d; };
     const last = G.night >= 5;
     const evs = G.events.map(e=>`<li>${e.type.toUpperCase()}: ${e.state==='done'?'<span class="ok">checked</span>':'<span class="bad">ignored</span>'}</li>`).join('');
-    $('report').innerHTML = `<img class="report-logo" src="assets/logo.svg" alt="GRAVE SHIFT"><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
+    $('report').innerHTML = `<img class="report-logo" src="assets/era2k/logo/logo-2005.png" alt="GRAVE SHIFT"><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
       <p>${G.cfg.date}, ${this.year()} &bull; Route 9 Gas-N-Go &bull; Attendant: ${this.PLAYER}</p>
       <table class="report-table"><tr><th>Customer</th><th>Truth</th><th>You</th><th></th></tr>${rows}</table>
       ${unserved.length?`<p class="bad">${unserved.length} customer(s) never got dealt with. (-${8*unserved.length} Rep)</p>`:''}
@@ -217,7 +222,7 @@ export class Game {
     else if(kind==='survived') body = `Halloween's over. The sun burns the fog off the pumps. You made $${G.pay.toFixed(2)}, you're still mostly you, and you made ${G.totalMistakes} bad call${G.totalMistakes===1?'':'s'}. Dale says they're looking for somebody for November.`;
     else body = `Five full nights without a single mistake. Sheriff Boone leaves donuts and a deputy's star on the counter: "For the only one who could see them." On CAM 3, at the far end of the lot, something tall tips its hat and walks into the woods for good.`;
     const bad = kind==='dead' || kind==='fired';
-    $('ending').innerHTML = `<img class="ending-logo${bad?' broken':''}" src="assets/${bad?'logo-broken.svg':'logo.svg'}" alt="GRAVE SHIFT">
+    $('ending').innerHTML = `<img class="ending-logo${bad?' broken':''}" src="assets/${bad?'era2k/2d/logo-broken-2005.png':'era2k/logo/logo-2005.png'}" alt="GRAVE SHIFT">
       <h1 class="${T[0]}">${T[1]}</h1><p>${body}</p>
       <p>Nights worked: ${G.night} &bull; Pay: $${G.pay.toFixed(2)} &bull; Monsters served: ${G.served} &bull; Bad calls: ${G.totalMistakes}</p>
       <button class="btn big" id="btn-again">CLOCK IN AGAIN</button><button class="btn ghost" id="btn-totitle">TITLE</button>`;
@@ -304,7 +309,7 @@ export class Game {
     const pickupAt = (sku, then)=>{
       const sp = inv && inv.standPoint(sku);
       if(!sp || !inv.items.get(sku) || inv.items.get(sku).qty<=0) return then();
-      A.walkTo(a, [[sp.x, sp.z]], ()=>{ a.faceYaw = sp.yaw || 0; A.wait(a, 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); then(); }); });
+      A.walkTo(a, [[sp.x, sp.z]], ()=>{ a.faceYaw = sp.yaw || 0; const anim = A.play(a, 'grab', {once:true}); A.wait(a, anim ? 1.0 : 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); then(); }); });
     };
     const shopThen = (done)=>{
       const wants = inv ? inv.wantedSkus((c.purchase && c.purchase.item) || '') : [];
@@ -336,7 +341,7 @@ export class Game {
         const dwell = Math.max(0.3, (life.dwellGameMin || 1) / Math.max(1, pts.length));
         const step = (i)=>{
           if(i>=pts.length) return afterBrowse();
-          A.walkTo(a, [[pts[i][0], pts[i][1]]], ()=> A.wait(a, dwell, ()=>step(i+1)));
+          A.walkTo(a, [[pts[i][0], pts[i][1]]], ()=>{ A.play(a, 'browse'); A.wait(a, dwell, ()=>step(i+1)); });
         };
         step(0);
       } else afterBrowse();
@@ -351,16 +356,29 @@ export class Game {
         A.walkTo(a, route, ()=>{ AU.bell(); this.log(`${c.name} came in.`, 'DOOR'); c.sawEnter = this.e.player.area==='counter' || this.e.player.area==='store';
           browseThenCounter(); });
       };
-      const loiter = life.loiter;
-      if(loiter && loiter.phase === 'arrival' && loiter.spot){
-        const lp = resolveSpot(loiter.spot);
-        if(lp){
-          c.state = 'loiter';
-          A.walkTo(a, [[lp.x, lp.z]], ()=> A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), toDoor));
-          return;
+      const afterCar = ()=>{
+        const loiter = life.loiter;
+        if(loiter && loiter.phase === 'arrival' && loiter.spot){
+          const lp = resolveSpot(loiter.spot);
+          if(lp){
+            c.state = 'loiter';
+            A.walkTo(a, [[lp.x, lp.z]], ()=>{ a.faceYaw = 0; A.play(a, LOITER_CLIP[loiter.kind] || 'loiter_lean'); A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), toDoor); });
+            return;
+          }
         }
+        toDoor();
+      };
+      // assets-p2: climb out of the car (driver door is open), then fuel up if parked at a pump
+      if(c.car && !c._outOfCar && a.p2){
+        c._outOfCar = true; const C = c.car;
+        A.play(a, 'exit_car', {once:true});
+        return A.wait(a, Math.min(1.6, A.clipLen(a, 'exit_car') || 1.2), ()=>{ A.traffic && A.traffic.closeDoors(C);
+          if(C.bay && SPOT.pumps){ const pm = SPOT.pumps.reduce((b, q)=> Math.hypot(q[0]-C.x, q[1]-C.z) < Math.hypot(b[0]-C.x, b[1]-C.z) ? q : b);
+            const st = [pm[0] + Math.sign(C.x - pm[0] || 1) * 0.75, pm[1]];
+            A.walkTo(a, [st], ()=>{ a.faceYaw = C.x > pm[0] ? -Math.PI/2 : Math.PI/2; A.play(a, 'pump_fuel'); A.wait(a, 2.5, afterCar); }); }
+          else afterCar(); });
       }
-      toDoor();
+      afterCar();
     };
     if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask' || life.parkingKind === 'none'){ c.car = null; enterStore(); }
     else {
@@ -377,12 +395,14 @@ export class Game {
       const loiter = life.loiter;
       if(loiter && loiter.phase === 'exit' && loiter.spot && !(c.boss && c.result==='refuse')){
         const lp = resolveSpot(loiter.spot);
-        if(lp){ c.state = 'loiter'; A.walkTo(a, [[lp.x, lp.z]], ()=> A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), done)); return; }
+        if(lp){ c.state = 'loiter'; A.walkTo(a, [[lp.x, lp.z]], ()=>{ a.faceYaw = 0; A.play(a, LOITER_CLIP[loiter.kind] || 'loiter_lean'); A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), done); }); return; }
       }
       done();
     };
     const finish = ()=>{
       if(c.boss && c.result==='refuse'){ a.faceYaw = Math.PI; c.state = 'watching'; return; }
+      if(c.car && a.p2 && A.traffic && !c._inCar){ c._inCar = true; A.traffic.openDoors(c.car); a.faceYaw = (c.car.yaw || 0) - Math.PI/2; A.play(a, 'enter_car', {once:true});
+        return A.wait(a, Math.min(1.5, A.clipLen(a, 'enter_car') || 1.2), finish); }
       A.remove(a); if(c.car){ A.leaveCar(c.car); AU.car(0,12); } c.state = 'gone';
     };
     const out = c.boss && c.result==='refuse' ? [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [0,9.0]] : [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0], 6.5]];
@@ -504,7 +524,7 @@ export class Game {
     } else {
       G.calls--; const mins = cfg.sheriffCallMinutes || 20; AU.ring();
       this.advance(mins); this.toastMsg(`⏱ ${mins} minutes on the phone and waiting for Boone.`);
-      AU.siren();
+      AU.siren(); if(this.e.traffic && this.e.traffic.sheriffVisit) this.e.traffic.sheriffVisit(45);
       if(c.isMonster){ correct = true; this.change('sanity', 12); this.change('trust', 10); this.money(5);
         text = `${mins>=30?'Half an hour later, ':''}Sheriff Boone's cruiser slides into the lot with its lights spinning. By the time he's through the door, the customer is just gone. He stares at the empty spot a long time. "Good call, son. County pays a five-dollar bounty."`; outcome = 'Called sheriff on a monster'; }
       else { correct = false; this.change('trust', -25); this.change('rep', -6); AU.thud(); this.e.shake(); vib([60,30,60]);

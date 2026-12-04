@@ -1,5 +1,5 @@
 // Counter landline: a 2005 beige wall/desk phone at the register. Always has a line (no cell signal).
-// Usable only at the counter (gs:location place=counter|register) and not while hiding. Both phones reach the sheriff (555-0147).
+// Usable only at the counter (spots.json clerk-side ids + npc-life zone `counter`) and not while hiding. Both phones reach the sheriff (555-0147).
 // During a chase, CALL is a hold at 2× --hold-duration (you're exposed at the register).
 import { EV, emit, on, h, esc, live } from './events.js';
 import { wireHold } from './hold.js';
@@ -7,7 +7,8 @@ import { CONTACTS } from './phone.js';
 
 const KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
 const pad = n => String(n).padStart(2, '0');
-const atCounter = place => place === 'counter' || place === 'register';
+const COUNTER_IDS = new Set(['counter','clerk','playerstart','register','registerrack','lightswitch']);
+const atCounter = place => COUNTER_IDS.has(String(place||'').trim().toLowerCase());
 const IN_CALL = new Set(['calling', 'connected']);
 
 export function mountLandline(root) {
@@ -28,7 +29,7 @@ export function mountLandline(root) {
         <div class="wp-status">READY</div>
         <div class="wp-digits"></div>
       </div>
-      <div class="wp-away" hidden><b>WALK TO THE REGISTER</b><p>The store phone stays at the counter. It always has a line. Your cell is the one you can take with you.</p></div>
+      <div class="wp-away" hidden><b class="wp-away-t">WALK TO THE REGISTER</b><p class="wp-away-p">The store phone stays at the counter. It always has a line. Your cell is the one you can take with you.</p></div>
       <div class="wp-pad">
         <div class="k-grid wp-keys">${KEYS.map(d => `<button type="button" class="gs-btn key num" data-k="${d}" aria-label="${d}"><b>${d}</b></button>`).join('')}</div>
         <div class="k-row callrow">
@@ -50,16 +51,19 @@ export function mountLandline(root) {
     el.dataset.available = String(ok);
     el.dataset.place = S.place || '';
     away.hidden = ok;
+    const hid = document.body.classList.contains('hiding');   // decided: locked while hiding, even under the counter
+    away.querySelector('.wp-away-t').textContent = hid ? 'LOCKED · YOU\'RE HIDING' : 'WALK TO THE REGISTER';
+    away.querySelector('.wp-away-p').textContent = hid ? 'You can\'t reach the store phone while you hide. Stay quiet, or use your cell.' : 'The store phone stays at the counter. It always has a line. Your cell is the one you can take with you.';
     el.querySelectorAll('.wp-speed, .wp-keys .key, [data-k=CALL]').forEach(b => { b.disabled = !ok || (b.dataset.k === 'CALL' && IN_CALL.has(S.screen)); });
     const sub = el.querySelector('[data-k=CALL] .sub');
-    sub.textContent = !ok ? 'AT COUNTER' : document.body.classList.contains('chase') ? 'HOLD ×2' : '';
+    sub.textContent = !ok ? (hid ? 'LOCKED' : 'AT COUNTER') : document.body.classList.contains('chase') ? 'HOLD ×2' : '';
   }
   function render() {
     clearInterval(S.timer); S.timer = null;
     el.dataset.screen = S.screen;
     paintAvail();
     const name = S.contact?.name || '';
-    if (S.screen === 'idle') { status.textContent = available() ? 'READY · LINE OK' : 'NOT AT THE COUNTER'; digits.textContent = S.digits || ''; }
+    if (S.screen === 'idle') { status.textContent = available() ? 'READY · LINE OK' : document.body.classList.contains('hiding') ? 'LOCKED · HIDING' : 'NOT AT THE COUNTER'; digits.textContent = S.digits || ''; }
     else if (S.screen === 'calling') { status.textContent = `CALLING ${name || S.digits}`; digits.textContent = S.contact?.number || S.digits; }
     else if (S.screen === 'connected') {
       const tick = () => { const s = Math.floor((Date.now() - S.t0) / 1000); status.textContent = `CONNECTED ${name}  ${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };

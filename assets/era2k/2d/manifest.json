@@ -1,0 +1,696 @@
+{
+ "schema": 1,
+ "era": "October 2005",
+ "fonts": [
+  "Barlow Condensed (OFL)",
+  "IBM Plex Mono (OFL)",
+  "Share Tech Mono (OFL)"
+ ],
+ "note": "SVGs reference fonts by family name (load via palette-2000s.css link); PNGs are pre-rendered and need no fonts. Generic brands only. No child imagery. Round-1 files untouched.",
+ "files": [
+  {
+   "file": "ART_DIRECTION-2005.md",
+   "bytes": 2568
+  },
+  {
+   "file": "clothes/clerk-polo-2005.png",
+   "bytes": 3550,
+   "size": [
+    360,
+    320
+   ]
+  },
+  {
+   "file": "clothes/clerk-polo-2005.svg",
+   "bytes": 1586
+  },
+  {
+   "file": "clothes/denim-jacket-2005.png",
+   "bytes": 3481,
+   "size": [
+    360,
+    320
+   ]
+  },
+  {
+   "file": "clothes/denim-jacket-2005.svg",
+   "bytes": 1484
+  },
+  {
+   "file": "clothes/flannel-2005.png",
+   "bytes": 3768,
+   "size": [
+    360,
+    320
+   ]
+  },
+  {
+   "file": "clothes/flannel-2005.svg",
+   "bytes": 1702
+  },
+  {
+   "file": "clothes/hoodie-2005.png",
+   "bytes": 3889,
+   "size": [
+    360,
+    320
+   ]
+  },
+  {
+   "file": "clothes/hoodie-2005.svg",
+   "bytes": 1475
+  },
+  {
+   "file": "clothes/trucker-cap-2005.png",
+   "bytes": 2900,
+   "size": [
+    360,
+    320
+   ]
+  },
+  {
+   "file": "clothes/trucker-cap-2005.svg",
+   "bytes": 742
+  },
+  {
+   "file": "counter-backdrop-2005.png",
+   "bytes": 263645,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "file": "counter-backdrop-2005.svg",
+   "bytes": 16699
+  },
+  {
+   "file": "loading-2005.css",
+   "bytes": 2179
+  },
+  {
+   "file": "loading-2005.html",
+   "bytes": 1896
+  },
+  {
+   "file": "logo-broken-2005.png",
+   "bytes": 507430,
+   "size": [
+    1600,
+    800
+   ]
+  },
+  {
+   "file": "logo-broken-2005.svg",
+   "bytes": 27510
+  },
+  {
+   "file": "posters/calendar-oct-2005.png",
+   "bytes": 39049,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/calendar-oct-2005.svg",
+   "bytes": 7571,
+   "use": "wall by counter; Oct 14 circled"
+  },
+  {
+   "file": "posters/notice-atm.png",
+   "bytes": 14646,
+   "size": [
+    512,
+    256
+   ]
+  },
+  {
+   "file": "posters/notice-atm.svg",
+   "bytes": 1194,
+   "use": "atm top / wall"
+  },
+  {
+   "file": "posters/notice-cameras.png",
+   "bytes": 37953,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/notice-cameras.svg",
+   "bytes": 2067,
+   "use": "wall by door"
+  },
+  {
+   "file": "posters/notice-cash.png",
+   "bytes": 48715,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/notice-cash.svg",
+   "bytes": 2000,
+   "use": "register window"
+  },
+  {
+   "file": "posters/notice-id.png",
+   "bytes": 46728,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/notice-id.svg",
+   "bytes": 1898,
+   "use": "register"
+  },
+  {
+   "file": "posters/notice-no-loitering.png",
+   "bytes": 45428,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/notice-no-loitering.svg",
+   "bytes": 2137,
+   "use": "wall decal, window"
+  },
+  {
+   "file": "posters/notice-prepay.png",
+   "bytes": 20087,
+   "size": [
+    768,
+    384
+   ]
+  },
+  {
+   "file": "posters/notice-prepay.svg",
+   "bytes": 1200,
+   "use": "pump island decal / window"
+  },
+  {
+   "file": "posters/notice-restroom.png",
+   "bytes": 31962,
+   "size": [
+    512,
+    384
+   ]
+  },
+  {
+   "file": "posters/notice-restroom.svg",
+   "bytes": 1525,
+   "use": "restroom door, counter"
+  },
+  {
+   "file": "posters/poster-coffee.png",
+   "bytes": 38179,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-coffee.svg",
+   "bytes": 1994,
+   "use": "wall by coffee station"
+  },
+  {
+   "file": "posters/poster-dvd.png",
+   "bytes": 40943,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-dvd.svg",
+   "bytes": 1962,
+   "use": "wall by DVD spinner"
+  },
+  {
+   "file": "posters/poster-energy.png",
+   "bytes": 29534,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-energy.svg",
+   "bytes": 2169,
+   "use": "cooler / window"
+  },
+  {
+   "file": "posters/poster-help-wanted.png",
+   "bytes": 38427,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-help-wanted.svg",
+   "bytes": 1997,
+   "use": "front window"
+  },
+  {
+   "file": "posters/poster-hotfood.png",
+   "bytes": 41951,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-hotfood.svg",
+   "bytes": 1919,
+   "use": "wall by roller grill"
+  },
+  {
+   "file": "posters/poster-lost-dog.png",
+   "bytes": 42139,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-lost-dog.svg",
+   "bytes": 4419,
+   "use": "window / corkboard"
+  },
+  {
+   "file": "posters/poster-lottery.png",
+   "bytes": 67683,
+   "size": [
+    512,
+    768
+   ]
+  },
+  {
+   "file": "posters/poster-lottery.svg",
+   "bytes": 3152,
+   "use": "wall by lottery terminal"
+  },
+  {
+   "file": "posters/price-card-batteries.png",
+   "bytes": 7360,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-batteries.svg",
+   "bytes": 1214,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-candy.png",
+   "bytes": 6475,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-candy.svg",
+   "bytes": 1205,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-cappuccino.png",
+   "bytes": 6855,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-cappuccino.svg",
+   "bytes": 1207,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-chips.png",
+   "bytes": 7323,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-chips.svg",
+   "bytes": 1212,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-coffee.png",
+   "bytes": 5455,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-coffee.svg",
+   "bytes": 1197,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-dvd.png",
+   "bytes": 6975,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-dvd.svg",
+   "bytes": 1210,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-energy.png",
+   "bytes": 7879,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-energy.svg",
+   "bytes": 1220,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-fountain.png",
+   "bytes": 6839,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-fountain.svg",
+   "bytes": 1225,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-hotdog.png",
+   "bytes": 6507,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-hotdog.svg",
+   "bytes": 1205,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-ice.png",
+   "bytes": 6479,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-ice.svg",
+   "bytes": 1207,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-milk.png",
+   "bytes": 7797,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-milk.svg",
+   "bytes": 1216,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-oil.png",
+   "bytes": 8342,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-oil.svg",
+   "bytes": 1222,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-phonecard.png",
+   "bytes": 6037,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-phonecard.svg",
+   "bytes": 1210,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-scratch1.png",
+   "bytes": 5596,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-scratch1.svg",
+   "bytes": 1213,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-scratch5.png",
+   "bytes": 6913,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-scratch5.svg",
+   "bytes": 1219,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-card-wiper.png",
+   "bytes": 6581,
+   "size": [
+    256,
+    128
+   ]
+  },
+  {
+   "file": "posters/price-card-wiper.svg",
+   "bytes": 1210,
+   "use": "shelf talker / price rail"
+  },
+  {
+   "file": "posters/price-cards-atlas.png",
+   "bytes": 98020,
+   "size": [
+    1024,
+    512
+   ]
+  },
+  {
+   "file": "posters/price-rail-tobacco.png",
+   "bytes": 15144,
+   "size": [
+    1024,
+    64
+   ]
+  },
+  {
+   "file": "posters/price-rail-tobacco.svg",
+   "bytes": 3731,
+   "use": "cigarette rack rail, 1024x64"
+  },
+  {
+   "file": "preview-2d.png",
+   "bytes": 606004,
+   "size": [
+    1800,
+    1000
+   ]
+  },
+  {
+   "file": "reveal/reveal-2005.css",
+   "bytes": 2517
+  },
+  {
+   "file": "reveal/reveal-serve-monster-2005.png",
+   "bytes": 411146,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "file": "reveal/reveal-serve-monster-2005.svg",
+   "bytes": 5769
+  },
+  {
+   "file": "silhouettes/counter-tall-dvr.png",
+   "bytes": 18789,
+   "size": [
+    400,
+    300
+   ]
+  },
+  {
+   "file": "silhouettes/counter-tall-dvr.svg",
+   "bytes": 2210
+  },
+  {
+   "file": "silhouettes/lot-standing-dvr.png",
+   "bytes": 25524,
+   "size": [
+    400,
+    300
+   ]
+  },
+  {
+   "file": "silhouettes/lot-standing-dvr.svg",
+   "bytes": 3484
+  },
+  {
+   "file": "silhouettes/lot-walking-dvr.png",
+   "bytes": 28618,
+   "size": [
+    400,
+    300
+   ]
+  },
+  {
+   "file": "silhouettes/lot-walking-dvr.svg",
+   "bytes": 3488
+  },
+  {
+   "file": "ui-frames/clipboard-frame.png",
+   "bytes": 6786,
+   "size": [
+    640,
+    900
+   ]
+  },
+  {
+   "file": "ui-frames/clipboard-frame.svg",
+   "bytes": 2210,
+   "use": "chore list holder; draw text into the paper area x 50-590 y 90-850"
+  },
+  {
+   "file": "ui-frames/decision-panel-frame.png",
+   "bytes": 2096,
+   "size": [
+    1280,
+    220
+   ]
+  },
+  {
+   "file": "ui-frames/decision-panel-frame.svg",
+   "bytes": 977,
+   "use": "lower 30% panel: 3 button wells"
+  },
+  {
+   "file": "ui-frames/dvr-frame.png",
+   "bytes": 14549,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "file": "ui-frames/dvr-frame.svg",
+   "bytes": 965,
+   "use": "overlay above the three.js canvas (live OSD is better: shaders/dvr-post.js)"
+  },
+  {
+   "file": "ui-frames/dvr-quad-frame.png",
+   "bytes": 12820,
+   "size": [
+    1280,
+    720
+   ]
+  },
+  {
+   "file": "ui-frames/dvr-quad-frame.svg",
+   "bytes": 930,
+   "use": "4-up monitor overlay"
+  },
+  {
+   "file": "ui-frames/flip-phone-frame.png",
+   "bytes": 10113,
+   "size": [
+    360,
+    640
+   ]
+  },
+  {
+   "file": "ui-frames/flip-phone-frame.svg",
+   "bytes": 1863,
+   "use": "screen window = rect x72 y60 216x168 (LCD #96a878)"
+  },
+  {
+   "file": "ui-frames/panel-9slice-paper.png",
+   "bytes": 611,
+   "size": [
+    96,
+    96
+   ]
+  },
+  {
+   "file": "ui-frames/panel-9slice-paper.svg",
+   "bytes": 671,
+   "use": "memos, night report"
+  },
+  {
+   "file": "ui-frames/panel-9slice-slate.png",
+   "bytes": 1218,
+   "size": [
+    96,
+    96
+   ]
+  },
+  {
+   "file": "ui-frames/panel-9slice-slate.svg",
+   "bytes": 734,
+   "use": "CSS border-image: 24 fill (slice 24px)"
+  },
+  {
+   "file": "ui-frames/receipt-paper.png",
+   "bytes": 5014,
+   "size": [
+    320,
+    900
+   ]
+  },
+  {
+   "file": "ui-frames/receipt-paper.svg",
+   "bytes": 2589,
+   "use": "task slip / receipt; blank, zig-zag cut edges"
+  }
+ ]
+}

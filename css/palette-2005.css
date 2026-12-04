@@ -1,0 +1,65 @@
+/* October 2005 palette (Jamal, era-2000s/palette-2000s.css): same variable names, 2005 values. Typography stays on the vendored fonts. */
+:root {
+  /* ── core (names unchanged; values moved to 2005) ── */
+  --black: #0c0c0c;
+  --amber: #d9b85a;          /* sodium halo (was warm amber) */
+  --green: #b8e0c8;          /* dying-tube green; "SERVE" button */
+  --red: #c8372d;
+  --cream: #e6e4da;          /* cool-white paper / receipts */
+  --mustard: #b8a24a;
+  --orange: #c8641f;         /* sodium orange */
+  --brown: #2b2f33;          /* was warm brown: now cool slate (panels) */
+  --brown-dk: #181b1e;
+  --wood: #4a4a46;           /* laminate counter grey-brown */
+  --paper: #e6e4da;
+  --ink: #1c1f22;
+
+  /* ── 2005 additions ── */
+  --cfl: #c8c4a8;            /* cool-white fluorescent / early CFL cast */
+  --cfl-hot: #eceadb;
+  --dvr-teal: #4b6e8a;       /* monitor grade */
+  --dvr-teal-dim: #28404f;
+  --dvr-white: #e8e8e0;      /* OSD text, night-manager highlights */
+  --dvr-black: #0a0d0f;
+  --dvr-rec: #d8281e;
+  --lcd-bg: #96a878;         /* pump / handheld LCD */
+  --lcd-fg: #141e12;
+  --gasngo-maroon: #7a1f1f;  /* uniform / sign / blazer */
+  --gasngo-brass: #d9b85a;
+
+  /* ── named roles ── */
+  --bg: var(--black);
+  --bg-raised: #14171a;
+  --bg-lot: #0e1114;
+  --counter-wood: var(--wood);
+  --counter-wood-dark: #32322f;
+  --counter-wood-mid: #4a4a46;
+  --counter-edge: #8a8a82;
+  --linoleum: #2a2c2e;                /* VCT floor under CFL */
+  --fluorescent: var(--cfl);
+  --fluorescent-spill: #a9b39a;
+  --sodium: var(--orange);
+  --sodium-hot: #ffb04a;
+  --sodium-dim: #8a4a18;
+  --crt-phosphor: var(--dvr-teal);    /* legacy name: monitors are teal-grey now, not green */
+  --crt-phosphor-dim: var(--dvr-teal-dim);
+  --crt-black: var(--dvr-black);
+  --warning: var(--red);
+  --warning-hot: #ff4a3a;
+  --blood-dried: #5c1814;
+  --skin-pallor: #c9c6b8;
+  --skin-undertone: #8a9480;
+  --skin-monster: #9aa892;
+  --text: var(--dvr-white);
+  --text-dim: #8d9296;
+  --text-dark: var(--ink);
+  --glass: #1a2430;
+  --metal: #7a7e80;
+  --metal-dark: #3a3e40;
+
+
+  /* ── motion ── */
+  --flicker-duration: 11s;
+  --hold-duration: 600ms;
+  --block: 8px;                        /* DVR macroblock size */
+}

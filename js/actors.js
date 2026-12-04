@@ -25,14 +25,27 @@ const LOOK = {
   'suit':               {m:'man',   tint:0x6a5038, h:1.79, hat:'fedora'},
   'the-gentleman':      {m:'man',   tint:0x2a2a2e, h:1.92, hat:'fedora'}
 };
-const ANIM = {man:{walk:/Man_Walk/, idle:/Man_Idle/}, woman:{walk:/Walking/, idle:/Idle$/}, farmer:{walk:/Walk$/, idle:/\|Idle$/}};
+const ANIM = {man:{walk:/Man_Walk/, idle:/Man_Idle/}, woman:{walk:/Walking/, idle:/Idle$/}, farmer:{walk:/Walk$/, idle:/\|Idle$/}, p2:{walk:/^walk$/, idle:/^idle$/}};
+// assets-p2 customers (Jamal): one shared Quaternius rig, 22 clips, bone-parented props hidden at load
+export const CHARS_2K = ['male-trucker','male-hoodie','male-clerk','female-tracksuit','female-denim','female-clerk'];
+const CLIP_PROPS = { phone:['prop_phone','prop_phone_screen'], smoke:['prop_cigarette','prop_cigarette_ember'] };
+const HIDE_PROP = /^prop_(phone|cigarette|carry_item)/;
+const WORKWEAR = new Set(['trucker','farmer','mill-worker','worker','regular','mimic-regular']);
+const SPORTY_F = new Set(['teen','hippie']);
+// uniformed (polo + name badge): Jamal's clerk variants for service-job and pressed-suit archetypes
+const CLERK_F = new Set(['waitress','nurse']), CLERK_M = new Set(['salesman-from-1952','suit','the-gentleman']);
 
 export class Actors {
   constructor(world){ this.w = world; this.S = world.scene; this.list = []; this.prints = []; this.puffs = []; this.base = {}; }
 
   async preload(){
     const L = this.w.gltf;
-    await Promise.all(['man','woman','farmer'].map(async n=>{ this.base[n] = await L.loadAsync(`assets/chars/${n}.glb`); }));
+    this.base2k = {};
+    await Promise.all([
+      ...['man','woman','farmer'].map(async n=>{ this.base[n] = await L.loadAsync(`assets/chars/${n}.glb`); }),
+      ...CHARS_2K.map(async n=>{ try{ this.base2k[n] = await L.loadAsync(`assets/chars2k/${n}.glb`); }catch(e){ console.warn('char2k', n, e && e.message); } })
+    ]);
+    console.info('chars2k', Object.keys(this.base2k));
     // footprint textures (procedural): shoe + bare/long
     const mk = (bare)=> this.w.canvasTex(64,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='rgba(255,255,255,1)';
       if(bare){ g.beginPath(); g.ellipse(32,78,13,40,0,0,Math.PI*2); g.fill(); for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(14+i*9,26-Math.abs(i-2)*3,4,9,0,0,Math.PI*2); g.fill(); } }
@@ -43,10 +56,19 @@ export class Actors {
   }
 
   /* ---------- customer ---------- */
+  pick2k(cust, id, look){
+    const female = (id ? id.m : look.m) === 'woman';
+    const A = cust.archetype; const want = female ? (CLERK_F.has(A) ? 'female-clerk' : SPORTY_F.has(A) ? 'female-tracksuit' : 'female-denim') : (CLERK_M.has(A) ? 'male-clerk' : WORKWEAR.has(A) ? 'male-trucker' : 'male-hoodie');
+    if(this.base2k && this.base2k[want]) return want;
+    const alt = CHARS_2K.find(n => this.base2k && this.base2k[n] && n.startsWith(female ? 'female' : 'male'));
+    return alt || null;
+  }
   spawn(cust, tellKinds){
     const look = LOOK[cust.archetype] || LOOK.regular;
-    const id = ID[cust.id] || null; const model = id ? id.m : look.m; const H = id ? id.h : look.h;
-    const base = this.base[model];
+    const id = ID[cust.id] || null; const H = id ? id.h : look.h;
+    const v2k = this.pick2k(cust, id, look);
+    const model = v2k ? 'p2' : (id ? id.m : look.m);
+    const base = v2k ? this.base2k[v2k] : this.base[model];
     const root = new THREE.Group(); root.name = cust.id;
     const body = skClone(base.scene);
     // normalise height
@@ -54,7 +76,8 @@ export class Actors {
     body.scale.multiplyScalar(H / hNow); if(id && id.w){ body.scale.x *= id.w; body.scale.z *= Math.sqrt(id.w); } body.updateMatrixWorld(true);
     const bb2 = new THREE.Box3().setFromObject(body, true); body.position.y -= bb2.min.y;
     root.add(body);
-    if(id) this.dressBody(body, id, cust, model, H);
+    if(v2k) this.dress2k(body, id, cust, look);
+    else if(id) this.dressBody(body, id, cust, model, H);
     else {
       // fallback (no identity card): Jamal's pallor pass on the archetype tint
       const pallor = new THREE.Color(PALLOR), wash = new THREE.Color(0x8a9480), mon = new THREE.Color(MONSTER);
@@ -68,15 +91,20 @@ export class Actors {
     // accessories attached to the head bone (keep world size stable by compensating scale)
     const acc = new THREE.Group(); root.add(acc);
     const headY = H - 0.12;
-    if(id){ this.dressHead(acc, id, cust, model); const hs = model==='man' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
+    if(id){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
     else this.legacyHead(acc, look, tellKinds);
+    // the trucker rig wears a cap; drop it when the identity card brings its own hat or mask
+    if(v2k && acc.userData && (acc.userData.hat || acc.userData.mask)) body.traverse(n=>{ if(/^prop_cap/.test(n.name)) n.visible = false; });
     if(id) this.dressProps(root, id, cust, model, H);
     // animation
     const mixer = new THREE.AnimationMixer(body); const clips = base.animations; const A = ANIM[model];
     const walk = mixer.clipAction(clips.find(c=>A.walk.test(c.name)) || clips[0]); const idle = mixer.clipAction(clips.find(c=>A.idle.test(c.name)) || clips[0]);
     idle.play(); walk.play(); walk.weight = 0;
+    let walkC = null, idleC = null;
+    if(v2k){ const cw = clips.find(c=>c.name==='carry_walk'), ci = clips.find(c=>c.name==='carry_idle');
+      if(cw && ci){ walkC = mixer.clipAction(cw); idleC = mixer.clipAction(ci); walkC.play(); idleC.play(); walkC.weight = 0; idleC.weight = 0; } }
     const headAnimated = !!head && clips.some(c=>c.tracks.some(t=>t.name.startsWith(head.name+'.quaternion')));
-    const a = { cust, root, body, head, acc, accY:headY, mixer, walk, idle, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
+    const a = { cust, root, body, model: body, head, acc, accY:headY, mixer, walk, idle, walkC, idleC, p2: !!v2k, variant: v2k, clips, H, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
       kinds:tellKinds, headAnimated, headBase: head ? head.quaternion.clone() : null, stride:0, lastPrint:null, breathT:Math.random()*3, lag:new THREE.Vector3(), shadowTwin:null, wet: (this.w.weather==='rain') };
     if(cust.archetype==='the-gentleman' || cust.archetype==='kid-in-mask') a.onFoot = true;
     this.setLayers(a);
@@ -90,6 +118,37 @@ export class Actors {
     this.S.add(root); this.list.push(a); return a;
   }
 
+  // assets-p2 rig: hide hand/carry props, tint clothes toward the identity card, pallor + monster wash
+  dress2k(body, id, cust, look){
+    const mon = cust.isMonster, pallor = new THREE.Color(PALLOR), monC = new THREE.Color(MONSTER), white = new THREE.Color(0xffffff);
+    const skin = id ? skinTone(id, mon) : new THREE.Color(PALLOR);
+    const pick = (...hs)=> hs.find(h => h !== undefined && h !== null);
+    const top = id ? pick(id.shirt, id.top) : look.tint, bottom = id ? pick(id.pants, id.bottom, id.overalls) : undefined, shoes = id ? pick(id.shoes, id.boots) : undefined;
+    body.traverse(n=>{
+      if(HIDE_PROP.test(n.name)) n.visible = false;
+      if(!n.isMesh) return; n.castShadow = true; n.frustumCulled = false;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      const out = mats.map(m0=>{ const m = m0.clone(); const nm = (m.name||'').toLowerCase();
+        if(nm === 'skin') m.color.copy(white).lerp(skin, 0.7);
+        else if(nm === 'top' && top !== undefined) m.color.copy(white).lerp(new THREE.Color(top), 0.75);
+        else if(nm === 'bottom' && bottom !== undefined) m.color.copy(white).lerp(new THREE.Color(bottom), 0.7);
+        else if(nm === 'shoes' && shoes !== undefined) m.color.copy(white).lerp(new THREE.Color(shoes), 0.6);
+        if(m.color && !/phone_screen|ember/.test(nm)){ m.color.lerp(m.color.clone().multiply(pallor), 0.25); if(mon) m.color.lerp(monC, 0.1); }
+        if(id && id.wet && m.roughness !== undefined) m.roughness = Math.min(m.roughness, 0.35);
+        return m; });
+      n.material = Array.isArray(n.material) ? out : out[0]; });
+  }
+  // play a named clip (assets-p2 rig only); loops unless once. Walking cancels it. Shows that clip's props.
+  play(a, name, opts = {}){
+    if(!a || !a.p2) return false; const clip = a.clips.find(c=>c.name===name); if(!clip) return false;
+    if(a.poseAct && a.pose !== name) a.poseAct.stop();
+    const act = a.mixer.clipAction(clip); act.reset(); act.enabled = true;
+    if(opts.once){ act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; } else act.setLoop(THREE.LoopRepeat, Infinity);
+    act.timeScale = opts.speed || 1; act.weight = a.pw || 0; act.play(); a.pose = name; a.poseAct = act; this.showProps(a, name); return true;
+  }
+  stopPose(a){ if(!a || !a.pose) return; a.pose = null; this.showProps(a, null); }
+  showProps(a, clip){ const on = new Set(CLIP_PROPS[clip] || []); (a.model || a.body).traverse(n=>{ if(/^prop_(phone|cigarette)/.test(n.name)) n.visible = on.has(n.name); }); }
+  clipLen(a, name){ const c = a && a.clips && a.clips.find(c=>c.name===name); return c ? c.duration : 0; }
   legacyHead(acc, look, tellKinds){
     const hatMat = new THREE.MeshStandardMaterial({color: look.hat==='hardhat'?0xe8c23d : (look.capCol||0x1d1a18), roughness:0.6});
     if(look.hat==='fedora' || tellKinds.has('wrongDecade') || tellKinds.has('oldSuit')) this.hat(acc, {t:'fedora'});
@@ -162,7 +221,7 @@ export class Actors {
     [-0.04,0.04].forEach(x=>{ const e = new THREE.Mesh(new THREE.CircleGeometry(0.018,8), eye); e.position.set(x,0.02,0.13); acc.add(e); });
     [-1,1].forEach(sd=>{ const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03,0.11,6), m.material); ear.position.set(sd*0.13,0.05,0); ear.rotation.z = -sd*1.1; acc.add(ear); });
     const nose = new THREE.Mesh(new THREE.ConeGeometry(0.02,0.07,6), m.material); nose.position.set(0,-0.005,0.15); nose.rotation.x = Math.PI/2; acc.add(nose, m); acc.userData.mask = m; }
-  dressHead(acc, id, cust, model){
+  dressHead(acc, id, cust, model, lite){
     const mon = cust.isMonster;
     if(id.hat && id.hat.t!=='straw') this.hat(acc, id.hat);
     if(id.mask) this.mask(acc, id.mask);
@@ -172,7 +231,7 @@ export class Actors {
       const bd = new THREE.Mesh(new THREE.SphereGeometry(full?0.112:0.108, 18, 10, Math.PI*0.5-1.25, 2.5, Math.PI*0.5, Math.PI*0.36), bm);
       bd.scale.set(1, full?1.15:1.0, full?1.12:1.04); bd.position.set(0, full?-0.035:-0.03, 0.005); acc.add(bd);
       if(full){ const mus = new THREE.Mesh(new THREE.CapsuleGeometry(0.012,0.055,3,6), bm); mus.rotation.z = Math.PI/2; mus.position.set(0,-0.06,0.108); acc.add(mus); } }
-    if(id.longHair || id.plastered || id.ponytail || id.bun){
+    if(!lite && (id.longHair || id.plastered || id.ponytail || id.bun)){
       if(id.longHair || id.plastered){ const lh = new THREE.Mesh(new THREE.SphereGeometry(0.118,16,10,Math.PI*0.5+0.9, Math.PI*2-1.8, 0.15, Math.PI*0.75), hairMat); lh.scale.set(1.02, id.plastered?1.35:1.2, 1.02); lh.position.y = id.plastered?-0.05:-0.03; acc.add(lh); }
       if(id.bun){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8), hairMat); b.position.set(0,0.04,-0.115); acc.add(b); }
       if(id.ponytail){ const p = new THREE.Mesh(new THREE.CapsuleGeometry(0.03,0.13,4,8), hairMat); p.position.set(0,-0.02,-0.13); p.rotation.x = 0.35; acc.add(p);
@@ -184,7 +243,7 @@ export class Actors {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.003,0.003,0.11), gm); arm.position.set(sd*0.062, 0.014+gy, 0.06); acc.add(arm); });
       const br = new THREE.Mesh(new THREE.BoxGeometry(0.022,0.003,0.003), gm); br.position.set(0,0.016+gy,0.113); acc.add(br); }
     // eyes catch the light: a tiny wet highlight for the living
-    if(!mon){ const hl = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.55});
+    if(!mon && !lite){ const hl = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.55});
       [-1,1].forEach(sd=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.0035, 6), hl); d.position.set(sd*0.034+0.004, 0.016+(model==='woman'?0.045:0), 0.116); acc.add(d); }); }
   }
   dressProps(root, id, cust, model, H){
@@ -222,14 +281,14 @@ export class Actors {
     a.root.traverse(mask);
     // CCTV-only proxy: facing the camera / standing in the wrong place
     if(k.has('camFacing') || k.has('camWrong')){
-      const prox = skClone(a.body); prox.traverse(n=>{ n.layers.set(LAYER.CCTV); if(n.isMesh){ n.material = n.material.clone(); n.material.color.multiplyScalar(0.7); n.frustumCulled=false; } }); prox.layers.set(LAYER.CCTV);
+      const prox = skClone(a.model || a.body); prox.traverse(n=>{ n.layers.set(LAYER.CCTV); if(n.isMesh){ n.material = n.material.clone(); n.material.color.multiplyScalar(0.7); n.frustumCulled=false; } }); prox.layers.set(LAYER.CCTV);
       a.root.traverse(n=>{ if(n!==a.root && n!==prox) n.layers.disable(LAYER.CCTV); });
       this.S.add(prox); a.cctvProxy = prox;
     }
   }
 
   // overhaul P1: each waypoint is a leg; legs are routed through the nav grid (A* + string pulling) when they start
-  walkTo(a, pts, then){ a.legs = pts.map(p=>[p[0],p[1]]); a.path = []; a.onArrive = then; a.stuck = 0; this.nextLeg(a); }
+  walkTo(a, pts, then){ this.stopPose(a); a.legs = pts.map(p=>[p[0],p[1]]); a.path = []; a.onArrive = then; a.stuck = 0; this.nextLeg(a); }
   nextLeg(a){
     if(!a.legs || !a.legs.length) return false; const [tx, tz] = a.legs.shift(); const p = a.root.position;
     const route = this.nav ? this.nav.findPath(p.x, p.z, tx, tz) : null;
@@ -263,7 +322,7 @@ export class Actors {
   wait(a, sec, then){ a.task = {t:sec, fn:then}; }
   giveCarry(a, sku){
     if(!this.inv) return;
-    if(!a.carryGrp){ a.carryGrp = new THREE.Group(); a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
+    if(!a.carryGrp){ a.carryGrp = new THREE.Group(); if(a.p2) a.carryGrp.position.set(0.0, 1.02 * (a.H||1.75) / 1.75, 0.34); else a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
     const m = this.inv.unitMesh(sku); m.position.set(0.06*a.carryGrp.children.length, 0.05*a.carryGrp.children.length, 0);
     a.carryGrp.add(m); a.carry = a.carryGrp;
   }
@@ -309,8 +368,19 @@ export class Actors {
           if(p.z < 3.0 && p.z > -1 && a.wet && !a.kinds.has('footprints') && (!a.lastPrint || a.lastPrint.distanceTo(p) > 0.42)){ this.dropPrint(a, p, a.root.rotation.y); a.lastPrint = p.clone(); }
         }
       } else if(a.faceYaw !== undefined){ a.root.rotation.y = lerpAngle(a.root.rotation.y, a.faceYaw, Math.min(1, dt*5)); }
+      if(a.p2){
+        const k = Math.min(1, dt*6); a.mv = (a.mv||0) + ((moving?1:0) - (a.mv||0))*k;
+        a.pw = (a.pw||0) + (((a.pose && !moving)?1:0) - (a.pw||0))*k;
+        if(!a.pose && a.poseAct && a.pw < 0.02){ a.poseAct.stop(); a.poseAct = null; }
+        const cr = (a.carry && a.walkC) ? 1 : 0, rest = 1 - a.pw;
+        a.walk.weight = a.mv*(1-cr)*rest; a.idle.weight = (1-a.mv)*(1-cr)*rest;
+        if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; a.walkC.timeScale = a.speed/1.1; }
+        if(a.poseAct) a.poseAct.weight = a.pw;
+        a.walk.timeScale = a.speed/1.1;
+      } else {
       const wW = moving ? 1 : 0; a.walk.weight += (wW - a.walk.weight)*Math.min(1,dt*6); a.idle.weight = 1 - a.walk.weight;
       a.walk.timeScale = a.speed/1.1;
+      }
       // head: humans glance, monsters with stare tells lock onto the player
       a.root.updateMatrixWorld(true);
       if(a.head){

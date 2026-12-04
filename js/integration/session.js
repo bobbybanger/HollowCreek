@@ -9,6 +9,7 @@ import { dailySeed, localDateKey, parseSeedInput, describeSeed, seedToCode } fro
 import { createDialogueAdapter } from './dialogue-adapter.js';
 import { forgetEverything } from './forget.js';
 import { createDialogueEngine } from '../dialogue/index.js';
+import { createDirector as p2CreateDirector } from '../p2/director.js';   // canonical director (design/director.js is reference-only fallback)
 
 export const DEFAULT_YEAR = 2005;
 const DIRECTOR_MODES = ['off', 'gentle', 'normal'];
@@ -18,9 +19,9 @@ const randomSeed = () => { try { const a = new Uint32Array(1); globalThis.crypto
  * @param {object} o
  * @param {object} [o.storage]      raw localStorage-like adapter (default: localStorage, else memory). Wrapped ONCE and shared by everything.
  * @param {object} [o.bus]          an existing bus (default: a new one)
- * @param {object} [o.GSDirector]   design/director.js module (browser: window.GSDirector). Optional: without it the dialogue fallback learner is used.
- * @param {Function} [o.createDirector]  alternative: Imani's ESM director (p2/director.js `createDirector`), called as createDirector({storage, now}).
- *                                   Same interface; its plan() takes the archetype ARRAY while design/director.js takes the monsters object (handled here).
+ * @param {Function} [o.createDirector]  director factory. Default: p2/director.js `createDirector` (canonical). Pass a function to use your own, or `false` to skip p2 and fall back to `GSDirector`.
+ * @param {object} [o.GSDirector]   design/director.js (UMD, `GSDirector.create`) — reference-only fallback when p2 is opted out or unavailable.
+ * @param {'p2'|'design'} [o.directorSource]  force 'design' to use GSDirector even though p2 is the default.
  * @param {object} [o.GSGen]        design/generator.js module (browser: window.GSGen). Required for endless and graveyard.
  * @param {object} [o.data]         data/customers3d.json (authored roster for Story)
  * @param {object} [o.monsters]     design/monsters.json (generator + director plan); {monsters, chores} are needed in the browser
@@ -36,13 +37,21 @@ export function createGameSession(o = {}) {
   const storage = createSharedStorage(o.storage);
   const bus = o.bus || createBus();
   const saves = new SaveStore({ storage, now });
-  const director = o.createDirector ? o.createDirector({ storage, now }) : o.GSDirector ? o.GSDirector.create({ storage, now }) : null;   // the director writes through the SAME adapter
-  const planInput = () => (o.createDirector ? (o.monsters && o.monsters.archetypes) : o.monsters);
+  const useDesign = o.createDirector === false || o.directorSource === 'design';
+  const directorFactory = typeof o.createDirector === 'function' ? o.createDirector
+    : (!useDesign && p2CreateDirector) ? p2CreateDirector
+    : null;
+  const directorSource = directorFactory ? 'p2' : (o.GSDirector ? 'design' : null);
+  const director = directorFactory ? directorFactory({ storage, now })
+    : o.GSDirector ? o.GSDirector.create({ storage, now })
+    : null;   // writes through the SAME adapter
+  // p2 plan() takes the archetype array; design/director.js plan() takes the monsters object.
+  const planInput = () => (directorSource === 'p2' ? (o.monsters && o.monsters.archetypes) : o.monsters);
   const random = o.random || randomSeed;
   const year = o.year || DEFAULT_YEAR;
-  const S = { run: null, engine: null, adapter: null, genRun: null, directorMode: DIRECTOR_MODES.includes(o.directorMode) ? o.directorMode : 'normal', gore: o.gore || null, pendingSeed: null, deadKey: null, night: null, lastDeath: null };
+  const S = { run: null, engine: null, adapter: null, genRun: null, directorMode: DIRECTOR_MODES.includes(o.directorMode) ? o.directorMode : 'normal', gore: o.gore || null, pendingSeed: null, deadKey: null, night: null, lastDeath: null, lastRun: null };
 
-  const err = (code, message) => { bus.emit(EV.NEWGAME_ERROR, { code, message }); return new NameError(code, message); };
+  const err = (code, message, extra = {}) => { bus.emit(EV.NEWGAME_ERROR, { code, message, ...extra }); return new NameError(code, message); };
 
   function planFor(mode) {
     if (!director || !o.monsters || S.directorMode === 'off') return null;
@@ -62,10 +71,18 @@ export function createGameSession(o = {}) {
     }
     S.run = run; S.engine = engine; S.genRun = genRun; S.directorMode = run.directorMode; S.deadKey = null;
     S.adapter = createDialogueAdapter({ engine, bus, director });
+    snapshotLastRun(run);
     return S.adapter;
   }
 
   const announceSeed = (run) => { const d = describeSeed({ seed: run.seed, mode: run.mode, daily: run.daily, nights: run.completed.length || null, base: o.shareBase }); bus.emit(EV.SEED, d); return d; };
+  const expiredPayload = (exp) => ({ mode: 'graveyard', daily: exp.run.daily, today: exp.today, night: exp.run.night, seed: exp.run.seed, code: exp.run.code, name: exp.run.name });
+  const snapshotLastRun = (run, nights) => {
+    if (!run) return null;
+    S.lastRun = { seed: run.seed, code: run.code, mode: run.mode, daily: run.daily || null, name: run.name, nights: nights ?? (run.completed ? run.completed.length : 0) };
+    return S.lastRun;
+  };
+  const lastPlayed = () => S.run ? snapshotLastRun(S.run) : S.lastRun;
 
   const session = {
     bus, storage, saves, director,
@@ -77,6 +94,8 @@ export function createGameSession(o = {}) {
     get generatedRun() { return S.genRun; },
     get playerName() { return S.run ? S.run.name : null; },
     get directorMode() { return S.directorMode; },
+    /** 'p2' (canonical, default), 'design' (reference fallback), or null (dialogue fallback learner only). */
+    get directorSource() { return director ? directorSource : null; },
 
     // ---------------------------------------------------------------- New Game / Continue
     /**
@@ -91,13 +110,13 @@ export function createGameSession(o = {}) {
       if (DIRECTOR_MODES.includes(p.directorMode)) S.directorMode = p.directorMode;
       if (p.gore) session.setGore(p.gore);
       let seed, daily = null;
-      if (mode === 'graveyard') { daily = typeof p.date === 'string' ? p.date : localDateKey(p.date ? new Date(p.date) : new Date(now())); seed = dailySeed(daily); }   // Graveyard is ALWAYS the daily seed
+      if (mode === 'graveyard') { daily = typeof p.date === 'string' ? p.date : localDateKey(p.date ? new Date(p.date) : new Date(now())); seed = dailySeed(daily); }   // Graveyard is ALWAYS the daily seed; pending (replay) is left for a later Story/Endless New Game
       else {
         const given = p.seed != null ? p.seed : S.pendingSeed;
-        if (given != null && given !== '') { const ps = typeof given === 'object' ? given : parseSeedInput(given, { date: p.date }); if (!ps.ok) throw err('bad-seed', 'That seed code is not valid.'); seed = ps.seed; }
+        if (given != null && given !== '') { const ps = typeof given === 'object' ? given : parseSeedInput(given, { date: p.date }); if (!ps.ok) throw err('bad-seed', 'That seed code is not valid.', { input: typeof given === 'object' ? given.input ?? given.code ?? null : given }); seed = ps.seed; }
         else seed = random() >>> 0;
+        S.pendingSeed = null;   // consumed only when Story/Endless uses it
       }
-      S.pendingSeed = null;
       const run = saves.startRun({ mode, name, seed, daily, year, directorMode: S.directorMode, contentSource: mode === 'story' ? 'authored' : 'procedural', plan: planFor(mode) });
       const adapter = build(run);
       adapter.startRun({ seed, plan: run.plan, contentSource: run.contentSource });
@@ -107,12 +126,16 @@ export function createGameSession(o = {}) {
       return { run, generatedRun: S.genRun, dialogue: adapter };
     },
 
-    /** Continue the saved run in `mode` at the START of its checkpoint night. Returns null (and emits gs:load found:false) when there is none. */
+    /** Continue the saved run in `mode` at the START of its checkpoint night. Returns null (and emits gs:load found:false) when there is none.
+     *  A Graveyard save from a previous local day is discarded (expired at midnight) and reported as `{ reason: 'expired' }`. */
     continueGame(mode = null) {
       const lr = saves.lastLoad;
+      const expired = saves.expireStaleGraveyard();
+      if (expired) bus.emit(EV.RUN_EXPIRED, expiredPayload(expired));
       const m = mode || (MODES.find(x => saves.hasSave(x)) || null);
       const r = m && saves.resume(m);
-      bus.emit(EV.LOAD, { found: !!r, mode: m, night: r ? r.night : null, recovered: !!lr.recovered, reason: lr.reason });
+      const expiredHit = !r && !!saves.lastExpired && (mode === 'graveyard' || !m);
+      bus.emit(EV.LOAD, { found: !!r, mode: m || (expiredHit ? 'graveyard' : null), night: r ? r.night : (expiredHit ? saves.lastExpired.run.night : null), recovered: !!lr.recovered, reason: expiredHit ? 'expired' : lr.reason });
       if (!r) return null;
       const adapter = build(r.run);
       adapter.resumeRun();
@@ -121,8 +144,13 @@ export function createGameSession(o = {}) {
       return { run: r.run, night: r.night, meters: r.meters, state: r.state, generatedRun: S.genRun, dialogue: adapter };
     },
 
-    /** Re-read storage (e.g. another tab saved) and report what Continue can offer. */
-    peekSaves() { const lr = saves.load(); return { ...lr, saves: saves.summary() }; },
+    /** Re-read storage (e.g. another tab saved) and report what Continue can offer. Expired Graveyard saves are discarded and listed on `expired`. */
+    peekSaves() {
+      const lr = saves.load();
+      const expired = saves.expireStaleGraveyard();
+      if (expired) bus.emit(EV.RUN_EXPIRED, expiredPayload(expired));
+      return { ...lr, saves: saves.summary(), expired: expired ? expiredPayload(expired) : null };
+    },
 
     // ---------------------------------------------------------------- nights
     /** Call when a night begins (also for a retry or a resume). Writes the per-night checkpoint. `state` = your own JSON snapshot (meters, items, flags). */
@@ -148,6 +176,7 @@ export function createGameSession(o = {}) {
     endRun(ending) {
       if (!S.run) return;
       const { mode } = S.run, night = S.night || S.run.night;
+      snapshotLastRun(S.run, S.run.completed ? S.run.completed.length : 0);
       S.adapter.endRun(ending); const cleared = saves.endRun(mode, ending);
       bus.emit(EV.RUN_END, { mode, ending, night, saveCleared: cleared });
       bus.emit(EV.SAVE, { kind: 'clear', mode, night, ok: cleared });
@@ -168,8 +197,10 @@ export function createGameSession(o = {}) {
       let line = null, narration = null;
       if (monster) { try { line = S.adapter.death(monster).text; narration = S.adapter.deathNarration(monster).text; } catch (e) { /* lines are optional */ } }
       const rec = saves.recordDeath(run.mode, { cause, night });
+      snapshotLastRun(run, rec.nightsSurvived);
       try { S.adapter.endRun('dead'); } catch (e) { /* ignore */ }
-      const payload = { mode: run.mode, cause, name: run.name, night, stats: { nights: rec.nightsSurvived, seed: run.code, daily: run.daily, ...stats }, instant: true, archetypeId, actorId, saveWiped: rec.wiped, retry: rec.retry, line, narration };
+      const attempt = stats.attempt ?? rec.attempt ?? 0;
+      const payload = { mode: run.mode, cause, name: run.name, night, stats: { nights: rec.nightsSurvived, seed: run.code, daily: run.daily, ...stats, attempt }, attempt, instant: true, archetypeId, actorId, saveWiped: rec.wiped, retry: rec.retry, line, narration };
       S.lastDeath = payload;
       bus.emit(EV.DEATH, payload);
       bus.emit(EV.SAVE, { kind: 'death', mode: run.mode, night, ok: true });
@@ -205,24 +236,66 @@ export function createGameSession(o = {}) {
       return mode;
     },
     /** A ?seed= value from the URL (or a typed code) to use for the next Story/Endless New Game. Graveyard always uses the daily seed. */
-    setPendingSeed(input) { const ps = parseSeedInput(input, { date: localDateKey(new Date(now())) }); if (!ps.ok) throw err('bad-seed', 'That seed code is not valid.'); S.pendingSeed = ps; return ps; },
-    /** {seed, code, label, shareText, shareUrl, ...} for the current run; null without one. */
-    seedInfo({ nights = null } = {}) { return S.run ? describeSeed({ seed: S.run.seed, mode: S.run.mode, daily: S.run.daily, nights: nights ?? (S.run.completed.length || null), base: o.shareBase }) : null; },
+    setPendingSeed(input) { const ps = parseSeedInput(input, { date: localDateKey(new Date(now())) }); if (!ps.ok) throw err('bad-seed', 'That seed code is not valid.', { input: input ?? null }); S.pendingSeed = ps; return ps; },
+    /** {seed, code, label, shareText, shareUrl, ...} for the current run, or the just-played run after a death/ending. Null if none. */
+    seedInfo({ nights = null } = {}) {
+      const run = lastPlayed(); if (!run) return null;
+      return describeSeed({ seed: run.seed, mode: run.mode, daily: run.daily, nights: nights ?? run.nights ?? null, base: o.shareBase });
+    },
+    /** The current or just-played run's seed identity (survives Graveyard permadeath so Share/Replay still work). */
+    get lastRun() { return lastPlayed(); },
     /** Settings -> Forget me: wipes director + dialogue + integration data (keeps the gore setting unless keepGore:false). */
     forgetMe({ keepGore = true, wipeSettings = false } = {}) {
       const res = forgetEverything({ storage, engine: S.engine, director, saves, keepGore, wipeSettings, bus });
-      S.run = null; S.adapter = null; S.engine = null; S.genRun = null; S.pendingSeed = null; S.deadKey = null; S.lastDeath = null;
+      S.run = null; S.adapter = null; S.engine = null; S.genRun = null; S.pendingSeed = null; S.deadKey = null; S.lastDeath = null; S.lastRun = null;
       return res;
     },
 
     // ---------------------------------------------------------------- Aaliyah's UI events
+    /**
+     * Handle `gs:ui-seed`. Actions:
+     *   - `share`  (or `{action:'share'}`): emit `gs:seed` with shareText/shareUrl. Does NOT set the pending seed.
+     *     Uses `input` if given, otherwise the current or just-played run (so Share still works after a Graveyard death).
+     *   - `replay`: set the just-played run's seed as pending for the next Story/Endless New Game, and emit `gs:seed`.
+     *     Graveyard's daily seed is fixed, so Replay does **not** start a same-day Graveyard retry. It carries that
+     *     seed into Story/Endless (Endless will regenerate the same shift without permadeath). A later Graveyard
+     *     New Game still uses today's daily seed and leaves the pending seed in place.
+     *   - `set` / omitted: typed or pasted `input` becomes the pending seed (legacy). Invalid input emits `gs:newgame:error {code:'bad-seed', input}`.
+     */
+    handleUiSeed(d = {}) {
+      const action = d.action || 'set';
+      const emitSeed = (seed, extra = {}) => {
+        const info = { ...describeSeed({ seed, mode: extra.mode || 'endless', daily: extra.daily ?? null, nights: extra.nights ?? null, base: o.shareBase }), ...extra };
+        bus.emit(EV.SEED, info);
+        return info;
+      };
+      if (action === 'share') {
+        if (d.input != null && String(d.input).trim() !== '') {
+          const ps = parseSeedInput(d.input, { date: localDateKey(new Date(now())) });
+          if (!ps.ok) throw err('bad-seed', 'That seed code is not valid.', { input: d.input });
+          return emitSeed(ps.seed, { mode: 'endless', daily: ps.daily, shared: true });
+        }
+        const run = lastPlayed();
+        if (!run) throw err('bad-seed', 'No seed to share.', { input: d.input ?? null });
+        return emitSeed(run.seed, { mode: run.mode, daily: run.daily, nights: run.nights, shared: true });
+      }
+      if (action === 'replay') {
+        const run = lastPlayed();
+        if (!run) throw err('bad-seed', 'No shift to replay.', { input: d.input ?? null });
+        // Queue for Story/Endless only. Not a Graveyard retry (that mode always uses the daily seed).
+        S.pendingSeed = { ok: true, kind: 'replay', seed: run.seed, code: run.code, input: run.code, daily: null };
+        return emitSeed(run.seed, { mode: 'endless', daily: null, nights: run.nights, replay: true, from: run.mode });
+      }
+      const ps = session.setPendingSeed(d.input);
+      return emitSeed(ps.seed, { mode: 'endless', daily: ps.daily });
+    },
     /** Listen to gs:ui-newgame / gs:ui-settings / gs:ui-forget / gs:ui-seed on the bus (use bridgeWindow(bus) to bring window CustomEvents in). Returns detach(). */
     attachUi() {
       const offs = [];
       offs.push(bus.on('gs:ui-newgame', d => { try { session.newGame({ name: d.name, mode: d.mode, gore: d.gore, seed: d.seed }); } catch (e) { if (!(e instanceof NameError)) throw e; } }));
       offs.push(bus.on('gs:ui-settings', d => { if (d.gore) session.setGore(d.gore); if (d.directorMode) session.setDirectorMode(d.directorMode); }));
       offs.push(bus.on('gs:ui-forget', d => session.forgetMe({ keepGore: !(d && d.keepGore === false) })));
-      offs.push(bus.on('gs:ui-seed', d => { try { const ps = session.setPendingSeed(d.input); bus.emit(EV.SEED, { ...describeSeed({ seed: ps.seed, mode: 'endless', daily: ps.daily, base: o.shareBase }) }); } catch (e) { if (!(e instanceof NameError)) throw e; } }));
+      offs.push(bus.on('gs:ui-seed', d => { try { session.handleUiSeed(d); } catch (e) { if (!(e instanceof NameError)) throw e; } }));
       return () => offs.forEach(f => f());
     },
   };

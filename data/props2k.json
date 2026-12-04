@@ -1,0 +1,726 @@
+{
+ "schema": 1,
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z (front of every prop faces +Z)",
+ "requires": [
+  "MeshoptDecoder (EXT_meshopt_compression)"
+ ],
+ "textures": "embedded generated label/screen textures (WebP/PNG, small); no KTX2 needed",
+ "license": "CC0-1.0 (built from scratch in Blender 4.2 for this project; see CREDITS.md)",
+ "props": [
+  {
+   "id": "atm-2005",
+   "file": "era-2000s/props/atm-2005.glb",
+   "MB": 0.021,
+   "tris": 386,
+   "sizeM": {
+    "x": 0.54,
+    "y": 1.68,
+    "z": 0.52
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_customer",
+    "screen",
+    "screen_bezel"
+   ],
+   "notes": "Free-standing ATM with lit screen."
+  },
+  {
+   "id": "canopy-2005",
+   "file": "era-2000s/props/canopy-2005.glb",
+   "MB": 0.041,
+   "tris": 648,
+   "sizeM": {
+    "x": 22.04,
+    "y": 5.03,
+    "z": 10.52
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_center_lot",
+    "canopy_light_01",
+    "canopy_light_02",
+    "canopy_light_03",
+    "canopy_light_04",
+    "canopy_light_05",
+    "canopy_light_06",
+    "canopy_light_07",
+    "canopy_light_08",
+    "canopy_light_09",
+    "canopy_light_10",
+    "canopy_light_11",
+    "canopy_light_12",
+    "canopy_light_13",
+    "canopy_light_14",
+    "canopy_light_15",
+    "post_1",
+    "post_2",
+    "post_3",
+    "post_4",
+    "post_5",
+    "post_6"
+   ],
+   "notes": "22 x 10.4 m (x -11..11, z 6.8..17.2 in model space), slab y 4.40-4.90, six posts (post_1..6), 15 emissive canopy_light_NN fixtures (drive their emissiveIntensity / add PointLights), lit fascia quads fascia_S/N/E/W, anchor_center_lot."
+  },
+  {
+   "id": "cappuccino-machine-2005",
+   "file": "era-2000s/props/cappuccino-machine-2005.glb",
+   "notes": "Counter flavoured-cappuccino dispenser: 3 clear hoppers (French vanilla / hazelnut / mocha), 3 nozzles, 4 push buttons, lit label panel, drip tray. Place a cup at anchor_cup_k for the dispense chore.",
+   "MB": 0.029,
+   "tris": 1142,
+   "animations": [],
+   "namedNodes": [
+    "anchor_cup_1",
+    "anchor_cup_2",
+    "anchor_cup_3",
+    "anchor_customer"
+   ],
+   "sizeM": {
+    "x": 0.4,
+    "y": 0.91,
+    "z": 0.61
+   },
+   "anchors": {
+    "customer": [
+     "anchor_customer"
+    ],
+    "cup": [
+     "anchor_cup_1",
+     "anchor_cup_2",
+     "anchor_cup_3"
+    ]
+   },
+   "nodes": {
+    "hoppers": [
+     "hopper_1",
+     "hopper_2",
+     "hopper_3",
+     "hopper_lid",
+     "hopper_dome",
+     "hopper_powder",
+     "hopper_lid.001",
+     "hopper_lid.002",
+     "hopper_dome.001",
+     "hopper_dome.002",
+     "hopper_powder.001",
+     "hopper_powder.002"
+    ],
+    "nozzles": [
+     "nozzle_1",
+     "nozzle_2",
+     "nozzle_3"
+    ],
+    "buttons": [
+     "button_1",
+     "button_2",
+     "button_3",
+     "button_4"
+    ]
+   }
+  },
+  {
+   "id": "cctv-dome-2005",
+   "file": "era-2000s/props/cctv-dome-2005.glb",
+   "MB": 0.014,
+   "tris": 456,
+   "sizeM": {
+    "x": 0.18,
+    "y": 0.15,
+    "z": 0.18
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_view"
+   ],
+   "notes": "Ceiling dome camera, hang from y=0 at top."
+  },
+  {
+   "id": "cigarette-rack-2005",
+   "file": "era-2000s/props/cigarette-rack-2005.glb",
+   "MB": 0.06,
+   "tris": 2220,
+   "sizeM": {
+    "x": 1.8,
+    "y": 2.39,
+    "z": 0.3
+   },
+   "animations": [],
+   "namedNodes": [],
+   "notes": "Wall rack, generic packs only."
+  },
+  {
+   "id": "clock-radio-2005",
+   "file": "era-2000s/props/clock-radio-2005.glb",
+   "notes": "Digital clock radio, red LED display reads 2:13 AM (swap the `display` material map for a CanvasTexture to run the clock / flicker it). Antenna is a thin wire mesh. Sits on the counter or back shelf.",
+   "MB": 0.018,
+   "tris": 722,
+   "animations": [],
+   "namedNodes": [
+    "anchor_use"
+   ],
+   "sizeM": {
+    "x": 0.27,
+    "y": 0.1,
+    "z": 0.27
+   },
+   "anchors": {
+    "use": [
+     "anchor_use"
+    ]
+   },
+   "screens": [
+    "display"
+   ],
+   "buttons": [
+    "button_snooze",
+    "button_alarm",
+    "button_time"
+   ]
+  },
+  {
+   "id": "coffee-station-2005",
+   "file": "era-2000s/props/coffee-station-2005.glb",
+   "MB": 0.02,
+   "tris": 532,
+   "sizeM": {
+    "x": 1.64,
+    "y": 1.52,
+    "z": 0.64
+   },
+   "animations": [],
+   "namedNodes": [
+    "airpot_1",
+    "airpot_2",
+    "airpot_3",
+    "anchor_customer",
+    "lids_tray"
+   ],
+   "notes": "Counter coffee station with airpots + cups."
+  },
+  {
+   "id": "cooler-2door-2005",
+   "file": "era-2000s/props/cooler-2door-2005.glb",
+   "notes": "Reach-in 2005 glass-door cooler, 2 doors, 0.78 m bays, 0.95 m deep (service from behind = walk-in style). Front faces +Z. Open doors: hinge nodes door_k (pivot at the hinge edge); left-hinged doors rotate -100 deg about Y, right-hinged +100. anchor_hide_behind needs a >=0.7 m gap between the back and the wall. Glass is alpha-blended (door_k/glass). Interior LED bars are emissive meshes lightbar_k; put PointLights on light_interior_k (flicker for tells). Header sign is emissive (header_sign).",
+   "MB": 0.063,
+   "tris": 974,
+   "animations": [],
+   "namedNodes": [
+    "anchor_chore_back",
+    "anchor_chore_restock",
+    "anchor_hide_behind",
+    "anchor_hide_behind_exit",
+    "anchor_hide_inside",
+    "anchor_hide_inside_exit",
+    "anchor_hide_inside_eye",
+    "anchor_shelf_1_1",
+    "anchor_shelf_1_2",
+    "anchor_shelf_1_3",
+    "anchor_shelf_1_4",
+    "anchor_shelf_1_5",
+    "anchor_shelf_2_1",
+    "anchor_shelf_2_2",
+    "anchor_shelf_2_3",
+    "anchor_shelf_2_4",
+    "anchor_shelf_2_5",
+    "anchor_stand_1",
+    "anchor_stand_2"
+   ],
+   "sizeM": {
+    "x": 1.56,
+    "y": 2.32,
+    "z": 1.05
+   },
+   "doors": [
+    {
+     "node": "door_1",
+     "axis": "Y",
+     "openDeg": -100,
+     "type": "hinge",
+     "hinge": "left edge",
+     "pivot": [
+      -0.774,
+      0,
+      0.495
+     ]
+    },
+    {
+     "node": "door_2",
+     "axis": "Y",
+     "openDeg": 100,
+     "type": "hinge",
+     "hinge": "right edge",
+     "pivot": [
+      0.774,
+      0,
+      0.495
+     ]
+    }
+   ],
+   "bays": 2,
+   "shelfLevels": 5,
+   "shelfHeightsM": [
+    0.3,
+    0.68,
+    1.06,
+    1.44,
+    1.82
+   ],
+   "anchors": {
+    "shelf": [
+     "anchor_shelf_1_1",
+     "anchor_shelf_1_2",
+     "anchor_shelf_1_3",
+     "anchor_shelf_1_4",
+     "anchor_shelf_1_5",
+     "anchor_shelf_2_1",
+     "anchor_shelf_2_2",
+     "anchor_shelf_2_3",
+     "anchor_shelf_2_4",
+     "anchor_shelf_2_5"
+    ],
+    "stand": [
+     "anchor_stand_1",
+     "anchor_stand_2"
+    ],
+    "chore": [
+     "anchor_chore_restock",
+     "anchor_chore_back"
+    ],
+    "hide": [
+     "anchor_hide_inside",
+     "anchor_hide_inside_eye",
+     "anchor_hide_inside_exit",
+     "anchor_hide_behind",
+     "anchor_hide_behind_exit"
+    ]
+   },
+   "lights": {
+    "interior": [
+     "light_interior_1",
+     "light_interior_2",
+     "light_interior_3"
+    ],
+    "emissiveMeshes": [
+     "lightbar_1",
+     "lightbar_2",
+     "lightbar_3"
+    ],
+    "header": "light_header"
+   },
+   "hideBay": {
+    "bay": 2,
+    "node": "hide_bay_contents",
+    "note": "Group with the shelves + product quads of the LAST bay. Hide it (visible=false) while the player is inside; the interior is then 0.78 x 0.93 x 1.9 m. Door n is the hide door; open it to enter/leave via anchor_hide_inside_exit."
+   }
+  },
+  {
+   "id": "cooler-3door-2005",
+   "file": "era-2000s/props/cooler-3door-2005.glb",
+   "notes": "Reach-in 2005 glass-door cooler, 3 doors, 0.78 m bays, 0.95 m deep (service from behind = walk-in style). Front faces +Z. Open doors: hinge nodes door_k (pivot at the hinge edge); left-hinged doors rotate -100 deg about Y, right-hinged +100. anchor_hide_behind needs a >=0.7 m gap between the back and the wall. Glass is alpha-blended (door_k/glass). Interior LED bars are emissive meshes lightbar_k; put PointLights on light_interior_k (flicker for tells). Header sign is emissive (header_sign).",
+   "MB": 0.07,
+   "tris": 1128,
+   "animations": [],
+   "namedNodes": [
+    "anchor_chore_back",
+    "anchor_chore_restock",
+    "anchor_hide_behind",
+    "anchor_hide_behind_exit",
+    "anchor_hide_inside",
+    "anchor_hide_inside_exit",
+    "anchor_hide_inside_eye",
+    "anchor_shelf_1_1",
+    "anchor_shelf_1_2",
+    "anchor_shelf_1_3",
+    "anchor_shelf_1_4",
+    "anchor_shelf_1_5",
+    "anchor_shelf_2_1",
+    "anchor_shelf_2_2",
+    "anchor_shelf_2_3",
+    "anchor_shelf_2_4",
+    "anchor_shelf_2_5",
+    "anchor_shelf_3_1",
+    "anchor_shelf_3_2",
+    "anchor_shelf_3_3",
+    "anchor_shelf_3_4",
+    "anchor_shelf_3_5",
+    "anchor_stand_1",
+    "anchor_stand_2",
+    "anchor_stand_3"
+   ],
+   "sizeM": {
+    "x": 2.34,
+    "y": 2.32,
+    "z": 1.05
+   },
+   "doors": [
+    {
+     "node": "door_1",
+     "axis": "Y",
+     "openDeg": -100,
+     "type": "hinge",
+     "hinge": "left edge",
+     "pivot": [
+      -1.164,
+      0,
+      0.495
+     ]
+    },
+    {
+     "node": "door_2",
+     "axis": "Y",
+     "openDeg": -100,
+     "type": "hinge",
+     "hinge": "left edge",
+     "pivot": [
+      -0.384,
+      0,
+      0.495
+     ]
+    },
+    {
+     "node": "door_3",
+     "axis": "Y",
+     "openDeg": 100,
+     "type": "hinge",
+     "hinge": "right edge",
+     "pivot": [
+      1.164,
+      0,
+      0.495
+     ]
+    }
+   ],
+   "bays": 3,
+   "shelfLevels": 5,
+   "shelfHeightsM": [
+    0.3,
+    0.68,
+    1.06,
+    1.44,
+    1.82
+   ],
+   "anchors": {
+    "shelf": [
+     "anchor_shelf_1_1",
+     "anchor_shelf_1_2",
+     "anchor_shelf_1_3",
+     "anchor_shelf_1_4",
+     "anchor_shelf_1_5",
+     "anchor_shelf_2_1",
+     "anchor_shelf_2_2",
+     "anchor_shelf_2_3",
+     "anchor_shelf_2_4",
+     "anchor_shelf_2_5",
+     "anchor_shelf_3_1",
+     "anchor_shelf_3_2",
+     "anchor_shelf_3_3",
+     "anchor_shelf_3_4",
+     "anchor_shelf_3_5"
+    ],
+    "stand": [
+     "anchor_stand_1",
+     "anchor_stand_2",
+     "anchor_stand_3"
+    ],
+    "chore": [
+     "anchor_chore_restock",
+     "anchor_chore_back"
+    ],
+    "hide": [
+     "anchor_hide_inside",
+     "anchor_hide_inside_eye",
+     "anchor_hide_inside_exit",
+     "anchor_hide_behind",
+     "anchor_hide_behind_exit"
+    ]
+   },
+   "lights": {
+    "interior": [
+     "light_interior_1",
+     "light_interior_2",
+     "light_interior_3",
+     "light_interior_4"
+    ],
+    "emissiveMeshes": [
+     "lightbar_1",
+     "lightbar_2",
+     "lightbar_3",
+     "lightbar_4"
+    ],
+    "header": "light_header"
+   },
+   "hideBay": {
+    "bay": 3,
+    "node": "hide_bay_contents",
+    "note": "Group with the shelves + product quads of the LAST bay. Hide it (visible=false) while the player is inside; the interior is then 0.78 x 0.93 x 1.9 m. Door n is the hide door; open it to enter/leave via anchor_hide_inside_exit."
+   }
+  },
+  {
+   "id": "dvd-spinner-2005",
+   "file": "era-2000s/props/dvd-spinner-2005.glb",
+   "notes": "Floor-standing 4-sided DVD rental spinner with 2x6 rows of generic fake-title covers per face. `spinner_rotor` rotates about Y (clip `spin`: 360 deg / 12 s linear loop, or drive rotation.y yourself while a customer browses). anchor_browse_N/E/S/W are standing spots 0.75 m out; anchor_grab_* are hand targets at 1.0 m. Header \"DVD RENTALS $1.99\" is emissive.",
+   "MB": 0.102,
+   "tris": 546,
+   "animations": [
+    "spin"
+   ],
+   "namedNodes": [
+    "anchor_browse_E",
+    "anchor_browse_N",
+    "anchor_browse_S",
+    "anchor_browse_W",
+    "anchor_grab_E",
+    "anchor_grab_N",
+    "anchor_grab_S",
+    "anchor_grab_W"
+   ],
+   "sizeM": {
+    "x": 0.68,
+    "y": 1.98,
+    "z": 0.68
+   },
+   "anchors": {
+    "browse": [
+     "anchor_browse_E",
+     "anchor_browse_N",
+     "anchor_browse_S",
+     "anchor_browse_W"
+    ],
+    "grab": [
+     "anchor_grab_E",
+     "anchor_grab_N",
+     "anchor_grab_S",
+     "anchor_grab_W"
+    ]
+   },
+   "rotor": "spinner_rotor"
+  },
+  {
+   "id": "dvr-box-2005",
+   "file": "era-2000s/props/dvr-box-2005.glb",
+   "MB": 0.015,
+   "tris": 296,
+   "sizeM": {
+    "x": 0.43,
+    "y": 0.08,
+    "z": 0.36
+   },
+   "animations": [],
+   "namedNodes": [
+    "led_hdd",
+    "led_net",
+    "led_power",
+    "led_rec"
+   ],
+   "notes": "4-channel DVR with led_power / led_rec / led_hdd / led_net nodes (blink led_rec)."
+  },
+  {
+   "id": "energy-drinks-2005",
+   "file": "era-2000s/props/energy-drinks-2005.glb",
+   "MB": 0.049,
+   "tris": 464,
+   "sizeM": {
+    "x": 0.5,
+    "y": 0.16,
+    "z": 0.14
+   },
+   "animations": [],
+   "namedNodes": [
+    "can_base_rage",
+    "can_body_rage",
+    "can_top_rage",
+    "can_rage",
+    "can_base_volt",
+    "can_body_volt",
+    "can_top_volt",
+    "can_volt",
+    "can_base_zap",
+    "can_body_zap",
+    "can_top_zap",
+    "can_zap"
+   ],
+   "notes": "Generic cans VOLT / RAGE / ZAP + a 4-pack tray (no real brands)."
+  },
+  {
+   "id": "flip-phone-2005",
+   "file": "era-2000s/props/flip-phone-2005.glb",
+   "MB": 0.017,
+   "tris": 386,
+   "sizeM": {
+    "x": 0.05,
+    "y": 0.17,
+    "z": 0.04
+   },
+   "animations": [
+    "open"
+   ],
+   "namedNodes": [
+    "lid_shell",
+    "screen",
+    "lid"
+   ],
+   "notes": "`lid` pivot; animation clip `open` (lid swing). Screen reads WIRELESS."
+  },
+  {
+   "id": "lottery-terminal-2005",
+   "file": "era-2000s/props/lottery-terminal-2005.glb",
+   "MB": 0.029,
+   "tris": 614,
+   "sizeM": {
+    "x": 0.34,
+    "y": 0.42,
+    "z": 0.38
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_customer",
+    "screen"
+   ],
+   "notes": "Counter lottery machine with ticket slot."
+  },
+  {
+   "id": "monitor-crt-15in-2005",
+   "file": "era-2000s/props/monitor-crt-15in-2005.glb",
+   "MB": 0.027,
+   "tris": 390,
+   "sizeM": {
+    "x": 0.4,
+    "y": 0.48,
+    "z": 0.38
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_screen_center",
+    "screen"
+   ],
+   "notes": "`screen` mesh is the feed surface: replace its material map with a CanvasTexture / render target (4-up DVR quad texture is the default)."
+  },
+  {
+   "id": "monitor-lcd-17in-2005",
+   "file": "era-2000s/props/monitor-lcd-17in-2005.glb",
+   "MB": 0.024,
+   "tris": 270,
+   "sizeM": {
+    "x": 0.38,
+    "y": 0.46,
+    "z": 0.2
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_screen_center",
+    "led_power",
+    "screen"
+   ],
+   "notes": "Early flat-panel; same `screen` convention."
+  },
+  {
+   "id": "payphone-2005",
+   "file": "era-2000s/props/payphone-2005.glb",
+   "MB": 0.02,
+   "tris": 698,
+   "sizeM": {
+    "x": 0.26,
+    "y": 0.71,
+    "z": 0.2
+   },
+   "animations": [],
+   "namedNodes": [
+    "handset_body",
+    "handset"
+   ],
+   "notes": "Wall payphone; `handset` node can be lifted/animated."
+  },
+  {
+   "id": "pole-sign-2005",
+   "file": "era-2000s/props/pole-sign-2005.glb",
+   "MB": 0.057,
+   "tris": 200,
+   "sizeM": {
+    "x": 5,
+    "y": 12.25,
+    "z": 0.9
+   },
+   "animations": [],
+   "namedNodes": [],
+   "notes": "Price pole sign, cabinet 5.0 x 2.9 m at y 10.8; price panel texture is baked (GAS-N-GO)."
+  },
+  {
+   "id": "pos-register-2005",
+   "file": "era-2000s/props/pos-register-2005.glb",
+   "MB": 0.036,
+   "tris": 868,
+   "sizeM": {
+    "x": 0.75,
+    "y": 0.51,
+    "z": 0.45
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_clerk",
+    "anchor_customer",
+    "drawer_front",
+    "drawer_tray",
+    "drawer",
+    "drawer_cabinet",
+    "screen"
+   ],
+   "notes": "Sliding `drawer` node (translate +Z to open)."
+  },
+  {
+   "id": "pump-2005",
+   "file": "era-2000s/props/pump-2005.glb",
+   "MB": 0.095,
+   "tris": 1572,
+   "sizeM": {
+    "x": 1.29,
+    "y": 2.2,
+    "z": 0.56
+   },
+   "animations": [],
+   "namedNodes": [
+    "anchor_card_reader",
+    "anchor_nozzle_L",
+    "anchor_nozzle_R",
+    "anchor_stand_back",
+    "anchor_stand_front",
+    "display_back",
+    "display_front",
+    "nozzle_L",
+    "holster_L",
+    "nozzle_R",
+    "holster_R"
+   ],
+   "notes": "Two-sided. Model front faces +Z; rotate +/-90deg about Y to face a car in the bay. display_front/back show pump face texture; nozzle_L/R + holster_L/R are separate nodes (parent nozzle to the customer hand while fuelling); anchor_stand_front/back = where the customer stands; anchor_card_reader."
+  },
+  {
+   "id": "roller-grill-2005",
+   "file": "era-2000s/props/roller-grill-2005.glb",
+   "MB": 0.014,
+   "tris": 248,
+   "sizeM": {
+    "x": 0.62,
+    "y": 0.44,
+    "z": 0.42
+   },
+   "animations": [],
+   "namedNodes": [],
+   "notes": "Hot-dog roller grill."
+  },
+  {
+   "id": "squeegee-station-2005",
+   "file": "era-2000s/props/squeegee-station-2005.glb",
+   "MB": 0.012,
+   "tris": 252,
+   "sizeM": {
+    "x": 0.66,
+    "y": 0.7,
+    "z": 0.53
+   },
+   "animations": [],
+   "namedNodes": [],
+   "notes": "Pump-island squeegee bucket (blue) with sponge."
+  }
+ ]
+}

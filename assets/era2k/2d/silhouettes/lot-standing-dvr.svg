@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Lot figure, standing, dvr" class="dvr" style="color:#8fb4c8">
+  <title>Lot figure, standing, dvr</title>
+  <desc>Pose 1: almost-human standing figure, head tilted, arms too long, six fingers on the left hand. Bright dvr silhouette for dark DVR feeds. Default color #8fb4c8. Add class="white-hot" on the svg for a white-hot overexposed look. Fill is currentColor.</desc>
+  <defs>
+    <filter id="phosGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="0.2 0 0 0 0.10  0 0.7 0 0 0.28  0 0 1 0 0.40  0 0 0 0.85 0" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="phosCore" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.6"/>
+    </filter>
+    <style>
+    svg { color: #8fb4c8; }
+    svg.white-hot { color: #e8e8e0; }
+    .glow { filter: url(#phosGlow); }
+    .core { filter: url(#phosCore); }
+</style>
+</defs>
+
+  <ellipse class="glow" cx="202" cy="278" rx="50" ry="7" fill="currentColor" opacity="0.35"/>
+  <g id="lot-standing" class="glow" fill="currentColor">
+    <g transform="rotate(12 204 90)">
+      <ellipse cx="204" cy="62" rx="16" ry="19"/>
+      <path d="M196 78 L212 78 L210 94 L196 96 Z"/>
+    </g>
+    <path d="M196 90 L210 90 L232 104 L240 120 L242 165 L238 198 L228 208 L202 212 L176 208 L164 198 L160 165 L162 122 L168 106 Z"/>
+    <path d="M168 106 L154 124 L146 152 L142 182 L140 208 L150 212 L156 182 L162 150 L172 124 Z"/>
+    <g transform="translate(145,208) rotate(-16)">
+      <ellipse cx="0" cy="0" rx="8" ry="7"/>
+      <rect x="-10.5" y="-1" width="2.5" height="11" rx="1.2" transform="rotate(-32 -8 1)"/>
+      <rect x="-7" y="2" width="3" height="15" rx="1.5"/>
+      <rect x="-3.4" y="3" width="3" height="17" rx="1.5"/>
+      <rect x="0.2" y="3" width="3" height="16" rx="1.5"/>
+      <rect x="3.8" y="2" width="2.8" height="14" rx="1.4"/>
+      <rect x="7.2" y="1" width="2.5" height="11" rx="1.2"/>
+    </g>
+    <path d="M232 104 L248 122 L256 152 L262 186 L266 228 L256 232 L250 186 L244 150 L234 122 Z"/>
+    <g transform="translate(260,228) rotate(10)">
+      <ellipse cx="0" cy="0" rx="7.5" ry="6.5"/>
+      <rect x="-9" y="-1" width="2.3" height="9" rx="1.1" transform="rotate(-28 -7 1)"/>
+      <rect x="-6" y="2" width="2.8" height="13" rx="1.4"/>
+      <rect x="-2.4" y="3" width="2.8" height="15" rx="1.4"/>
+      <rect x="1.2" y="3" width="2.8" height="13" rx="1.4"/>
+      <rect x="4.8" y="2" width="2.4" height="10" rx="1.2"/>
+    </g>
+    <path d="M176 208 L172 236 L168 262 L166 270 L180 270 L184 256 L188 232 L190 212 L202 212 L214 212 L216 232 L220 256 L226 270 L240 270 L236 256 L230 232 L228 208 Z"/>
+    <path d="M164 268 C156 272, 148 276, 146 277 C148 281, 164 281, 182 277 C186 275, 186 271, 180 269 Z"/>
+    <path d="M224 268 C224 274, 238 280, 258 280 C262 276, 254 270, 242 268 C234 266, 226 266, 224 268 Z"/>
+  </g>
+<g id="dvr-osd" font-family="IBM Plex Mono, Share Tech Mono, monospace" font-size="13" fill="#e8e8e0"><rect x="0" y="276" width="400" height="24" fill="#0a0d0f" opacity=".72"/><text x="10" y="293">CAM 03  10/14/2005  02:13:47</text><circle cx="384" cy="288" r="4" fill="#d8281e"/></g>
+</svg>

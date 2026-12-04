@@ -1,10 +1,56 @@
 // Flip phone (clerk's own cell, usable anywhere). Open clamshell, blue-backlit monochrome LCD.
-// Signal is driven by gs:signal / gs:location: 3 bars at the counter, 2 (50%) in the lot, 0 in the cooler.
+// Signal is driven by gs:signal / gs:location: see SIGNAL_BY_PLACE below (counter 3, lot 2, cooler 0, ...).
 // 0 bars: a call cannot connect (NO SERVICE). A mid-call drop (signal hits 0, or gs:phone {state:'dropped'})
-// shows CALL DROPPED and, if the UI initiated it, emits gs:callDropped (sanity: 1) for the game to apply the cost.
+// shows CALL DROPPED and, if the UI initiated it, emits gs:callDropped (sanity: 1, minutes: 10) for the game to apply the cost.
 // During a chase the CALL key is a hold (2x --hold-duration).
-import { EV, emit, on, h, esc, live, barsForPlace } from './events.js';
+import { EV, emit, on, h, esc, live } from './events.js';
 import { wireHold } from './hold.js';
+
+// ---- signal defaults (Malik, §5 closed) -------------------------------------------------
+// Bars by REAL location id, keyed from art/spots.json (SPOT + cameras) and design/npc-life.json (zones +
+// hideSpots in design/monsters.json fairness, which names hide ids counter / closet / cooler).
+// Malik's values: counter 3, lot 2, cooler 0, stock room 1, restroom 1, back hall 1, broom closet 0.
+// Guessed aliases (sales, store, aisle → 3; "stock room" as a made-up key; back → hall) are gone.
+// Unmapped / unknown ids default to 2 (usable but can drop). Explicit `bars` always wins.
+// Lookup is case-insensitive. Waypoints like pumps[0] / aisleMouths[2] use the base id (pumps, aisleMouths).
+export const SIGNAL_BY_PLACE = Object.freeze({
+  // 3 — counter (npc-life zone `counter`; clerk-side and counter-zone spots)
+  counter: 3, clerk: 3, playerStart: 3, register: 3, registerRack: 3, lightSwitch: 3,
+  customer: 3, hatch: 3, trashCan: 3, coffee: 3,
+  // 2 — lot / forecourt (zones `lot` + `pumps`, camera `lot`, pump island spots). doorOut is in both lot and pumps waypoints.
+  lot: 2, pumps: 2, island: 2, booth: 2, parkingWest: 2, parkingEast: 2, truckPark: 2,
+  carPark: 2, carDoor: 2, sign: 2, footStart: 2, doorOut: 2,
+  // 0 — cooler (spot + zone)
+  cooler: 0,
+  // 1 — stock room
+  stockDoor: 1, stockRack: 1,
+  // 1 — restroom (npc-life zone is `bathroom`; the only spots.json point is `restroomDoor`)
+  bathroom: 1, restroomDoor: 1,
+  // 1 — employees / back hall
+  hallDoor: 1,
+  // 0 — broom closet: hide id `closet` (fairness.hideSpots, spot: mop, 60s). `mop` and `breaker` share the mop/utility room.
+  closet: 0, mop: 0, breaker: 0,
+  // Malik, remaining ids (previously flagged):
+  mapRack: 3,                                          // front walk, in sight of the register
+  office: 2, iceChest: 2, patrol: 2,                   // office; ice chest at the front wall; patrol is a multi-room route
+  safe: 1, overflowDoor: 1, receiving: 1, rearExit: 1, dumpster: 1, back: 1,  // back-of-house / rear; camera `back`
+});
+// Unknown / unnamed / unmapped place: 2 bars. Never a free 3, never a silent 0.
+export const DEFAULT_BARS = 2;
+export const DROPPED_CALL_MINUTES = 10;   // game-minutes a dropped call costs; APPLIED BY THE GAME, UI only announces + sends it
+/** Lowercase exact id, or the base of `id[n]` waypoint forms used in npc-life. */
+export function normalizePlace(place) {
+  const s = String(place ?? '').trim();
+  if (!s) return '';
+  const indexed = s.match(/^([A-Za-z][A-Za-z0-9]*)\[\d+\]$/);
+  return (indexed ? indexed[1] : s).toLowerCase();
+}
+const SIGNAL_LOOKUP = Object.freeze(Object.fromEntries(Object.entries(SIGNAL_BY_PLACE).map(([k, v]) => [k.toLowerCase(), v])));
+export function barsForPlace(place, bars) {
+  if (bars != null && bars !== '') return Math.max(0, Math.min(4, bars | 0));
+  if (place) { const k = normalizePlace(place); if (Object.prototype.hasOwnProperty.call(SIGNAL_LOOKUP, k)) return SIGNAL_LOOKUP[k]; }
+  return DEFAULT_BARS;
+}
 
 export const CONTACTS = [
   { name: 'SHERIFF', number: '555-0147', note: 'Co. Sheriff Dept' },
@@ -69,11 +115,11 @@ export function mountPhone(root, { carrier = 'NITELINK', getTime, getDate } = {}
   }
   function dropCall(reason, fromUI) {
     if (S.screen === 'dropped') return;
-    const payload = { source: 'cell', number: S.digits, contact: S.contact ? S.contact.name : null, bars: S.bars, location: S.location, reason, sanity: 1 };
+    const payload = { source: 'cell', number: S.digits, contact: S.contact ? S.contact.name : null, bars: S.bars, location: S.location, reason, sanity: 1, minutes: DROPPED_CALL_MINUTES };
     S.screen = 'dropped';
     S.text = reason === 'no-service' ? 'Signal lost. No service.' : 'Weak signal. The call was cut off.';
     render();
-    live('Call dropped. That costs time, and 1 Sanity.');
+    live(`Call dropped. That costs ${DROPPED_CALL_MINUTES} minutes and 1 Sanity.`);
     if (fromUI) emit(EV.CALL_DROPPED, payload);
   }
 
@@ -106,7 +152,7 @@ export function mountPhone(root, { carrier = 'NITELINK', getTime, getDate } = {}
       body.innerHTML = `<div class="lcd-big">NO SERVICE</div><div class="lcd-sub">0 bars. The call cannot connect. Try the register phone, or move until you have a signal.</div>`;
       soft('', 'OK', '');
     } else if (scr === 'dropped') {
-      body.innerHTML = `<div class="lcd-big">CALL DROPPED</div><div class="lcd-sub">${esc(S.text || 'The call was lost.')} That cost you time, and 1 Sanity.</div>`;
+      body.innerHTML = `<div class="lcd-big">CALL DROPPED</div><div class="lcd-sub">${esc(S.text || 'The call was lost.')} That cost you ${DROPPED_CALL_MINUTES} minutes and 1 Sanity.</div>`;
       soft('', 'OK', '');
     } else if (scr === 'ended' || scr === 'busy') {
       body.innerHTML = `<div class="lcd-big">${scr === 'busy' ? 'NO ANSWER' : 'CALL ENDED'}</div><div class="lcd-sub">${esc(S.text || '')}</div>`;

@@ -67,7 +67,7 @@ export function repairSave(raw, now = 0) {
   const g = isObj(raw.graveyard) ? raw.graveyard : null; if (!g) repaired = true;
   if (g) {
     out.graveyard.deaths = Math.round(num(g.deaths, 0, 0, 1e6)); out.graveyard.bestNight = Math.round(num(g.bestNight, 0, 0, 1e6));
-    out.graveyard.history = (Array.isArray(g.history) ? g.history : []).filter(h => isObj(h) && isDateKey(h.date)).slice(-LIMITS.history).map(h => ({ date: h.date, seed: num(h.seed, 0), code: str(h.code, ''), night: Math.round(num(h.night, 1, 1, 99)), cause: str(h.cause, 'unknown'), at: num(h.at, 0) }));
+    out.graveyard.history = (Array.isArray(g.history) ? g.history : []).filter(h => isObj(h) && isDateKey(h.date)).slice(-LIMITS.history).map(h => ({ date: h.date, seed: num(h.seed, 0), code: str(h.code, ''), night: Math.round(num(h.night, 1, 1, 99)), cause: str(h.cause, 'unknown'), at: num(h.at, 0), attempt: Math.round(num(h.attempt, 0, 0, 9999)) || null }));
     if (isObj(g.attempts)) for (const [k, v] of Object.entries(g.attempts)) if (isDateKey(k)) out.graveyard.attempts[k] = Math.round(num(v, 1, 1, 9999));
   }
   const s = isObj(raw.stats) ? raw.stats : {};
@@ -82,6 +82,7 @@ export class SaveStore {
     this.now = now; this.key = key;
     this.readOnly = false;          // true when the blob on disk came from a NEWER build: we read nothing, write nothing
     this.lastLoad = { found: false, recovered: false, reason: null };
+    this.lastExpired = null;        // { run, today } last Graveyard save discarded at local midnight; cleared on a new Graveyard run
     this.data = createEmptySave(this.now());
     this.load();
   }
@@ -111,13 +112,29 @@ export class SaveStore {
   }
 
   /** Drop everything in memory WITHOUT writing (Forget me removes the key itself). */
-  reset() { this.data = createEmptySave(this.now()); this.readOnly = false; this.lastLoad = { found: false, recovered: false, reason: null }; }
+  reset() { this.data = createEmptySave(this.now()); this.readOnly = false; this.lastLoad = { found: false, recovered: false, reason: null }; this.lastExpired = null; }
 
   // ------------------------------------------------------------ runs
   getRun(mode) { return this.data.runs[mode] || null; }
-  hasSave(mode) { return !!this.getRun(mode); }
-  /** What a Continue button needs: [{mode, night, name, code, daily}] for every mode with a save. */
-  summary() { return MODES.filter(m => this.getRun(m)).map(m => { const r = this.getRun(m); return { mode: m, night: r.night, name: r.name, code: r.code, daily: r.daily, startedAt: r.startedAt }; }); }
+  todayKey() { return localDateKey(new Date(this.now())); }
+  /** A Graveyard save from a previous local day (expired at midnight). */
+  isExpired(run = this.getRun('graveyard')) { return !!(run && run.mode === 'graveyard' && run.daily !== this.todayKey()); }
+  /**
+   * Discard a Graveyard save whose local day has rolled over. Idempotent (a second call returns null).
+   * Other modes are left alone. Returns `{ run, today }` when something was discarded.
+   */
+  expireStaleGraveyard() {
+    const run = this.getRun('graveyard');
+    if (!this.isExpired(run)) return null;
+    const today = this.todayKey();
+    this.data.runs.graveyard = null;
+    this.lastExpired = { run, today };
+    this.save();
+    return this.lastExpired;
+  }
+  hasSave(mode) { if (mode === 'graveyard') this.expireStaleGraveyard(); return !!this.getRun(mode); }
+  /** What a Continue button needs: [{mode, night, name, code, daily}] for every mode with a live (non-expired) save. */
+  summary() { this.expireStaleGraveyard(); return MODES.filter(m => this.getRun(m)).map(m => { const r = this.getRun(m); return { mode: m, night: r.night, name: r.name, code: r.code, daily: r.daily, startedAt: r.startedAt }; }); }
 
   /**
    * Begin a run in `mode`, replacing any earlier save in that mode. The name is required (NameError otherwise) and sanitized.
@@ -135,6 +152,7 @@ export class SaveStore {
       plan: o.plan ? repairState(o.plan) : null, startedAt: t, updatedAt: t, night: 1, completed: [], checkpoint: null, deaths: 0,
     };
     this.data.runs[o.mode] = run; this.data.stats.runsStarted++;
+    if (o.mode === 'graveyard') this.lastExpired = null;
     if (run.daily) this.data.graveyard.attempts[run.daily] = (this.data.graveyard.attempts[run.daily] || 0) + 1;
     this._pruneAttempts();
     this.save();
@@ -157,8 +175,9 @@ export class SaveStore {
     return this.save();
   }
 
-  /** Resume point for Continue: the start of the checkpoint night. Null if no save. */
+  /** Resume point for Continue: the start of the checkpoint night. Null if no save (or the Graveyard save expired at local midnight). */
   resume(mode) {
+    if (mode === 'graveyard') this.expireStaleGraveyard();
     const run = this.getRun(mode); if (!run) return null;
     const cp = run.checkpoint;
     return { run, night: cp ? cp.night : run.night, meters: cp ? cp.meters : null, state: cp ? cp.state : null };
@@ -167,23 +186,26 @@ export class SaveStore {
   /**
    * The player died. Graveyard: permadeath, the run's save is ERASED and a history entry is kept (no name in it).
    * Story/Endless: the checkpoint stays so the night can be retried.
-   * @returns {{wiped:boolean, retry:boolean, nightsSurvived:number}}
+   * @returns {{wiped:boolean, retry:boolean, nightsSurvived:number, attempt:number}}
+   * `attempt` is 1-based: for Graveyard, how many New Games were started that local day (this run included);
+   * for Story/Endless, how many deaths this run has had (this one included).
    */
   recordDeath(mode, { cause = 'caught', night = null } = {}) {
     const run = this.getRun(mode);
     const nightsSurvived = run ? run.completed.length : 0;
     this.data.stats.deaths++;
-    if (!run) { this.save(); return { wiped: false, retry: false, nightsSurvived: 0 }; }
+    if (!run) { this.save(); return { wiped: false, retry: false, nightsSurvived: 0, attempt: 0 }; }
     if (mode === 'graveyard') {
       const g = this.data.graveyard; g.deaths++; g.bestNight = Math.max(g.bestNight, nightsSurvived);
-      g.history.push({ date: run.daily || localDateKey(new Date(this.now())), seed: run.seed, code: run.code, night: night || run.night, cause: String(cause), at: this.now() });
+      const attempt = g.attempts[run.daily] || 1;
+      g.history.push({ date: run.daily || localDateKey(new Date(this.now())), seed: run.seed, code: run.code, night: night || run.night, cause: String(cause), at: this.now(), attempt });
       if (g.history.length > LIMITS.history) g.history.splice(0, g.history.length - LIMITS.history);
       this.data.runs.graveyard = null;
       this.save();
-      return { wiped: true, retry: false, nightsSurvived };
+      return { wiped: true, retry: false, nightsSurvived, attempt };
     }
     run.deaths++; run.updatedAt = this.now(); this.save();
-    return { wiped: false, retry: true, nightsSurvived };
+    return { wiped: false, retry: true, nightsSurvived, attempt: run.deaths };
   }
 
   /** An ending was reached (survived, fired, ...): the run's save is cleared (Phase 1 did the same with gs3d_save). */
@@ -196,7 +218,7 @@ export class SaveStore {
   /** Graveyard facts for a day: how many runs started, and whether a run is live. */
   graveyardStatus(dateKey = localDateKey(new Date(this.now()))) {
     const g = this.data.graveyard, live = this.getRun('graveyard');
-    return { date: dateKey, attempts: g.attempts[dateKey] || 0, active: !!(live && live.daily === dateKey), staleActive: !!(live && live.daily !== dateKey), deaths: g.deaths, bestNight: g.bestNight, diedToday: g.history.some(h => h.date === dateKey) };
+    return { date: dateKey, attempts: g.attempts[dateKey] || 0, active: !!(live && live.daily === dateKey), staleActive: !!(live && live.daily !== dateKey), expired: !!(live && live.daily !== dateKey), deaths: g.deaths, bestNight: g.bestNight, diedToday: g.history.some(h => h.date === dateKey) };
   }
 
   _pruneAttempts() {

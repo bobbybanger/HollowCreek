@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" role="img" aria-label="Clothes, 2005 flannel shirt">
+  <title>Clothes, 2005 flannel shirt</title>
+  <desc>Red-black plaid flannel over a grey tee, untucked, open collar. Same layer slot and viewBox 0 0 360 320 as the round-1 customers/clothes/*.svg (counter canvas W=360,H=320). Transparent. Wear instead of shirt-70s / jacket-70s.</desc>
+  <defs><style>
+    svg { --skin:#c9c6b8; --skin-shade:#9aa090; --skin-dark:#8a9480; --lip:#6a4a48; --eye-white:#e8e6dc; --iris:#2a2418; --hair:#3b2414; --shirt:#4a5e8a; --collar:#efe3c8; --cuff:var(--shirt); }
+</style></defs>
+  <g id="clothes-flannel-2005">
+    <defs><pattern id="plaid" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#8a2a24"/><rect width="14" height="3" y="2" fill="#1c1c1c" opacity=".75"/><rect width="3" height="14" x="2" fill="#1c1c1c" opacity=".75"/><rect width="14" height="1.5" y="9" fill="#e0d8c0" opacity=".5"/><rect width="1.5" height="14" x="9" fill="#e0d8c0" opacity=".5"/></pattern></defs><path fill="#8a8c88" d="M152,158 L178,158 L172,200 L158,200 Z"/>
+    <path fill="url(#plaid)" d="M130.0,162 C127.2,184 130.0,224 134.2,240 L195.8,240 C200.0,224 202.8,184 200.0,162 L183,158 L147,158 Z"/><path fill="url(#plaid)" d="M131.4,166 C124.4,190 128.6,212 136,222 L152,222 C144.0,200 141.2,182 144.0,168 Z"/>
+    <path fill="#1a1a1a" opacity=".5" d="M165,168 L165,240" stroke="#1a1a1a" stroke-width="1"/>
+    <path fill="#8a2a24" d="M165,184 L146,158 L157,154 L165,168 L173,154 L184,158 Z"/>
+    <rect x="136" y="220" width="16" height="4" fill="#5a1c18"/></g>
+</svg>

@@ -1,0 +1,1217 @@
+{
+  "meta": {
+    "units": "meters",
+    "axes": "+X right facing the road, +Y up, +Z out the front door toward the road",
+    "origin": "Same as grave-shift-3d: front wall at z=3.00, y=0 ground",
+    "building": {
+      "x0": -9.5,
+      "x1": 10.5,
+      "z0": -11.5,
+      "z1": 3.0,
+      "yMax": 3.1
+    },
+    "playerCapsuleRadius": 0.26,
+    "minAisle": 1.2,
+    "typicalAisle": 1.24,
+    "frontDoor": 1.2,
+    "staffDoor": 0.9,
+    "file": "waypoints-2000s.json",
+    "era": "2000s",
+    "schemaNote": "Same as art/spots.json: SPOT values are 2D [x, z] floor points in meters; extra data lives in spotMeta.",
+    "facing": "facing/faceDir are unit [x, z] vectors. carRotY = atan2(fx, fz) is the Object3D.rotation.y for a +Z-forward car GLB (all assets-p2 cars). Driver door = car's left.",
+    "capsuleCheck": "Every stand point keeps >= 0.26 m from fixtures (grab stands 0.42 m off the shelf face in 1.24 m aisles)."
+  },
+  "SPOT": {
+    "pumpBay1": [
+      -8.9,
+      12.2
+    ],
+    "pumpBay2": [
+      -5.1,
+      12.2
+    ],
+    "pumpBay3": [
+      -1.9,
+      12.2
+    ],
+    "pumpBay4": [
+      1.9,
+      12.2
+    ],
+    "pumpBay5": [
+      5.1,
+      12.2
+    ],
+    "pumpBay6": [
+      8.9,
+      12.2
+    ],
+    "park1": [
+      -12.75,
+      7.75
+    ],
+    "park2": [
+      -12.75,
+      10.95
+    ],
+    "park3": [
+      -12.75,
+      14.15
+    ],
+    "park4": [
+      13.25,
+      7.75
+    ],
+    "park5": [
+      13.25,
+      10.95
+    ],
+    "park6": [
+      13.25,
+      14.15
+    ],
+    "park7": [
+      12.75,
+      19.7
+    ],
+    "doorOutside": [
+      4.6,
+      4.4
+    ],
+    "doorInside": [
+      4.6,
+      2.0
+    ],
+    "restroomDoor": [
+      5.45,
+      -6.5
+    ],
+    "restroomVestibule": [
+      5.3,
+      -7.25
+    ],
+    "restroomInterior": [
+      6.0,
+      -9.6
+    ],
+    "restroomSink": [
+      7.1,
+      -8.6
+    ],
+    "queue1": [
+      -5.2,
+      0.85
+    ],
+    "queue2": [
+      -5.2,
+      1.75
+    ],
+    "queue3": [
+      -5.2,
+      2.45
+    ],
+    "queue4": [
+      -6.3,
+      2.45
+    ],
+    "queue5": [
+      -7.4,
+      2.45
+    ],
+    "loiterFront1": [
+      1.6,
+      3.55
+    ],
+    "loiterFront2": [
+      7.4,
+      3.55
+    ],
+    "loiterFront3": [
+      -2.8,
+      3.55
+    ],
+    "loiterFront4": [
+      9.6,
+      3.55
+    ],
+    "loiterFront5": [
+      -11.3,
+      5.1
+    ],
+    "loiterSide1": [
+      11.0,
+      0.2
+    ],
+    "loiterBack1": [
+      -6.9,
+      -12.4
+    ],
+    "grab:G1:W:1": [
+      0.82,
+      -3.8
+    ],
+    "grab:G1:W:2": [
+      0.82,
+      -1.8
+    ],
+    "grab:G1:W:3": [
+      0.82,
+      0.2
+    ],
+    "grab:G1:E:1": [
+      2.46,
+      -3.8
+    ],
+    "grab:G1:E:2": [
+      2.46,
+      -1.8
+    ],
+    "grab:G1:E:3": [
+      2.46,
+      0.2
+    ],
+    "grab:G2:W:1": [
+      2.86,
+      -3.8
+    ],
+    "grab:G2:W:2": [
+      2.86,
+      -1.8
+    ],
+    "grab:G2:W:3": [
+      2.86,
+      0.2
+    ],
+    "grab:G2:E:1": [
+      4.5,
+      -3.8
+    ],
+    "grab:G2:E:2": [
+      4.5,
+      -1.8
+    ],
+    "grab:G2:E:3": [
+      4.5,
+      0.2
+    ],
+    "grab:G3:W:1": [
+      4.9,
+      -3.8
+    ],
+    "grab:G3:W:2": [
+      4.9,
+      -1.8
+    ],
+    "grab:G3:W:3": [
+      4.9,
+      0.2
+    ],
+    "grab:G3:E:1": [
+      6.54,
+      -3.8
+    ],
+    "grab:G3:E:2": [
+      6.54,
+      -1.8
+    ],
+    "grab:G3:E:3": [
+      6.54,
+      0.2
+    ],
+    "grab:G4:W:1": [
+      6.94,
+      -3.8
+    ],
+    "grab:G4:W:2": [
+      6.94,
+      -1.8
+    ],
+    "grab:G4:W:3": [
+      6.94,
+      0.2
+    ],
+    "grab:G4:E:1": [
+      8.58,
+      -3.8
+    ],
+    "grab:G4:E:2": [
+      8.58,
+      -1.8
+    ],
+    "grab:G4:E:3": [
+      8.58,
+      0.2
+    ],
+    "grab:BR:N:1": [
+      1.2,
+      -5.43
+    ],
+    "grab:BR:N:2": [
+      3.2,
+      -5.43
+    ],
+    "grab:BR:N:3": [
+      5.2,
+      -5.43
+    ],
+    "grab:BR:N:4": [
+      7.2,
+      -5.43
+    ],
+    "grab:COOL:W:1": [
+      8.95,
+      -4.6
+    ],
+    "grab:COOL:W:2": [
+      8.95,
+      -2.8
+    ],
+    "grab:COOL:W:3": [
+      8.95,
+      -1.0
+    ],
+    "grab:COOL:W:4": [
+      8.95,
+      0.6
+    ],
+    "grab:COFFEE:N:1": [
+      -1.1,
+      1.45
+    ]
+  },
+  "spotMeta": {
+    "pumpBay1": {
+      "kind": "carStop",
+      "island": "A",
+      "side": "W",
+      "facing": [
+        0,
+        1
+      ],
+      "carRotY": 0.0,
+      "approachFrom": [
+        -8.9,
+        21.0
+      ],
+      "driverExit": [
+        -7.8,
+        12.2
+      ],
+      "pumpStand": [
+        -7.75,
+        13.6
+      ],
+      "pumpIndex": 1,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "pumpBay2": {
+      "kind": "carStop",
+      "island": "A",
+      "side": "E",
+      "facing": [
+        0,
+        -1
+      ],
+      "carRotY": 3.1416,
+      "approachFrom": [
+        -5.1,
+        21.0
+      ],
+      "driverExit": [
+        -6.2,
+        12.2
+      ],
+      "pumpStand": [
+        -6.25,
+        10.8
+      ],
+      "pumpIndex": 0,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "pumpBay3": {
+      "kind": "carStop",
+      "island": "B",
+      "side": "W",
+      "facing": [
+        0,
+        1
+      ],
+      "carRotY": 0.0,
+      "approachFrom": [
+        -1.9,
+        21.0
+      ],
+      "driverExit": [
+        -0.8,
+        12.2
+      ],
+      "pumpStand": [
+        -0.75,
+        13.6
+      ],
+      "pumpIndex": 1,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "pumpBay4": {
+      "kind": "carStop",
+      "island": "B",
+      "side": "E",
+      "facing": [
+        0,
+        -1
+      ],
+      "carRotY": 3.1416,
+      "approachFrom": [
+        1.9,
+        21.0
+      ],
+      "driverExit": [
+        0.8,
+        12.2
+      ],
+      "pumpStand": [
+        0.75,
+        10.8
+      ],
+      "pumpIndex": 0,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "pumpBay5": {
+      "kind": "carStop",
+      "island": "C",
+      "side": "W",
+      "facing": [
+        0,
+        1
+      ],
+      "carRotY": 0.0,
+      "approachFrom": [
+        5.1,
+        21.0
+      ],
+      "driverExit": [
+        6.2,
+        12.2
+      ],
+      "pumpStand": [
+        6.25,
+        13.6
+      ],
+      "pumpIndex": 1,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "pumpBay6": {
+      "kind": "carStop",
+      "island": "C",
+      "side": "E",
+      "facing": [
+        0,
+        -1
+      ],
+      "carRotY": 3.1416,
+      "approachFrom": [
+        8.9,
+        21.0
+      ],
+      "driverExit": [
+        7.8,
+        12.2
+      ],
+      "pumpStand": [
+        7.75,
+        10.8
+      ],
+      "pumpIndex": 0,
+      "note": "Car center; +Z-forward GLB uses rotation.y = carRotY. Driver door (car's left) faces the island."
+    },
+    "park1": {
+      "kind": "carStop",
+      "row": "west",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        1,
+        0
+      ],
+      "carRotY": 1.5708,
+      "driverExit": [
+        -12.75,
+        6.4
+      ],
+      "walkTo": "door"
+    },
+    "park2": {
+      "kind": "carStop",
+      "row": "west",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        1,
+        0
+      ],
+      "carRotY": 1.5708,
+      "driverExit": [
+        -12.75,
+        9.6
+      ],
+      "walkTo": "door"
+    },
+    "park3": {
+      "kind": "carStop",
+      "row": "west",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        1,
+        0
+      ],
+      "carRotY": 1.5708,
+      "driverExit": [
+        -12.75,
+        12.8
+      ],
+      "walkTo": "door"
+    },
+    "park4": {
+      "kind": "carStop",
+      "row": "east",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "carRotY": -1.5708,
+      "driverExit": [
+        13.25,
+        9.1
+      ],
+      "walkTo": "door"
+    },
+    "park5": {
+      "kind": "carStop",
+      "row": "east",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "carRotY": -1.5708,
+      "driverExit": [
+        13.25,
+        12.3
+      ],
+      "walkTo": "door"
+    },
+    "park6": {
+      "kind": "carStop",
+      "row": "east",
+      "stall": [
+        2.5,
+        5.5
+      ],
+      "facing": [
+        -1,
+        0
+      ],
+      "carRotY": -1.5708,
+      "driverExit": [
+        13.25,
+        15.5
+      ],
+      "walkTo": "door"
+    },
+    "park7": {
+      "kind": "carStop",
+      "row": "truck",
+      "stall": [
+        3.5,
+        8.0
+      ],
+      "facing": [
+        0,
+        -1
+      ],
+      "carRotY": 3.1416,
+      "driverExit": [
+        11.15,
+        19.7
+      ],
+      "note": "Truck / van overflow; also fine for a sedan."
+    },
+    "doorOutside": {
+      "kind": "nav",
+      "note": "Outside the 1.20 m front door, clear of the out-swing (z 3.00-4.20)."
+    },
+    "doorInside": {
+      "kind": "nav"
+    },
+    "restroomDoor": {
+      "kind": "door",
+      "width": 0.9,
+      "note": "Same as art/spots.json restroomDoor (sales side of the door)."
+    },
+    "restroomVestibule": {
+      "kind": "nav"
+    },
+    "restroomInterior": {
+      "kind": "dwell",
+      "note": "Center of the 3.20 x 3.30 m restroom; NPC hides here for delayed-bathroom tells."
+    },
+    "restroomSink": {
+      "kind": "dwell",
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "queue1": {
+      "kind": "queue",
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": "queue1 = at the counter (art SPOT.customer)."
+    },
+    "queue2": {
+      "kind": "queue",
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": ""
+    },
+    "queue3": {
+      "kind": "queue",
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": ""
+    },
+    "queue4": {
+      "kind": "queue",
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": ""
+    },
+    "queue5": {
+      "kind": "queue",
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": ""
+    },
+    "loiterFront1": {
+      "kind": "loiter",
+      "faceDir": [
+        0,
+        1
+      ],
+      "action": "lean",
+      "note": "Back to the front wall/glass, facing the lot."
+    },
+    "loiterFront2": {
+      "kind": "loiter",
+      "faceDir": [
+        0,
+        1
+      ],
+      "action": "smoke",
+      "note": "Back to the front wall/glass, facing the lot."
+    },
+    "loiterFront3": {
+      "kind": "loiter",
+      "faceDir": [
+        0,
+        1
+      ],
+      "action": "phone",
+      "note": "Back to the front wall/glass, facing the lot."
+    },
+    "loiterFront4": {
+      "kind": "loiter",
+      "faceDir": [
+        -1,
+        0
+      ],
+      "action": "lean",
+      "note": "Back to the front wall/glass, facing the lot."
+    },
+    "loiterFront5": {
+      "kind": "loiter",
+      "faceDir": [
+        -1,
+        0
+      ],
+      "action": "phone",
+      "note": "By the phone booth."
+    },
+    "loiterSide1": {
+      "kind": "loiter",
+      "faceDir": [
+        1,
+        0
+      ],
+      "action": "smoke",
+      "note": "East outside wall, out of CAM 2."
+    },
+    "loiterBack1": {
+      "kind": "loiter",
+      "faceDir": [
+        0,
+        -1
+      ],
+      "action": "smoke",
+      "note": "By the dumpster, rear apron."
+    },
+    "grab:G1:W:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        1.24,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G1:W:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        1.24,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G1:W:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        1.24,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G1:E:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        2.04,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G1:E:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        2.04,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G1:E:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        2.04,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G2:W:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        3.28,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G2:W:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        3.28,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G2:W:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        3.28,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G2:E:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        4.08,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G2:E:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        4.08,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G2:E:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        4.08,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G3:W:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        5.32,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G3:W:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        5.32,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G3:W:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        5.32,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G3:E:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        6.12,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G3:E:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        6.12,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G3:E:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        6.12,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G4:W:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        7.36,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G4:W:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        7.36,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G4:W:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        7.36,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        1,
+        0
+      ]
+    },
+    "grab:G4:E:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        8.16,
+        -3.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G4:E:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        8.16,
+        -1.8
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:G4:E:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        8.16,
+        0.2
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        -1,
+        0
+      ]
+    },
+    "grab:BR:N:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        1.2,
+        -5.85
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": "Back run (oil / paper), single-sided, stand in the cross aisle."
+    },
+    "grab:BR:N:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        3.2,
+        -5.85
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": "Back run (oil / paper), single-sided, stand in the cross aisle."
+    },
+    "grab:BR:N:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        5.2,
+        -5.85
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": "Back run (oil / paper), single-sided, stand in the cross aisle."
+    },
+    "grab:BR:N:4": {
+      "kind": "grab",
+      "shelfPoint": [
+        7.2,
+        -5.85
+      ],
+      "shelfHeights": [
+        0.35,
+        0.85,
+        1.35
+      ],
+      "faceDir": [
+        0,
+        -1
+      ],
+      "note": "Back run (oil / paper), single-sided, stand in the cross aisle."
+    },
+    "grab:COOL:W:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        9.4,
+        -4.6
+      ],
+      "shelfHeights": [
+        0.4,
+        0.95,
+        1.5
+      ],
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": "Cooler door; door swings 0.6 m into aisle 4."
+    },
+    "grab:COOL:W:2": {
+      "kind": "grab",
+      "shelfPoint": [
+        9.4,
+        -2.8
+      ],
+      "shelfHeights": [
+        0.4,
+        0.95,
+        1.5
+      ],
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": "Cooler door; door swings 0.6 m into aisle 4."
+    },
+    "grab:COOL:W:3": {
+      "kind": "grab",
+      "shelfPoint": [
+        9.4,
+        -1.0
+      ],
+      "shelfHeights": [
+        0.4,
+        0.95,
+        1.5
+      ],
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": "Cooler door; door swings 0.6 m into aisle 4."
+    },
+    "grab:COOL:W:4": {
+      "kind": "grab",
+      "shelfPoint": [
+        9.4,
+        0.6
+      ],
+      "shelfHeights": [
+        0.4,
+        0.95,
+        1.5
+      ],
+      "faceDir": [
+        1,
+        0
+      ],
+      "note": "Cooler door; door swings 0.6 m into aisle 4."
+    },
+    "grab:COFFEE:N:1": {
+      "kind": "grab",
+      "shelfPoint": [
+        -1.1,
+        1.0
+      ],
+      "shelfHeights": [
+        1.05
+      ],
+      "faceDir": [
+        0,
+        -1
+      ]
+    }
+  }
+}

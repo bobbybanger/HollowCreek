@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320" role="img" aria-label="Hat, 2005 trucker cap"><title>Hat, 2005 trucker cap</title>
+  <desc>Foam-front mesh-back trucker cap with a curved bill and a blank patch. Sits above hair, same slot and viewBox as clothes/fedora.svg.</desc>
+  <g id="hat-trucker-2005"><path d="M133,84 Q131,60 165,58 Q199,60 197,84 Z" fill="#c8c4a8"/><path d="M133,84 Q131,66 140,62 L190,62 Q199,66 197,84 Z" fill="#8a2a24" opacity=".0"/>
+  <rect x="150" y="66" width="30" height="12" rx="2" fill="#7a1f1f"/><path d="M128,86 Q165,98 202,86 L204,90 Q165,106 126,90 Z" fill="#2a2c2e"/><circle cx="165" cy="58" r="2.2" fill="#2a2c2e"/></g></svg>

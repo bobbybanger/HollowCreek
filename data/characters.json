@@ -1,0 +1,104 @@
+{
+ "era": "2000s",
+ "rig": "Quaternius UBC/UAL humanoid (shared bone names; any clip plays on any variant)",
+ "scale": "meters, +Y up, faces +Z",
+ "props": {
+  "note": "Bone-parented mesh nodes, visible by default. Hide all prop_* at load; show per clip.",
+  "prop_phone": "hand_r (with prop_phone_screen, emissive)",
+  "prop_cigarette": "hand_r (with prop_cigarette_ember, emissive)",
+  "prop_carry_item": "spine_03 (cardboard box 30x20x24 cm)",
+  "prop_cap": "Head (trucker only, keep visible)",
+  "prop_cap_brim": "Head (trucker only)",
+  "prop_name_badge": "spine_03 (clerks only, keep visible)"
+ },
+ "clipProps": {
+  "phone": [
+   "prop_phone",
+   "prop_phone_screen"
+  ],
+  "smoke": [
+   "prop_cigarette",
+   "prop_cigarette_ember"
+  ],
+  "carry_idle": [
+   "prop_carry_item"
+  ],
+  "carry_walk": [
+   "prop_carry_item"
+  ]
+ },
+ "clips": {
+  "idle": "UAL Idle_Loop",
+  "walk": "UAL Walk_Loop",
+  "run": "UAL Jog_Fwd_Loop",
+  "flee": "UAL Sprint_Loop",
+  "reach": "UAL Interact",
+  "grab": "UAL PickUp_Table",
+  "death": "UAL Death01",
+  "loiter_talk": "UAL Idle_Talking_Loop",
+  "enter_car": "UAL Sitting_Enter",
+  "exit_car": "UAL Sitting_Exit",
+  "sit_drive": "UAL Driving_Loop",
+  "sit_idle": "UAL Sitting_Idle_Loop",
+  "crouch_idle": "UAL Crouch_Idle_Loop",
+  "walk_formal": "UAL Walk_Formal_Loop",
+  "hit": "UAL Hit_Chest",
+  "browse": "authored in Blender (UAL base + IK/bone edit)",
+  "carry_idle": "authored in Blender (UAL base + IK/bone edit)",
+  "carry_walk": "authored in Blender (UAL base + IK/bone edit)",
+  "loiter_lean": "authored in Blender (UAL base + IK/bone edit)",
+  "smoke": "authored in Blender (UAL base + IK/bone edit)",
+  "phone": "authored in Blender (UAL base + IK/bone edit)",
+  "pump_fuel": "authored in Blender (UAL base + IK/bone edit)"
+ },
+ "variants": [
+  {
+   "file": "characters/female-clerk.glb",
+   "id": "female-clerk",
+   "sex": "female",
+   "look": "Gas-N-Go clerk: red polo + name badge, khakis",
+   "MB": 1.48,
+   "clips": 22
+  },
+  {
+   "file": "characters/female-denim.glb",
+   "id": "female-denim",
+   "sex": "female",
+   "look": "Denim jacket, black flare jeans, brown boots, buns",
+   "MB": 1.48,
+   "clips": 22
+  },
+  {
+   "file": "characters/female-tracksuit.glb",
+   "id": "female-tracksuit",
+   "sex": "female",
+   "look": "Velour tracksuit (2000s pink), white sneakers, long hair",
+   "MB": 1.47,
+   "clips": 22
+  },
+  {
+   "file": "characters/male-clerk.glb",
+   "id": "male-clerk",
+   "sex": "male",
+   "look": "Gas-N-Go clerk: red polo + name badge, khakis, black shoes",
+   "MB": 1.41,
+   "clips": 22
+  },
+  {
+   "file": "characters/male-hoodie.glb",
+   "id": "male-hoodie",
+   "sex": "male",
+   "look": "Teen/20s: grey zip hoodie, dark baggy jeans, white skate shoes",
+   "MB": 1.41,
+   "clips": 22
+  },
+  {
+   "file": "characters/male-trucker.glb",
+   "id": "male-trucker",
+   "sex": "male",
+   "look": "Trucker: red flannel, faded jeans, work boots, mesh-back cap, beard",
+   "MB": 1.43,
+   "clips": 22
+  }
+ ]
+}
