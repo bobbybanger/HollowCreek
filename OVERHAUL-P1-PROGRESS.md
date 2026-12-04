@@ -285,3 +285,15 @@ Shipped (SHOULD tier + QA):
 - Weekday HUD clock, sky/time-of-day, weekday schedule, HollowLedger (`gs3d.hollow.v1`), procedural WHCR/WGHC/WSOL beds, chore completion.
 
 Screenshots: `/workspace/hollow-creek/qa/before/ceil-ceil_1.png` vs `after/ceil-ceil_1.png`; before faces in `qa/before/face/`; Bernie `qa/after/bernie-final-portrait.png` and `bernie-final-bust.png`; cutscene `qa/open2-strip.png`; walk `qa/walkpair-d.png`.
+
+## Round P1-5 (Dec 4, 11:17 AM ET onward)
+- Monster spawns: rigs load and render fine (dbg-mon.js: all 8 baseMon rigs, meshes visible, in scene). The trailer capture helper hid every unnamed actor on each call, including its own earlier spawns. New debug-only hooks in js/trailerhooks.js (?trailer / ?test / ?cinematic only): GS3D.spawnMonster, spawnCrowd (12-figure fog ring verified), clearMonsters, monsterTypes; handles support walkTo / chase / pastHide / freeze / face.
+- Chasers: glowing red eyes (additive sprites, readable at distance) + one shared red point light (always in the scene, so toggling doesn't recompile shaders) + a too-wide toothy grin decal. Normal play: on for the length of a chase (p2rt). API: actors.setEyes(a, on, {grin}).
+- GS3D.cine.blackoutCharge(): lights and ambient go out, then eyes + grin at the end of the aisle, a dead-still head tilt, a too-fast lurch into the lens, a hard cut to black, and the lights restore.
+- Bernie arc:
+  - N2 10:40 PM `bernieHide` (B1 terrified take, the wrong customer at the register; she pulls you down behind the counter).
+  - N4 midnight `bernieLore` (5 new Kelli LaShae v3 lines, bernie-6..10: low ground, 30 years of plates, clerks who never clocked out, plate/broom/haint-blue rules).
+  - N5 10:05 PM landline call (bernie-11), leading into the existing SHIFT CHANGE cliffhanger.
+  - All are skippable and subtitled. Nothing about the figure's identity, Albright, 1968 or the foundation.
+- Shared cineKit() in story.js; window.__cineSlow / __cineStage for capture.
+- ElevenLabs credits this round: about 1,121 (6 lines × 1 take).
