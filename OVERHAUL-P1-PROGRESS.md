@@ -267,3 +267,21 @@ Ready for one production deploy. Rollback will be `dpl_3CYpAUKYg77z6xAjiDQeuKGW2
 - Rollback: `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
 - First create (`dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ`) published files under `/src/` and 404'd the root URL. Immediate second deploy used root-relative paths. That is the two-deploy cap.
 - Local release gate was already green (play, cliff, opening, desktop + 390px, 0 errors). Live pass starting now.
+
+## 2026-12-04 08:52 America/New_York — live gate GREEN
+Live URL: https://grave-shift-3d.vercel.app
+Deployment: `dpl_5mYX75z4625kFWcTTpvVqkxhdWi2` (app.js SHA1 `06c7666d04ade89d5784bea2f2ca55067c6f34a7`).
+Rollback: `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
+(The first create, `dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ`, put files under /src/ and 404'd the root; the second deploy corrected the paths. Two-deploy cap reached.)
+
+Live tests on this deployment, desktop (1280) and 390px, all 0 errors:
+- play-live.js: Night 2 started, all five Night 1 decisions correct.
+- hc-cliff.js: Coming Soon, date 10/28/2005.
+- Opening cutscene play + skip: plate ready, overlay clears, banner returns after skip.
+
+Shipped (SHOULD tier + QA):
+- Graphics: ceiling/roof z-fight, breath-puff half-sphere, p2 collar/cardigan planes, clothing color, motion smoothing (turns, velocity, clip-speed), 390px HUD overlap, cutscene SKIP + Bernie counter staging.
+- Miss Bernie model + opening cutscene + ElevenLabs VO (401 credits, Kelli LaShae).
+- Weekday HUD clock, sky/time-of-day, weekday schedule, HollowLedger (`gs3d.hollow.v1`), procedural WHCR/WGHC/WSOL beds, chore completion.
+
+Screenshots: `/workspace/hollow-creek/qa/before/ceil-ceil_1.png` vs `after/ceil-ceil_1.png`; before faces in `qa/before/face/`; Bernie `qa/after/bernie-final-portrait.png` and `bernie-final-bust.png`; cutscene `qa/open2-strip.png`; walk `qa/walkpair-d.png`.
