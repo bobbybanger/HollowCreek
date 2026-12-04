@@ -75,3 +75,14 @@ body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-o
 /* HOLLOW CREEK: weekday on the HUD clock (MON 10:00 PM). A pseudo-element, so the DVR timestamp that copies the clock text stays clean. */
 .hud-clock[data-day]::before{content:attr(data-day);font-size:.52em;letter-spacing:.12em;opacity:.78;margin-right:.55em;vertical-align:.18em}
 @media (max-width:430px){.hud-clock[data-day]::before{margin-right:.35em;letter-spacing:.06em}}
+/* 390 px HUD: the row was wider than the screen (clock ran into the Sanity bar, pay into the Trust bar). Weekday sits above the clock; meters shrink first. */
+@media (max-width:430px){
+  .hud-clock{position:relative;flex:0 0 auto;white-space:nowrap;font-size:1.05em}
+  .hud-clock[data-day]::before{position:absolute;left:0;top:-.95em;font-size:.5em;margin:0;letter-spacing:.14em}
+  .hud-meters{flex:1 1 auto;min-width:0;overflow:hidden}
+  .meter{gap:2px}
+  .m-bar{width:clamp(16px,6vw,36px)}
+  .hud-pay{flex:0 0 auto;white-space:nowrap;font-size:.85em}
+}
+/* 390 px: the radio ticker ran over the DVR timestamp; the stamp steps aside while the ticker is up */
+@media (max-width:430px){ body:has(#dialogue.ticker:not([hidden])) .dvr-stamp{opacity:0;transition:opacity .2s} }
