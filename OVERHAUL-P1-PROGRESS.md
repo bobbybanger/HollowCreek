@@ -254,3 +254,9 @@ Local release tests so far:
 - hc-cliff.js 390px: PASS, Coming Soon, 0 errors (rel2-cliff-m). Desktop earlier flake was a Playwright screenshot/font timeout, not a game error; script now skips a timed-out shot and continues. Rerun in flight (rel3).
 - Opening cutscene (release, desktop + 390px, play + skip): PASS, 0 errors; plate ready, SKIP works, pointer unlocked (rel-open-*).
 Next: finish the local cliff/open rerun, one production deploy, live pass, then this log.
+
+Local release gate (localhost:8778, commit 07b2d34 / 53d4d51, 08:30 America/New_York): ALL GREEN.
+- play.js desktop + 390px: Night 2, 0 errors.
+- hc-cliff.js desktop + 390px: Coming Soon, 0 errors (desktop screenshot flake fixed in the test script).
+- Opening cutscene play + skip, desktop + 390px: 0 errors; plate ready; SKIP works; banner returns after skip.
+Ready for one production deploy. Rollback will be `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
