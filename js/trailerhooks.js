@@ -66,7 +66,8 @@ export function installTrailerHooks(GS3D){
     GS3D.cine.to(cam, look);
     const h = spawn(type, [ax, -5.4], { face:[ax, 9], freeze:true, sway:false }); const a = h.actor;
     stage('bc-lit'); await sleep(o.hold !== undefined ? o.hold : 1200);
-    AU.breaker && AU.breaker(); W.power = false; const savedL = W.lights; W.lights = { sales:false, canopy:false, sign:false, back:false }; stage('bc-dark');
+    AU.breaker && AU.breaker(); W.power = false; const savedL = W.lights; W.lights = { sales:false, canopy:false, sign:false, back:false };
+    const savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity]; if(W.hemi) W.hemi.intensity = 0.07; W.scene.environmentIntensity = 0.04; stage('bc-dark');
     await sleep(o.dark !== undefined ? o.dark : 1500);
     A.setEyes(a, true, { boost:1.0, grin:true }); AU.tone && AU.tone(46, 1.6, 'sine', 0.14, 0);
     // dead still, then the head tilts, slowly, too far
@@ -82,7 +83,7 @@ export function installTrailerHooks(GS3D){
     if(fade){ fade.style.transition = 'none'; fade.hidden = false; fade.classList.remove('clear'); }
     AU.noise && AU.noise(0.35, 0.7, 120); AU.tone && AU.tone(38, 0.8, 'square', 0.2, 0);
     await sleep(o.black !== undefined ? o.black : 900);
-    h.remove(); W.power = true; W.lights = savedL; stage('done');
+    h.remove(); W.power = true; W.lights = savedL; if(W.hemi) W.hemi.intensity = savedAmb[0]; W.scene.environmentIntensity = savedAmb[1]; stage('done');
     if(fade){ fade.classList.add('clear'); setTimeout(() => { fade.style.transition = ''; fade.hidden = true; }, 600); }
     return true;
   };

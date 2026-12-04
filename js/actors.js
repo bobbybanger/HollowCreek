@@ -42,22 +42,22 @@ export class Actors {
     this.eyeLight = new THREE.PointLight(0xff2010, 0, 3.5, 2); this.eyeLight.position.set(0, -50, 0); this.S.add(this.eyeLight); }
   // glowing red eyes (chasers, blackout charge): two additive sprites that follow the head; bloom-friendly, unfogged so they read in darkness
   eyeTex(){ if(this._eyeTex) return this._eyeTex; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-    const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,170,140,1)'); g.addColorStop(0.14,'rgba(255,40,20,1)'); g.addColorStop(0.4,'rgba(210,0,0,0.5)'); g.addColorStop(1,'rgba(120,0,0,0)');
+    const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,235,210,1)'); g.addColorStop(0.12,'rgba(255,60,30,1)'); g.addColorStop(0.4,'rgba(210,0,0,0.5)'); g.addColorStop(1,'rgba(120,0,0,0)');
     x.fillStyle = g; x.fillRect(0,0,64,64); return (this._eyeTex = new THREE.CanvasTexture(c)); }
   grinTex(){ if(this._grinTex) return this._grinTex; const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d');
     // mouth: a long thin crescent that curls up at both corners, past where a mouth should end
-    x.beginPath(); x.moveTo(6, 22); x.bezierCurveTo(60, 70, 196, 70, 250, 22); x.bezierCurveTo(200, 92, 56, 92, 6, 22); x.closePath();
+    x.beginPath(); x.moveTo(4, 14); x.bezierCurveTo(60, 58, 196, 58, 252, 14); x.bezierCurveTo(206, 104, 50, 104, 4, 14); x.closePath();
     x.fillStyle = 'rgba(12,2,2,0.96)'; x.fill(); x.save(); x.clip();
     // two rows of small, too-many, even teeth
-    x.fillStyle = '#efe6cf'; for(let i = 0; i < 26; i++){ const u = i / 25, px = 14 + u * 228, top = 22 + Math.sin(u * Math.PI) * 26; x.fillRect(px - 3.6, top - 2, 7.2, 13); x.fillRect(px - 3.6, top + 14, 7.2, 10); }
+    x.fillStyle = '#efe6cf'; for(let i = 0; i < 26; i++){ const u = i / 25, px = 14 + u * 228, top = 16 + Math.sin(u * Math.PI) * 26; x.fillRect(px - 3.4, top - 2, 6.8, 17); x.fillRect(px - 3.4, top + 22, 6.8, 13 * Math.sin(u * Math.PI) + 2); }
     x.restore(); x.strokeStyle = 'rgba(60,0,0,0.8)'; x.lineWidth = 2; x.stroke();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (this._grinTex = t); }
   setEyes(a, on, opts = {}){
-    if(!a) return; if(on && !a.eyes){ const grp = new THREE.Group(); const mk = () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:this.eyeTex(), color:0xffffff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false, toneMapped:false }));
-        sp.scale.setScalar(opts.size || 0.075); sp.renderOrder = 5; sp.layers.enable(LAYER.MAIN); return sp; };
+    if(!a) return; if(on && !a.eyes){ const grp = new THREE.Group(); const mk = () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:this.eyeTex(), color:0xffffff, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:false, fog:false, toneMapped:false }));
+        sp.scale.setScalar(opts.size || 0.075); sp.renderOrder = 20; sp.layers.enable(LAYER.MAIN); return sp; };
       grp.add(mk(), mk());
       // the grin: a too-wide crescent of pale teeth, faintly self-lit so it reads under the red eyes in a blackout
-      const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.064), new THREE.MeshBasicMaterial({ map:this.grinTex(), transparent:true, depthWrite:false, fog:false, toneMapped:false, color:new THREE.Color(0.85, 0.82, 0.76) }));
+      const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.085), new THREE.MeshBasicMaterial({ map:this.grinTex(), transparent:true, depthWrite:false, fog:false, toneMapped:false, color:new THREE.Color(0.85, 0.82, 0.76) }));
       gm.renderOrder = 5; gm.layers.enable(LAYER.MAIN); gm.name = 'grin'; gm.visible = false; grp.add(gm); this.S.add(grp); a.eyes = grp; }
     if(a.eyes.children[2]) a.eyes.children[2].visible = !!(on && (opts.grin || a.grinOn)); if(opts.grin !== undefined) a.grinOn = !!opts.grin;
     if(!a.eyes) return; a.eyes.visible = !!on; a.eyesOn = !!on; a.eyeBoost = opts.boost || 1;
@@ -70,9 +70,11 @@ export class Actors {
       const y = a.root.rotation.y, fx = Math.sin(y), fz = Math.cos(y), rx = Math.cos(y), rz = -Math.sin(y);
       const [e1, e2] = a.eyes.children, f = 0.12, w = 0.038, up = 0.1;
       const tl = Math.sin(a.headTilt || 0) * w; e1.position.set(v.x + fx*f + rx*w, v.y + up - tl, v.z + fz*f + rz*w); e2.position.set(v.x + fx*f - rx*w, v.y + up + tl, v.z + fz*f - rz*w);
-      const gm = a.eyes.children[2]; if(gm && gm.visible){ gm.position.set(v.x + fx*0.13, v.y + 0.025, v.z + fz*0.13); gm.rotation.set(0, y, (a.headTilt || 0)); }
+      const gm = a.eyes.children[2]; if(gm && gm.visible){ gm.position.set(v.x + fx*0.17, v.y + 0.055, v.z + fz*0.17); gm.rotation.set(0, y, (a.headTilt || 0)); }
       const dark = this.w.power === false ? 1.6 : 1, fl = 0.85 + 0.15 * Math.sin(t * 23) * Math.sin(t * 7.3);
       e1.material.opacity = e2.material.opacity = Math.min(1, fl * dark);
+      // keep the eyes readable at distance (>= ~8 px at 960x540): grow with camera distance
+      const cd = this._camPos ? this._camPos.distanceTo(v) : 3, es = Math.max(a.eyeSize || 0.09, cd * 0.02); e1.scale.setScalar(es); e2.scale.setScalar(es);
       if(this.eyeOwner === a){ this.eyeLight.position.set(v.x + fx*0.35, v.y + 0.05, v.z + fz*0.35); this.eyeLight.intensity = 0.9 * dark * fl * (a.eyeBoost || 1); } }
     if(this.eyeOwner && !this.list.includes(this.eyeOwner)){ this.eyeOwner = null; this.eyeLight.intensity = 0; }
   }
@@ -401,7 +403,7 @@ export class Actors {
   }
 
   update(dt, camPos, ctx){
-    const tmp = new THREE.Vector3(); if(this.eyeOwner || this.list.some(a => a.eyesOn)) this._eyePending = true;
+    const tmp = new THREE.Vector3(); if(this.eyeOwner || this.list.some(a => a.eyesOn)) this._eyePending = true; this._camPos = camPos;
     for(const a of this.list){
       a.mixer.update(dt); if(a.twinMixer) a.twinMixer.update(dt);
       if(a.task){ a.task.t -= dt; if(a.task.t<=0){ const f=a.task.fn; a.task=null; f&&f(); } continue; }
