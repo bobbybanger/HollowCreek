@@ -297,3 +297,5 @@ Screenshots: `/workspace/hollow-creek/qa/before/ceil-ceil_1.png` vs `after/ceil-
   - All are skippable and subtitled. Nothing about the figure's identity, Albright, 1968 or the foundation.
 - Shared cineKit() in story.js; window.__cineSlow / __cineStage for capture.
 - ElevenLabs credits this round: about 1,121 (6 lines × 1 take).
+- Deploy 1 of 2 this round: dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP (production, 157 files at root-relative paths, 8 uploaded). Live app.js SHA1 44c16d8e… matches. Rollback: dpl_5mYX75z4625kFWcTTpvVqkxhdWi2.
+- Local release gate (rel4) green: play d/m (errors 0), hc-cliff d/m (errors 0), opening play+skip (errors 0), bernieHide + blackoutCharge (no errors), N2/N4/N5 beats at 390 px (all fire and return to active).
