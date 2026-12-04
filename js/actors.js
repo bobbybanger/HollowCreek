@@ -236,7 +236,7 @@ export class Actors {
     a.path = (route || [[tx, tz]]).map(q=>new THREE.Vector3(q[0],0,q[1]));
     a.path[a.path.length-1].set(tx, 0, tz); return true;
   }
-  remove(a){ if(a.body && this.phys) this.phys.remove(a.body); if(a.carry) this.S.remove(a.carry); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
+  remove(a){ if(a.body && this.phys) this.phys.remove(a.body); this.clearCarry(a); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
 
   /* ---------- hand on the counter (fingers tell) ---------- */
   handOnCounter(a, fingers){
@@ -260,6 +260,14 @@ export class Actors {
   leaveCar(C){ this.traffic.leave(C); }
   removeCar(C){ this.traffic.remove(C); }
   get cars(){ return this.traffic ? this.traffic.cars : []; }
+  wait(a, sec, then){ a.task = {t:sec, fn:then}; }
+  giveCarry(a, sku){
+    if(!this.inv) return;
+    if(!a.carryGrp){ a.carryGrp = new THREE.Group(); a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
+    const m = this.inv.unitMesh(sku); m.position.set(0.06*a.carryGrp.children.length, 0.05*a.carryGrp.children.length, 0);
+    a.carryGrp.add(m); a.carry = a.carryGrp;
+  }
+  clearCarry(a){ if(a.carryGrp){ a.root.remove(a.carryGrp); a.carryGrp = null; } else if(a.carry && a.carry.parent) a.carry.parent.remove(a.carry); a.carry = null; }
 
   dropPrint(a, pos, yaw){
     const bare = false;
@@ -281,6 +289,7 @@ export class Actors {
     const tmp = new THREE.Vector3();
     for(const a of this.list){
       a.mixer.update(dt); if(a.twinMixer) a.twinMixer.update(dt);
+      if(a.task){ a.task.t -= dt; if(a.task.t<=0){ const f=a.task.fn; a.task=null; f&&f(); } continue; }
       let moving = false;
       if(!a.path.length && a.legs && a.legs.length) this.nextLeg(a);
       if(a.path.length){

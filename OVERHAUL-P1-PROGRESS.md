@@ -77,3 +77,30 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - Production: https://grave-shift-3d.vercel.app (deployment `dpl_8XCb5yX6mZeWnceKvin5Y9x9p27K`, READY, aliases include grave-shift-3d.vercel.app).
 - Live smoke (`?test&q=low`): 0 console errors; title at the new pole sign; 98 colliders; traffic models loaded (3 parked at title, 4 after clock-in); Night 1 starts at the clerk spot (-5.2, -1.05).
 - Zip refreshed: `/workspace/grave-shift-3d.zip` (and `/workspace/grave-shift-3d-release.zip`). Pass-3 fallback remains `/workspace/grave-shift-3d-pass3.zip` and git tag `pass3-live`.
+
+## 2026-12-04 01:50 ET — stock, NPC pickup, player restock
+
+### Shipped in this increment
+- Inventory wired into boot (`inv.load/build`, `startNight` fill, tally board, LOW/OUT tags, register readout, back-room cases).
+- NPCs path to public SKUs from their purchase (or a wander pick), take a unit off the shelf, carry it to the counter. Earl takes coffee (30→29). Register-rack items stay clerk-side.
+- Player restock: PICK UP a labelled case (E / USE), in-world box + `#carry-tag`, hold USE/E to place one row (1 game min), DROP / Q to set down. Wrong-shelf prompt when the case does not match. Movement 0.8× while carrying.
+- Night 1 starts at 100% fill (Imani), so restocking has room only after sales or on later nights (75/60/50%).
+
+### Tests (?test&q=low)
+- Desktop Night 1: 0 errors, 5/5 correct, Night 2 started.
+- 390px Night 1: 0 errors, 5/5 correct, Night 2 started.
+- Unit checks: 43 SKUs / 436 units / 42 cases on boot. `stockRow` on motor oil 4→7 (row of 3). Pickup + wrong-shelf + carry tag verified.
+
+### Held back
+- Chores, cleaning, clipboard, overhaul.css, name entry.
+- Fuller NPC life (restroom, loiter, parking-space use, hinged car doors) is next, then the 2000s art pass once Jamal's assets-p2 is delivered. No era art/text was changed in this increment.
+
+### Notes
+- Vendor `three.core.js` / `three.module.js` were deleted in the leftover WIP tree and were restored from git before this work continued.
+- Item names and labels come from `data/chores.json` and `data/store-layout.json` (era-neutral).
+
+### Published 2026-12-04 01:55 ET
+- Production: https://grave-shift-3d.vercel.app (deployment `dpl_Ega7pLajmzHviAVuoDf33F8BDmWq`, READY, aliases include grave-shift-3d.vercel.app).
+- Live smoke (`?test&q=low`): 0 console errors; 43 SKUs, 436 shelf units, 42 back-room cases; carry-tag and DROP present; Night 1 starts.
+- Zip refreshed: `/workspace/grave-shift-3d.zip`. Fallback remains `pass3-live` and `/workspace/grave-shift-3d-pass3.zip`.
+- Next (not in this ship): Imani's 2005 customers3d + 2000s SKUs, name-entry (required, no default; `generateRun` throws if blank), npc-life.json (browse, bathroom, loiter, pump vs space parking, hinged doors).

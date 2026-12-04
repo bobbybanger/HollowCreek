@@ -60,7 +60,8 @@ export class Player {
     const k = this.carrySlow || 1;
     let [nx, nz] = this.collide(this.pos.x + dx*k, this.pos.z + dz*k);
     // never tunnel: if a long frame step still ends inside something, fall back to the start
-    if(this.phys && !this.phys.free(nx, nz, this.radius*0.8, this.body, false)){ [nx, nz] = this.collide(ox, oz); }
+    // only bail out on a long (tunnelling) step; short slides along a wall must be allowed
+    if(this.phys && Math.hypot(nx-ox, nz-oz) > this.radius && !this.phys.free(nx, nz, this.radius*0.8, this.body, false)){ [nx, nz] = this.collide(ox, oz); }
     this.pos.x = nx; this.pos.z = nz; if(this.body){ this.body.x = nx; this.body.z = nz; }
     const moved = Math.hypot(nx-ox, nz-oz);
     this.bob += moved*7; this.stepDist += moved; if(this.stepDist > 0.7){ this.stepDist = 0; this.onStep && this.onStep(this.pos); }

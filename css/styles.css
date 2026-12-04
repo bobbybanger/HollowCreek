@@ -214,3 +214,19 @@ body.touch:not(.panel-open) #dialogue.ticker:not(.expanded) .dlg-more{display:no
 @media (max-width:400px){.panel-q{letter-spacing:.04em;font-size:.88em}}
 /* touch look-zone (z-index:1) was covering the top dialogue, so it couldn't be tapped */
 #dialogue{z-index:5}
+
+/* P1 stock / carry (Aaliyah: in-world box + DROP + hold USE). Full overhaul.css lands with the clipboard. */
+#btn-use{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));min-width:110px;min-height:60px;z-index:3}
+#btn-use .fill{position:absolute;inset:0;background:rgba(232,180,50,.35);transform:scaleX(0);transform-origin:left center;pointer-events:none}
+#btn-use.holding .fill,#btn-use.progress .fill{transform:scaleX(var(--p,1));transition:none}
+#btn-drop{position:absolute;right:calc(148px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:2px solid #efe3c8;background:rgba(13,11,8,.72);color:#efe3c8;font:700 .7em/1 var(--font-hud, sans-serif);letter-spacing:.06em;z-index:3}
+#carry-tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-1.5deg);bottom:calc(32% - 20px);z-index:4;background:#f3e6c8;color:#2b1e12;font-family:var(--font-type, Georgia, serif);font-size:.68em;padding:5px 12px 5px 10px;border:1px solid rgba(43,30,18,.4);box-shadow:0 3px 10px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;white-space:nowrap;pointer-events:none}
+#carry-tag .ct-k{font-family:var(--font-hud, monospace);font-size:1.25em;color:#c8372d;letter-spacing:.08em}
+#carry-tag .ct-n{font-family:var(--font-hud, monospace);font-size:1.3em}
+#carry-tag kbd{font-family:var(--font-hud, monospace);font-size:1.15em;border:1px solid #2b1e12;border-radius:3px;padding:0 5px}
+body.touch #carry-tag{bottom:calc(168px + env(safe-area-inset-bottom))}
+body.touch #carry-tag kbd{display:none}
+#prompt.bad{color:#c8372d}
+#crosshair.progress{width:34px;height:34px;margin:-17px;background:conic-gradient(#e8b432 calc(var(--p,0)*360deg),rgba(239,227,200,.18) 0);-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px);box-shadow:none;border-radius:50%}
+body.panel-open #carry-tag,body.cams-open #carry-tag{visibility:hidden}
+body.carrying #btn-wait,body.carrying #btn-wait-desk{visibility:hidden}

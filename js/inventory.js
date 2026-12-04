@@ -52,6 +52,8 @@ export class Inventory {
       im.receiveShadow = true; im.castShadow = false; im.frustumCulled = false; im.layers.enable(LAYER.CCTV); im.layers.enable(LAYER.MIRROR); this.S.add(im); this.ims[k] = im; }
     for(const it of this.items.values()) this.buildTag(it);
     this.refreshAll();
+    this.buildCases();
+    this.buildTally();
   }
   faceGeom(face){
     const W = this.w; const f = W.shelfFaces.find(x=>x.id===face);
@@ -86,7 +88,8 @@ export class Inventory {
   standPoint(sku){ const it = this.items.get(sku); if(!it) return null; const F = it.F;
     if(it.face==='IC') return {x:5.7, z:1.45, yaw:Math.PI};
     if(it.face==='MR') return {x:2.4, z:1.8, yaw:Math.PI};
-    if(it.face==='register-rack') return {x:-5.2, z:-1.05, yaw:0};
+    if(it.sku==='coffee' || it.shelf==='coffee-station') return {x:-1.1, z:1.5, yaw:Math.PI};
+    if(it.face==='register-rack') return {x:-5.2, z:-1.05, yaw:Math.PI};
     if(!F) return null;
     if(F.axis==='z') return {x:F.x + F.nx*0.62, z:it.bayMid, yaw: F.nx > 0 ? -Math.PI/2 : Math.PI/2};
     return {x:it.bayMid, z:F.z + F.nz*0.62, yaw: F.nz > 0 ? Math.PI : 0}; }
@@ -121,6 +124,7 @@ export class Inventory {
     this.night = n; const pct = this.stockRules.shelfStartPctByNight[String(n)] ?? 1;
     for(const it of this.items.values()){ it.qty = it.sku==='coffee' ? it.shelfMax : Math.round(it.shelfMax*pct); it.cases = it.casesBackRoom; it.outMin = 0; it.outRepNight = 0; it.wasLow = this.status(it.sku)!=='ok'; }
     if(this.ims) this.refreshAll();
+    this.refreshCases(); this.drawTally();
     for(const it of this.items.values()) if(it.wasLow) this.emit('stock', {sku:it.sku, qty:it.qty, max:it.shelfMax, status:this.status(it.sku), start:true});
   }
 
@@ -154,4 +158,77 @@ export class Inventory {
     g.font = '18px "Courier New", monospace'; g.fillText(`${it.caseSize} UNITS · THIS SIDE UP`, 128, 108);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const side = new THREE.MeshStandardMaterial({color:0xb08a5a, roughness:0.9}), lbl = new THREE.MeshStandardMaterial({map:t, roughness:0.9});
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.42,0.28,0.32), [side, side, side, side, lbl, side]); m.castShadow = true; return m; }
+  isPublic(sku){ const it = this.items.get(sku); if(!it || it.face==='register-rack') return false; return !!this.standPoint(sku); }
+  wantedSkus(text){
+    const U = String(text||'').toUpperCase(); const found = [];
+    const keys = Object.entries(this.layout.purchaseWords||{}).sort((a,b)=>b[0].length-a[0].length);
+    for(const [w, sku] of keys){ if(U.includes(w) && !found.includes(sku) && this.items.has(sku)) found.push(sku); }
+    return found.slice(0, 2);
+  }
+  rowSize(sku){ const it = this.items.get(sku); return Math.max(1, it && it.rowSize || 1); }
+
+  buildCases(){
+    this.caseNodes = [];
+    const racks = (this.w.caseRacks||[]).map(([x,z])=>({x, z, yaw:0}));
+    racks.push({x:-9.0, z:-8.3, yaw:Math.PI/2});
+    const skus = [...this.items.values()].filter(it=>it.sku!=='coffee' && (it.casesBackRoom||0)>0);
+    let i = 0;
+    for(const r of racks){
+      for(let row=0; row<3 && i<skus.length; row++){
+        for(let col=0; col<4 && i<skus.length; col++, i++){
+          const it = skus[i], localX = (col-1.5)*0.36, y = 0.22+row*0.40, localZ = 0.14;
+          const c = Math.cos(r.yaw), s = Math.sin(r.yaw);
+          const x = r.x + localX*c + localZ*s, z = r.z - localX*s + localZ*c;
+          const m = this.caseMesh(it.sku); m.position.set(x, y, z); m.rotation.y = r.yaw + (r.yaw ? 0 : Math.PI);
+          m.layers.enable(LAYER.CCTV); this.S.add(m);
+          this.caseNodes.push({sku:it.sku, mesh:m, x, y, z});
+        }
+      }
+    }
+    this.loose = [];
+    this.refreshCases();
+  }
+  refreshCases(){
+    if(!this.caseNodes) return;
+    for(const n of this.caseNodes){ const it = this.items.get(n.sku); n.mesh.visible = !!(it && it.cases > 0); }
+  }
+  nearestCase(x, z, max=1.85){
+    let best = null, bd = max;
+    const nodes = [...(this.caseNodes||[]), ...(this.loose||[])];
+    for(const n of nodes){ if(n.mesh && n.mesh.visible===false) continue; const d = Math.hypot(x-n.x, z-n.z); if(d < bd){ bd = d; best = n; } }
+    return best;
+  }
+  takeCase(sku){ const it = this.items.get(sku); if(!it || it.cases <= 0) return false; it.cases--; this.refreshCases(); this.drawTally(); return true; }
+  returnCase(sku){ const it = this.items.get(sku); if(!it) return; it.cases++; this.refreshCases(); this.drawTally(); }
+
+  buildTally(){
+    const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.w.Q.aniso;
+    const board = this.w.tallyBoard;
+    if(board){ board.material = new THREE.MeshBasicMaterial({map:t, toneMapped:false}); }
+    this.tally = {c, t}; this.drawTally();
+  }
+  drawTally(){
+    if(!this.tally) return; const {c, t} = this.tally, g = c.getContext('2d');
+    g.fillStyle = '#1a2a20'; g.fillRect(0,0,512,384);
+    g.strokeStyle = '#3a4a3c'; g.strokeRect(8,8,496,368);
+    g.fillStyle = '#d7e6c8'; g.font = 'bold 28px "Special Elite", "Courier New", monospace'; g.textAlign = 'center';
+    g.fillText('STOCK  —  BACK ROOM', 256, 40);
+    g.textAlign = 'left'; g.font = '22px "Special Elite", "Courier New", monospace';
+    const low = this.lowList();
+    let y = 74;
+    if(!low.length){ g.fillStyle = '#9cba8a'; g.fillText('Shelves are stocked.', 28, y); y += 28; }
+    else {
+      g.fillStyle = '#e8c23d'; g.fillText('NEED ON THE FLOOR', 28, y); y += 28;
+      g.font = '20px "Courier New", monospace';
+      for(const it of low.slice(0, 8)){ g.fillStyle = it.qty<=0 ? '#c8372d' : '#f7d37a';
+        g.fillText(`${it.qty<=0?'OUT':'LOW'}  ${(it.name||it.sku).replace(/\s*\(.*\)/,'').toUpperCase().slice(0,16).padEnd(16)}  ${it.cases} cs`, 28, y); y += 24; }
+    }
+    y += 10; g.fillStyle = '#9cba8a'; g.font = '20px "Special Elite", "Courier New", monospace'; g.fillText('CASES ON THE RACK', 28, y); y += 24;
+    g.font = '18px "Courier New", monospace'; g.fillStyle = '#d7e6c8';
+    const lined = [...this.items.values()].filter(it=>it.sku!=='coffee' && it.cases>0).slice(0, 8);
+    for(const it of lined){ g.fillText(`${String(it.cases).padStart(2)}  ${(it.name||it.sku).replace(/\s*\(.*\)/,'').toUpperCase().slice(0,18)}`, 28, y); y += 22; }
+    t.needsUpdate = true;
+  }
+
 }

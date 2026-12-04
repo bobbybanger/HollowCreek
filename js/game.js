@@ -33,6 +33,7 @@ export class Game {
     this.e = eng; this.D = null; this.settings = eng.settings;
     this.G = { phase:'idle', night:1, clock:0, sanity:100, rep:60, trust:70, pay:0, served:0, totalMistakes:0, sleepless:false, log:[], refused:{} };
     this.dlg = {typing:false, waiting:false, res:null, timer:null};
+    this.carry = null;
     this.ui();
   }
   async load(){ this.D = await (await fetch('data/customers3d.json')).json(); this.PLAYER = this.D.meta.playerName || 'Bobby'; }
@@ -61,6 +62,7 @@ export class Game {
     this.save();
     const W = this.e.world; W.power = true; W.weather = G.cfg.weather; this.e.actors.clearPrints(); this.e.resetPlayer();
     [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); if(this.e.traffic) this.e.traffic.setupNight(); else [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
+    if(this.e.inv) this.e.inv.startNight(n); this.dropCarry(true);
     this.e.show('hud-layer'); this.closeAll(); this.hud();
     const b = $('night-banner');
     b.innerHTML = `NIGHT ${n}<small>${G.cfg.date}, 1977 &bull; ${G.cfg.weather==='rain'?'Heavy rain':'Clear and cold'}</small><small>${G.cfg.intro}</small><small class="tapcue">tap or press E to clock in</small>`;
@@ -150,6 +152,7 @@ export class Game {
   advance(min){
     const G = this.G; if(min<=0) return;
     G.clock += min; this.hudClock();
+    if(this.e.inv && min>0) this.e.inv.tick(min, (n,msg)=>{ this.change('rep', n); this.log(msg, 'STOCK'); });
     // events
     for(const ev of G.events){
       if(ev.state==='pending' && G.clock >= ev.at) this.fireEvent(ev);
@@ -203,15 +206,39 @@ export class Game {
       const route = [[SPOT.door[0], 6.5], SPOT.doorOut, SPOT.doorIn];
       A.walkTo(a, route, ()=>{ AU.bell(); this.log(`${c.name} came in.`, 'DOOR'); c.sawEnter = this.e.player.area==='counter' || this.e.player.area==='store';
         const wander = c.tells.some(t=>t.location==='aisle') || Math.random()<0.35;
-        const inside = wander ? [SPOT.aisleMouths[0], SPOT.aisleMouths[2], [SPOT.aisleMouths[2][0], -2.2], SPOT.hatch, SPOT.customer] : [[3.2, 1.4], SPOT.hatch, SPOT.customer];
-        c.state = wander ? 'aisle' : 'walking';
-        A.walkTo(a, inside, ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
-          if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); }); }); };
+        const atCounter = ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
+          if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); };
+        const inv = this.e.inv;
+        const wants = inv ? inv.wantedSkus((c.purchase && c.purchase.item) || '') : [];
+        let shop = wants.filter(sku=>inv.isPublic(sku) && inv.items.get(sku).qty>0);
+        if(!shop.length && wander && inv){
+          const pub = [...inv.items.keys()].filter(sku=>inv.isPublic(sku) && inv.items.get(sku).qty>0);
+          if(pub.length) shop = [pub[Math.floor(Math.random()*pub.length)]];
+        }
+        const goCounter = ()=> A.walkTo(a, [SPOT.hatch, SPOT.customer], atCounter);
+        if(shop.length){
+          c.state = 'aisle';
+          const visit = (i)=>{
+            if(i>=shop.length) return goCounter();
+            const sku = shop[i], sp = inv.standPoint(sku);
+            if(!sp || inv.items.get(sku).qty<=0) return visit(i+1);
+            A.walkTo(a, [[sp.x, sp.z]], ()=>{
+              a.faceYaw = sp.yaw || 0;
+              A.wait(a, 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); visit(i+1); });
+            });
+          };
+          visit(0);
+        } else {
+          const inside = wander ? [SPOT.aisleMouths[0], SPOT.aisleMouths[2], [SPOT.aisleMouths[2][0], -2.2], SPOT.hatch, SPOT.customer] : [[3.2, 1.4], SPOT.hatch, SPOT.customer];
+          c.state = wander ? 'aisle' : 'walking';
+          A.walkTo(a, inside, atCounter);
+        }
+      }); };
     if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask'){ c.car = null; toDoor(); }
     else {
-      const C = c.car = A.spawnCar(a, {dark: c.kinds.has('noHeadlights'), passenger: c.id==='n2-c6-hank-loomis'});
-      AU.car(C.car.position.x, C.car.position.z);
-      C.onPark = ()=>{ AU.car(0,12.2); toDoor(); };
+      const C = A.spawnCar(a, {dark: c.kinds.has('noHeadlights'), passenger: c.id==='n2-c6-hank-loomis'});
+      if(!C){ c.car = null; toDoor(); }
+      else { c.car = C; AU.car(C.car.position.x, C.car.position.z); C.onPark = ()=>{ AU.car(0,12.2); toDoor(); }; }
     }
   }
   leave(c, quick){
@@ -490,6 +517,89 @@ export class Game {
     const wt = ()=>{ if(this.G.cur && !this.walkingIn()){ this.toastMsg('Someone is in the store. No waiting now.'); return; } this.setWait(!this.waiting); };
     $('btn-wait').onclick = wt; $('btn-wait-desk').onclick = wt; this.toggleWait = wt;
   }
+
+  /* ================= carry / restock ================= */
+  dropCarry(silent){
+    const C = this.carry, inv = this.e.inv, p = this.e.player;
+    if(!C){ this.updateCarryTag(); return; }
+    if(C.mesh && C.mesh.parent) C.mesh.parent.remove(C.mesh);
+    if(!silent && C.left>0 && inv){
+      const yaw = p.yaw, x = p.pos.x - Math.sin(yaw)*0.7, z = p.pos.z - Math.cos(yaw)*0.7;
+      const m = inv.caseMesh(C.sku); m.position.set(x, 0.16, z); m.rotation.y = yaw; inv.S.add(m);
+      inv.loose = inv.loose || []; inv.loose.push({sku:C.sku, mesh:m, x, y:0.16, z, leftover:C.left});
+    }
+    this.carry = null; if(p) p.carrySlow = 1; document.body.classList.remove('carrying');
+    this.updateCarryTag();
+  }
+  pickCase(node){
+    if(this.carry || !node) return;
+    const inv = this.e.inv; if(!inv) return;
+    const loose = (inv.loose||[]).includes(node) || node.leftover!=null;
+    let left;
+    if(loose){
+      left = node.leftover ?? (inv.items.get(node.sku)||{}).caseSize ?? 1;
+      if(node.mesh && node.mesh.parent) node.mesh.parent.remove(node.mesh);
+      inv.loose = (inv.loose||[]).filter(n=>n!==node);
+    } else {
+      if(!inv.takeCase(node.sku)) return;
+      left = inv.items.get(node.sku).caseSize;
+    }
+    this.equipCase(node.sku, left);
+  }
+  equipCase(sku, left){
+    const inv = this.e.inv, p = this.e.player, cam = this.e.camera;
+    const m = inv.caseMesh(sku);
+    m.position.set(0.28, -0.42, -0.62); m.rotation.set(0.15, 0.4, 0.05);
+    cam.add(m);
+    this.carry = {sku, left, mesh:m};
+    if(p) p.carrySlow = 0.8;
+    document.body.classList.add('carrying');
+    this.updateCarryTag();
+  }
+  updateCarryTag(){
+    const el = document.getElementById('carry-tag'), bd = document.getElementById('btn-drop');
+    const C = this.carry;
+    if(el){
+      if(!C){ el.hidden = true; }
+      else {
+        const it = this.e.inv && this.e.inv.items.get(C.sku);
+        const name = ((it && it.name) || C.sku).replace(/\s*\(.*\)/,'');
+        el.hidden = false;
+        el.innerHTML = `<span class="ct-k">CARRYING</span><span class="ct-n">${name.toUpperCase()} ×${C.left}</span><kbd>Q</kbd>`;
+      }
+    }
+    if(bd) bd.hidden = !C;
+  }
+  aimStock(){
+    const C = this.carry, inv = this.e.inv, p = this.e.player; if(!C || !inv || !p) return null;
+    const sp = inv.standPoint(C.sku);
+    if(sp && Math.hypot(p.pos.x-sp.x, p.pos.z-sp.z) < 1.8) return {ok:true, sku:C.sku, stand:sp, it:inv.items.get(C.sku)};
+    let wrong = null, bd = 1.55;
+    for(const it of inv.items.values()){
+      if(it.sku===C.sku) continue;
+      const s = inv.standPoint(it.sku); if(!s) continue;
+      const d = Math.hypot(p.pos.x-s.x, p.pos.z-s.z);
+      if(d < bd){ bd = d; wrong = {ok:false, sku:it.sku, stand:s, it}; }
+    }
+    return wrong;
+  }
+  stockRow(){
+    const C = this.carry, inv = this.e.inv; if(!C || !inv) return false;
+    const it = inv.items.get(C.sku); if(!it) return false;
+    if(it.qty >= it.shelfMax){ this.toastMsg('The shelf is full.'); return false; }
+    const n = Math.min(inv.rowSize(C.sku), C.left, it.shelfMax - it.qty);
+    if(n<=0) return false;
+    const got = inv.put(C.sku, n); C.left -= got;
+    this.advance(1);
+    this.updateCarryTag();
+    if(C.left<=0){
+      if(C.mesh && C.mesh.parent) C.mesh.parent.remove(C.mesh);
+      this.carry = null; if(this.e.player) this.e.player.carrySlow = 1; document.body.classList.remove('carrying');
+      this.updateCarryTag();
+    }
+    return got>0;
+  }
+
   wireHold(btn){
     let timer = null;
     const start = e=>{ if(btn.disabled) return; e && e.preventDefault(); btn.classList.add('holding'); vib(10);

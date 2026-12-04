@@ -9,6 +9,8 @@ import { Audio as AU } from './audio.js';
 import { Game } from './game.js';
 import { Physics, NavGrid } from './collision.js';
 import { Traffic } from './traffic.js';
+import { Inventory } from './inventory.js';
+import { holdMs } from './game.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -79,21 +81,69 @@ const INTER = [
 ];
 let hot = null;
 const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+function skuLabel(it, fallback){ return ((it && it.name) || fallback || '').replace(/\s*\(.*\)/,'').toUpperCase(); }
+function carryHot(){
+  const inv = eng.inv, p = player;
+  if(game.carry){
+    const aim = game.aimStock();
+    if(aim && aim.ok){
+      const it = aim.it, full = it.qty >= it.shelfMax;
+      return { id:'stock', hold:!full, holdRepeat:true, disabled:full,
+        label:()=> full ? `Shelf is full (${it.qty}/${it.shelfMax})` : `STOCK ${skuLabel(it)} / HOLD · ${it.qty}/${it.shelfMax}`,
+        use:()=>game.stockRow() };
+    }
+    if(aim && !aim.ok) return { id:'wrong-shelf', disabled:true, label:()=>`✖ WRONG SHELF: this is ${skuLabel(aim.it)}`, use:()=>{} };
+    return null;
+  }
+  if(!inv || game.panelOpen) return null;
+  const n = inv.nearestCase(p.pos.x, p.pos.z, 1.85);
+  if(!n) return null;
+  const it = inv.items.get(n.sku);
+  return { id:'case', label:()=>`PICK UP ${skuLabel(it, n.sku)}`, use:()=>game.pickCase(n) };
+}
 function pickInteract(){
   hot = null; if(!active() || !player.enabled && !game.panelOpen) return;
-  camera.getWorldDirection(fwd); let best = 1e9;
-  for(const it of INTER){
-    if(it.ok && !it.ok()) continue; const p = it.pos(); if(!p) continue;
-    tmp.subVectors(p, camera.position); const d = tmp.length(); if(d > it.range) continue;
-    const ang = Math.acos(Math.min(1, tmp.normalize().dot(fwd))); const cone = (it.cone || 0.32) + (IS_TOUCH ? 0.1 : 0) + 0.25/Math.max(d,0.6);
-    if(ang > cone) continue; const score = ang*3 + d*0.1; if(score < best){ best = score; hot = it; }
+  const ch = carryHot();
+  if(!(game.carry && ch)){
+    camera.getWorldDirection(fwd); let best = 1e9;
+    for(const it of INTER){
+      if(it.ok && !it.ok()) continue; const p = it.pos(); if(!p) continue;
+      tmp.subVectors(p, camera.position); const d = tmp.length(); if(d > it.range) continue;
+      const ang = Math.acos(Math.min(1, tmp.normalize().dot(fwd))); const cone = (it.cone || 0.32) + (IS_TOUCH ? 0.1 : 0) + 0.25/Math.max(d,0.6);
+      if(ang > cone) continue; const score = ang*3 + d*0.1; if(score < best){ best = score; hot = it; }
+    }
   }
-  const pr = $('prompt');
-  if(hot){ pr.hidden = false; pr.textContent = (IS_TOUCH ? '' : '[E] ') + hot.label(); $('crosshair').classList.add('hot'); }
-  else { pr.hidden = true; $('crosshair').classList.remove('hot'); }
-  $('btn-use').hidden = !hot || !IS_TOUCH; if(hot) $('btn-use').textContent = 'USE';
+  if(ch && (game.carry || !hot)) hot = ch;
+  const pr = $('prompt'), btn = $('btn-use');
+  if(hot){ pr.hidden = false; pr.innerHTML = (IS_TOUCH || hot.hold ? '' : '[E] ') + (hot.hold && !IS_TOUCH ? '<span class="kc hold">E</span> ' : '') + hot.label();
+    pr.classList.toggle('bad', !!(hot.disabled)); $('crosshair').classList.add('hot'); }
+  else { pr.hidden = true; pr.classList.remove('bad'); $('crosshair').classList.remove('hot'); }
+  const showUse = !!hot && (IS_TOUCH || hot.hold);
+  btn.hidden = !showUse || (game.panelOpen && !ch);
+  if(hot){ btn.textContent = hot.hold ? 'STOCK / HOLD' : (hot.id==='case' ? 'PICK UP' : 'USE'); btn.classList.toggle('hold', !!hot.hold); btn.disabled = !!hot.disabled; }
+  if($('btn-drop')) $('btn-drop').hidden = !game.carry;
 }
-function use(){ if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot){ AU.click(); hot.use(); } }
+function use(){ if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot && !hot.disabled && !hot.hold){ AU.click(); hot.use(); } }
+
+let holding = false, holdRaf = 0, keyHeld = false, ptrHeld = false;
+function holdStart(){
+  if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; }
+  if(!hot || !hot.hold || hot.disabled){ if(hot && !hot.hold && !hot.disabled) use(); return; }
+  if(holding) return; holding = true;
+  const btn = $('btn-use'); btn.classList.add('holding','progress'); $('crosshair').classList.add('progress');
+  const ms = holdMs(settings.hold); const t0 = performance.now();
+  const tick = (now)=>{
+    if(!holding) return;
+    const p = Math.min(1, (now-t0)/ms);
+    btn.style.setProperty('--p', p); $('crosshair').style.setProperty('--p', p);
+    if(p>=1){ holdStop(); if(hot && hot.hold && !hot.disabled){ AU.click(); hot.use(); } if((ptrHeld || keyHeld) && hot && hot.hold && !hot.disabled) holdStart(); return; }
+    holdRaf = requestAnimationFrame(tick);
+  };
+  holdRaf = requestAnimationFrame(tick);
+}
+function holdStop(){ holding = false; if(holdRaf){ cancelAnimationFrame(holdRaf); holdRaf = 0; } const btn = $('btn-use'); btn.classList.remove('holding','progress'); $('crosshair').classList.remove('progress'); btn.style.setProperty('--p', 0); $('crosshair').style.setProperty('--p', 0); }
+function holdPointerDown(e){ if(hot && hot.hold && !hot.disabled){ ptrHeld = true; e && e.preventDefault(); holdStart(); } }
+function holdPointerUp(){ const was = ptrHeld; ptrHeld = false; if(holding) holdStop(); else if(was===false) return; }
 
 /* ---------- input ---------- */
 player.onTap = ()=>use();
@@ -105,7 +155,8 @@ addEventListener('keydown', e=>{
   if(game._bannerRes && (e.code==='KeyE' || e.code==='Space' || e.code==='Enter')){ game._bannerRes(); return; }
   if(e.code==='Escape'){ if(!$('sheet').hidden) game.closeSheet(); else if(game.camsOpen) game.closeCams(); else if(!$('phone').hidden){ $('phone').hidden = true; eng.setControl(true); } else if(game.panelOpen) game.closePanel(); else if(active()) togglePause(); return; }
   if(e.repeat) return;
-  if(e.code==='KeyE' || e.code==='Space'){ if(!$('sheet').hidden && e.code==='KeyE'){ game.closeSheet(); return; } use(); }
+  if(e.code==='KeyQ'){ if(game.carry){ game.dropCarry(false); return; } }
+  if(e.code==='KeyE' || e.code==='Space'){ if(!$('sheet').hidden && e.code==='KeyE'){ game.closeSheet(); return; } if(hot && hot.hold){ keyHeld = true; holdStart(); } else use(); }
   if(!active()) return;
   if(e.code==='KeyL') game.showLog();
   if(e.code==='KeyZ') game.toggleWait();
@@ -114,8 +165,14 @@ addEventListener('keydown', e=>{
   if(game.camsOpen){ const ids = ['store','pumps','lot','back']; const k = '1234'.indexOf(e.key); if(k>=0) game.selectCam(ids[k]); }
   if(!$('phone').hidden && e.code==='KeyH') $('dec-call')._hold.start();
 });
-addEventListener('keyup', e=>{ if(e.code==='KeyF') $('dec-serve')._hold.cancel(); if(e.code==='KeyX') $('dec-refuse')._hold.cancel(); if(e.code==='KeyH') $('dec-call')._hold.cancel(); });
-$('btn-use').addEventListener('click', e=>{ e.stopPropagation(); use(); });
+addEventListener('keyup', e=>{ if(e.code==='KeyF') $('dec-serve')._hold.cancel(); if(e.code==='KeyX') $('dec-refuse')._hold.cancel(); if(e.code==='KeyH') $('dec-call')._hold.cancel(); if(e.code==='KeyE' || e.code==='Space'){ keyHeld = false; holdStop(); } });
+$('btn-use').addEventListener('click', e=>{ e.stopPropagation(); if(hot && hot.hold) return; use(); });
+['pointerdown'].forEach(ev=>$('btn-use').addEventListener(ev, e=>{ e.stopPropagation(); holdPointerDown(e); }));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('btn-use').addEventListener(ev, ()=>holdPointerUp()));
+const drop = ()=>{ if(game.carry) game.dropCarry(false); };
+$('btn-drop').addEventListener('click', e=>{ e.stopPropagation(); drop(); });
+canvas.addEventListener('pointerdown', e=>{ if(player.locked && hot && hot.hold) holdPointerDown(e); });
+canvas.addEventListener('pointerup', ()=>{ if(ptrHeld) holdPointerUp(); });
 $('night-banner').addEventListener('click', ()=>AU.start());
 function updateTouchUI(){ $('touch').hidden = !IS_TOUCH || !active(); $('btn-wait').hidden = !IS_TOUCH || !active(); $('btn-wait-desk').hidden = IS_TOUCH || !active();
   $('clicklock').hidden = IS_TOUCH || player.locked || !active() || !player.enabled; }
@@ -227,6 +284,8 @@ function updateViewOffset(dt){
     await game.load();
     await world.build();
     await actors.preload();
+    const inv = new Inventory(world); await inv.load(); inv.build();
+    eng.inv = inv; actors.inv = inv;
     // collision + nav + traffic (Jamal's layout). Built after props so every collider is in.
     const phys = new Physics(world.colliders); phys.build();
     const nav = new NavGrid(NAV_BOUNDS[0], NAV_BOUNDS[1], NAV_BOUNDS[2], NAV_BOUNDS[3], 0.25);
