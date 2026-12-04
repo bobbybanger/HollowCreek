@@ -380,7 +380,7 @@ export class Actors {
           // local avoidance: circle vs the player, other walkers and cars (statics are already routed around)
           if(this.phys && a.body){
             if(a.ghost > 0) a.ghost -= dt;      // squeezed past someone for too long: brush through for a moment instead of deadlocking
-            else { const [rx, rz] = this.phys.resolve(p.x, p.z, a.body.r, a.body, {statics:false});
+            else { const [rx, rz] = this.phys.resolve(p.x, p.z, a.body.r, a.body, {statics:false, skip:b=>b.type!=='circle'});   // walkers + player only: parked cars are already routed around by the nav grid, and a car OBB pinned a customer against the collision guard
               if(Math.hypot(rx - p.x, rz - p.z) > step*0.9){ a.stuck += dt; p.x = ox + (rx - ox)*0.5; p.z = oz + (rz - oz)*0.5; if(a.stuck > 2.0){ a.stuck = 0; a.ghost = 1.2; } }
               else { a.stuck = Math.max(0, a.stuck - dt); p.x = rx; p.z = rz; } }
             a.body.x = p.x; a.body.z = p.z; }
