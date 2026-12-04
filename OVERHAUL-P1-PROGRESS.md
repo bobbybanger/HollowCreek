@@ -299,3 +299,14 @@ Screenshots: `/workspace/hollow-creek/qa/before/ceil-ceil_1.png` vs `after/ceil-
 - ElevenLabs credits this round: about 1,121 (6 lines × 1 take).
 - Deploy 1 of 2 this round: dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP (production, 157 files at root-relative paths, 8 uploaded). Live app.js SHA1 44c16d8e… matches. Rollback: dpl_5mYX75z4625kFWcTTpvVqkxhdWi2.
 - Local release gate (rel4) green: play d/m (errors 0), hc-cliff d/m (errors 0), opening play+skip (errors 0), bernieHide + blackoutCharge (no errors), N2/N4/N5 beats at 390 px (all fire and return to active).
+
+## Live verification (Dec 4, 12:20 PM ET)
+Live build dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP, app.js SHA1 44c16d8e73aec29c6570b191be03b9d473c3bff3 matches the release. Rollback: dpl_5mYX75z4625kFWcTTpvVqkxhdWi2. No second deploy.
+- play-live d: errors 0, exit 0 (report, 5 correct decisions, Night 2 started)
+- play-live m (390 px): errors 0, exit 0
+- hc-cliff d: errors 0, exit 0
+- hc-cliff m: errors 0, exit 0
+- opening d (play + skip): errors 0
+- opening m: errors 0
+- bernieHide + blackoutCharge on live (dbg-scenes): hide true, phase active, bc true, power restored, errs []
+- N2/N4/N5 beats on live at 390 px (dbg-beats): hide, lore and the Night 5 call all fire and return to active, errs []
