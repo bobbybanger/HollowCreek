@@ -154,6 +154,7 @@ export class Story {
   spawnBernie(x, z, yaw = Math.PI){
     const A = this.e.actors; if(!A.base2k || !A.base2k['female-denim']) return null;
     const a = A.spawn({ id:'miss-bernie', archetype:'mom', isMonster:false, name:'Miss Bernie', tells:[], _rig:'female-denim' }, new Set());
+    if(this.e.guard) [x, z] = this.e.guard.snap(x, z, 0.26);
     a.root.position.set(x, 0, z); if(a.body && a.body.x !== undefined){ a.body.x = x; a.body.z = z; } a.root.rotation.y = yaw; a.faceYaw = yaw; a.path = []; a.speed = 1.4; a.carry = false;
     return a;
   }
@@ -267,7 +268,7 @@ export class Story {
       while(!K.skipped){ const u = Math.min(1, (performance.now() - t0) / Math.max(1, dur)); const e = u * u * (3 - 2 * u), s = shake * (1 - u);
         P.set(p0[0] + (p1[0]-p0[0])*e + (Math.random()-0.5)*s, p0[1] + (p1[1]-p0[1])*e + (Math.random()-0.5)*s, p0[2] + (p1[2]-p0[2])*e); L.set(l0[0] + (l1[0]-l0[0])*e, l0[1] + (l1[1]-l0[1])*e, l0[2] + (l1[2]-l0[2])*e); eng.camOverride = { pos:P.clone(), look:L.clone() };
         if(u >= 1) break; await sleep(16); } };
-    K.speak = (file, who, txt) => { K.say(who, txt); if(test || AU.muted || this.noVoice || K.skipped) return; try{ K.voice = new Audio(`assets/audio/${file}.mp3`); K.voice.volume = 0.95; K.voice.play().catch(()=>{}); }catch(e){} };
+    K.speak = (file, who, txt) => { K.say(who, txt); if(test || AU.muted || this.noVoice || K.skipped) return; try{ K.voice = new Audio(`assets/audio/${file}.mp3`); K.voice.volume = 1.0; K.voice.play().catch(()=>{}); }catch(e){} };
     K.end = (phase) => { removeEventListener('keydown', onKey, true); skipBtn.onclick = null; document.removeEventListener('pointerlockchange', unlock);
       if(K.voice){ try{ K.voice.pause(); }catch(e){} K.voice = null; }
       this.world.scene.background.copy(saved.bg); this.world.scene.fog.color.copy(saved.fog);
@@ -289,7 +290,7 @@ export class Story {
       // the wrong customer: at the register, dead still, facing the clerk, head a little too far over
       const mt = A.baseMon && (A.baseMon['pressed-salesman'] ? 'pressed-salesman' : Object.keys(A.baseMon)[0]);
       if(mt){ wrong = A.spawn({ id:'hc-wrong-customer', name:'Customer', archetype:mt, _monGlb:mt, isMonster:true, tells:[] }, new Set());
-        wrong.root.position.set(ux, 0, uz); if(wrong.body){ wrong.body.x = ux; wrong.body.z = uz; } wrong.path = []; wrong.root.rotation.y = Math.PI; wrong.faceYaw = Math.PI; wrong.root.rotation.z = 0.1; }
+        { const sp = this.e.guard ? this.e.guard.snap(ux, uz, 0.26) : [ux, uz]; wrong.root.position.set(sp[0], 0, sp[1]); } if(wrong.body){ wrong.body.x = ux; wrong.body.z = uz; } wrong.path = []; wrong.root.rotation.y = Math.PI; wrong.faceYaw = Math.PI; wrong.root.rotation.z = 0.1; }
       // Bernie comes out of the back, behind the clerk's right shoulder
       const bx = cx + 1.25, bz = cz - 0.35;
       bern = this.spawnBernie(bx, bz, -Math.PI / 2 - 0.25);
@@ -308,8 +309,9 @@ export class Story {
       K.say('MISS BERNIE', "<i>(whispering)</i> Come here, baby... Don't&mdash; don't look at the register. Don't... don't say nothin' to it.");
       // crouched, trembling; she looks back over her shoulder at the register, then back at you
       const yaw0 = Math.atan2(low[0] - bx, low[2] - bz), yawBack = Math.atan2(ux - bx, uz - bz);
-      const t1 = performance.now(), hold = 6200;
-      while(!K.skipped && performance.now() - t1 < hold * K.k){ const u = (performance.now() - t1) / (hold * K.k);
+      const t1 = performance.now(), hold = 8600;   // at least 8.6 s, and never cut her off: keep going until the line has finished
+      const talking = () => K.voice && !K.voice.ended && !K.voice.paused && K.voice.currentTime > 0;
+      while(!K.skipped && (performance.now() - t1 < hold * K.k || talking())){ const u = Math.min(1, (performance.now() - t1) / (hold * K.k));
         if(u > 0.3) K.stage('hide-look'); const look = u < 0.15 ? u / 0.15 : u < 0.55 ? 1 : u < 0.7 ? 1 - (u - 0.55) / 0.15 : 0, e = look * look * (3 - 2 * look);
         if(bern){ bern.root.rotation.y = yaw0 + (yawBack - yaw0) * 0.75 * e; bern.faceYaw = bern.root.rotation.y;
           bern.root.position.x = bx + (Math.random() - 0.5) * 0.012; bern.root.position.z = bz + (Math.random() - 0.5) * 0.012; }

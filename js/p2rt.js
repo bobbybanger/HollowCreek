@@ -210,7 +210,7 @@ export class P2Runtime {
     const cur = G.cur;
     if(cur && cur !== c && cur.state === 'counter' && !cur.isMonster){ cur.resolved = true; cur.result = 'fled'; G.results.push({ name: cur.name, monster: false, dec: 'none', correct: true, tells: this.game.tellNames(cur), outcome: 'Fled the store' }); this.game.leave(cur, true); }
     a.path = []; a.legs = null; a.task = null; a.onArrive = null; c.p2PrevState = c.state; c.state = 'chasing';
-    this.chaser = { R, c, a, rec: r.rec, losT: 0, lostT: 0 }; this.e.actors.setEyes && this.e.actors.setEyes(a, true, { grin:true });
+    this.chaser = { R, c, a, rec: r.rec, losT: 0, lostT: 0 };
     AU.sting(); this.e.shake && this.e.shake(); emit(EV.THREAT, { level: 'chase' });
     emit(EV.CHASE, { on: true, text: text || "IT'S INSIDE THE STORE" });
     this.game.log(`${c.name}: ${text}`, 'RUN');
@@ -242,7 +242,6 @@ export class P2Runtime {
     this.chaseOver(ch, reason, quiet);
   }
   chaseOver(ch, reason, quiet){
-    if(ch && ch.a && this.e.actors.setEyes) this.e.actors.setEyes(ch.a, false);
     this.chaser = null; emit(EV.CHASE, { on: false }); emit(EV.THREAT, { level: 'calm' }); this.e.player.runLatch = false;
     if(reason === 'caught') return;
     const c = ch.c, G = this.game.G;

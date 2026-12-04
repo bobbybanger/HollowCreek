@@ -26,7 +26,7 @@ export function installTrailerHooks(GS3D){
     const id = 'hc-' + type + '-' + (++seq);
     const c = { id, name:'Stranger', archetype:type, _monGlb:type, isMonster:true, tells:[], hcTrailer:true };
     const a = A.spawn(c, new Set()); a.root.name = id; a.trailer = true;
-    const [x, z] = pos; a.root.position.set(x, 0, z); if(a.body && a.body.x !== undefined){ a.body.x = x; a.body.z = z; }
+    const [x, z] = GS3D.guard ? GS3D.guard.snap(pos[0], pos[1], 0.3, a.body, true) : pos; a.root.position.set(x, 0, z); if(a.body && a.body.x !== undefined){ a.body.x = x; a.body.z = z; }
     a.root.visible = true; a.root.traverse(n => { if(n.isMesh) n.frustumCulled = false; });
     a.path = []; a.speed = opts.speed || 1.15;
     const tgt = opts.face === 'store' || !opts.face ? STORE : Array.isArray(opts.face) ? opts.face : null;
@@ -44,9 +44,20 @@ export function installTrailerHooks(GS3D){
       remove: () => { list.delete(id); A.remove(a); } };
     list.set(id, h); return h;
   };
-  // ring: { cx, cz, r, n, a0, a1 } (radians, 0 = +z) or 'lot' (the default fog ring around the station and lot)
-  const ringPts = (ring, n) => { const R = ring === 'lot' || !ring ? { cx:-1, cz:5, r:19, a0:-1.9, a1:1.9 } : ring; const k = R.n || n, out = [];
-    for(let i = 0; i < k; i++){ const u = k === 1 ? 0.5 : i / (k - 1), a = R.a0 + (R.a1 - R.a0) * u, rr = R.r * (0.92 + Math.random() * 0.16); out.push([R.cx + Math.sin(a) * rr, R.cz + Math.cos(a) * rr]); } return out; };
+  // ring: 'lot' (default: ~70% in the lot in FRONT of the store, the rest down both sides and behind, all on free ground, 9-16 m out, facing the store)
+  // or { cx, cz, rx, rz, a0, a1, n } (radians, 0 = +z). Every point is snapped onto free ground and spread at least 1.6 m apart.
+  const ringPts = (ring, n) => {
+    const R = ring === 'lot' || !ring ? { cx:-0.5, cz:4.5, rx:14.5, rz:16.5, n } : Object.assign({ cx:-0.5, cz:4.5, rx:14.5, rz:16.5, a0:0, a1:Math.PI * 2, n }, ring);
+    const k = R.n || n, out = [], full = (R.a1 - R.a0) > 6;
+    for(let i = 0; i < k; i++){ let a;
+      if(ring === 'lot' || !ring || full){ const front = i < Math.ceil(k * 0.7); const j = front ? i / Math.max(1, Math.ceil(k * 0.7) - 1) : (i - Math.ceil(k * 0.7)) / Math.max(1, k - Math.ceil(k * 0.7));
+        a = front ? -1.75 + 3.5 * j : (j < 0.5 ? 1.95 + (1.0 * j / 0.5) : -2.95 + (1.0 * (j - 0.5) / 0.5)); }
+      else a = R.a0 + (R.a1 - R.a0) * (k === 1 ? 0.5 : i / (k - 1));
+      const jit = 0.9 + Math.random() * 0.2; let p = [R.cx + Math.sin(a) * R.rx * jit, R.cz + Math.cos(a) * R.rz * jit];
+      p = GS3D.guard ? GS3D.guard.snap(p[0], p[1], 0.3, null, true) : p;
+      for(let t = 0; t < 12 && out.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.6); t++){ p = GS3D.guard ? GS3D.guard.snap(p[0] + (Math.random() - 0.5) * 2.4, p[1] + (Math.random() - 0.5) * 2.4, 0.3, null, true) : p; }
+      out.push(p); }
+    return out; };
   GS3D.spawnMonster = spawn;
   GS3D.spawnCrowd = (types = MONSTER_GLBS, where = 'lot', opts = {}) => {
     const n = opts.count || (Array.isArray(where) ? where.length : Math.max(types.length, 10)); const pts = Array.isArray(where) ? where : ringPts(where, n);
@@ -55,8 +66,9 @@ export function installTrailerHooks(GS3D){
   GS3D.clearMonsters = () => { [...list.values()].forEach(h => h.remove()); };
   GS3D.monsterTypes = () => MONSTER_GLBS.filter(t => A.baseMon && A.baseMon[t]);
   GS3D.trailerMonsters = list;
-  // GS3D.cine.blackoutCharge({ type, aisle, hold, dark, still }) -> Promise. Lights out, ~1.5 s of dark, red eyes + grin at the end of the aisle,
-  // a dead-still beat with a slow head tilt, then a too-fast lurch straight into the camera, hard cut to black, lights back.
+  // GS3D.cine.blackoutCharge({ type, aisle, hold, dark, still }) -> Promise. The store lights die (breaker, rumble), ~1.5 s of dark with a faint cold
+  // ambient so the shape is just readable, a dead-still silhouette at the end of the aisle (slow head tilt), then a too-fast, heavy-footed charge into the lens,
+  // a hard cut to black, lights back. No eyes, no face effects. The path stays inside the aisle (free ground, snapped), the collision guard keeps it out of the shelves.
   const sleep = ms => new Promise(r => setTimeout(r, ms * (window.__cineSlow || 1)));
   const stage = (n) => { window.__cineStage = n; };
   GS3D.cine = GS3D.cine || {};
@@ -64,21 +76,22 @@ export function installTrailerHooks(GS3D){
     const W = GS3D.world, ax = o.aisle !== undefined ? o.aisle : 2.66, type = o.type || 'night-manager';
     const cam = [ax, 1.6, 1.9], look = [ax, 1.42, -5];
     GS3D.cine.to(cam, look);
-    const h = spawn(type, [ax, -5.4], { face:[ax, 9], freeze:true, sway:false }); const a = h.actor;
+    const z0 = -4.35; const h = spawn(type, [ax, z0], { face:[ax, 9], freeze:true, sway:false }); const a = h.actor; const startX = h.pos()[0];
     stage('bc-lit'); await sleep(o.hold !== undefined ? o.hold : 1200);
     AU.breaker && AU.breaker(); W.power = false; const savedL = W.lights; W.lights = { sales:false, canopy:false, sign:false, back:false };
-    const savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity]; if(W.hemi) W.hemi.intensity = 0.07; W.scene.environmentIntensity = 0.04; stage('bc-dark');
+    const savedAmb = [W.hemi ? W.hemi.intensity : 0, W.scene.environmentIntensity]; if(W.hemi) W.hemi.intensity = 0.2; W.scene.environmentIntensity = 0.1;
+    AU.noise && AU.noise(1.6, 0.16, 70); AU.tone && AU.tone(42, 1.8, 'sine', 0.16, 0); stage('bc-dark');
     await sleep(o.dark !== undefined ? o.dark : 1500);
-    A.setEyes(a, true, { boost:1.0, grin:true }); AU.tone && AU.tone(46, 1.6, 'sine', 0.14, 0);
     // dead still, then the head tilts, slowly, too far
-    stage('bc-eyes'); const t0 = performance.now(), still = (o.still !== undefined ? o.still : 2000) * (window.__cineSlow || 1);
+    stage('bc-still'); const t0 = performance.now(), still = (o.still !== undefined ? o.still : 2000) * (window.__cineSlow || 1);
     while(performance.now() - t0 < still){ const u = Math.min(1, (performance.now() - t0) / (still * 0.8)); const e = u * u * (3 - 2 * u); a.root.rotation.z = -0.16 * e; a.headTilt = -0.16 * e; await sleep(16); }
     await sleep(350);
-    // the lurch: no wind-up, already too fast
+    // the lurch: no wind-up, already too fast, every stride a thud and a low rumble
     stage('bc-lurch'); h.frozen = false; A.play(a, 'run', { speed:1.6 }); AU.noise && AU.noise(0.5, 0.25, 900);
-    let z = -5.4, v = 4.2; const end = cam[2] - 0.55; let last = performance.now();
-    while(z < end){ const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; v = Math.min(9.5, v + 14 * dt); z += v * dt / (window.__cineSlow || 1); if(z > -1.5) stage('bc-close');
-      a.root.position.set(ax + Math.sin(z * 2.1) * 0.05, 0, Math.min(z, end)); a.root.rotation.y = 0; a.root.rotation.z = -0.16; if(a.body){ a.body.x = ax; a.body.z = z; } await sleep(16); }
+    let z = z0, v = 4.2, stepD = 0; const end = cam[2] - 0.7; let last = performance.now();
+    while(z < end){ const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; v = Math.min(9.5, v + 14 * dt); const dz = v * dt / (window.__cineSlow || 1); z += dz; stepD += dz; if(z > -1.5) stage('bc-close');
+      if(stepD > 1.1){ stepD = 0; AU.step && AU.step({ x:ax, z }, false); AU.noise && AU.noise(0.12, 0.28, 140); }
+      a.root.position.set(startX, 0, Math.min(z, end)); a.root.rotation.y = 0; a.root.rotation.z = -0.16; if(a.body){ a.body.x = startX; a.body.z = Math.min(z, end); } await sleep(16); }
     const fade = document.getElementById('open-fade');
     if(fade){ fade.style.transition = 'none'; fade.hidden = false; fade.classList.remove('clear'); }
     AU.noise && AU.noise(0.35, 0.7, 120); AU.tone && AU.tone(38, 0.8, 'square', 0.2, 0);

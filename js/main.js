@@ -9,6 +9,7 @@ import { FX } from './fx.js';
 import { Audio as AU } from './audio.js';
 import { Radio } from './radio.js';
 import { installTrailerHooks } from './trailerhooks.js';
+import { createCollisionGuard } from './collguard.js';
 import { Ledger, applySky, scheduleTick, trafficGap, DOW } from './hollow.js';
 import { Game } from './game.js';
 import { Physics, NavGrid } from './collision.js';
@@ -306,12 +307,13 @@ function drawCamOverlay(t){
 
 /* ---------- main loop ---------- */
 const clock = { last: performance.now(), elapsedTime: 0, getDelta(){ const n = performance.now(), d = (n - this.last)/1000; this.last = n; this.elapsedTime += d; return d; } }; let fpsAcc = 0, fpsN = 0; eng.fps = 0;
+const guard = createCollisionGuard(eng); eng.guard = guard; actors.guard = guard;
 function loop(){
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
   if(G().paused){ return; }
-  player.update(dt);
+  player.update(dt); guard.player();
   if(eng.camOverride){ camera.position.copy(eng.camOverride.pos); camera.lookAt(eng.camOverride.look); }
   if(game.story) game.story.update(dt, t);
   syncSignal();
@@ -319,6 +321,7 @@ function loop(){
   radioTick(); skyTick();
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
   if(game.p2) game.p2.update(dt);
+  guard.actors();
   if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
   world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:[player.pos, ...actors.list.map(a=>a.root.position)] });
   AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
@@ -416,11 +419,11 @@ const CINE = { shots:{
   'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
   go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
   to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); }, bernieHide(){ return game.story && game.story.bernieHide(); }, bernieLore(){ return game.story && game.story.bernieLore(); } };
-window.GS3D = { radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
-  teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
+window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
+  teleport(x,z,yaw=0,pitch=0){ [x,z] = guard.snap(x,z,player.radius||0.3); player.pos.set(x,0,z); if(player.body){ player.body.x=x; player.body.z=z; } player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps
-  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1);
+  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); guard.player(); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1); guard.actors();
     if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

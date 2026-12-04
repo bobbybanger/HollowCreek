@@ -408,6 +408,8 @@ export class World {
     this.canopyRect = {x0:CX0, x1:CX1, z0:CZ0, z1:CZ1};
     const post = this.flat(0xe9e4d8,0.5,0.3), rust = this.flat(0x5a3422,0.95,0.3);
     const posts = [[-10.2,8.0],[0,8.0],[10.2,8.0],[-10.2,16.0],[0,16.0],[10.2,16.0]]; this.canopyPosts = posts;
+    // pump-island end posts (x = -7 / 0 / 7, z = 8.4 / 16.0) were solid-looking but walk-through
+    [-7,0,7].forEach(x=>[8.4,16.0].forEach(z=>this.colliders.push({x0:x-0.22,x1:x+0.22,z0:z-0.22,z1:z+0.22})));
     posts.forEach(([x,z])=>{ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,CY,14), post); c.position.set(x,CY/2,z); c.castShadow = Q.shadowsEnv; S.add(c); this.colliders.push({x0:x-0.22,x1:x+0.22,z0:z-0.22,z1:z+0.22});
       const r0 = new THREE.Mesh(new THREE.CylinderGeometry(0.192,0.2,0.04,14), rust); r0.position.set(x,0.02,z); S.add(r0);
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.06,14), rust); t.position.set(x,CY-0.28,z); S.add(t); });
