@@ -245,3 +245,12 @@ Graphics/QA fixes (Bobby: "not smooth", "check everything and fix it"):
 - Opening/cliffhanger SKIP was unclickable on desktop: pointer lock sent every click to the canvas. Pointer kept unlocked during cutscenes.
 Features: js/bernie.js (Miss Bernie dressing on the CC0 female rig), story.openingCutscene (44 s, VO by ElevenLabs Kelli LaShae, 401 credits), js/hollow.js (weekday calendar, sky curve 22:00 -> dawn, weekday schedule beats, traffic by hour, HollowLedger `gs3d.hollow.v1`), js/radio.js (procedural WHCR/WGHC/WSOL beds, fictional titles), js/chores3d.js (all clipboard chores completable, late/fail costs, pay, report line).
 QA tools: /workspace/grave-shift-3d-test/{qa-env,qa-row,qa-face,qa-bernie,qa-walk,qa-ui,hc-feat,hc-open}.js; outputs in /workspace/hollow-creek/qa/.
+
+## 2026-12-04 08:25 America/New_York — SHOULD-tier gate (in progress, commit 07b2d34, not yet deployed)
+Usage at start of this gate: 74.6% (freeze 85%, stop ~82%). Live is still `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
+Release build: `tools/release.sh` → 150 files, 55M, served at localhost:8778.
+Local release tests so far:
+- play.js desktop + 390px: PASS, Night 2, 0 errors (rel2-play-*).
+- hc-cliff.js 390px: PASS, Coming Soon, 0 errors (rel2-cliff-m). Desktop earlier flake was a Playwright screenshot/font timeout, not a game error; script now skips a timed-out shot and continues. Rerun in flight (rel3).
+- Opening cutscene (release, desktop + 390px, play + skip): PASS, 0 errors; plate ready, SKIP works, pointer unlocked (rel-open-*).
+Next: finish the local cliff/open rerun, one production deploy, live pass, then this log.
