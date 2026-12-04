@@ -260,3 +260,10 @@ Local release gate (localhost:8778, commit 07b2d34 / 53d4d51, 08:30 America/New_
 - hc-cliff.js desktop + 390px: Coming Soon, 0 errors (desktop screenshot flake fixed in the test script).
 - Opening cutscene play + skip, desktop + 390px: 0 errors; plate ready; SKIP works; banner returns after skip.
 Ready for one production deploy. Rollback will be `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
+
+## 2026-12-04 08:34 America/New_York — deployed
+- Production: https://grave-shift-3d.vercel.app
+- Live deployment: `dpl_5mYX75z4625kFWcTTpvVqkxhdWi2` (READY, aliases include grave-shift-3d.vercel.app). app.js SHA1 `06c7666d…` matches the local release. Audio and index serve 200.
+- Rollback: `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`.
+- First create (`dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ`) published files under `/src/` and 404'd the root URL. Immediate second deploy used root-relative paths. That is the two-deploy cap.
+- Local release gate was already green (play, cliff, opening, desktop + 390px, 0 errors). Live pass starting now.
