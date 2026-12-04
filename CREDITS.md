@@ -93,3 +93,6 @@ glTF-Transform (MIT), sharp (Apache-2.0), esbuild (MIT), Playwright (Apache-2.0)
 - Customers `assets/chars2k/*.glb`: Quaternius Universal Base Characters + Universal Animation Library (https://quaternius.com), clothing/props/authored clips by Jamal.
 - 2005 cars `assets/cars2k/*-2000s*.glb`: tevy.dev family-sedan, police-car, family-minivan, rally-car, offroad-4x4, pickup-truck, estate-car (https://tevy.dev/models). Modern: tevy.dev supercar, electric-gt, suv; Kenney Car Kit suv-luxury, sedan-sports (https://kenney.nl/assets/car-kit). Door pivots, seat/exit empties and mobile LODs by Jamal.
 - 2005 textures `assets/tex2k/*.png` (pump faces, canopy fascia, LED price sign, store sign): made by Jamal (DejaVu fonts).
+
+- Miss Bernie's voice lines: generated with ElevenLabs (voice "Kelli LaShae"), eleven_v3, on the owner's paid plan.
+- Radio music (WHCR 101.3, WGHC 1170, WSOL 96.9): original procedural WebAudio beds written for this game; all song titles and artists are fictional.

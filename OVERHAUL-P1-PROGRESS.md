@@ -234,3 +234,14 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - Screenshots: `/workspace/hollow-creek/shots/live-d-title.png`, `live-m-title.png`, `live-d-lotfog.png` (lit lot + car), `live-d-headlights.png`, `cliff-d-3.png` (Miss Bernie / clone clerk), `live-cliff-contact.png`.
 - `?cinematic=1` hides `#ui`, `#fx`, `.crt`. Trailer cameras: `GS3D.cine.go(name)` — list in `/workspace/hollow-creek/trailer/SHOTLIST.md`.
 - SHOULD this week (day/night clock + schedule, pattern/debt hooks) and CUT (walkable town, home stub, new monster types) were left as planned. No second deploy.
+
+## Hollow Creek SHOULD tier + QA sweep (Dec 4, 2026, in progress)
+Graphics/QA fixes (Bobby: "not smooth", "check everything and fix it"):
+- Store ceiling was coplanar with the roof slab underside: visible moiré/z-fight stripes on live. Ceiling dropped 12 mm (`world.js`), parapet/roof end faces no longer coplanar, camera near/far 0.05/260 -> 0.1/220.
+- "Half sphere on the face": the breath-puff sprite was oversized and sat on the face. Now a small mouth puff that drifts away (1.3 s).
+- "Something on the head/face": old-rig tee / shirt-collar / cardigan planes landed on the chin and floated on the p2 rig. Skipped or lowered on the p2 rig.
+- Clothes read white/grey (live). Identity colors now applied at 0.95 (was 0.6-0.75).
+- Motion: exponential turn smoothing (no snapping), head glance eases back, velocity ramp in/out (no instant start/stop), walk timeScale matched to the clip's stance speed per rig (foot sliding), crossfaded walk/idle weights.
+- Opening/cliffhanger SKIP was unclickable on desktop: pointer lock sent every click to the canvas. Pointer kept unlocked during cutscenes.
+Features: js/bernie.js (Miss Bernie dressing on the CC0 female rig), story.openingCutscene (44 s, VO by ElevenLabs Kelli LaShae, 401 credits), js/hollow.js (weekday calendar, sky curve 22:00 -> dawn, weekday schedule beats, traffic by hour, HollowLedger `gs3d.hollow.v1`), js/radio.js (procedural WHCR/WGHC/WSOL beds, fictional titles), js/chores3d.js (all clipboard chores completable, late/fail costs, pay, report line).
+QA tools: /workspace/grave-shift-3d-test/{qa-env,qa-row,qa-face,qa-bernie,qa-walk,qa-ui,hc-feat,hc-open}.js; outputs in /workspace/hollow-creek/qa/.
