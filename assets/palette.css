@@ -57,10 +57,10 @@
   --metal-dark: #3a342c;
 
   /* ── typography ── */
-  --font-logo: "Monoton", "VT323", Impact, sans-serif;
-  --font-hud: "VT323", "IBM Plex Mono", "Courier New", monospace;
-  --font-type: "Special Elite", "Courier Prime", "Courier New", monospace;
-  --font-ui: "IBM Plex Mono", "VT323", "Courier New", monospace;
+  --font-logo: "Monoton", "GS Pixel", "Silkscreen", Impact, sans-serif;
+  --font-hud: "Share Tech Mono", "GS Mono", "VT323", "IBM Plex Mono", "Courier New", monospace;
+  --font-type: "Silkscreen", "GS Pixel", "Special Elite", "Courier Prime", "Courier New", monospace;
+  --font-ui: "Share Tech Mono", "GS Mono", "IBM Plex Mono", "Courier New", monospace;
 
   /* ── motion ── */
   --flicker-duration: 7s;

@@ -256,7 +256,7 @@ export class Actors {
   }
 
   /* ---------- cars (overhaul P1: js/traffic.js owns every car; these are the old entry points) ---------- */
-  spawnCar(a, opts={}){ return this.traffic.spawnCustomer(a.cust.archetype, opts); }
+  spawnCar(a, opts={}){ const life = a.cust && a.cust.life; return this.traffic.spawnCustomer(a.cust.archetype, { ...opts, parkKind: (life && life.parkingKind) || opts.parkKind, parkingSpot: (life && life.parkingSpot) || opts.parkingSpot }); }
   leaveCar(C){ this.traffic.leave(C); }
   removeCar(C){ this.traffic.remove(C); }
   get cars(){ return this.traffic ? this.traffic.cars : []; }

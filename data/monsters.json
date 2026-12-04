@@ -1,0 +1,2003 @@
+{
+  "schemaVersion": 1,
+  "notes": "Tell text may contain {They}/{they}/{them}/{their}, {regName}/{regUsual}/{regNick}/{regSpouse} (mimic source regular) and {PLAYER}; generator.js fills them. sex: m|f|group|asSource picks the generated persona. GRAVE SHIFT overhaul monster archetypes. Tell types and wording follow /workspace/grave-shift-3d-data conventions: every tell has obvious and subtle text; nights[].subtle picks which. Every real tell costs 2 Sanity (Malik's fix). Proximity range 2.0 m. counterHabits lists the player habits (director.md) this archetype is good against; the director up-weights it when that habit dominates. Era is October 2005: DVR artefacts, flip-phone ringtones, and card-reader tells. Monster ids are stable.",
+  "tellTypes": [
+    "observe",
+    "talk",
+    "camera",
+    "reflection",
+    "shadow",
+    "footprint",
+    "proximity",
+    "purchase",
+    "delayed-bathroom"
+  ],
+  "tellNightIntro": {
+    "observe": 1,
+    "talk": 1,
+    "purchase": 1,
+    "camera": 2,
+    "reflection": 2,
+    "shadow": 3,
+    "footprint": 3,
+    "proximity": 4,
+    "delayed-bathroom": 4
+  },
+  "archetypes": [
+    {
+      "schema": "monster/1",
+      "id": "pressed-salesman",
+      "sex": "m",
+      "name": "The Pressed Salesman",
+      "threat": 1,
+      "nightRange": [
+        1,
+        3
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises Walter Hale (n1-c3). The tutorial monster: polite, out of time, never fully wet.",
+      "appearanceCues": {
+        "obvious": "A spotless 1950s suit, fedora and sample case. Bone-dry in the rain.",
+        "subtle": "Old-fashioned clothes, pressed sharp. Cedar smell with something sour under it."
+      },
+      "tells": [
+        {
+          "id": "wrongDecade",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "His suit is straight out of a 1952 catalog and there isn't a drop of rain on it.",
+          "subtle": "The clothes are old and pressed. They smell like cedar and something under the cedar."
+        },
+        {
+          "id": "noBreath",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": true,
+          "sanityCost": 2,
+          "obvious": "Your breath fogs the cold glass. His doesn't. He isn't breathing.",
+          "subtle": "You can't see his breath, even when he talks."
+        },
+        {
+          "id": "oldMoney",
+          "type": "purchase",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He pays with a 1934 silver certificate and asks if it's 'still good here'.",
+          "subtle": "The bill is soft and strange, an old series you don't see anymore."
+        }
+      ],
+      "behaviours": [
+        "Browses the map rack for a long time",
+        "Asks for directions to a town that flooded in 1957",
+        "Waits patiently; never gets angry when refused"
+      ],
+      "chaseRules": {
+        "canChase": false,
+        "note": "Tutorial archetype. If served, he follows you home (sleepless) instead of chasing."
+      },
+      "counters": [
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "He tips his hat and leaves. +3 Sanity."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Stops at the threshold and waits outside until 06:00."
+        }
+      ],
+      "exploitsChores": [],
+      "counterHabits": [],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Tall, narrow, perfectly vertical. Fedora brim and a square sample case make a clean rectangle-on-a-stick shape.",
+        "palette": [
+          "#5a5248 charcoal wool",
+          "#c9c6b8 pallid skin",
+          "#c8c4a8 cool-white fluorescent / early-CFL cast",
+          "#2b2a26 hat band"
+        ],
+        "keyVisualTell": {
+          "obvious": "Totally dry suit against rain-streaked windows; zero breath vapour while the player's breath shows.",
+          "subtle": "Crisp crease lines and slight matte finish on the fabric (no wet specular). Breath absent but only noticeable within 2 m."
+        },
+        "revealMoment": {
+          "camera": "On CAM 2 the timestamp skips while he stands still; he's frozen mid-tip of the hat.",
+          "animation": "When refused, his smile holds two frames too long, then he turns without his feet moving.",
+          "sound": "A 78rpm crackle under the store hum, fading as the door shuts."
+        },
+        "chasePose": "No chase. Final pose: standing under the forecourt light facing the store, hat off, until dawn."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": null
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "drowned-hitcher",
+      "sex": "f",
+      "name": "The Drowned Hitcher",
+      "threat": 2,
+      "nightRange": [
+        1,
+        4
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the drowned woman (n3-c2). Came up out of Lake Cumberland.",
+      "appearanceCues": {
+        "obvious": "Soaked to the skin on a dry night, lips blue, river weed in the hair.",
+        "subtle": "Damp clothes and a faint pond smell. Fingertips pruned."
+      },
+      "tells": [
+        {
+          "id": "wetOnDry",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "It hasn't rained in two days. She is dripping on the counter, and the water smells like a lake.",
+          "subtle": "Her sleeves are damp and there's a faint smell of pond water."
+        },
+        {
+          "id": "backwardPrints",
+          "type": "footprint",
+          "redHerring": false,
+          "location": "door",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Wet footprints lead from the counter to the door... toes pointing inward. She walked in backwards. Or never walked out.",
+          "subtle": "The wet prints by the door look smudged the wrong way."
+        },
+        {
+          "id": "noShadow",
+          "type": "shadow",
+          "redHerring": false,
+          "location": "aisle",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Under the aisle tube she has no shadow at all.",
+          "subtle": "Her shadow is very faint, fainter than the gum rack's."
+        }
+      ],
+      "behaviours": [
+        "Asks for a ride 'just up to the dam'",
+        "Lingers by the cooler, breath fogging the glass from the inside",
+        "Buys matches and never uses them"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Refused twice or the player walks to the lot alone after 02:00",
+        "speedMult": 0.85,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 20,
+        "huntsNPCs": false,
+        "preferredZone": "pumps",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Will not cross a salt line; waits at the edge and drips."
+        },
+        {
+          "id": "heat",
+          "kind": "item",
+          "effect": "Space heater or coffee urn steam drives her back 5 m."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Leaves sobbing. -2 Rep if another customer saw."
+        },
+        {
+          "id": "offering",
+          "kind": "item",
+          "effect": "A box of matches, 'to see by': she walks back toward the lake. Consumes 1 matches stock."
+        }
+      ],
+      "exploitsChores": [
+        "mop-spill"
+      ],
+      "counterHabits": [
+        "observeSpam"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Hunched, hair plastered down over one eye, arms crossed against cold. Long wet hem dragging.",
+        "palette": [
+          "#3d5a5a lake green",
+          "#9aa892 drowned pallor",
+          "#1e2626 wet shadow",
+          "#d9d2b0 sodium light glint on water"
+        ],
+        "keyVisualTell": {
+          "obvious": "Steady drip particles and a growing puddle; weed strands in hair; dry windows behind her.",
+          "subtle": "Only a darker damp patch at cuffs; puddle reads as a mop spill until you see it has no mop."
+        },
+        "revealMoment": {
+          "camera": "CAM 1 shows her standing at pump 2 while she is also at the counter.",
+          "animation": "Her jaw unhinges slightly and lake water pours out silently.",
+          "sound": "Underwater-muffled store hum for 2 s, like your ears are full."
+        },
+        "chasePose": "Low, fast shuffle, head tilted 90 degrees, arms trailing behind like she's being pulled by a current."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "Lake water and weed pour from its mouth as it gets its hands on you. Your last breath is water. Instant death.",
+          "npcHunt": "It drags the customer under the pump island. Water and blood sheet across the concrete; a pale arm goes still in the sodium light."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "static-man",
+      "sex": "m",
+      "name": "The Static Man",
+      "threat": 2,
+      "nightRange": [
+        2,
+        4
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the mill worker (n2-c3). The cameras don't know what to do with him.",
+      "appearanceCues": {
+        "obvious": "Grey work shirt, name patch that keeps changing when you look away.",
+        "subtle": "Ordinary mill clothes. You can't remember his face a moment after he turns."
+      },
+      "tells": [
+        {
+          "id": "camSmear",
+          "type": "camera",
+          "redHerring": false,
+          "location": "office-crt",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "On the DVR, CAM 2 shows him as a blocky compression smear in the shape of a man. Everyone else is sharp. The timestamp rolls backward a second.",
+          "subtle": "His spot on CAM 2 breaks into macroblocks that aren't on the other feeds. The time code stutters."
+        },
+        {
+          "id": "mirrorLag",
+          "type": "reflection",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "In the convex mirror his reflection turns its head a full second after he does.",
+          "subtle": "His reflection in the convex mirror seems a hair slow."
+        }
+      ],
+      "behaviours": [
+        "Stands where the cameras overlap",
+        "The portable radio on the counter, and any flip phone in range, tunes itself to static when he's near",
+        "Pays exact change, always"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player watches him on the DVR monitor for more than 8 s",
+        "speedMult": 0.9,
+        "losRequired": false,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": true,
+        "givesUpAfterSec": 15,
+        "huntsNPCs": false,
+        "note": "Teleports between camera zones instead of running; only moves when no live feed is pointed at him.",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "cams-off",
+          "kind": "action",
+          "effect": "Kill the DVR monitor and he loses track of you."
+        },
+        {
+          "id": "st-benedict-medal",
+          "kind": "item",
+          "effect": "Holding the medal makes him stop at 3 m."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Leaves; static clears."
+        }
+      ],
+      "exploitsChores": [],
+      "counterHabits": [
+        "camCheck"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Average man, slightly too still. Edges dissolve into scanline noise.",
+        "palette": [
+          "#7a7f80 work-shirt grey",
+          "#e8e8e0 static white",
+          "#4b6e8a DVR teal",
+          "#14181a scanline black"
+        ],
+        "keyVisualTell": {
+          "obvious": "On the DVR monitor his body is a macroblock cutout; in person a faint chroma fringe around him.",
+          "subtle": "Only a soft digital rollback over him on CAM 2; the monitor reflection lags by ~0.3 s."
+        },
+        "revealMoment": {
+          "camera": "All four DVR feeds cut to his face at once for 6 frames, then a timestamp scramble.",
+          "animation": "His head turns toward the DVR camera, not toward the player.",
+          "sound": "Radio snaps to white noise then to a test tone."
+        },
+        "chasePose": "No running. Appears closer in each blink of the lights, arms at sides, facing camera."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "The static jumps off the monitor and into your face. Skin and image tear together. Instant death.",
+          "npcHunt": "On the DVR the customer becomes a smear of noise, then a body in the aisle with the face unreadable, blood pooling under the compression blocks."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "glass-widow",
+      "sex": "f",
+      "name": "The Glass Widow",
+      "threat": 2,
+      "nightRange": [
+        2,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the truck-stop waitress and Ivy's windowReflection tell (n5-c5).",
+      "appearanceCues": {
+        "obvious": "Black mourning veil and gloves, smells of lilies.",
+        "subtle": "Dark dress, gloves on a warm night, very still hands."
+      },
+      "tells": [
+        {
+          "id": "noReflection",
+          "type": "reflection",
+          "redHerring": false,
+          "location": "door",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "The door glass reflects the whole lot and the aisle behind you. It doesn't reflect her.",
+          "subtle": "In the door glass she's hard to find, like the light just goes through her."
+        },
+        {
+          "id": "cooledGlass",
+          "type": "proximity",
+          "redHerring": false,
+          "location": "cooler",
+          "requiresProximity": true,
+          "sanityCost": 2,
+          "obvious": "Within arm's reach the cooler glass frosts over in the shape of a hand.",
+          "subtle": "The cooler door fogs more than it should when she's near."
+        }
+      ],
+      "behaviours": [
+        "Avoids standing in front of the windows",
+        "Asks if you're married",
+        "Buys candles"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player looks at the door glass while she's inside",
+        "speedMult": 1,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 18,
+        "huntsNPCs": false,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "mirror-compact",
+          "kind": "item",
+          "effect": "Showing her a mirror forces her outside for 30 game minutes."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Blocks her."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Normal arrest."
+        }
+      ],
+      "exploitsChores": [
+        "clean-windows"
+      ],
+      "counterHabits": [
+        "doorCamp"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Narrow triangle: veil and long skirt, gloved hands folded high.",
+        "palette": [
+          "#16141a widow black",
+          "#b8b0c8 lily mauve",
+          "#d9e0e0 glass frost",
+          "#c8641f sodium-and-fluorescent mix"
+        ],
+        "keyVisualTell": {
+          "obvious": "Mirrors and door glass render the scene without her (layer mask).",
+          "subtle": "Reflection shows her at 15% opacity; frost handprints bloom on glass she passes."
+        },
+        "revealMoment": {
+          "camera": "Door glass shows an empty spot where she stands, then her reflection walks in late.",
+          "animation": "She lifts the veil; there's a second veil under it.",
+          "sound": "Wet glass squeal, like a finger on a window."
+        },
+        "chasePose": "Glides upright, feet hidden, veil streaming backward, one gloved hand reaching."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "Her gloved hands go through your chest as if you were glass, and then she pulls. Instant death.",
+          "npcHunt": "In the lot glass she is empty air. In the world the customer is opened from throat to belt, blood steaming on the cold glass."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "hollow-regular",
+      "sex": "asSource",
+      "name": "The Hollow Regular",
+      "threat": 3,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": true,
+      "boss": false,
+      "lineage": "Generalises Earl's N4 mimic (n4-c1). Wears a regular the player already knows.",
+      "appearanceCues": {
+        "obvious": "Exactly a regular's clothes and cap, but the colours are a shade off and the cap letters are wrong.",
+        "subtle": "It's the regular. Same plaid, same slouch. Something about the smile."
+      },
+      "tells": [
+        {
+          "id": "wrongUsual",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Asks for 'the red ones'. {regName} always buys {regUsual} and calls you {regNick}. This one calls you by your full name.",
+          "subtle": "The order is close but not quite. No '{regNick}' tonight."
+        },
+        {
+          "id": "wrongMemory",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Ask about home and the story is wrong. {regName} always talks about {regSpouse}; this one can't remember the name.",
+          "subtle": "The story about home is vague. 'They're fine. They wait.'"
+        },
+        {
+          "id": "noBreath",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": true,
+          "sanityCost": 2,
+          "obvious": "{regName} used to fog the glass every night. Not tonight.",
+          "subtle": "No breath cloud tonight."
+        }
+      ],
+      "behaviours": [
+        "Arrives at the regular's usual time, or exactly 1 hour late",
+        "Leans on the counter the way the regular does",
+        "If refused, comes back later as a different regular"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Called out with a wrong-memory question then served or ignored",
+        "speedMult": 1.05,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": false,
+        "givesUpAfterSec": 25,
+        "huntsNPCs": true,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "talk-date",
+          "kind": "action",
+          "effect": "The 'date' question breaks the disguise for 3 s (visible flicker)."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Leaves but may return as another regular (generator lineage: disguise-return)."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Blocks him."
+        }
+      ],
+      "exploitsChores": [
+        "restock-shelf"
+      ],
+      "counterHabits": [
+        "alwaysServe",
+        "camCheck"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Identical to the source regular, but posture 5% too upright and arms slightly too long.",
+        "palette": [
+          "Source regular's palette shifted -10 hue",
+          "#9aa892 monster pallor on hands",
+          "#a83a2a 'red ones' pack red"
+        ],
+        "keyVisualTell": {
+          "obvious": "Wrong letters on the cap (EAPL), plaid pattern mirrored, no breath.",
+          "subtle": "Same outfit but plaid scale 1.1x and the wedding band on the wrong hand."
+        },
+        "revealMoment": {
+          "camera": "On CAM 2 he has the regular's face but the timestamp shows the real regular's usual time 1 hour ago.",
+          "animation": "His face slips half an inch downward like a loose mask, then resettles.",
+          "sound": "The regular's voice line played back slightly slowed."
+        },
+        "chasePose": "Runs in the regular's gait, which looks wrong at speed: knees that hurt moving far too fast."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "The face slips. What is under it bites down. Instant death.",
+          "npcHunt": "It wears the regular's smile while it works the customer over by the pumps. The body is left in the regular's clothes, throat torn out."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "long-shadow",
+      "sex": "m",
+      "name": "The Long Shadow",
+      "threat": 3,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the farmer (n3-c4). Its shadow is the real thing.",
+      "appearanceCues": {
+        "obvious": "Overalls and a straw hat at midnight, and the shadow under him points toward the light.",
+        "subtle": "Farmer clothes. His shadow is longer than anyone's."
+      },
+      "tells": [
+        {
+          "id": "wrongShadow",
+          "type": "shadow",
+          "redHerring": false,
+          "location": "aisle",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "His shadow falls toward the light bulb, not away from it, and it's still moving when he stops.",
+          "subtle": "His shadow seems longer than the others and doesn't quite match him."
+        },
+        {
+          "id": "wrongWeather",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Says the harvest went fine this year. The county's been in drought since June.",
+          "subtle": "He talks about the harvest like it was a good year."
+        }
+      ],
+      "behaviours": [
+        "Stands under lights deliberately",
+        "Asks you to turn the lights off 'to save you money'"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Power goes out while it's inside",
+        "speedMult": 1.2,
+        "losRequired": false,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": true,
+        "givesUpAfterSec": 12,
+        "huntsNPCs": false,
+        "note": "Only dangerous in the dark. Bright light freezes it.",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "flashlight",
+          "kind": "item",
+          "effect": "A beam on the shadow pins it for 10 s."
+        },
+        {
+          "id": "breaker-on",
+          "kind": "action",
+          "effect": "Restoring power ends the chase."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Leaves."
+        }
+      ],
+      "exploitsChores": [
+        "take-out-trash"
+      ],
+      "counterHabits": [
+        "hideBack"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Small man, enormous shadow: the shadow is the real silhouette, long-armed and antlered.",
+        "palette": [
+          "#6b5a3a overall denim faded",
+          "#d9b85a straw",
+          "#050505 shadow true black",
+          "#c8641f sodium orange"
+        ],
+        "keyVisualTell": {
+          "obvious": "Shadow decal points toward the nearest light and has antlers.",
+          "subtle": "Shadow 1.6x normal length and lags his movement by 0.5 s."
+        },
+        "revealMoment": {
+          "camera": "On CAM 3 the shadow leaves him and crosses the aisle alone.",
+          "animation": "Lights dim; the shadow stands up off the floor.",
+          "sound": "Dry corn-husk rustle, then the fluorescent ballast whine drops an octave."
+        },
+        "chasePose": "A flat shadow racing across floor and walls, only rising to 3D when it reaches you."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "The shadow stands up off the floor and goes through you. You come apart along the line it drew. Instant death.",
+          "npcHunt": "A long black shape folds the customer in half against the asphalt. Blood follows the shadow's path toward the light."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "barefoot-pilgrim",
+      "sex": "m",
+      "name": "The Barefoot Pilgrim",
+      "threat": 2,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. Walked here from somewhere far. The tracks give him away.",
+      "appearanceCues": {
+        "obvious": "Robed, barefoot, feet black with road tar, carrying a walking stick with bells.",
+        "subtle": "A tired hitchhiker with long coat and work boots too big for him."
+      },
+      "tells": [
+        {
+          "id": "hoofPrints",
+          "type": "footprint",
+          "redHerring": false,
+          "location": "door",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "The muddy prints he leaves aren't feet. They're split. Cloven.",
+          "subtle": "The tracks by the door are oddly shaped, narrow at the front."
+        },
+        {
+          "id": "saltRefusal",
+          "type": "purchase",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He wants beef jerky but drops it when he sees salt on the label, like it burned.",
+          "subtle": "He puts back the salted jerky and buys the unsalted kind."
+        }
+      ],
+      "behaviours": [
+        "Asks if there's a church nearby",
+        "Won't step on the mat with the cross-hatch pattern"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player holds a holy item and refuses",
+        "speedMult": 0.95,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 20,
+        "huntsNPCs": true,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Absolute block."
+        },
+        {
+          "id": "holy-water",
+          "kind": "item",
+          "effect": "Splash: flees the lot."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Normal arrest."
+        }
+      ],
+      "exploitsChores": [
+        "mop-floor"
+      ],
+      "counterHabits": [
+        "observeSpam"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Hooded and long-coated, a staff with hanging bells, slightly digitigrade legs under the coat.",
+        "palette": [
+          "#4a3a2a road-dust brown",
+          "#1a1714 tar black",
+          "#b08a3a brass bells",
+          "#9aa892 pallor"
+        ],
+        "keyVisualTell": {
+          "obvious": "Cloven wet prints; bare feet visible under coat in obvious mode.",
+          "subtle": "Boots that bend in the wrong place; prints only readable when lit from the side."
+        },
+        "revealMoment": {
+          "camera": "CAM 1 shows the boots left empty at the pump island.",
+          "animation": "Kneels as if praying, then the knees bend backward as he stands.",
+          "sound": "Bells ring once though the staff is still."
+        },
+        "chasePose": "Loping on all fours with the coat flaring, bells clanging."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "The coat comes open. Hooves and a mouth that is not a mouth. Instant death.",
+          "npcHunt": "It runs the customer down on all fours. The body in the lot is trampled, the throat opened, bells still ringing."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "cold-caller",
+      "sex": "m",
+      "name": "The Cold Caller",
+      "threat": 3,
+      "nightRange": [
+        2,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the N4 salesman proximity tell (n4-c4).",
+      "appearanceCues": {
+        "obvious": "Frost in his eyebrows, cheeks white with cold, a rime on his coat collar.",
+        "subtle": "Rosy cheeks like he came in from the cold. Wears gloves indoors."
+      },
+      "tells": [
+        {
+          "id": "frostCounter",
+          "type": "proximity",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": true,
+          "sanityCost": 2,
+          "obvious": "Within two metres the coffee in your cup skins over with ice.",
+          "subtle": "It gets noticeably colder when you lean close to him."
+        },
+        {
+          "id": "noBreathCold",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Everyone's breath fogs in here tonight. His doesn't, but frost spreads from his fingertips on the counter.",
+          "subtle": "His gloved hand leaves a pale ring on the counter top."
+        }
+      ],
+      "behaviours": [
+        "Asks for directions to a house that burned down",
+        "Stands too close, invites you to lean in"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player stays within 2.0 m for more than 20 s (he wants you close)",
+        "speedMult": 0.8,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": true,
+        "givesUpAfterSec": 30,
+        "huntsNPCs": true,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "heat",
+          "kind": "item",
+          "effect": "Coffee urn or space heater keeps him 3 m away."
+        },
+        {
+          "id": "lock-in",
+          "kind": "action",
+          "effect": "Can break locks, but takes 40 s; buys time."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Arrest; sheriff gets frostbite story."
+        }
+      ],
+      "exploitsChores": [
+        "refill-coffee"
+      ],
+      "counterHabits": [
+        "observeSpam",
+        "talkSpam"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Bundled overcoat and ear-flap hat, but arms reaching forward like an invitation.",
+        "palette": [
+          "#d9e0e8 frost white",
+          "#5a6b7a cold blue-grey",
+          "#a83a2a chapped red",
+          "#2a2a26 coat"
+        ],
+        "keyVisualTell": {
+          "obvious": "Frost particles off fingertips; ice crystals growing on nearby props.",
+          "subtle": "Cool colour grade within 2 m; a single frost ring left where his hand was."
+        },
+        "revealMoment": {
+          "camera": "Every DVR monitor frosts at the edges for the duration of his visit.",
+          "animation": "He blinks and his eyelashes snap off like icicles.",
+          "sound": "Ice cracking in the coffee pot."
+        },
+        "chasePose": "Slow, inexorable walk with arms out; the floor frosts behind him."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "Frost races up your arms. Ice bursts the skin; blood freezes in the cracks. Your chest stops. Instant death.",
+          "npcHunt": "The customer is left kneeling in the lot, glazed in ice, skin split, frozen blood on the concrete."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "sweet-tooth",
+      "sex": "m",
+      "name": "The Sweet Tooth",
+      "threat": 1,
+      "nightRange": [
+        1,
+        3
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New tutorial-tier monster built on purchase tells.",
+      "appearanceCues": {
+        "obvious": "A smiling heavyset man with red-stained teeth and sticky fingers.",
+        "subtle": "Big friendly guy, a sweet smell, stained teeth."
+      },
+      "tells": [
+        {
+          "id": "rawOrder",
+          "type": "purchase",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He wants every pack of raw bait worms and twelve candy bars. He eats a worm at the counter.",
+          "subtle": "Bait and candy. He seems very hungry."
+        },
+        {
+          "id": "wrongPrice",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He thinks coffee still costs a quarter and gets angry when you correct him. He slaps a card on the counter; the reader stays dark, as if he isn't there.",
+          "subtle": "He's confused about prices, like he's from a long time ago. The card reader doesn't see his plastic."
+        }
+      ],
+      "behaviours": [
+        "Eats items before paying",
+        "Empties the candy shelf (stock depletion)",
+        "Laughs at nothing"
+      ],
+      "chaseRules": {
+        "canChase": false,
+        "note": "Low threat; refused, he trashes one shelf on the way out (chore spawned)."
+      },
+      "counters": [
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Leaves, knocks a shelf over (spawns restock + spill chore)."
+        },
+        {
+          "id": "offering",
+          "kind": "item",
+          "effect": "Give him a candy bar from stock and he leaves happy, +0 Sanity, -1 stock."
+        }
+      ],
+      "exploitsChores": [],
+      "counterHabits": [
+        "alwaysRefuse"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Round, short-necked, hands always near the mouth.",
+        "palette": [
+          "#c8641f candy orange",
+          "#7a1f1f stained red",
+          "#e9dcc0 cream shirt",
+          "#3a2414 wood"
+        ],
+        "keyVisualTell": {
+          "obvious": "Visible worm in hand; red mouth stains.",
+          "subtle": "Sticky sheen on fingers, wrappers in pocket."
+        },
+        "revealMoment": {
+          "camera": "CAM 3 shows him eating from the shelf with a mouth that opens too wide.",
+          "animation": "Jaw widens to a 120-degree gape while he laughs.",
+          "sound": "Wet chewing over the store hum."
+        },
+        "chasePose": "No chase. Leaves knocking shelves with shoulders."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": null
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "lot-lurker",
+      "sex": "m",
+      "name": "The Lot Lurker",
+      "threat": 4,
+      "nightRange": [
+        2,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. The thing that hunts NPCs in the parking lot (see chase.md).",
+      "appearanceCues": {
+        "obvious": "A too-tall figure in a pump-attendant's jumpsuit standing between pumps, never coming in.",
+        "subtle": "Somebody standing out by the pumps, maybe waiting for a ride."
+      },
+      "tells": [
+        {
+          "id": "camOnly",
+          "type": "camera",
+          "redHerring": false,
+          "location": "office-crt",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "On CAM 1 (the lot DVR) it's standing at pump 3. Out the window, pump 3 is empty.",
+          "subtle": "The lot DVR shows a shape at the pumps you can't see from the window. The time code is a second behind."
+        },
+        {
+          "id": "headlightNoBody",
+          "type": "observe",
+          "redHerring": false,
+          "location": "pumps",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "A car pulls in. Its headlights go straight through the attendant without lighting him.",
+          "subtle": "The headlights seem to miss him somehow."
+        }
+      ],
+      "behaviours": [
+        "Never enters the store unless the door is propped",
+        "Stalks customers walking to their cars",
+        "Taps the window when you're alone"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player or an NPC is in the lot alone for 10+ s after 01:00",
+        "speedMult": 1.25,
+        "losRequired": true,
+        "opensDoors": false,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 15,
+        "huntsNPCs": true,
+        "preferredZone": "pumps",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "headlights",
+          "kind": "action",
+          "effect": "Truck or car high beams on it: retreats 20 s."
+        },
+        {
+          "id": "lock-in",
+          "kind": "action",
+          "effect": "Can't open doors at all."
+        },
+        {
+          "id": "walk-npc",
+          "kind": "action",
+          "effect": "Walking a customer to their car protects them (but leaves the counter)."
+        }
+      ],
+      "exploitsChores": [
+        "take-out-trash",
+        "check-pumps"
+      ],
+      "counterHabits": [
+        "doorCamp",
+        "leaveCounter"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "2.4 m tall, thin, jumpsuit sleeves ending mid-forearm; head bent under the canopy.",
+        "palette": [
+          "#c8641f station orange jumpsuit",
+          "#e9dcc0 canopy white",
+          "#0c0c0c night",
+          "#d9b85a sodium halo"
+        ],
+        "keyVisualTell": {
+          "obvious": "Visible on the lot DVR at a pump that is empty out the window; ignores headlight lighting.",
+          "subtle": "Barely there in fog; only visible on the DVR as a darker vertical line with a timestamp hitch."
+        },
+        "revealMoment": {
+          "camera": "CAM 1 zooms by itself onto its face.",
+          "animation": "It unfolds from under the canopy, arms bending in three places.",
+          "sound": "Pump bell 'ding-ding' with no car."
+        },
+        "chasePose": "Sprinting low and long-limbed like a spider standing up, jumpsuit flapping."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "The long limbs close. It takes you apart between the pumps, blood on the canopy posts. Instant death.",
+          "npcHunt": "It pulls the customer down behind a pump island. Blood hits the dispenser and runs into the oil-stained concrete; a body lies half in the sodium light."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "restroom-tenant",
+      "sex": "f",
+      "name": "The Restroom Tenant",
+      "threat": 3,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "Generalises the waitress delayed-bathroom tell (n4-c6).",
+      "appearanceCues": {
+        "obvious": "Asks for the restroom key with a hand that's grey to the wrist.",
+        "subtle": "Pale, asks for the restroom key. Seems sick."
+      },
+      "tells": [
+        {
+          "id": "swapOut",
+          "type": "delayed-bathroom",
+          "redHerring": false,
+          "location": "bathroom",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "She went in wearing a red coat. Twelve minutes later the person who comes out has the same face and a blue coat.",
+          "subtle": "Whoever comes out of the restroom seems... different. Coat looks darker."
+        },
+        {
+          "id": "tapRunning",
+          "type": "observe",
+          "redHerring": false,
+          "location": "bathroom",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "The tap is still running after she leaves and the mirror is fogged with writing: LET ME OUT.",
+          "subtle": "The restroom tap's on. The mirror is fogged."
+        }
+      ],
+      "behaviours": [
+        "Takes the key and doesn't return it",
+        "Spends 10-20 game minutes in the restroom",
+        "Leaves the real customer inside (rescue opportunity)"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player opens the restroom while it's inside",
+        "speedMult": 1,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": false,
+        "givesUpAfterSec": 20,
+        "huntsNPCs": false,
+        "preferredZone": "bathroom",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "keep-key",
+          "kind": "action",
+          "effect": "Refuse to give the key: no swap happens (-3 Rep from humans who needed it)."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Salt across the restroom door seals it in until dawn."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Normal arrest; trapped human is found."
+        }
+      ],
+      "exploitsChores": [
+        "clean-restroom"
+      ],
+      "counterHabits": [
+        "hideBack"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Slumped, holding the key on its wooden paddle; very long fingers.",
+        "palette": [
+          "#a83a2a coat red (before)",
+          "#2a4a7a coat blue (after)",
+          "#c9d8c0 bathroom tile green",
+          "#9aa892 grey skin"
+        ],
+        "keyVisualTell": {
+          "obvious": "Coat colour change on exit; fogged mirror writing.",
+          "subtle": "Coat shade shift of ~15% value only; tap sound audible from counter."
+        },
+        "revealMoment": {
+          "camera": "No restroom cam; reveal is the mirror inside.",
+          "animation": "Behind the restroom door, a second identical person pressed to the glass.",
+          "sound": "Muffled knocking from inside the restroom after she leaves."
+        },
+        "chasePose": "Crawling out of the restroom on the ceiling, coat hanging down."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "It pulls you into the stall and the door slams. Tile, blood, a second body that has your face. Instant death.",
+          "npcHunt": null
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "echo-trucker",
+      "sex": "m",
+      "name": "The Echo Trucker",
+      "threat": 3,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": true,
+      "boss": false,
+      "lineage": "Generalises the N2 trucker (n2-c6). Repeats what you say.",
+      "appearanceCues": {
+        "obvious": "Trucker cap, mirrored aviators at night, a CB mic clipped to the shirt and a flip phone on the belt that rings with your voice.",
+        "subtle": "A trucker in shades. CB mic on his shirt, a cheap flip phone on the belt."
+      },
+      "tells": [
+        {
+          "id": "echo",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He answers 'Where you headed?' with 'Where you headed?' in your exact voice. The flip phone on his belt lights up with your ringtone.",
+          "subtle": "He repeats your question back before answering, a little too close to how you said it. His phone buzzes when you talk."
+        },
+        {
+          "id": "noRig",
+          "type": "camera",
+          "redHerring": false,
+          "location": "office-crt",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "CAM 1: there's no truck in the lot. There's never been a truck.",
+          "subtle": "On CAM 1 {their} rig is parked in the dark corner where the camera can't quite see."
+        }
+      ],
+      "behaviours": [
+        "Buys NoDoz and coffee like every trucker",
+        "Asks your name and repeats it softly"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player calls the sheriff while he's in the store (he mimics the sheriff on the CB or on your cell)",
+        "speedMult": 1.1,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": false,
+        "givesUpAfterSec": 20,
+        "huntsNPCs": true,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "silence",
+          "kind": "action",
+          "effect": "Don't speak (no Talk) and he can't learn your voice; he leaves after 15 min."
+        },
+        {
+          "id": "radio-code",
+          "kind": "action",
+          "effect": "Ask the sheriff for the code word (landline or a call that actually goes through). The fake sheriff on the cell can't answer."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Blocks him."
+        }
+      ],
+      "exploitsChores": [],
+      "counterHabits": [
+        "talkSpam",
+        "sheriffSpam"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Broad trucker, cap and aviators; CB coil cord looping to his chest, a flip phone on the belt.",
+        "palette": [
+          "#3a4a3a cap green",
+          "#d9d2b0 aviator glare",
+          "#2b2a26 denim",
+          "#c8641f CB indicator amber"
+        ],
+        "keyVisualTell": {
+          "obvious": "His lips don't move when your words come out; aviators reflect the store but not you.",
+          "subtle": "Slight lip-sync delay; the flip-phone backlight pulses when you speak."
+        },
+        "revealMoment": {
+          "camera": "CAM 1 shows an empty lot where his rig should be.",
+          "animation": "He lowers the shades: just more aviators underneath.",
+          "sound": "Your own voice from the CB and the flip phone at once, saying a line you haven't said yet."
+        },
+        "chasePose": "Heavy charging run, arms pumping, mouth open with your voice coming out."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "It answers with your voice while it crushes you against the counter. Instant death.",
+          "npcHunt": "Your voice comes out of the dark and the customer runs the wrong way. They are run down in the lot; blood on a grill that was never there."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "choir-children",
+      "sex": "group",
+      "name": "The Choir",
+      "threat": 3,
+      "nightRange": [
+        4,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. A group monster (3 small actors share one archetype).",
+      "appearanceCues": {
+        "obvious": "Three children in matching choir robes at 3 AM, no adult, perfectly in step.",
+        "subtle": "Three kids, church clothes, very polite. Their mom must be in the car."
+      },
+      "tells": [
+        {
+          "id": "unison",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "All three answer every question at once, the same words, the same breath.",
+          "subtle": "They finish each other's sentences a little too neatly."
+        },
+        {
+          "id": "noParentCar",
+          "type": "camera",
+          "redHerring": false,
+          "location": "office-crt",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "CAM 1: no car. They walked in from the treeline.",
+          "subtle": "On CAM 1 the car they point at is dark and empty."
+        }
+      ],
+      "behaviours": [
+        "Spread out to three aisles",
+        "Sing quietly when you look away",
+        "One always watches you"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player separates one from the others (looks at only one for 10 s)",
+        "speedMult": 1.1,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 15,
+        "huntsNPCs": false,
+        "note": "Counts as one actor for performance: shared animation mixer.",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "hymn-radio",
+          "kind": "item",
+          "effect": "Play the gospel station: they stop and listen, then leave."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "They leave in step. -4 Rep (refused children)."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Sheriff finds nobody. -10 Trust."
+        },
+        {
+          "id": "offering",
+          "kind": "item",
+          "effect": "One lit candle each (3 candles stock): they sing once and walk back into the trees."
+        }
+      ],
+      "exploitsChores": [
+        "restock-shelf"
+      ],
+      "counterHabits": [
+        "alwaysRefuse",
+        "sheriffSpam"
+      ],
+      "weight": 0.8,
+      "artNotes": {
+        "silhouette": "Three identical small triangles in robes; heights 1.1, 1.2, 1.3 m.",
+        "palette": [
+          "#e9dcc0 robe cream",
+          "#7a1f1f collar red",
+          "#9aa892 pallor",
+          "#14181a dark windows"
+        ],
+        "keyVisualTell": {
+          "obvious": "Perfect animation sync across the three; no breath.",
+          "subtle": "Sync drifts only 1-2 frames; eyes all track the player."
+        },
+        "revealMoment": {
+          "camera": "CAM 3 shows four children. There are three in the store.",
+          "animation": "All three turn their heads to you at once, bodies still.",
+          "sound": "Three-part hymn harmony coming from one throat."
+        },
+        "chasePose": "Skipping in formation, holding hands, then suddenly scattering to surround."
+      },
+      "gore": {
+        "childSafe": true,
+        "alwaysImplied": true,
+        "implied": {
+          "catch": "The three close in, still holding hands. The DVR tears to black. You never see what they do. Instant death.",
+          "npcHunt": null
+        },
+        "explicit": null
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "breaker-eater",
+      "sex": "m",
+      "name": "The Breaker Eater",
+      "threat": 4,
+      "nightRange": [
+        4,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. Lives in the dark the N4 power flicker creates.",
+      "appearanceCues": {
+        "obvious": "Only visible when the lights are out: a stooped shape with lamp-wire hair, eyes like dying tubes.",
+        "subtle": "A tall man in a lineman's slicker, hood up, who flinches at the lights."
+      },
+      "tells": [
+        {
+          "id": "flinchLights",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Every time the tubes flicker, he flickers too, gone for a frame.",
+          "subtle": "He winces each time the fluorescent tubes buzz."
+        },
+        {
+          "id": "eatsShadow",
+          "type": "shadow",
+          "redHerring": false,
+          "location": "aisle",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Where he walks, the shadows of everything else bend toward him.",
+          "subtle": "The shadows in the aisle lean a little as he passes."
+        },
+        {
+          "id": "hum",
+          "type": "proximity",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": true,
+          "sanityCost": 2,
+          "obvious": "Within 2 m the store hum drops to silence. Your ears pop.",
+          "subtle": "It's quieter near him. The hum fades."
+        }
+      ],
+      "behaviours": [
+        "Arrives just before a breaker event",
+        "Trips the breaker itself if power is on too long",
+        "Hunts the player in the dark"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Power is out and the player isn't in a lit hiding spot",
+        "speedMult": 1.15,
+        "losRequired": false,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": true,
+        "givesUpAfterSec": 20,
+        "huntsNPCs": true,
+        "note": "Power auto-restores after 20 game minutes (existing fix), which ends its hunt.",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "breaker-on",
+          "kind": "action",
+          "effect": "Flip the breaker: it's stunned for 30 s and leaves."
+        },
+        {
+          "id": "flashlight",
+          "kind": "item",
+          "effect": "Beam holds it at bay while batteries last."
+        },
+        {
+          "id": "candles",
+          "kind": "item",
+          "effect": "Lit candles make a safe circle in the dark."
+        }
+      ],
+      "exploitsChores": [
+        "change-receipt-roll"
+      ],
+      "counterHabits": [
+        "hideBack",
+        "camCheck"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Stooped, extremely long neck, hair of tangled electrical cable trailing to the floor.",
+        "palette": [
+          "#0c0c0c blackout",
+          "#b8e0c8 dying-tube green",
+          "#d9b85a filament",
+          "#3a3a3a slicker"
+        ],
+        "keyVisualTell": {
+          "obvious": "Visible only in darkness; glowing tube-eyes; frame-drop flicker when lights pulse.",
+          "subtle": "In light, a hooded slicker; flinch animation synced to tube flicker."
+        },
+        "revealMoment": {
+          "camera": "All feeds show NO SIGNAL except one, which shows it in the back room by the breaker.",
+          "animation": "It reaches into the breaker box and its arm sparks.",
+          "sound": "Ballast hum dies, then a wet crackle of electricity."
+        },
+        "chasePose": "Crawling fast along the ceiling, cable hair dragging sparks."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "Cable hair wraps your throat and the current goes through you. Burned hands, a mouth full of sparks. Instant death.",
+          "npcHunt": "The canopy light pops. In the flash the customer is cooked against a pump, smoke and blood, then darkness."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "toll-man",
+      "sex": "m",
+      "name": "The Toll Man",
+      "threat": 3,
+      "nightRange": [
+        3,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. Wants payment, not you. The appeasement path's main archetype.",
+      "appearanceCues": {
+        "obvious": "Old toll-booth uniform, coin changer on his belt that clicks with coins from every decade.",
+        "subtle": "Uniformed man, coin changer on belt. Polite, insistent."
+      },
+      "tells": [
+        {
+          "id": "wantsOffering",
+          "type": "purchase",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "He puts nothing on the counter and asks, 'What are you giving tonight?' The card reader chirps DECLINED although he never swiped.",
+          "subtle": "He doesn't buy anything. He asks what you have for him. The card reader lights for a second on its own."
+        },
+        {
+          "id": "ancientCoins",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "The coins in his changer are Roman, Spanish, Confederate.",
+          "subtle": "His coins are odd: worn, foreign-looking."
+        }
+      ],
+      "behaviours": [
+        "Accepts an offering (see survival-paths.md)",
+        "Remembers what you gave last night",
+        "Grows angrier each refusal"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Refused with nothing offered on N4+",
+        "speedMult": 0.9,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": false,
+        "givesUpAfterSec": 25,
+        "huntsNPCs": true,
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "offering",
+          "kind": "item",
+          "effect": "Give an offering of matching value: he leaves and protects the store from one other monster tonight."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Blocks him but he takes a 'toll' from the lot (an NPC goes missing)."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Sheriff takes his money and lets him go. -5 Trust."
+        }
+      ],
+      "exploitsChores": [],
+      "counterHabits": [
+        "alwaysRefuse"
+      ],
+      "weight": 0.9,
+      "artNotes": {
+        "silhouette": "Square-shouldered, brimmed uniform cap, coin changer like a holster.",
+        "palette": [
+          "#3a4a6a toll blue",
+          "#b08a3a brass",
+          "#c9c6b8 pallor",
+          "#c8c4a8 cool-white fluorescent"
+        ],
+        "keyVisualTell": {
+          "obvious": "Coins from many eras glinting in changer; no purchase on counter.",
+          "subtle": "Changer tubes glint oddly; he holds palm out, empty."
+        },
+        "revealMoment": {
+          "camera": "On CAM 2 his palm holds a human tooth, not coins.",
+          "animation": "Changer clicks out coins endlessly onto the floor.",
+          "sound": "Rhythmic coin click that keeps going after he leaves."
+        },
+        "chasePose": "Measured walk, palm out, coins spilling with each step."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "He takes his toll from you — coins, then teeth, then the rest. Instant death.",
+          "npcHunt": "He takes a 'toll' in the lot. The customer is left with empty pockets and an opened throat, coins in the blood."
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "shelf-crawler",
+      "sex": "m",
+      "name": "The Shelf Crawler",
+      "threat": 3,
+      "nightRange": [
+        2,
+        5
+      ],
+      "canMimicRegulars": false,
+      "boss": false,
+      "lineage": "New. Exploits the chore economy: hides behind stock.",
+      "appearanceCues": {
+        "obvious": "A thin delivery man with a hand truck of boxes he never unloads; boxes twitch.",
+        "subtle": "Delivery guy dropping off a late order. Clipboard, boxes."
+      },
+      "tells": [
+        {
+          "id": "missingStock",
+          "type": "purchase",
+          "redHerring": false,
+          "location": "aisle",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Items vanish from a shelf he never touched, and turn up in his empty boxes.",
+          "subtle": "The shelf near him looks emptier than you left it."
+        },
+        {
+          "id": "handPrints",
+          "type": "footprint",
+          "redHerring": false,
+          "location": "aisle",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Dusty handprints, not footprints, walk up the shelf uprights.",
+          "subtle": "There are smudges on the shelf posts, high up."
+        }
+      ],
+      "behaviours": [
+        "Arrives during restock chores",
+        "Hides in the back-stock boxes; restocking may reveal it",
+        "Steals the salt"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player restocks the shelf it's behind",
+        "speedMult": 1,
+        "losRequired": true,
+        "opensDoors": true,
+        "breaksLocks": false,
+        "crossesSalt": false,
+        "givesUpAfterSec": 15,
+        "huntsNPCs": false,
+        "preferredZone": "aisle",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "count-stock",
+          "kind": "action",
+          "effect": "Check the stock ledger against the shelf: exposes him (+tell)."
+        },
+        {
+          "id": "salt-line",
+          "kind": "item",
+          "effect": "Blocks him from the back room."
+        },
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Delivery refused; leaves."
+        }
+      ],
+      "exploitsChores": [
+        "restock-shelf",
+        "unload-delivery"
+      ],
+      "counterHabits": [
+        "choreHeavy"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Very thin, jointed like a folding ruler, hand truck in front.",
+        "palette": [
+          "#6b5a3a cardboard",
+          "#e9dcc0 clipboard paper",
+          "#1a1714 gaps between boxes",
+          "#9aa892 pallor"
+        ],
+        "keyVisualTell": {
+          "obvious": "Boxes twitch; fingers visible between boxes on shelves.",
+          "subtle": "Stock count on shelf drops by one item when you look away."
+        },
+        "revealMoment": {
+          "camera": "CAM 3 shows the aisle shelf breathing.",
+          "animation": "Unfolds from behind a 30 cm gap in the shelf.",
+          "sound": "Cardboard creaking, cans rolling."
+        },
+        "chasePose": "Scuttles along shelf tops, flat to them, limbs folding."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": null
+        },
+        "explicit": {
+          "catch": "It unfolds off the shelf and pulls you into the gap. Cans, bone, and blood. Instant death.",
+          "npcHunt": null
+        }
+      }
+    },
+    {
+      "schema": "monster/1",
+      "id": "night-manager",
+      "sex": "m",
+      "name": "The Night Manager",
+      "threat": 5,
+      "nightRange": [
+        5,
+        5
+      ],
+      "canMimicRegulars": true,
+      "boss": true,
+      "lineage": "Generalises The Gentleman (n5-c6). The N5 boss. The boss failsafe at 05:59 applies.",
+      "appearanceCues": {
+        "obvious": "A man in a Gas-N-Go manager's blazer with your name on the badge.",
+        "subtle": "Corporate type in a blazer. Says he's from the district office."
+      },
+      "tells": [
+        {
+          "id": "knowsTooMuch",
+          "type": "talk",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "Knows every customer you served this week, by name, and which ones were not what they seemed.",
+          "subtle": "Talks about your week like someone who was watching."
+        },
+        {
+          "id": "wearsYou",
+          "type": "observe",
+          "redHerring": false,
+          "location": "counter",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "The name badge says {PLAYER}. {Their} smile is yours, from the DVR monitor.",
+          "subtle": "Something about {their} face looks familiar, like a photo of a relative."
+        },
+        {
+          "id": "allFeeds",
+          "type": "camera",
+          "redHerring": false,
+          "location": "office-crt",
+          "requiresProximity": false,
+          "sanityCost": 2,
+          "obvious": "They're on every camera at once, all four DVR feeds, looking up at the lens. The time codes match.",
+          "subtle": "They seem to be in more than one DVR feed. You have to rewind to be sure."
+        }
+      ],
+      "behaviours": [
+        "Arrives after 04:00",
+        "Buys nothing ('just the company')",
+        "Rearranges the director's choices: pulls back every monster the player countered most"
+      ],
+      "chaseRules": {
+        "canChase": true,
+        "trigger": "Player fails to resolve him by 05:30, or serves him",
+        "speedMult": 1,
+        "losRequired": false,
+        "opensDoors": true,
+        "breaksLocks": true,
+        "crossesSalt": true,
+        "givesUpAfterSec": 0,
+        "huntsNPCs": true,
+        "note": "Never gives up; at 05:59 the boss failsafe forces resolution (dawn breaks the chase).",
+        "lungeWindupSec": 0.8
+      },
+      "counters": [
+        {
+          "id": "refuse",
+          "kind": "decision",
+          "effect": "Refuse to his face: correct, -6 Sanity."
+        },
+        {
+          "id": "sheriff",
+          "kind": "decision",
+          "effect": "Sheriff (slow, 30 min on N5) arrives at dawn."
+        },
+        {
+          "id": "dawn",
+          "kind": "time",
+          "effect": "Survive to 06:00; failsafe resolves at 05:59."
+        }
+      ],
+      "exploitsChores": [
+        "all"
+      ],
+      "counterHabits": [
+        "*"
+      ],
+      "weight": 1,
+      "artNotes": {
+        "silhouette": "Neat, slightly too tall, blazer shoulders square; mirrors the player's height and build.",
+        "palette": [
+          "#7a1f1f Gas-N-Go maroon blazer",
+          "#d9b85a brass badge",
+          "#c9c6b8 pallor",
+          "#e8e8e0 DVR white"
+        ],
+        "keyVisualTell": {
+          "obvious": "Badge reads {PLAYER}; appears in all 4 DVR feeds simultaneously, early-digital compression on the face.",
+          "subtle": "Face blend 30% toward the player avatar; on one feed only, he looks at the lens."
+        },
+        "revealMoment": {
+          "camera": "All feeds show the counter from his point of view: you.",
+          "animation": "His smile widens to show the 'teeth' are counter-bell chimes.",
+          "sound": "The door chime ringing continuously, slowed down."
+        },
+        "chasePose": "Walks, never runs. Always exactly behind you when you turn."
+      },
+      "gore": {
+        "childSafe": false,
+        "alwaysImplied": false,
+        "implied": {
+          "catch": "A digital tear across the DVR, a cut to black, and the dead ending. You do not come back.",
+          "npcHunt": "The horn sounds once, long. The car sits with its dome light on. The DVR pixelates whatever happened next."
+        },
+        "explicit": {
+          "catch": "You turn and he is already wearing your face. The badge is yours, the blood on it is yours. Instant death.",
+          "npcHunt": "He walks a customer into the dark like a manager walking out an employee. The body behind the dumpster has your smile."
+        }
+      }
+    }
+  ],
+  "fairness": {
+    "warningLeadSecInterior": 3,
+    "warningLeadSecLot": 5,
+    "lungeWindupSec": 0.8,
+    "playerWalkMps": 2.1,
+    "playerSprintMult": 1.6,
+    "maxMonsterSpeedMult": 1.25,
+    "maxRefugeDistanceMInterior": 10,
+    "maxRefugeDistanceMLot": 16,
+    "hideSpots": [
+      {
+        "id": "counter",
+        "spot": "clerk",
+        "maxSec": 30
+      },
+      {
+        "id": "closet",
+        "spot": "mop",
+        "maxSec": 60
+      },
+      {
+        "id": "cooler",
+        "spot": "cooler",
+        "maxSec": 45
+      }
+    ],
+    "exits": [
+      "door",
+      "rearExit"
+    ],
+    "lotRefuges": [
+      "door",
+      "rearExit",
+      "carDoor"
+    ],
+    "notes": "Player may move during the warning. Sprint speed is playerWalkMps * playerSprintMult (3.36 m/s). Interior warning * sprint = 10.08 m; lot warning * sprint = 16.80 m. Catch = instant death (no delayed death)."
+  },
+  "gore": {
+    "settingsKey": "gs3d.settings.v1",
+    "defaultLevel": "explicit",
+    "levels": [
+      "explicit",
+      "implied"
+    ],
+    "notes": "Settings toggle: Explicit (default) or Implied. Explicit gore applies only to adult victims and monsters. The Choir (children) is always implied in both settings. No on-screen harm to child characters."
+  }
+}

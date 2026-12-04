@@ -1,4 +1,4 @@
-// GRAVE SHIFT 3D — inventory (overhaul P1). Imani's 24 SKUs (data/chores.json) + period filler SKUs (data/store-layout.json)
+// GRAVE SHIFT 3D — inventory (overhaul P1). Imani's 29 SKUs (2005) (data/chores.json) + period filler SKUs (data/store-layout.json)
 // on Jamal's fixtures. Every unit is an instance (two InstancedMeshes: boxes and cylinders, labels from one atlas).
 // NPCs take units off shelves (instance hidden, a copy goes to their hand), the clerk restocks from cases, tags show LOW/OUT.
 import * as THREE from 'three';

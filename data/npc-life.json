@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "era": 2005,
+  "notes": "NPC life for the GRAVE SHIFT overhaul. Seeded from the same run seed as generator.js, using a derived stream so playing differently never changes parking, loiter or bathroom rolls. Zone names in a generated customer's route[] (door, aisle, cooler, bathroom, counter, pumps) expand through zones[] into spots.json waypoints. Every waypoint id in this file must exist in art/spots.json (validate-npc-life.js).",
+  "rng": {
+    "stream": "mulberry32(normSeed(run.seed) ^ (nightNo * 0x9e3779b9) ^ 0x4c494645)",
+    "note": "Separate from the roster PRNG. Same seed + same night => identical life rolls."
+  },
+  "zones": {
+    "door": {
+      "waypoints": [
+        "doorIn",
+        "door",
+        "doorOut"
+      ],
+      "enter": "doorIn",
+      "exit": "doorOut"
+    },
+    "aisle": {
+      "waypoints": [
+        "aisleMouths[0]",
+        "aisleMouths[1]",
+        "aisleMouths[2]",
+        "aisleMouths[3]",
+        "aisleMouths[4]",
+        "gondolaG1",
+        "gondolaG2",
+        "patrol[12]"
+      ]
+    },
+    "cooler": {
+      "waypoints": [
+        "cooler",
+        "aisleMouths[4]"
+      ]
+    },
+    "bathroom": {
+      "waypoints": [
+        "restroomDoor"
+      ]
+    },
+    "counter": {
+      "waypoints": [
+        "customer",
+        "hatch",
+        "coffee",
+        "register"
+      ]
+    },
+    "pumps": {
+      "waypoints": [
+        "doorOut",
+        "island[0]",
+        "island[1]",
+        "island[2]",
+        "pumps[0]",
+        "pumps[1]",
+        "pumps[2]",
+        "pumps[3]",
+        "pumps[4]",
+        "pumps[5]"
+      ]
+    },
+    "lot": {
+      "waypoints": [
+        "doorOut",
+        "iceChest",
+        "mapRack",
+        "booth",
+        "parkingWest[0]",
+        "parkingWest[1]",
+        "parkingWest[2]",
+        "parkingEast[0]",
+        "parkingEast[1]",
+        "parkingEast[2]",
+        "truckPark"
+      ]
+    }
+  },
+  "browseRoutes": [
+    {
+      "id": "in-and-out",
+      "occupations": [
+        "*"
+      ],
+      "waypoints": [
+        "doorIn",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        0.5,
+        1
+      ],
+      "weight": 0.15,
+      "note": "Straight to the counter (regulars, surly, or after 03:00)."
+    },
+    {
+      "id": "household",
+      "occupations": [
+        "parent",
+        "retiree",
+        "preacher"
+      ],
+      "waypoints": [
+        "doorIn",
+        "aisleMouths[0]",
+        "gondolaG1",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        1,
+        3
+      ],
+      "weight": 0.5
+    },
+    {
+      "id": "snacks-auto",
+      "occupations": [
+        "teen",
+        "trucker",
+        "farmer",
+        "hippie"
+      ],
+      "waypoints": [
+        "doorIn",
+        "aisleMouths[1]",
+        "gondolaG2",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        1,
+        3
+      ],
+      "weight": 0.5
+    },
+    {
+      "id": "cooler-run",
+      "occupations": [
+        "trucker",
+        "teen",
+        "traveler",
+        "nurse",
+        "deputy"
+      ],
+      "waypoints": [
+        "doorIn",
+        "aisleMouths[4]",
+        "cooler",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        1,
+        2
+      ],
+      "weight": 0.45
+    },
+    {
+      "id": "coffee-first",
+      "occupations": [
+        "trucker",
+        "miner",
+        "deputy",
+        "preacher",
+        "farmer"
+      ],
+      "waypoints": [
+        "doorIn",
+        "coffee",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        0.5,
+        2
+      ],
+      "weight": 0.4
+    },
+    {
+      "id": "wander",
+      "occupations": [
+        "traveler",
+        "teen",
+        "hippie"
+      ],
+      "waypoints": [
+        "doorIn",
+        "mapRack",
+        "aisleMouths[2]",
+        "gondolaG2",
+        "cooler",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        2,
+        5
+      ],
+      "weight": 0.25
+    },
+    {
+      "id": "full-patrol",
+      "occupations": [
+        "*"
+      ],
+      "waypoints": [
+        "doorIn",
+        "iceChest",
+        "aisleMouths[4]",
+        "gondolaG2",
+        "gondolaG1",
+        "coffee",
+        "customer",
+        "door"
+      ],
+      "dwellGameMin": [
+        2,
+        4
+      ],
+      "weight": 0.1,
+      "note": "Rare. Chatty or nervous types after midnight."
+    }
+  ],
+  "bathroom": {
+    "waypoints": [
+      "restroomDoor"
+    ],
+    "durationGameMin": [
+      3,
+      8
+    ],
+    "delayedBathroomDurationGameMin": [
+      14,
+      24
+    ],
+    "chanceByOccupation": {
+      "retiree": 0.35,
+      "trucker": 0.3,
+      "parent": 0.25,
+      "traveler": 0.22,
+      "miner": 0.2,
+      "farmer": 0.18,
+      "preacher": 0.18,
+      "nurse": 0.16,
+      "deputy": 0.16,
+      "hippie": 0.16,
+      "teen": 0.12
+    },
+    "defaultChance": 0.18,
+    "forcedIf": "customer.tells contains type delayed-bathroom (always visits; uses delayedBathroomDurationGameMin, already in generator.js)",
+    "rules": [
+      "At most one bathroom visit per customer per visit, unless delayed-bathroom.",
+      "Insert restroomDoor into the browse route before the counter (they go, then they queue).",
+      "A locked or salt-sealed restroom: humans skip it (mood -1). The restroom-tenant still forces the visit."
+    ]
+  },
+  "loiterOutside": {
+    "smoking": {
+      "occupations": [
+        "trucker",
+        "miner",
+        "farmer",
+        "teen",
+        "hippie"
+      ],
+      "chance": 0.35,
+      "waypoints": [
+        "doorOut",
+        "parkingWest[0]",
+        "island[0]"
+      ],
+      "after02Prefer": [
+        "doorOut"
+      ],
+      "durationGameMin": [
+        2,
+        6
+      ],
+      "note": "Lit at doorOut under the canopy; darker at parkingWest[0]. After 02:00 they keep to the light."
+    },
+    "phoneCall": {
+      "occupations": [
+        "traveler",
+        "parent",
+        "nurse",
+        "teen",
+        "deputy"
+      ],
+      "chance": 0.4,
+      "waypoints": [
+        "doorOut",
+        "booth"
+      ],
+      "durationGameMin": [
+        1,
+        4
+      ],
+      "signal": {
+        "doorOut": {
+          "bars": 1,
+          "connectChance": 0.5
+        },
+        "booth": {
+          "bars": 2,
+          "connectChance": 0.85,
+          "note": "The old booth still has a landline, and the cell gets a slightly better look at the sky."
+        }
+      },
+      "note": "2005 rural signal. A failed call is 15 s of redial, then they come in anyway. Fits the sheriff cell-signal mechanic."
+    },
+    "lotAmbience": {
+      "occupations": [
+        "*"
+      ],
+      "chance": 0.12,
+      "waypoints": [
+        "iceChest",
+        "mapRack",
+        "island[1]"
+      ],
+      "durationGameMin": [
+        0.5,
+        2
+      ],
+      "note": "Looking at the pumps, checking a map, lingering on a warm night. Flavor only; they still arrive in their window."
+    },
+    "rules": [
+      "Loiter happens on arrival (before doorIn) or on exit (after door), never while a counter decision is open.",
+      "At most one loiter beat per visit (smoking, a call, or ambience, not all three).",
+      "After 02:00, isolated loiter waypoints (parkingWest[0], island[0]) have their chance halved — people keep to the door light.",
+      "Children and the Choir never loiter in the dark lot (no smoking, no isolated phone calls)."
+    ]
+  },
+  "parking": {
+    "pumps": {
+      "spotIds": [
+        "pumps[0]",
+        "pumps[1]",
+        "pumps[2]",
+        "pumps[3]",
+        "pumps[4]",
+        "pumps[5]"
+      ],
+      "islands": [
+        "island[0]",
+        "island[1]",
+        "island[2]"
+      ]
+    },
+    "spaces": {
+      "spotIds": [
+        "parkingWest[0]",
+        "parkingWest[1]",
+        "parkingWest[2]",
+        "parkingEast[0]",
+        "parkingEast[1]",
+        "parkingEast[2]"
+      ]
+    },
+    "truck": {
+      "spotIds": [
+        "truckPark"
+      ],
+      "occupations": [
+        "trucker"
+      ]
+    },
+    "reserved": {
+      "spotIds": [
+        "carPark",
+        "carDoor"
+      ],
+      "note": "The player's car. NPCs never park here."
+    },
+    "needGasChanceByOccupation": {
+      "trucker": 0.85,
+      "farmer": 0.7,
+      "traveler": 0.6,
+      "deputy": 0.45,
+      "miner": 0.4,
+      "parent": 0.35,
+      "nurse": 0.3,
+      "preacher": 0.3,
+      "retiree": 0.25,
+      "hippie": 0.3,
+      "teen": 0.2
+    },
+    "defaultNeedGasChance": 0.35,
+    "closestToDoor": [
+      "parkingEast[0]",
+      "parkingWest[0]",
+      "pumps[2]",
+      "pumps[3]"
+    ],
+    "isolated": [
+      "parkingWest[2]",
+      "parkingEast[2]",
+      "truckPark"
+    ],
+    "rules": [
+      {
+        "when": "need === 'gas'",
+        "choose": "pumps",
+        "weight": 0.85,
+        "elseChoose": "spaces"
+      },
+      {
+        "when": "occupation === 'trucker' && need === 'gas'",
+        "choose": "truck or pumps",
+        "weight": 0.5
+      },
+      {
+        "when": "need === 'store-only'",
+        "choose": "spaces",
+        "weight": 0.9,
+        "elseChoose": "pumps",
+        "elseWeight": 0.1,
+        "note": "A few store-only customers still stop at a pump and don't buy gas."
+      },
+      {
+        "when": "mood <= -1 || clock >= 02:00",
+        "prefer": "closestToDoor",
+        "avoid": "isolated",
+        "note": "Tired or late-night customers park in the light, near the door."
+      },
+      {
+        "when": "vehicle === 'none' (monster tells: noRig, noParentCar, camOnly)",
+        "park": "none",
+        "note": "They walk in from footStart or the treeline. No stall is occupied."
+      }
+    ]
+  },
+  "compatibility": {
+    "generatorRoute": "Keep customer.route[] as zone names. At spawn, expand each zone through zones[name].waypoints and, if a browseRoute is rolled, replace the mid-visit aisle/cooler segment with that route. Bathroom and loiter inserts follow the rules above. Parking is stored as customer.life.parkingSpot (a spots.json id or 'none').",
+    "fields": [
+      "life.browseRouteId",
+      "life.bathroom",
+      "life.loiter",
+      "life.needGas",
+      "life.parkingSpot",
+      "life.parkingKind"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "GRAVE SHIFT v2 — 3D customer and tell data",
-  "notes": "Route 9 Gas-N-Go, Harlan County, October 1977. First-person 3D night-shift sim. Shift is 22:00-06:00. The attendant's name is meta.playerName (default Bobby); substitute it in dialogue. customers[]: id, night (1-5), order (arrival order), arrivalTime (game clock), name, isMonster, archetype, appearance (for modelers), dialogue.greeting plus dialogue.talk[] (2-3 prompt/answer pairs), purchase {item, money, sale}, tells[], and optional flags: boss, orderFlexible, preferredOrder, earliestOrder, lineage. Each tell: id, type (observe|talk|camera|reflection|shadow|footprint|proximity|purchase|delayed-bathroom), redHerring (bool), obvious, subtle, and optional location (counter|aisle|door|cooler|bathroom|office-crt|pumps), requiresProximity, sanityCost. Humans have 0-1 red-herring tells and no real tells. Monsters have 1-3 real tells and are never unidentifiable. When nights[n].subtle is true, present the subtle wording; otherwise use obvious. events[]: id, night, type (back-room|pumps|breaker|bathroom), optional subtype (e.g. power-flicker), triggerTime, description, clue {customerId, text}, consequenceIfIgnored, timeCostMinutes. Every night has back-room, pumps, and breaker. lineage.role is source (the original), mimic (a copy of a known regular), or disguise-return (a refused monster in a new body). lineage.sourceId points at the original. lineage.condition is always or ifRefused; ifRefused still keeps the slot filled (a sibling wearing a new face) so night counts stay stable. The N5 boss is flagged boss + orderFlexible so he prefers late arrival but can move. cameraCaption {obvious, subtle} is a hand-written CAM 2 / store CRT caption for every customer, using the same obvious/subtle convention as tells (honor nights[].subtle). It is flavor, not a tell, except where it restates an existing type:camera tell (camMissing, camFacing). Monsters with no camera tell must not be revealed by this caption.",
+  "notes": "Route 9 Gas-N-Go, Harlan County, October 2005. First-person 3D night-shift sim. Shift is 22:00-06:00. The attendant's name is meta.playerName (required at New Game; no default); substitute it in dialogue. customers[]: id, night (1-5), order (arrival order), arrivalTime (game clock), name, isMonster, archetype, appearance (for modelers), dialogue.greeting plus dialogue.talk[] (2-3 prompt/answer pairs), purchase {item, money, sale}, tells[], and optional flags: boss, orderFlexible, preferredOrder, earliestOrder, lineage. Each tell: id, type (observe|talk|camera|reflection|shadow|footprint|proximity|purchase|delayed-bathroom), redHerring (bool), obvious, subtle, and optional location (counter|aisle|door|cooler|bathroom|office-crt|pumps), requiresProximity, sanityCost. Humans have 0-1 red-herring tells and no real tells. Monsters have 1-3 real tells and are never unidentifiable. When nights[n].subtle is true, present the subtle wording; otherwise use obvious. events[]: id, night, type (back-room|pumps|breaker|bathroom), optional subtype (e.g. power-flicker), triggerTime, description, clue {customerId, text}, consequenceIfIgnored, timeCostMinutes. Every night has back-room, pumps, and breaker. lineage.role is source (the original), mimic (a copy of a known regular), or disguise-return (a refused monster in a new body). lineage.sourceId points at the original. lineage.condition is always or ifRefused; ifRefused still keeps the slot filled (a sibling wearing a new face) so night counts stay stable. The N5 boss is flagged boss + orderFlexible so he prefers late arrival but can move. cameraCaption {obvious, subtle} is a hand-written CAM 2 / store DVR caption for every customer, using the same obvious/subtle convention as tells (honor nights[].subtle). It is flavor, not a tell, except where it restates an existing type:camera tell (camMissing, camFacing). Monsters with no camera tell must not be revealed by this caption.",
   "enums": {
     "tellTypes": [
       "observe",
@@ -37,15 +37,18 @@
   },
   "meta": {
     "setting": "Route 9 Gas-N-Go, Harlan County, Kentucky",
-    "year": 1977,
-    "playerName": "Bobby",
+    "year": 2005,
+    "playerName": null,
     "shiftStart": "22:00",
     "shiftEnd": "06:00",
     "meters": [
       "Sanity",
       "Reputation",
       "Sheriff Trust"
-    ]
+    ],
+    "playerNameRequired": true,
+    "era": "2004-2008 (this week is Thu Oct 27–Mon Oct 31, 2005)",
+    "cameras": "grainy digital CCTV / DVR (not VHS/CRT)"
   },
   "nights": [
     {
@@ -68,7 +71,7 @@
       "sheriffCallMinutes": 20,
       "sheriffSlow": false,
       "callsAllowed": 3,
-      "intro": "Clear sky tonight. Nothing should be coming in wet. Check the office CRTs and the convex mirrors. Some of them only show up on tape, or not at all."
+      "intro": "Clear sky tonight. Nothing should be coming in wet. Check the office DVR monitors and the convex mirrors. Some of them only show up on the DVR, or not at all."
     },
     {
       "night": 3,
@@ -113,9 +116,9 @@
       "name": "Earl Hodge",
       "isMonster": false,
       "archetype": "regular",
-      "appearance": "Stocky white man in his late fifties, gray-brown beard and mustache, faded forest-green plaid over a white tee, oil-stained mesh cap with EARL in iron-on letters, wedding band, coffee-stained fingers. Walks like his knees hurt. Smells like Winstons and motor oil.",
+      "appearance": "Stocky white man in his late fifties, gray-brown beard and mustache, faded forest-green plaid over a white tee, oil-stained mesh cap with EARL in iron-on letters, wedding band, coffee-stained fingers. Walks like his knees hurt. Smells like cigarettes and motor oil.",
       "dialogue": {
-        "greeting": "Evenin', kid. The usual. Winstons and a coffee.",
+        "greeting": "Evenin', kid. The usual. cigarettes and a coffee.",
         "talk": [
           {
             "id": "small",
@@ -130,23 +133,23 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977, last I checked. Carter. You lose a day back here or what?"
+            "answer": "2005, last I checked. Bush. You lose a day back here or what?"
           }
         ]
       },
       "purchase": {
-        "item": "WINSTONS + COFFEE",
+        "item": "CIGARETTES + COFFEE",
         "money": "EXACT CHANGE",
-        "sale": 1.45
+        "sale": 4.39
       },
       "tells": [],
       "lineage": {
         "role": "source",
-        "note": "Night-1 regular. The N4 mimic must contrast: he always orders Winstons, calls you kid, and talks about Mabel and the '51 freeze."
+        "note": "Night-1 regular. The N4 mimic must contrast: he always orders cigarettes, calls you kid, and talks about Mabel and the '51 freeze."
       },
       "cameraCaption": {
-        "obvious": "CAM 2: Earl at the counter in the EARL cap, buying Winstons like he always does. Grainy, but he's there. The timestamp holds.",
-        "subtle": "CAM 2: the regular, same plaid, same slouch. The tape likes him fine."
+        "obvious": "CAM 2: Earl at the counter in the EARL cap, buying cigarettes like he always does. Grainy, but he's there. The timestamp holds.",
+        "subtle": "CAM 2: the regular, same plaid, same slouch. The DVR likes him fine."
       }
     },
     {
@@ -174,14 +177,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. Feels like the shift started in '75, though."
+            "answer": "'05. Bush. Feels like the shift started in '03, though."
           }
         ]
       },
       "purchase": {
-        "item": "TAB COLA + ASPIRIN",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 1.2
+        "item": "DIET COLA + ASPIRIN",
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 4.24
       },
       "tells": [],
       "cameraCaption": {
@@ -214,14 +217,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. President Carter. A fine year to be selling."
+            "answer": "2005. President Bush. A fine year to be selling."
           }
         ]
       },
       "purchase": {
         "item": "MAP OF KENTUCKY + GUM",
         "money": "$10 BILL, SERIES 1950",
-        "sale": 2.15
+        "sale": 3.49
       },
       "tells": [
         {
@@ -279,14 +282,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "October 27th, '77. Carter. Why, you lose track back here?"
+            "answer": "October 27th, '05. Bush. Why, you lose track back here?"
           }
         ]
       },
       "purchase": {
         "item": "BAG OF ICE + BAIT",
         "money": "$1 BILLS + CHANGE",
-        "sale": 2.4
+        "sale": 3.49
       },
       "tells": [],
       "cameraCaption": {
@@ -319,14 +322,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter's in. Peanut man. You all right, pal? You look beat."
+            "answer": "'05. Bush is in. The Texas fellow. You all right, pal? You look beat."
           }
         ]
       },
       "purchase": {
-        "item": "COFFEE + NO-DOZ",
+        "item": "COFFEE + ENERGY DRINK",
         "money": "$10 BILL, SERIES 1969",
-        "sale": 1.85
+        "sale": 2.88
       },
       "tells": [],
       "cameraCaption": {
@@ -359,14 +362,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977, last I checked. President Carter. Why?"
+            "answer": "2005, last I checked. President Bush. Why?"
           }
         ]
       },
       "purchase": {
         "item": "MILK + DIAPERS",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 3.1
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 9.28
       },
       "tells": [],
       "cameraCaption": {
@@ -384,7 +387,7 @@
       "archetype": "teen",
       "appearance": "Skinny white teenager, long brown hair, denim jacket over a navy tee, a cheap beaded bracelet, dry sneakers, a rash of acne, trying to look older than sixteen.",
       "dialogue": {
-        "greeting": "Uh, two Slurpees? Cherry. Thanks, man.",
+        "greeting": "Uh, two slushies? Cherry. Thanks, man.",
         "talk": [
           {
             "id": "small",
@@ -399,18 +402,18 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. My civics teacher won't shut up about it."
+            "answer": "'05. Bush. My civics teacher won't shut up about it."
           }
         ]
       },
       "purchase": {
-        "item": "2 SLURPEES + ZIG-ZAGS",
+        "item": "2 SLUSHIES + ROLLING PAPERS",
         "money": "$1 BILLS + CHANGE",
-        "sale": 1.3
+        "sale": 2.73
       },
       "tells": [],
       "cameraCaption": {
-        "obvious": "CAM 2: a long-haired kid with two cherry Slurpees. He grins at the lens, then looks embarrassed about it. He's on the tape.",
+        "obvious": "CAM 2: a long-haired kid with two cherry slushies. He grins at the lens, then looks embarrassed about it. He's on the tape.",
         "subtle": "CAM 2: the teenager's in the shot, fidgeting. Ordinary static, ordinary boy."
       }
     },
@@ -424,7 +427,7 @@
       "archetype": "mill-worker",
       "appearance": "Lean white man in a scuffed yellow hard hat and an olive work shirt with a faded mill patch. The face seems to arrive a half-second after the body. Hands look right until you try to remember the knuckles. No dirt on a mill worker's cuffs.",
       "dialogue": {
-        "greeting": "Pack of Kools and an RC.",
+        "greeting": "Pack of menthols and an RC.",
         "talk": [
           {
             "id": "small",
@@ -439,14 +442,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. Same as it was yesterday."
+            "answer": "2005. Bush. Same as it was yesterday."
           }
         ]
       },
       "purchase": {
-        "item": "PACK OF KOOLS + SODA",
+        "item": "PACK OF MENTHOLS + SODA",
         "money": "EXACT CHANGE",
-        "sale": 1.15
+        "sale": 4.25
       },
       "tells": [
         {
@@ -456,7 +459,7 @@
           "location": "office-crt",
           "requiresProximity": false,
           "sanityCost": 6,
-          "obvious": "CAM 2: the counter. You're on screen, alone. Nobody is standing across from you. In the room, he is still there, waiting on his Kools.",
+          "obvious": "CAM 2: the counter. You're on screen, alone. Nobody is standing across from you. In the room, he is still there, waiting on his menthols.",
           "subtle": "CAM 2: the counter. You on one side. On the other side, a smear of static the shape of nothing."
         },
         {
@@ -471,7 +474,7 @@
         }
       ],
       "cameraCaption": {
-        "obvious": "CAM 2: the counter. You're on screen, alone. Nobody is standing across from you. In the room, he is still there, waiting on his Kools.",
+        "obvious": "CAM 2: the counter. You're on screen, alone. Nobody is standing across from you. In the room, he is still there, waiting on his menthols.",
         "subtle": "CAM 2: the counter. You on one side. On the other side, a smear of static the shape of nothing."
       }
     },
@@ -500,14 +503,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "Nineteen seventy-seven. President Carter. I voted for the other fellow, but we pray for all of them."
+            "answer": "Two thousand five. President Bush. I voted for the other fellow, but we pray for all of them."
           }
         ]
       },
       "purchase": {
         "item": "CANDLES + COFFEE",
         "money": "$5 BILL, SERIES 1969",
-        "sale": 2.05
+        "sale": 2.38
       },
       "tells": [],
       "cameraCaption": {
@@ -540,14 +543,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "Seventy-seven. Carter. I was in a field in Ohio when he got in."
+            "answer": "two thousand five. Bush. I was in a field in Ohio when he got in."
           }
         ]
       },
       "purchase": {
         "item": "GRANOLA + MATCHES",
         "money": "EXACT CHANGE",
-        "sale": 0.9
+        "sale": 1.79
       },
       "tells": [],
       "cameraCaption": {
@@ -580,14 +583,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. Why, you writing a paper?"
+            "answer": "'05. Bush. Why, you writing a paper?"
           }
         ]
       },
       "purchase": {
-        "item": "COFFEE + NO-DOZ",
+        "item": "COFFEE + ENERGY DRINK",
         "money": "$20 BILL, SERIES 1969",
-        "sale": 1.85
+        "sale": 2.88
       },
       "tells": [
         {
@@ -651,14 +654,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. I got a CB sticker that still says Ford."
+            "answer": "2005. Bush. I got a bumper sticker that still says Kerry."
           }
         ]
       },
       "purchase": {
         "item": "BEEF JERKY x20",
         "money": "$20 BILL, SERIES 1969",
-        "sale": 14
+        "sale": 25.8
       },
       "tells": [
         {
@@ -702,14 +705,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Mr. Carter. I keep up, when I can."
+            "answer": "2005. Mr. Bush. I keep up, when I can."
           }
         ]
       },
       "purchase": {
-        "item": "TAB COLA + MATCHES",
+        "item": "DIET COLA + MATCHES",
         "money": "EXACT CHANGE",
-        "sale": 0.75
+        "sale": 1.25
       },
       "tells": [
         {
@@ -756,9 +759,9 @@
       "name": "Peg Stover",
       "isMonster": false,
       "archetype": "worker",
-      "appearance": "Wiry white woman, forties, a hard hat under one arm, olive work shirt, a faded mill patch, rain on her shoulders, an old pink scar where the left pinky was. She sets the pack of Kools down with her four-fingered hand like she's tired of people staring.",
+      "appearance": "Wiry white woman, forties, a hard hat under one arm, olive work shirt, a faded mill patch, rain on her shoulders, an old pink scar where the left pinky was. She sets the pack of menthols down with her four-fingered hand like she's tired of people staring.",
       "dialogue": {
-        "greeting": "Pack of Kools and an RC. Don't mind the hand. Sawmill, twelve years back.",
+        "greeting": "Pack of menthols and an RC. Don't mind the hand. Sawmill, twelve years back.",
         "talk": [
           {
             "id": "small",
@@ -773,14 +776,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. You settle a lot of bets at 11 at night?"
+            "answer": "'05. Bush. You settle a lot of bets at 11 at night?"
           }
         ]
       },
       "purchase": {
-        "item": "PACK OF KOOLS + SODA",
+        "item": "PACK OF MENTHOLS + SODA",
         "money": "$1 BILLS + CHANGE",
-        "sale": 1.15
+        "sale": 4.25
       },
       "tells": [
         {
@@ -795,8 +798,8 @@
         }
       ],
       "cameraCaption": {
-        "obvious": "CAM 2: a mill worker in an olive shirt, setting down a pack of Kools with her left hand. The old scar reads darker on the tube than it does in person. She's looking at the register, not the lens. She's in frame.",
-        "subtle": "CAM 2: four fingers on the left hand, plain as the scar. The tape doesn't hide her. It just isn't kind to close-ups."
+        "obvious": "CAM 2: a mill worker in an olive shirt, setting down a pack of menthols with her left hand. The old scar reads darker on the tube than it does in person. She's looking at the register, not the lens. She's in frame.",
+        "subtle": "CAM 2: four fingers on the left hand, plain as the scar. The recording doesn't hide her. It just isn't kind to close-ups."
       }
     },
     {
@@ -809,7 +812,7 @@
       "archetype": "teen",
       "appearance": "Rain-soaked white teenager, denim jacket too thin for the weather, a Farrah poster folded in the inner pocket, wet hair stuck to his forehead, shivering for real, a splash of mud up one jeans leg.",
       "dialogue": {
-        "greeting": "Two Slurpees. Cherry. And, uh, can I stand here a second? It's coming down.",
+        "greeting": "Two slushies. Cherry. And, uh, can I stand here a second? It's coming down.",
         "talk": [
           {
             "id": "small",
@@ -824,18 +827,18 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. President Carter. Coach made us learn it for current events."
+            "answer": "2005. President Bush. Coach made us learn it for current events."
           }
         ]
       },
       "purchase": {
-        "item": "2 SLURPEES",
+        "item": "2 SLUSHIES",
         "money": "$1 BILLS + CHANGE",
-        "sale": 0.8
+        "sale": 1.78
       },
       "tells": [],
       "cameraCaption": {
-        "obvious": "CAM 2: a soaked teenager dripping on the linoleum, two Slurpees on the counter. He shivers on the tape the same way he shivers in the room.",
+        "obvious": "CAM 2: a soaked teenager dripping on the linoleum, two slushies on the counter. He shivers on the recording the same way he shivers in the room.",
         "subtle": "CAM 2: he's in the shot, hair stuck down, ordinary and wet."
       }
     },
@@ -864,14 +867,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "Seventy-seven. Carter. 'Course it is."
+            "answer": "two thousand five. Bush. 'Course it is."
           }
         ]
       },
       "purchase": {
         "item": "BAG OF ICE + BAIT",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 2.4
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 3.49
       },
       "tells": [
         {
@@ -935,14 +938,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977, and that peanut farmer. I liked Ford's face better, but I suppose that's not the question."
+            "answer": "2005, and the fellow from Texas. I liked Kerry's face better, but I suppose that's not the question."
           }
         ]
       },
       "purchase": {
         "item": "CAT FOOD + PRUNES",
         "money": "EXACT CHANGE",
-        "sale": 1.6
+        "sale": 2.08
       },
       "tells": [],
       "cameraCaption": {
@@ -975,14 +978,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "October... '77. Carter. Why would I forget that?"
+            "answer": "October... '05. Bush. Why would I forget that?"
           }
         ]
       },
       "purchase": {
         "item": "MILK + DIAPERS",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 3.1
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 9.28
       },
       "tells": [
         {
@@ -1019,7 +1022,7 @@
       "name": "Earl Hodge",
       "isMonster": true,
       "archetype": "mimic-regular",
-      "appearance": "Almost the Night 1 regular: stocky, gray-brown beard, forest-green plaid, EARL cap. The lettering on the cap is a little too clean. The smile stays a half-second too long. The wedding band is on the right hand tonight. He smells like Winstons, but the pack he points at is the wrong color.",
+      "appearance": "Almost the Night 1 regular: stocky, gray-brown beard, forest-green plaid, EARL cap. The lettering on the cap is a little too clean. The smile stays a half-second too long. The wedding band is on the right hand tonight. He smells like cigarettes, but the pack he points at is the wrong color.",
       "dialogue": {
         "greeting": "Evenin', kid. The usual. And, uh, what is it I usually get?",
         "talk": [
@@ -1043,7 +1046,7 @@
       "purchase": {
         "item": "PACK OF... THE RED ONES + COFFEE",
         "money": "EXACT CHANGE",
-        "sale": 1.45
+        "sale": 4.39
       },
       "tells": [
         {
@@ -1053,8 +1056,8 @@
           "location": "counter",
           "requiresProximity": false,
           "sanityCost": 5,
-          "obvious": "\"Headed home. And, uh, what is it I usually get?\" Earl has bought Winstons every night for nine years. Winstons are white and red. He never has to ask. He never says the usual like a question.",
-          "subtle": "\"Same as always, kid. Pack of... the red ones.\" Earl smokes Winstons. He never hesitates, and he never says kid quite like that."
+          "obvious": "\"Headed home. And, uh, what is it I usually get?\" Earl has bought cigarettes every night for nine years. cigarettes are white and red. He never has to ask. He never says the usual like a question.",
+          "subtle": "\"Same as always, kid. Pack of... the red ones.\" Earl smokes cigarettes. He never hesitates, and he never says kid quite like that."
         },
         {
           "id": "n4-c1-earl-hodge-mimic-noBreath",
@@ -1071,10 +1074,10 @@
         "role": "mimic",
         "sourceId": "n1-c1-earl-hodge",
         "condition": "always",
-        "contrastNotes": "N1 Earl orders Winstons and a coffee without being asked, calls you kid with affection, talks about Mabel and the '51 freeze, and wears the wedding band on the left hand. The mimic arrives at the same time, asks what the usual is, fumbles the brand, puts the ring on the wrong hand, and cannot land the '51 story."
+        "contrastNotes": "N1 Earl orders cigarettes and a coffee without being asked, calls you kid with affection, talks about Mabel and the '51 freeze, and wears the wedding band on the left hand. The mimic arrives at the same time, asks what the usual is, fumbles the brand, puts the ring on the wrong hand, and cannot land the '51 story."
       },
       "cameraCaption": {
-        "obvious": "CAM 2: Earl at the counter, same cap, same plaid, same time of night. The tape is a little soft on his face, the way it always is after ten. He's in frame.",
+        "obvious": "CAM 2: Earl at the counter, same cap, same plaid, same time of night. The recording is a little soft on his face, the way it always is after ten. He's in frame.",
         "subtle": "CAM 2: the cap, the plaid, the slouch. The tube doesn't mind him."
       }
     },
@@ -1103,14 +1106,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. I think. God, I need this aspirin."
+            "answer": "2005. Bush. I think. God, I need this aspirin."
           }
         ]
       },
       "purchase": {
-        "item": "TAB COLA + ASPIRIN + COFFEE",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 1.85
+        "item": "DIET COLA + ASPIRIN + COFFEE",
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 5.13
       },
       "tells": [
         {
@@ -1139,7 +1142,7 @@
       "archetype": "worker",
       "appearance": "Korean-American man, mid-thirties, hard hat beaded with rain, a dark work jacket over a thermal, a lunch pail, a wedding ring, a real yawn he covers with a five-fingered hand, mill sticker on the pail.",
       "dialogue": {
-        "greeting": "Pack of Kools and an RC. Same as always.",
+        "greeting": "Pack of menthols and an RC. Same as always.",
         "talk": [
           {
             "id": "small",
@@ -1154,18 +1157,18 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. My kid had a report on him due Friday."
+            "answer": "'05. Bush. My kid had a report on him due Friday."
           }
         ]
       },
       "purchase": {
-        "item": "PACK OF KOOLS + SODA",
+        "item": "PACK OF MENTHOLS + SODA",
         "money": "EXACT CHANGE",
-        "sale": 1.15
+        "sale": 4.25
       },
       "tells": [],
       "cameraCaption": {
-        "obvious": "CAM 2: a mill worker with a lunch pail, buying Kools and an RC. He covers a yawn with a five-fingered hand. Ordinary picture, ordinary man.",
+        "obvious": "CAM 2: a mill worker with a lunch pail, buying menthols and an RC. He covers a yawn with a five-fingered hand. Ordinary picture, ordinary man.",
         "subtle": "CAM 2: he's in the shot, wet hat, waiting on his change. The timestamp holds."
       }
     },
@@ -1194,14 +1197,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. My brother would have argued politics all dinner. I almost wish he would."
+            "answer": "2005. Bush. My brother would have argued politics all dinner. I almost wish he would."
           }
         ]
       },
       "purchase": {
         "item": "COFFEE, BLACK",
         "money": "$1 BILLS + CHANGE",
-        "sale": 0.35
+        "sale": 0.89
       },
       "tells": [
         {
@@ -1245,14 +1248,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. President Carter. A fine year to be of service."
+            "answer": "2005. President Bush. A fine year to be of service."
           }
         ]
       },
       "purchase": {
         "item": "CANDLES",
         "money": "$10 BILL, SERIES 1950",
-        "sale": 1.5
+        "sale": 1.49
       },
       "tells": [
         {
@@ -1313,14 +1316,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. We got a paper place mat with his picture. I see it every day."
+            "answer": "2005. Bush. We got a newspaper insert with his picture. I see it every day."
           }
         ]
       },
       "purchase": {
         "item": "COFFEE, TO GO",
         "money": "EXACT CHANGE",
-        "sale": 0.35
+        "sale": 0.89
       },
       "tells": [
         {
@@ -1374,14 +1377,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "Seventy-seven. Carter. I voted, even soaked."
+            "answer": "two thousand five. Bush. I voted, even soaked."
           }
         ]
       },
       "purchase": {
         "item": "GRANOLA + MATCHES",
         "money": "EXACT CHANGE",
-        "sale": 0.9
+        "sale": 1.79
       },
       "tells": [],
       "cameraCaption": {
@@ -1414,14 +1417,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "Nineteen seventy-seven. President Carter. We did it in cubs."
+            "answer": "Two thousand five. President Bush. We did it in cubs."
           }
         ]
       },
       "purchase": {
         "item": "5 CANDY BARS",
         "money": "$1 BILLS + CHANGE",
-        "sale": 1.25
+        "sale": 3.75
       },
       "tells": [
         {
@@ -1450,29 +1453,29 @@
       "archetype": "mom",
       "appearance": "White woman, mid-thirties, a dark headscarf, a rust-colored coat buttoned to the throat, no baby, no bag, rain that may or may not be on her. She looks like someone you might have sold milk to, if you don't look long. No name tag of yours is on tonight.",
       "dialogue": {
-        "greeting": "Milk, please, Bobby. The baby's in the car. I won't be a minute.",
+        "greeting": "Milk, please, {PLAYER}. The baby's in the car. I won't be a minute.",
         "talk": [
           {
             "id": "small",
             "prompt": "Cold one tonight, huh?",
-            "answer": "Sure is, Bobby. You should get home safe when this is over."
+            "answer": "Sure is, {PLAYER}. You should get home safe when this is over."
           },
           {
             "id": "where",
             "prompt": "Where you headed this late?",
-            "answer": "Home, before he wakes his daddy. You know how that is, Bobby."
+            "answer": "Home, before he wakes his daddy. You know how that is, {PLAYER}."
           },
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. Same as you said last time, I think."
+            "answer": "2005. Bush. Same as you said last time, I think."
           }
         ]
       },
       "purchase": {
         "item": "MILK",
-        "money": "$5 BILL, SERIES 1974",
-        "sale": 1.4
+        "money": "$5 BILL, SERIES 2003",
+        "sale": 1.29
       },
       "tells": [
         {
@@ -1482,8 +1485,8 @@
           "location": "counter",
           "requiresProximity": false,
           "sanityCost": 5,
-          "obvious": "\"Sure is, Bobby.\" You aren't wearing a name tag tonight. You never told her your name. There is no baby and no car in the lot.",
-          "subtle": "\"Mm. You should get home safe, Bobby.\" You never told her your name."
+          "obvious": "\"Sure is, {PLAYER}.\" You aren't wearing a name tag tonight. You never told her your name. There is no baby and no car in the lot.",
+          "subtle": "\"Mm. You should get home safe, {PLAYER}.\" You never told her your name."
         },
         {
           "id": "n5-c2-helen-reeve-noBlink",
@@ -1511,7 +1514,7 @@
       "archetype": "worker",
       "appearance": "White mill worker, forties, hard hat under his arm, rain-dark jacket, a shy apology already on his face, a paper roll of pennies in a fist, five fingers, a wedding ring, breath that fogs, a Halloween paper witch taped to his lunch pail by a kid.",
       "dialogue": {
-        "greeting": "Pack of Kools. Sorry about the pennies. The little one rolled 'em for Halloween. They count out.",
+        "greeting": "Pack of menthols. Sorry about the pennies. The little one rolled 'em for Halloween. They count out.",
         "talk": [
           {
             "id": "small",
@@ -1526,14 +1529,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "'77. Carter. My girl had a Carter mask and everything."
+            "answer": "'05. Bush. My girl had a Halloween mask of him and everything."
           }
         ]
       },
       "purchase": {
-        "item": "PACK OF KOOLS",
+        "item": "PACK OF MENTHOLS",
         "money": "ROLLED PENNIES. They count out exactly.",
-        "sale": 0.65
+        "sale": 3.5
       },
       "tells": [
         {
@@ -1560,7 +1563,7 @@
       "name": "Loyd Osterman",
       "isMonster": true,
       "archetype": "suit",
-      "appearance": "A tired-looking salesman in a wide 1970s collar and a brown plaid jacket that almost belongs on this night. Almost. The smile is a sales smile. He sets a coin down like it should be enough, and has been enough, for a very long time.",
+      "appearance": "A tired-looking salesman in a wide collar off a decades-old catalog and a brown plaid jacket that almost belongs on this night. Almost. The smile is a sales smile. He sets a coin down like it should be enough, and has been enough, for a very long time.",
       "dialogue": {
         "greeting": "Map of Kentucky, if you've got one. And Juicy Fruit. I can pay from this.",
         "talk": [
@@ -1577,14 +1580,14 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "1977. Carter. I keep a datebook. I do."
+            "answer": "2005. Bush. I keep a datebook. I do."
           }
         ]
       },
       "purchase": {
         "item": "MAP OF KENTUCKY + GUM",
         "money": "HALF-DIME, 1802",
-        "sale": 2.15
+        "sale": 3.49
       },
       "tells": [
         {
@@ -1595,7 +1598,7 @@
           "requiresProximity": true,
           "sanityCost": 4,
           "obvious": "A half-dime, 1802. Silver, worn almost smooth, and it is not a novelty piece -- he waits for you to make change from it as if this were still money. You turn it over under the light. That isn't right.",
-          "subtle": "The coin he slides over is too small and too old. He does not seem to notice it is not 1977 money."
+          "subtle": "The coin he slides over is too small and too old. He does not seem to notice it is not 2005 money."
         },
         {
           "id": "n5-c4-loyd-osterman-noBreath",
@@ -1623,7 +1626,7 @@
       "archetype": "teen",
       "appearance": "Young woman in a Halloween poodle skirt and a letter sweater, dry as a bone in the rain, saddle shoes that do not squeak, a corsage that is not wilting and is not fresh. She looks like a photograph of 1958 that learned to walk. She stands just off the rug so you have to look at the door glass to see her twice.",
       "dialogue": {
-        "greeting": "Two cherry Slurpees? Thanks. There's a dance. I think there's a dance.",
+        "greeting": "Two cherry slushies? Thanks. There's a dance. I think there's a dance.",
         "talk": [
           {
             "id": "small",
@@ -1643,9 +1646,9 @@
         ]
       },
       "purchase": {
-        "item": "2 SLURPEES",
+        "item": "2 SLUSHIES",
         "money": "$1 BILLS + CHANGE",
-        "sale": 0.8
+        "sale": 1.78
       },
       "tells": [
         {
@@ -1660,7 +1663,7 @@
         }
       ],
       "cameraCaption": {
-        "obvious": "CAM 2: a girl in a poodle skirt and a letter sweater at the counter, two Slurpees. She's very sharp for a rainy night. The corsage is a white blob on the tube. She's on the tape.",
+        "obvious": "CAM 2: a girl in a poodle skirt and a letter sweater at the counter, two slushies. She's very sharp for a rainy night. The corsage is a white blob on the tube. She's on the tape.",
         "subtle": "CAM 2: Halloween clothes, in frame, waiting. The picture doesn't skip. She's there."
       }
     },
@@ -1678,12 +1681,12 @@
       "earliestOrder": 4,
       "appearance": "Tall man in a perfectly pressed black suit and a felt fedora, no rain on him, no car in the lot. A kind, patient face, composed, smiling the whole time. He never quite blinks enough. He stands as if the counter is a door he cannot open without you.",
       "dialogue": {
-        "greeting": "Good evening, Bobby. Terrible weather. Would you be so kind as to let me wait it out back there with you?",
+        "greeting": "Good evening, {PLAYER}. Terrible weather. Would you be so kind as to let me wait it out back there with you?",
         "talk": [
           {
             "id": "small",
             "prompt": "Cold one tonight, huh?",
-            "answer": "Cold out here, Bobby. It's warm back there. Say the words and I'll come in."
+            "answer": "Cold out here, {PLAYER}. It's warm back there. Say the words and I'll come in."
           },
           {
             "id": "where",
@@ -1693,7 +1696,7 @@
           {
             "id": "date",
             "prompt": "Settle a bet for me. What year is it, and who's president?",
-            "answer": "The year doesn't matter to me, Bobby. It never has. Let me in."
+            "answer": "The year doesn't matter to me, {PLAYER}. It never has. Let me in."
           }
         ]
       },
@@ -1803,7 +1806,7 @@
       "type": "breaker",
       "triggerTime": "03:50",
       "timeCostMinutes": 10,
-      "description": "A brief brown-out smears the camera timestamps. If you flip the box, the office CRTs come back clean and CAM 2 shows Hank facing the wrong way while he faces you.",
+      "description": "A brief brown-out smears the camera timestamps. If you flip the box, the office DVR monitors come back clean and CAM 2 shows Hank facing the wrong way while he faces you.",
       "clue": {
         "customerId": "n2-c6-hank-loomis",
         "text": "The cameras recover if you walk to the box. Around Hank they still lie."
@@ -1882,7 +1885,7 @@
       "subtype": "power-flicker",
       "triggerTime": "01:30",
       "timeCostMinutes": 15,
-      "description": "The whole station goes dark. The office CRTs die. You have to walk to the breaker in the back hall. While the lights are out you hear two Earls -- one laughing at the counter, one answering from the hall, both in his voice, neither quite the man from Thursday.",
+      "description": "The whole station goes dark. The office DVR monitors die. You have to walk to the breaker in the back hall. While the lights are out you hear two Earls -- one laughing at the counter, one answering from the hall, both in his voice, neither quite the man from Thursday.",
       "clue": {
         "customerId": "n4-c1-earl-hodge-mimic",
         "text": "There are two Earls in the dark. The regular you know would not need a second voice."

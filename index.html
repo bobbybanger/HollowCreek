@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0d0b08">
 <title>GRAVE SHIFT 3D — Night Attendant Wanted</title>
-<meta name="description" content="Walk the night shift at a 1977 gas station. Human or monster?">
+<meta name="description" content="Walk the night shift at a 2005 gas station. Human or monster?">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link href="css/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="assets/palette.css">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/loading.css">
+<link rel="stylesheet" href="css/gs2k.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
 </script>
@@ -26,7 +27,7 @@
     <div class="tracking" aria-hidden="true"></div>
     <div class="card">
       <img class="sign" src="assets/logo.svg" alt="GRAVE SHIFT">
-      <p class="tag">NIGHT ATTENDANT WANTED &mdash; 10PM TO 6AM<br><span>Harlan County, October 1977</span></p>
+      <p class="tag">NIGHT ATTENDANT WANTED &mdash; 10PM TO 6AM<br><span>Harlan County, October 2005</span></p>
       <div class="tape" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tape">
         <span class="rec">● REC</span><span class="counter" id="counter">0:00:00</span><span class="bar"><i id="bar"></i></span><span class="sp">SP</span>
       </div>
@@ -40,7 +41,7 @@
   <section id="title" class="screen">
     <div class="col">
       <img class="logo-img" src="assets/logo.svg" alt="GRAVE SHIFT">
-      <p class="tagline">3D NIGHT SHIFT &mdash; 10PM TO 6AM<br><span>Route 9 Gas-N-Go, Harlan County, October 1977</span></p>
+      <p class="tagline">3D NIGHT SHIFT &mdash; 10PM TO 6AM<br><span>Route 9 Gas-N-Go, Harlan County, October 2005</span></p>
       <div class="menu">
         <button class="btn big" id="btn-start">CLOCK IN</button>
         <button class="btn" id="btn-continue" hidden>CONTINUE</button>
@@ -184,7 +185,7 @@
       <button class="btn big" id="settings-close">DONE</button>
     </div>
   </div>
-  <div id="fx"><div class="scanlines"></div><div class="lowsan"></div></div>
+  <div id="fx"><div class="lowsan"></div></div>
 </div>
 <script src="js/v1-data.js"></script>
 <script type="module" src="js/main.js"></script>

@@ -230,3 +230,7 @@ body.touch #carry-tag kbd{display:none}
 #crosshair.progress{width:34px;height:34px;margin:-17px;background:conic-gradient(#e8b432 calc(var(--p,0)*360deg),rgba(239,227,200,.18) 0);-webkit-mask:radial-gradient(circle,transparent 11px,#000 12px);mask:radial-gradient(circle,transparent 11px,#000 12px);box-shadow:none;border-radius:50%}
 body.panel-open #carry-tag,body.cams-open #carry-tag{visibility:hidden}
 body.carrying #btn-wait,body.carrying #btn-wait-desk{visibility:hidden}
+
+/* 2000s UI: DVR/belt stay hidden on the title card; scanlines are the DVR's now. */
+body:not(.shift) .dvr, body:not(.shift) .belt, body:not(.shift) .slip-peek, body:not(.shift) .stamina { visibility: hidden !important; }
+body.shift #fx .scanlines { display: none; }

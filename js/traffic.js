@@ -21,6 +21,21 @@ const PALETTE = [0x6b7a4a, 0x8b2e1f, 0x2f4a6a, 0xc8a070, 0x5a3e24, 0xd8d0b8, 0x2
 const ARCH_CAR = { trucker:'c_pickup', farmer:'c_pickup', 'mill-worker':'c_pickup', mom:'c_sedan', 'salesman-from-1952':'c_classic', suit:'c_coupe', priest:'c_sedan', teen:'c_muscle', hippie:'c_hatchback', oldlady:'c_sedan', nurse:'c_hatchback' };
 export const PUMP_BAYS = [[-5.35,12.2],[-1.65,12.2],[1.65,12.2],[5.35,12.2]];
 export const STALLS = [[-12.75,7.75,Math.PI/2],[-12.75,10.95,Math.PI/2],[-12.75,14.15,Math.PI/2],[13.25,7.75,-Math.PI/2],[13.25,10.95,-Math.PI/2],[13.25,14.15,-Math.PI/2],[-13.0,18.8,Math.PI/2]];
+// spots.json parking ids → stall pose. NPCs never use carPark / carDoor (center island).
+export const SPACE_STALLS = {
+  'parkingWest[0]': [-12.75, 7.75, Math.PI/2],
+  'parkingWest[1]': [-12.75, 10.95, Math.PI/2],
+  'parkingWest[2]': [-12.75, 14.15, Math.PI/2],
+  'parkingEast[0]': [13.25, 7.75, -Math.PI/2],
+  'parkingEast[1]': [13.25, 10.95, -Math.PI/2],
+  'parkingEast[2]': [13.25, 14.15, -Math.PI/2],
+  'truckPark': [12.75, 19.7, -Math.PI/2]
+};
+const PLAYER_PARK = [0, 12.2];
+const bayKey = b => b[0] + ',' + b[1];
+const stallKey = s => (typeof s === 'string' ? s : s[0] + ',' + s[1]);
+const isPlayerBay = b => Math.hypot(b[0] - PLAYER_PARK[0], b[1] - PLAYER_PARK[1]) < 3.5;
+
 const WB = 24.2, EB = 27.8, ROADX = 75;
 
 // Catmull-Rom sample a polyline into ~0.25 m steps; returns {pts:[[x,z]], s:[cum], len}
@@ -46,7 +61,7 @@ function poseAt(path, s){
 export class Traffic {
   constructor(world, opts = {}){
     this.w = world; this.S = world.scene; this.Q = world.Q; this.cars = []; this.models = {}; this.nextId = 1;
-    this.lot = null; this.bays = new Map(); this.throughT = 6; this.ambientT = 90; this.enabled = true; this.stats = {spawned:0, maxOverlap:0};
+    this.lot = null; this.bays = new Map(); this.stalls = new Map(); this.throughT = 6; this.ambientT = 90; this.enabled = true; this.stats = {spawned:0, maxOverlap:0};
     this.pool = []; const nPool = this.Q.minLights ? 1 : 2;
     for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff0c8, 0, 28, Math.PI/7, 0.5, 1.4); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
   }
@@ -91,7 +106,15 @@ export class Traffic {
       const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd2.position.set(-0.4,1.45,0.1); g.add(hd2); }
     g.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
     const wheels = []; body.traverse(n=>{ if(/wheel_(f|r)[lr]$/i.test(n.name) || /wheel_(FL|FR|RL|RR)$/.test(n.name)) wheels.push(n); });
-    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels,
+    // Code-built door pivots until Jamal's hinged 2000s cars land in assets-p2.
+    const doorMat = new THREE.MeshLambertMaterial({color:0x1a1a1a});
+    const doors = [-1, 1].map(side => {
+      const pivot = new THREE.Group(); pivot.position.set(side * hw * 0.92, 0.72, 0.15);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, Math.min(hd * 0.7, 1.15)), doorMat);
+      mesh.position.set(side * 0.04, 0, -0.15); pivot.add(mesh); g.add(pivot);
+      return { pivot, side, ang: 0, target: 0 };
+    });
+    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels, doors,
       body:{type:'obb', x:0, z:0, hw, hd, yaw:0, car:true}};
   }
   // hue/saturation remap for textured bodies: shift the texture's paint toward the target colour, leave greys/chrome alone
@@ -111,8 +134,8 @@ export class Traffic {
   place(C, x, z, yaw){ C.x = x; C.z = z; C.yaw = yaw; C.g.position.set(x, 0, z); C.g.rotation.y = yaw; Object.assign(C.body, {x, z, yaw}); }
   add(C){ this.S.add(C.g); this.cars.push(C); if(this.phys) this.phys.add(C.body); this.stats.spawned++; return C; }
   remove(C){ this.S.remove(C.g); this.cars = this.cars.filter(x=>x!==C); if(this.phys) this.phys.remove(C.body); if(this.nav) this.nav.unstampOBB(C.body);
-    if(this.lot === C) this.lot = null; for(const [k,v] of this.bays) if(v === C) this.bays.delete(k); }
-  clear(){ [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); }
+    if(this.lot === C) this.lot = null; for(const [k,v] of this.bays) if(v === C) this.bays.delete(k); for(const [k,v] of this.stalls) if(v === C) this.stalls.delete(k); }
+  clear(){ [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); this.stalls.clear(); }
   park(C){ C.state = 'parked'; C.v = 0; if(this.nav) this.nav.stampOBB(C.body, 0.3, 1); }
   unpark(C){ if(this.nav) this.nav.unstampOBB(C.body); }
   setPath(C, pts, dir, vmax, next){ C.path = samplePath(pts); C.s = 0; C.dir = dir; C.vmax = vmax; C.next = next; const [x,z,yaw] = poseAt(C.path, 0); this.place(C, x, z, dir > 0 ? yaw : yaw + Math.PI); }
@@ -120,34 +143,80 @@ export class Traffic {
   /* ---------- night setup: a couple of parked cars in the stalls, a wreck ---------- */
   setupNight(rng = R.traffic){
     this.clear(); this.throughT = rng.range(4, 14); this.ambientT = rng.range(80, 200);
+    this.stalls.clear(); this.bays.clear();
     const stalls = rng.shuffle(STALLS.slice(0, 6)); const n = rng.int(1, 2);
-    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); if(!C) continue; C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.park(C); }
+    for(let i=0;i<n;i++){ const [x,z,yaw] = stalls[i]; const C = this.build(rng.pick(['c_sedan','c_hatchback','c_classic','c_coupe']), {rng, lights:false}); if(!C) continue; C.kind = 'static'; this.place(C, x, z, yaw); this.add(C); this.claimStall(C, x+','+z); this.park(C); }
     const T = this.build('c_pickup', {rng, lights:false, variant:rng.pick(['dirty','rusty'])});
-    if(T){ T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.park(T); }
+    if(T){ T.kind = 'static'; this.place(T, STALLS[6][0], STALLS[6][1], STALLS[6][2]); this.add(T); this.claimStall(T, STALLS[6][0]+','+STALLS[6][1]); this.park(T); }
     // the wreck: a Kenney sedan with no lights, out past the east stalls
     if(this.models.k_sedan){ const W = this.build('k_sedan', {rng, lights:false, variant:'rusty'}); if(W){ W.kind = 'static'; this.place(W, 14.8, 19.0, 0.4); this.add(W); this.park(W); } }
     if(!Object.keys(this.models).length) console.warn('traffic: no car models loaded', this.w._propNames);
   }
 
   /* ---------- customers + ambient pump visits ---------- */
-  freeBay(rng = R.traffic){ const free = PUMP_BAYS.filter(b=>!this.bays.has(b[0]));
+  freeBay(rng = R.traffic){ const free = PUMP_BAYS.filter(b=>!this.bays.has(b[0]) && !isPlayerBay(b));
     if(!free.length) return null; return rng.weighted(free, b=> 4 - Math.abs(b[0] - 3)*0.4); }
+  claimStall(C, key){ C.stallKey = key; this.stalls.set(key, C); }
+  poseForSpot(id){ return SPACE_STALLS[id] || null; }
+  freeStall(kind, preferred, rng = R.traffic){
+    const ids = kind === 'truck' ? ['truckPark']
+      : kind === 'spaces' ? Object.keys(SPACE_STALLS).filter(k=>k.startsWith('parking'))
+      : Object.keys(SPACE_STALLS);
+    const open = ids.filter(id => !this.stalls.has(id) && !this.stalls.has(stallKey(this.poseForSpot(id) || [0,0])));
+    if(preferred && open.includes(preferred)) return preferred;
+    if(!open.length) return null;
+    return rng.pick(open);
+  }
+  doorTowardStore(C, x, z){
+    const tx = 4.6 - x, tz = 2.0 - z, len = Math.hypot(tx, tz) || 1;
+    const d = Math.max(C.hw, C.hd) + 0.45;
+    C.door = [x + tx/len*d, z + tz/len*d];
+  }
+  openDoors(C){ if(!C.doors) return; C.doors.forEach(d => { d.target = d.side < 0 ? 1.15 : -1.15; }); C.doorWait = 0.55; }
+  closeDoors(C){ if(!C.doors) return; C.doors.forEach(d => { d.target = 0; }); }
+  tickDoors(C, dt){ if(!C.doors) return; C.doors.forEach(d => { d.ang += (d.target - d.ang) * Math.min(1, dt * 8); d.pivot.rotation.y = d.ang; }); }
   // returns a car handle compatible with the old actors.spawnCar (C.car, C.onPark, C.state, C.door)
   spawnCustomer(arch, opts = {}){
     const rng = R.traffic; const name = opts.model || ARCH_CAR[arch] || rng.weighted(['c_sedan','c_hatchback','c_coupe','c_classic','c_muscle','c_pickup'], m=>CAR_MODELS[m].w);
     const C = this.build(name, {rng, lights: !opts.dark, passenger: opts.passenger}); if(!C) return null;
     C.kind = 'customer'; C.state = 'waiting'; C.wantLot = true; C.onPark = null;
+    C.parkKind = opts.parkKind || 'pumps'; C.parkingSpot = opts.parkingSpot || null;
     C.door = [0,0]; this.add(C); C.g.visible = false; this.place(C, ROADX+20, WB, -Math.PI/2); C.body.off = true; return C;
   }
   beginEntry(C){
+    if(C.parkKind === 'spaces' || C.parkKind === 'truck' || (C.parkingSpot && SPACE_STALLS[C.parkingSpot])){
+      if(this.beginStallEntry(C)) return true;
+    }
+    return this.beginPumpEntry(C);
+  }
+  beginPumpEntry(C){
     const bay = this.freeBay(); if(!bay) return false; this.bays.set(bay[0], C); C.bay = bay; this.lot = C;
     const bx = bay[0], bz = bay[1];
     this.setPath(C, [[ROADX, WB], [bx+16, WB], [bx+6, WB], [bx+1.2, 21.0], [bx, 17.5], [bx, bz]], 1, 12, 'arrived');
-    C.state = 'in'; C.g.visible = true; C.body.off = false; C.door = [bx + C.hw + 0.35, bz + 0.4]; return true;
+    C.state = 'in'; C.g.visible = true; C.body.off = false; this.doorTowardStore(C, bx, bz); return true;
   }
-  leave(C){ C.state = 'wantOut'; }
+  beginStallEntry(C){
+    const id = this.freeStall(C.parkKind, C.parkingSpot); if(!id) return false;
+    const pose = this.poseForSpot(id); if(!pose) return false;
+    const [sx, sz, yaw] = pose;
+    this.claimStall(C, id); C.parkingSpot = id; C.stallYaw = yaw; this.lot = C;
+    const path = sx < 0
+      ? [[ROADX, WB], [20, WB], [sx, WB], [sx, sz]]
+      : [[ROADX, WB], [sx, WB], [sx, sz]];
+    this.setPath(C, path, 1, 11, 'arrived');
+    C.state = 'in'; C.g.visible = true; C.body.off = false; this.doorTowardStore(C, sx, sz); return true;
+  }
+  leave(C){ this.closeDoors(C); C.state = 'wantOut'; }
   beginExit(C){
+    this.closeDoors(C);
     const bx = C.bay ? C.bay[0] : C.x, bz = C.z; this.unpark(C); this.lot = C;
+    if(C.stallKey){ this.stalls.delete(C.stallKey); }
+    // spaces / truck: reverse toward the road, then merge westbound
+    if(!C.bay){
+      const sx = C.x, sz = C.z;
+      this.setPath(C, [[sx, sz], [sx, sz + (sz < WB ? 3.5 : -2)], [sx, WB], [sx - 8, WB]], -1, 2.4, 'reversed');
+      C.state = 'out'; return;
+    }
     this.setPath(C, [[bx, bz], [bx, bz+4.5], [bx+1.2, bz+7.4], [bx+4.0, bz+8.8]], -1, 2.2, 'reversed'); C.state = 'out';
   }
   spawnThrough(rng = R.traffic){
@@ -176,7 +245,7 @@ export class Traffic {
       else if(!out){ const w = this.cars.find(c=>c.state==='waiting'); if(w && this.laneClearUpstream(PUMP_BAYS[3][0], 30) && !this.cars.some(c=>c.kind==='through' && Math.abs(c.z-WB)<1 && c.x > ROADX-25)) this.beginEntry(w); }
     }
     for(const C of this.cars){
-      if(C.state==='parked' || C.state==='waiting' || C.state==='wantOut') { if(C.kind==='ambient' && C.state==='parked'){ C.idle -= dt; if(C.idle <= 0) C.state = 'wantOut'; } continue; }
+      if(C.state==='parked' || C.state==='waiting' || C.state==='wantOut') { this.tickDoors(C, dt); if(C.next==='doors'){ C.doorWait = (C.doorWait||0) - dt; if(C.doorWait<=0){ C.next = null; C.onPark && C.onPark(); } } if(C.kind==='ambient' && C.state==='parked'){ C.idle -= dt; if(C.idle <= 0) C.state = 'wantOut'; } continue; }
       if(!C.path) continue;
       this.drive(C, dt);
     }
@@ -208,7 +277,7 @@ export class Traffic {
     C.wheels.forEach(w=> w.rotation.x += moved/0.33*C.dir);
     if(C === this.lot && C.state==='fwdOut' && C.z > 23.2){ this.lot = null; }
     if(C.s >= C.path.len - 0.02){
-      if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; C.onPark && C.onPark(); }
+      if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; this.openDoors(C); C.next = 'doors'; }
       else if(C.next === 'reversed'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0-2.5, z0+0.6], [x0-6.5, WB], [x0-14, WB], [-ROADX, WB]], 1, 12, 'gone'); C.state = 'fwdOut'; }
       else if(C.next === 'gone'){ C.state = 'gone'; if(C === this.lot) this.lot = null; }
     }

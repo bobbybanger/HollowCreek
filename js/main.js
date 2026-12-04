@@ -11,9 +11,15 @@ import { Physics, NavGrid } from './collision.js';
 import { Traffic } from './traffic.js';
 import { Inventory } from './inventory.js';
 import { holdMs } from './game.js';
+import { mountGS2K, EV, emit, on, getSettings } from './gs2k/index.js';
+import { createGameSession, bridgeWindow, seedFromLocation } from './integration/index.js';
+import { GSGen } from './generator.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+// Imani p2 gameplay modules: after era pass + NPC life, enable with ?p2=1, one module at a time.
+const P2_ENABLED = params.get('p2') === '1';
+let gs = null;
 const settings = loadSettings();
 if(IS_TOUCH) document.body.classList.add('touch');
 if(params.get('q') && PRESETS[params.get('q')]) settings.quality = params.get('q');
@@ -50,7 +56,7 @@ const eng = { settings, world, actors, player, renderer, camera, testMode: param
   show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); },
   setControl(on, modal){ player.enabled = on && !modal; if(!on || modal){ player.unlock(); } updateTouchUI(); },
   resetPlayer(){ player.pos.set(SPOT.playerStart[0],0,SPOT.playerStart[1]); player.yaw = Math.PI; player.pitch = -0.12; if(player.body){ player.body.x=player.pos.x; player.body.z=player.pos.z; } },
-  toTitle(){ game.G.phase = 'idle'; game.closeAll(); this.setControl(false); this.show('title'); $('btn-continue').hidden = !localStorage.getItem('gs3d_save'); },
+  toTitle(){ game.G.phase = 'idle'; game.closeAll(); this.setControl(false); this.show('title'); document.body.classList.remove('shift'); $('btn-continue').hidden = !hasContinue(); },
   sting(){ if(!settings.fx) return; glitch = 1.0; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); this.shake(); },
   shake(){ if(!settings.fx) return; document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
 };
@@ -158,7 +164,7 @@ addEventListener('keydown', e=>{
   if(e.code==='KeyQ'){ if(game.carry){ game.dropCarry(false); return; } }
   if(e.code==='KeyE' || e.code==='Space'){ if(!$('sheet').hidden && e.code==='KeyE'){ game.closeSheet(); return; } if(hot && hot.hold){ keyHeld = true; holdStart(); } else use(); }
   if(!active()) return;
-  if(e.code==='KeyL') game.showLog();
+  if(e.code==='KeyL' || e.code==='KeyC') $('btn-log').click();
   if(e.code==='KeyZ') game.toggleWait();
   if(game.panelOpen && $('sheet').hidden){ if(e.code==='KeyO') game.observe(); if(e.code==='KeyT') game.talk(); if(e.code==='KeyI') game.items();
     if(e.code==='KeyF') $('dec-serve')._hold.start(); if(e.code==='KeyX') $('dec-refuse')._hold.start(); }
@@ -194,17 +200,47 @@ function renderSettings(el){
     ['invertY','INVERT LOOK', v=>v?'ON':'OFF', ()=>settings.invertY = !settings.invertY]];
   rows.forEach(([k,l,f,t])=>{ const b = document.createElement('button'); b.className = 'toggle'; b.innerHTML = `${l} <b>${f(settings[k])}</b>`; b.onclick = ()=>{ t(); applySettings(); renderSettings(el); }; el.appendChild(b); });
   if(settings.quality !== settings._loaded){ const b = document.createElement('button'); b.className = 'btn dark'; b.textContent = 'RELOAD NOW'; b.onclick = ()=>location.reload(); el.appendChild(b); }
+  const forget = document.createElement('button'); forget.className = 'btn dark'; forget.textContent = 'FORGET ME';
+  forget.onclick = ()=>{ if(!gs) return; if(!confirm('Wipe saves, your name, and remembered dialogue? Your gore setting is kept.')) return; gs.forgetMe(); $('settings-modal').hidden = true; eng.toTitle(); };
+  el.appendChild(forget);
 }
 settings._loaded = settings.quality;
 applySettings();
+function hasContinue(){ try { return !!(gs && gs.saves.summary().length); } catch(e){ return false; } }
 
 /* ---------- title wiring ---------- */
 $('ctrl-hint').textContent = IS_TOUCH ? 'Left stick to walk • drag right side to look • tap USE' : 'WASD walk • mouse look • E use • Z wait • Esc pause';
-$('btn-start').onclick = ()=>{ AU.start(); game.newGame(); if(!IS_TOUCH) player.lock(); };
+$('btn-start').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
 $('btn-continue').onclick = ()=>{ AU.start(); game.continueGame(); if(!IS_TOUCH) player.lock(); };
 $('btn-howto').onclick = ()=>eng.show('howto'); $('btn-howto-back').onclick = ()=>eng.show('title');
 $('btn-settings').onclick = ()=>{ renderSettings($('settings-title')); $('settings-modal').hidden = false; };
 $('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
+
+const ui = mountGS2K({
+  hud: $('hud'),
+  dvr: { cam: 1, label: 'REGISTER', date: '10/27/2005', night: 1, h: 22, m: 0, s: 0 },
+  clerk: () => (game.PLAYER || '').toUpperCase()
+});
+ui.root.dataset.shakeTarget = 'gl';
+document.documentElement.style.setProperty('--gs-hud-h', '52px');
+document.documentElement.style.setProperty('--gs-thumb-h', IS_TOUCH ? '96px' : '0px');
+
+on(EV.UI_BACK, () => { /* stay on title */ });
+on(EV.UI_CALL, d => { game.onSheriffCall(d); });
+on(EV.UI_HANGUP, () => { game.e.setControl(true); });
+on(EV.UI_PHONE, d => { if(d && d.open === false) game.e.setControl(true); });
+on(EV.UI_CLIPBOARD, d => { if(game.G.phase === 'active') game.e.setControl(!d.open, !!d.open); });
+on(EV.CALL_DROPPED, d => { const san = (d && d.sanity) || 1; const mins = (d && d.minutes) != null ? d.minutes : 10; game.spend(mins); game.change('sanity', -san); game.log(`The call dropped. Weak signal. (-${mins} min, -${san} Sanity)`, 'PHONE'); });
+on(EV.UI_SETTINGS, d => { if(d && d.gore) game.gore = d.gore; });
+
+let lastPlace = '';
+function syncSignal(){
+  if(!game.G || game.G.phase === 'idle') return;
+  const place = game.playerPlace ? game.playerPlace() : 'counter';
+  if(place === lastPlace) return;
+  lastPlace = place;
+  emit(EV.LOCATION, { place });
+}
 
 /* ---------- CCTV ---------- */
 let camTick = 0, camIdx = 0;
@@ -225,7 +261,7 @@ function drawCamOverlay(t){
   const sel = world.cams.find(c=>c.id===game.camSel);
   fx.blitToRect(sel.rt.texture, $('cam-main').getBoundingClientRect(), t, 0.12 + (100-G().sanity)/400, !world.power);
   document.querySelectorAll('.cam-thumb').forEach(b=>{ const c = world.cams.find(x=>x.id===b.dataset.cam); fx.blitToRect(c.rt.texture, b.getBoundingClientRect(), t, 0.15, !world.power); });
-  $('cam-time').textContent = `OCT ${26+G().night} 1977  ${$('hud-clock').textContent}`;
+  $('cam-time').textContent = `${game.dvrDate ? game.dvrDate() : '10/27/2005'}  ${$('hud-clock').textContent}`;
 }
 
 /* ---------- main loop ---------- */
@@ -236,6 +272,7 @@ function loop(){
   fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
   if(G().paused){ return; }
   player.update(dt);
+  syncSignal();
   game.update(dt);
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
   if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
@@ -286,6 +323,24 @@ function updateViewOffset(dt){
     await actors.preload();
     const inv = new Inventory(world); await inv.load(); inv.build();
     eng.inv = inv; actors.inv = inv;
+    gs = createGameSession({
+      GSGen, data: game.authored, monsters: game.monsters, chores: inv.chores,
+      year: 2005, shareBase: location.origin + location.pathname.replace(/index\.html$/, ''),
+      directorMode: 'off', sheriffName: 'Boone'
+    });
+    bridgeWindow(gs.bus);
+    gs.attachUi();
+    game.attachSession(gs);
+    const urlSeed = seedFromLocation(location);
+    if(urlSeed && urlSeed.ok) gs.setPendingSeed(urlSeed.code);
+    // Session emits gs:run:new after a successful clock-in (attachUi -> newGame). Start the shift once.
+    gs.bus.on('gs:run:new', ({ resumed }) => {
+      if(resumed) return;
+      AU.start();
+      game.beginShift();
+      if(!IS_TOUCH) player.lock();
+    });
+    // p2 modules stay behind ?p2=1; when enabled, pass emit: gs.p2Emit (no hand-mapping, no bridge-p2.js).
     // collision + nav + traffic (Jamal's layout). Built after props so every collider is in.
     const phys = new Physics(world.colliders); phys.build();
     const nav = new NavGrid(NAV_BOUNDS[0], NAV_BOUNDS[1], NAV_BOUNDS[2], NAV_BOUNDS[3], 0.25);
@@ -300,11 +355,11 @@ function updateViewOffset(dt){
     renderer.compile(world.scene, camera);
   }catch(e){ console.error(e); $('status').textContent = 'TAPE JAMMED: '+e.message; return; }
   GSLoading.set(1, 'CLOCK IN');
-  setTimeout(()=>{ eng.show('title'); $('btn-continue').hidden = !localStorage.getItem('gs3d_save'); }, eng.testMode ? 50 : 700);
+  setTimeout(()=>{ eng.show('title'); $('btn-continue').hidden = !hasContinue(); }, eng.testMode ? 50 : 700);
   loop();
 })();
 
-window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q,
+window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, get gs(){ return gs; },
   teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps

@@ -104,3 +104,27 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - Live smoke (`?test&q=low`): 0 console errors; 43 SKUs, 436 shelf units, 42 back-room cases; carry-tag and DROP present; Night 1 starts.
 - Zip refreshed: `/workspace/grave-shift-3d.zip`. Fallback remains `pass3-live` and `/workspace/grave-shift-3d-pass3.zip`.
 - Next (not in this ship): Imani's 2005 customers3d + 2000s SKUs, name-entry (required, no default; `generateRun` throws if blank), npc-life.json (browse, bathroom, loiter, pump vs space parking, hinged doors).
+
+## 2026-12-04 02:17 ET — 2005 era pass, NPC life, GS2K UI, integration session
+
+### Shipped in this increment
+- October 2005 re-date (nights 1–5 = Thu 10/27–Mon 10/31). Imani's `customers3d.json` (31 authored, era-passed), 29 generic 2000s SKUs, $6.00/hr ($48/night). No Bobby default; name comes from Aaliyah's Employee Clock-In (required, max 12).
+- Darius `createGameSession` is the glue: one sanitized name + year 2005 into `generateRun` and the dialogue engine; per-night saves / Graveyard; `?seed=` URLs; `gs:*` bus + `bridgeWindow` for ui-p2; shared storage (no `gs3d_save`); Forget me in settings (`gs.forgetMe()`, gore kept). `gs.p2Emit` is in place for later p2 wiring. Director stays off this ship (`directorMode:'off'`).
+- Aaliyah `mountGS2K()`: DVR stamp (`CAM 01 10/27/2005`), flip-phone / landline (landline always works at the counter; cell uses place signal; dropped cell = 10 game minutes + 1 Sanity), receipt chores on `#btn-log`. Gore default Explicit. Clock-In replaces a custom name screen.
+- NPC life from `npc-life.json`: browse routes, bathroom 3–8 min, loiter, pump vs space parking, reserved player bay, code-built door pivots (open on arrival, reverse out of spaces). 3D era art / logo / pumps still 1970s in this ship.
+- Phase 1 `game.js` fixes: `'Bobby'` fallback and `.replace(/Bobby/)` removed; banners/reports use 2005.
+
+### Tests (?test&q=low)
+- Src (:8778) and release (:8780) era smoke, desktop + 390px: 0 console/page errors. Empty name blocked. Session name Pat, year 2005, date Thu Oct 27, DVR 10/27/2005, wage 48, 29 SKUs (cigarettes yes, winstons no), life `coffee-first` with pump or space parking, `#gs2k` and `#btn-log` present, no Bobby.
+- esbuild / `tools/release.sh` green (38 files, 19M). Title-screen survival belt hidden (`body:not(.shift) .belt`).
+- Full-night judgment `play.js` (Serve/Refuse/Sheriff) was updated for Clock-In but not re-run in this increment.
+
+### Held back
+- Jamal's assets-p2 (characters, 2005 cars with door axes, monsters, waypoints-2000s, textures-2000s, vfx) landed after this deploy — next increment. Do not hand-patch `p2/data.js`.
+- Imani p2 gameplay modules stay behind `?p2=1`; wire one at a time via `gs.p2Emit` (p2 director is canonical when enabled).
+- Chore *completion* / mop gameplay; 1977 overhaul.css.
+
+### Published 2026-12-04 02:17 ET
+- Production: https://grave-shift-3d.vercel.app (deployment `dpl_9QNaQFoD9b5KbVrRKhsqi6YS1wUp`, READY, aliases include grave-shift-3d.vercel.app).
+- Live smoke (`?test&q=low`): 0 console errors; name gate; Pat / 2005 / Thu Oct 27 / DVR 10/27/2005 / wage 48 / 29 SKUs; NPC life parking; Night 1 starts. app.js/app.css SHAs match the release.
+- Zip refreshed: `/workspace/grave-shift-3d.zip` and `/workspace/grave-shift-3d-release.zip`. Fallback remains `pass3-live` and `/workspace/grave-shift-3d-pass3.zip`.

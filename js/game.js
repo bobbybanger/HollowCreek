@@ -1,6 +1,9 @@
 // GRAVE SHIFT 3D — game logic + 2D overlays. Data: data/customers3d.json (Imani). v1 balance with Imani's playtest fixes.
 import { Audio as AU } from './audio.js';
 import { SPOT, saveSettings, IS_TOUCH } from './config.js';
+import { EV, emit, dateForNight } from './gs2k/index.js';
+import { attachLifeToQueue, resolveSpot, ptsFromIds, ARCH_OCC, occupationOf } from './npclife.js';
+import { newSeed, seedAll, hashStr } from './rng.js';
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r=>setTimeout(r, ms));
@@ -8,7 +11,7 @@ const clamp = v => Math.max(0, Math.min(100, v));
 const SHIFT = 480;                       // 22:00 -> 06:00, minutes
 const RATE = 1.0;                        // game minutes per real second
 const FAST = 12;                         // WAIT multiplier
-const WAGE = 2.30;
+const WAGE = 6.00;                     // 2005 clerk wage; override from chores.economy.shiftPayBase when loaded
 const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 export const fmtClock = m => { let h = (22 + Math.floor(m/60)) % 24; const mm = String(Math.floor(m%60)).padStart(2,'0'); const ap = h>=12 && h<24 ? 'PM':'AM'; const hh = h%12===0?12:h%12; return `${hh}:${mm} ${ap}`; };
 // hold-to-confirm length comes from the CSS var so the fill bar and the trigger always agree
@@ -36,12 +39,95 @@ export class Game {
     this.carry = null;
     this.ui();
   }
-  async load(){ this.D = await (await fetch('data/customers3d.json')).json(); this.PLAYER = this.D.meta.playerName || 'Bobby'; }
+  async load(){
+    const [D, monsters, life] = await Promise.all([
+      fetch('data/customers3d.json').then(r=>r.json()),
+      fetch('data/monsters.json').then(r=>r.json()),
+      fetch('data/npc-life.json').then(r=>r.json())
+    ]);
+    this.authored = D; this.D = D; this.monsters = monsters; this.lifeData = life;
+    this.YEAR = (D.meta && D.meta.year) || 2005;
+    this.mode = 'story';
+  }
+  attachSession(gs){ this.gs = gs; }
+  get PLAYER(){ return (this.gs && this.gs.playerName) || null; }  // never defaulted, never read from data
+  dlg(){ return this.gs && this.gs.dialogue; }
+  year(){ return this.YEAR || 2005; }
+  shiftPay(){ const e = this.e.inv && this.e.inv.econ; return (e && e.shiftPayBase != null) ? +e.shiftPayBase : +(8 * WAGE).toFixed(2); }
+  isoDate(cfgDate, year = this.year()){
+    if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(cfgDate||'')) return cfgDate;
+    const mon = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+    const m = /([A-Za-z]{3}) (\d+)/.exec(cfgDate||'');
+    if(!m || !mon[m[1]]) return `10/27/${year}`;
+    return `${String(mon[m[1]]).padStart(2,'0')}/${String(+m[2]).padStart(2,'0')}/${year}`;
+  }
+  clockParts(){ const total = 22*60 + (this.G.clock||0); return { h: Math.floor(total/60)%24, m: Math.floor(total%60), s: 0 }; }
+  dvrDate(){
+    if(this.mode === 'story' && this.G.night >= 1 && this.G.night <= 5) return dateForNight(this.G.night).date;
+    return this.isoDate(this.G.cfg && this.G.cfg.date);
+  }
+  syncClock(){ const p = this.clockParts(); emit(EV.CLOCK, { ...p, date: this.dvrDate(), night: this.G.night, running: false }); }
+  dailySeed(){ const d = new Date(); return hashStr(`graveyard-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`); }
+  dateForEndless(n, year = this.year()){
+    const dt = new Date(Date.UTC(year, 9, 26 + n)); // night 1 = Oct 27
+    const w = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()];
+    const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getUTCMonth()];
+    return `${w} ${mon} ${dt.getUTCDate()}`;
+  }
+  applyRun(run){
+    const year = this.year();
+    const customers = [];
+    const nights = run.nights.map(n => {
+      customers.push(...n.customers);
+      const tmpl = this.authored.nights[(n.night - 1) % 5] || this.authored.nights[0];
+      return {
+        night: n.night, date: this.dateForEndless(n.night, year), weather: tmpl.weather, subtle: n.subtle,
+        actionCostMinutes: n.night >= 3 ? 15 : 0, sheriffCallMinutes: n.sheriffCallMinutes,
+        sheriffSlow: n.sheriffSlow, callsAllowed: tmpl.callsAllowed,
+        intro: n.night === 1 ? tmpl.intro : `Night ${n.night}. The DVR keeps rolling.`,
+        powerFlicker: n.powerFlicker, delivery: n.delivery
+      };
+    });
+    const evSrc = this.authored.events || [];
+    const events = evSrc.map(e => ({ ...e, night: e.night })); // first week only; later nights get no authored events
+    this.D = { ...this.authored, meta: { ...this.authored.meta, playerName: this.PLAYER, year }, customers, nights, events, seed: run.seed, regulars: run.regulars };
+    this.run = run;
+  }
+  emitChores(n){
+    const ch = this.e.inv && this.e.inv.chores; if(!ch) return;
+    const ids = [...((ch.clipboardByNight && ch.clipboardByNight[String(n)]) || [])];
+    if(this.G.cfg && this.G.cfg.weather === 'rain' && !ids.includes('clean-windows')) ids.push('clean-windows');
+    const list = ids.map(id => {
+      const c = (ch.chores || []).find(x => x.id === id) || {};
+      return { id, text: c.name || id, where: c.zone || '', when: c.when || '', state: 'new' };
+    });
+    emit(EV.CHORE, { list, night: n, reset: true });
+  }
 
   /* ================= night flow ================= */
-  newGame(){ Object.assign(this.G, {night:1, sanity:100, rep:60, trust:70, pay:0, served:0, totalMistakes:0, sleepless:false, log:[], refused:{}, completeNights:0}); this.startNight(1); }
-  save(){ const G = this.G; localStorage.setItem('gs3d_save', JSON.stringify({night:G.night, sanity:G.sanity, rep:G.rep, trust:G.trust, pay:G.pay, served:G.served, totalMistakes:G.totalMistakes, sleepless:G.sleepless, refused:G.refused, completeNights:G.completeNights||0})); }
-  continueGame(){ const s = JSON.parse(localStorage.getItem('gs3d_save')||'null'); if(!s) return this.newGame(); Object.assign(this.G, s, {log:[]}); this.startNight(s.night); }
+  // Called after gs.newGame (attachUi or code). Session already has the name, seed, and generated run.
+  newGame(){ if(!this.gs || !this.gs.playerName){ emit(EV.MENU, { screen: 'newgame' }); return; } this.beginShift(); }
+  beginShift(){
+    const run = this.gs.run;
+    this.mode = run.mode; this.YEAR = run.year || this.YEAR || 2005;
+    if(this.gs.generatedRun) this.applyRun(this.gs.generatedRun); else this.D = this.authored;
+    Object.assign(this.G, {night:1, sanity:100, rep:60, trust:70, pay:0, served:0, totalMistakes:0, sleepless:false, log:[], refused:{}, completeNights:0, seed: run.seed, mode: run.mode, playerName: run.name});
+    document.body.classList.add('shift');
+    this.startNight(1);
+  }
+  continueGame(mode){
+    if(!this.gs){ emit(EV.MENU, { screen: 'newgame' }); return; }
+    const r = this.gs.continueGame(mode); if(!r){ emit(EV.MENU, { screen: 'newgame' }); return; }
+    this.resumeShift(r);
+  }
+  resumeShift(r){
+    this.mode = r.run.mode; this.YEAR = r.run.year || this.YEAR || 2005;
+    if(r.generatedRun) this.applyRun(r.generatedRun); else this.D = this.authored;
+    Object.assign(this.G, r.state || {}, {log:[], seed: r.run.seed, mode: r.run.mode, playerName: r.run.name});
+    document.body.classList.add('shift');
+    this.startNight(r.night, { resumed: true });
+  }
+  snapshot(){ const G = this.G; return { night:G.night, sanity:G.sanity, rep:G.rep, trust:G.trust, pay:G.pay, served:G.served, totalMistakes:G.totalMistakes, sleepless:G.sleepless, refused:G.refused, completeNights:G.completeNights||0 }; }
 
   buildQueue(n){
     const D = this.D, G = this.G;
@@ -53,20 +139,30 @@ export class Game {
     });
     return list;
   }
-  async startNight(n){
+  async startNight(n, { resumed = false } = {}){
     const G = this.G, D = this.D;
-    G.night = n; G.cfg = D.nights.find(x=>x.night===n); G.queue = this.buildQueue(n); G.events = D.events.filter(e=>e.night===n).map(e=>Object.assign({}, e, {at:toMin(e.triggerTime), state:'pending'}));
+    G.night = n; G.cfg = D.nights.find(x=>x.night===n); if(!G.cfg) throw new Error('No night cfg for '+n);
+    G.queue = this.buildQueue(n);
+    for(const c of G.queue){
+      c.occupation = occupationOf(c);
+      if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask') c.noVehicle = true;
+    }
+    attachLifeToQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n, data: this.lifeData });
+    const evNight = (this.mode==='story') ? n : ((n-1)%5+1);
+    G.events = (D.events||[]).filter(e=>e.night===evNight && this.mode==='story').map(e=>Object.assign({}, e, {at:toMin(e.triggerTime), state:'pending'}));
+    if(G.seed) seedAll(G.seed, n);
     G.clock = 0; G.calls = G.cfg.callsAllowed; G.results = []; G.nightPay = 0; G.mistakes = 0; G.cur = null; G.lingering = false; G.flickerT = 0; G.humSilence = 0;
     G.startMeters = {sanity:G.sanity, rep:G.rep, trust:G.trust}; G.bossDone = !G.queue.some(c=>c.boss); G.overtime = 0; G.unattended = 0;
     if(G.sleepless){ this.change('sanity', -5); this.log('You barely slept. Something followed you home. (-5 Sanity)', 'SHIFT'); G.sleepless = false; }
-    this.save();
+    if(this.gs) this.gs.startNight(n, { meters: G.startMeters, state: this.snapshot(), resumed });
     const W = this.e.world; W.power = true; W.weather = G.cfg.weather; this.e.actors.clearPrints(); this.e.resetPlayer();
     [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); if(this.e.traffic) this.e.traffic.setupNight(); else [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
     if(this.e.inv) this.e.inv.startNight(n); this.dropCarry(true);
     this.e.show('hud-layer'); this.closeAll(); this.hud();
     const b = $('night-banner');
-    b.innerHTML = `NIGHT ${n}<small>${G.cfg.date}, 1977 &bull; ${G.cfg.weather==='rain'?'Heavy rain':'Clear and cold'}</small><small>${G.cfg.intro}</small><small class="tapcue">tap or press E to clock in</small>`;
+    b.innerHTML = `NIGHT ${n}<small>${G.cfg.date}, ${this.year()} &bull; ${G.cfg.weather==='rain'?'Heavy rain':'Clear and cold'}</small><small>${G.cfg.intro}</small><small class="tapcue">tap or press E to clock in</small>`;
     b.classList.add('show'); G.phase = 'intro';
+    this.syncClock(); this.emitChores(n);
     this.log(`NIGHT ${n} begins. ${G.cfg.intro}`, 'SHIFT');
     await Promise.race([sleep(this.e.testMode ? 300 : 6000), new Promise(r=>{ b.onclick = r; this._bannerRes = r; })]);
     b.classList.remove('show'); this._bannerRes = null;
@@ -76,7 +172,7 @@ export class Game {
   endNight(){
     const G = this.G; if(G.phase==='report'||G.phase==='ending') return;
     G.phase = 'report'; this.closeAll(); this.e.setControl(false);
-    const wage = +(8*WAGE).toFixed(2); G.pay += wage; G.nightPay += wage;
+    const wage = this.shiftPay(); G.pay += wage; G.nightPay += wage;
     // Imani fix: unserved customers count as mistakes (-8 Rep each)
     const unserved = G.queue.filter(c=>!c.boss && !c.resolved);
     unserved.forEach(c=>{ G.mistakes++; G.totalMistakes++; this.change('rep', -8); G.results.push({name:c.name, monster:c.isMonster, dec:'none', correct:false, tells:this.tellNames(c), outcome:'Never dealt with'}); });
@@ -87,7 +183,7 @@ export class Game {
     const last = G.night >= 5;
     const evs = G.events.map(e=>`<li>${e.type.toUpperCase()}: ${e.state==='done'?'<span class="ok">checked</span>':'<span class="bad">ignored</span>'}</li>`).join('');
     $('report').innerHTML = `<img class="report-logo" src="assets/logo.svg" alt="GRAVE SHIFT"><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
-      <p>${G.cfg.date}, 1977 &bull; Route 9 Gas-N-Go &bull; Attendant: ${this.PLAYER}</p>
+      <p>${G.cfg.date}, ${this.year()} &bull; Route 9 Gas-N-Go &bull; Attendant: ${this.PLAYER}</p>
       <table class="report-table"><tr><th>Customer</th><th>Truth</th><th>You</th><th></th></tr>${rows}</table>
       ${unserved.length?`<p class="bad">${unserved.length} customer(s) never got dealt with. (-${8*unserved.length} Rep)</p>`:''}
       <div class="stat-grid"><span>◉ Sanity: ${Math.round(G.sanity)} (${dm('sanity')})</span><span>$ Rep: ${Math.round(G.rep)} (${dm('rep')})</span>
@@ -102,15 +198,15 @@ export class Game {
       if(this.checkFail()) return;
       if(last) return this.ending(G.served>=1 ? 'tainted' : (G.totalMistakes===0 && G.completeNights>=5 ? 'perfect' : 'survived'));
       this.startNight(G.night+1); };
-    // Imani fix: evaluate the fire check before saving the next night
-    if(!last && G.rep > 0 && G.sanity > 0){ G.night++; this.save(); G.night--; }
+    if(this.gs) this.gs.endNight({ meters: { sanity:G.sanity, rep:G.rep, trust:G.trust } });
   }
   checkFail(){ const G = this.G;
     if(G.sanity<=0 || G.served>=3){ this.ending('dead'); return true; }
     if(G.rep<=0){ this.ending('fired'); return true; }
     return false; }
   ending(kind){
-    const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false); localStorage.removeItem('gs3d_save');
+    const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
+    if(this.gs){ if(kind==='dead') this.gs.die({ cause: G.sanity<=0 ? 'sanity' : 'served' }); else this.gs.endRun(kind); }
     const T = {dead:['', "DIDN'T MAKE IT TO 6AM"], fired:['', "YOU'RE FIRED"], survived:['good','SURVIVED'], tainted:['dim','SURVIVED… MOSTLY'], perfect:['gold','THE PERFECT SHIFT']}[kind];
     let body = '';
     if(kind==='dead'){ body = G.bossServed ? `You said it: "Come in." Dale found the register drawer open at six, the coffee still warm, and your name tag pinned to the corkboard, though you never wore one.`
@@ -126,7 +222,7 @@ export class Game {
       <p>Nights worked: ${G.night} &bull; Pay: $${G.pay.toFixed(2)} &bull; Monsters served: ${G.served} &bull; Bad calls: ${G.totalMistakes}</p>
       <button class="btn big" id="btn-again">CLOCK IN AGAIN</button><button class="btn ghost" id="btn-totitle">TITLE</button>`;
     this.e.show('ending-screen');
-    $('btn-again').onclick = ()=>this.newGame(); $('btn-totitle').onclick = ()=>this.e.toTitle();
+    $('btn-again').onclick = ()=>{ emit(EV.MENU, {screen:'newgame'}); }; $('btn-totitle').onclick = ()=>{ document.body.classList.remove('shift'); this.e.toTitle(); };
   }
 
   /* ================= per-frame ================= */
@@ -197,59 +293,104 @@ export class Game {
 
   /* ================= customers ================= */
   arrive(c){
-    const G = this.G, A = this.e.actors; G.cur = c; c.state = 'arriving';
-    if(c.isMonster || Math.random()<0.2){ G.humSilence = 25; }        // the hum goes quiet before monsters (and sometimes humans)
+    const G = this.G, A = this.e.actors; G.cur = c; c.state = 'arriving'; if(this.dlg()) this.dlg().arrive(c);
+    if(c.isMonster || Math.random()<0.2){ G.humSilence = 25; }
     const a = c.actor = A.spawn(c, c.kinds);
     a.root.visible = false;
-    const toDoor = ()=>{ a.root.visible = true; const p = c.car ? (c.car.door || SPOT.carDoor) : SPOT.footStart; a.root.position.set(p[0],0,p[1]);
+    const life = c.life || {};
+    const inv = this.e.inv;
+    const atCounter = ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
+      if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); };
+    const pickupAt = (sku, then)=>{
+      const sp = inv && inv.standPoint(sku);
+      if(!sp || !inv.items.get(sku) || inv.items.get(sku).qty<=0) return then();
+      A.walkTo(a, [[sp.x, sp.z]], ()=>{ a.faceYaw = sp.yaw || 0; A.wait(a, 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); then(); }); });
+    };
+    const shopThen = (done)=>{
+      const wants = inv ? inv.wantedSkus((c.purchase && c.purchase.item) || '') : [];
+      let shop = wants.filter(sku=>inv.isPublic(sku) && inv.items.get(sku).qty>0);
+      const visit = (i)=>{ if(i>=shop.length) return done(); pickupAt(shop[i], ()=>visit(i+1)); };
+      if(shop.length){ c.state = 'aisle'; visit(0); } else done();
+    };
+    const browseThenCounter = ()=>{
+      const raw = (life.waypoints || []).filter(id => id && id !== 'door' && id !== 'doorIn' && id !== 'doorOut');
+      const mid = [];
+      for(const id of raw){
+        if(id === 'customer' || id === 'hatch' || id === 'register') break;
+        mid.push(id);
+      }
+      const pts = ptsFromIds(mid);
+      const bath = life.bathroom && !life.bathroom.skipped;
+      const goCounter = ()=> A.walkTo(a, [SPOT.hatch, SPOT.customer], atCounter);
+      const afterBrowse = ()=>{
+        shopThen(()=>{
+          if(bath){
+            const rp = resolveSpot('restroomDoor') || {x:SPOT.restroomDoor[0], z:SPOT.restroomDoor[1]};
+            c.state = 'bathroom';
+            A.walkTo(a, [[rp.x, rp.z]], ()=> A.wait(a, Math.max(1, life.bathroom.durationGameMin || 3), goCounter));
+          } else goCounter();
+        });
+      };
+      if(pts.length){
+        c.state = 'aisle';
+        const dwell = Math.max(0.3, (life.dwellGameMin || 1) / Math.max(1, pts.length));
+        const step = (i)=>{
+          if(i>=pts.length) return afterBrowse();
+          A.walkTo(a, [[pts[i][0], pts[i][1]]], ()=> A.wait(a, dwell, ()=>step(i+1)));
+        };
+        step(0);
+      } else afterBrowse();
+    };
+    const enterStore = ()=>{
+      a.root.visible = true;
+      const p = c.car ? (c.car.door || SPOT.carDoor) : (life.walkFrom && resolveSpot(life.walkFrom) ? [resolveSpot(life.walkFrom).x, resolveSpot(life.walkFrom).z] : SPOT.footStart);
+      a.root.position.set(p[0],0,p[1]);
       if(a.body){ a.body.x=p[0]; a.body.z=p[1]; }
-      const route = [[SPOT.door[0], 6.5], SPOT.doorOut, SPOT.doorIn];
-      A.walkTo(a, route, ()=>{ AU.bell(); this.log(`${c.name} came in.`, 'DOOR'); c.sawEnter = this.e.player.area==='counter' || this.e.player.area==='store';
-        const wander = c.tells.some(t=>t.location==='aisle') || Math.random()<0.35;
-        const atCounter = ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
-          if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); };
-        const inv = this.e.inv;
-        const wants = inv ? inv.wantedSkus((c.purchase && c.purchase.item) || '') : [];
-        let shop = wants.filter(sku=>inv.isPublic(sku) && inv.items.get(sku).qty>0);
-        if(!shop.length && wander && inv){
-          const pub = [...inv.items.keys()].filter(sku=>inv.isPublic(sku) && inv.items.get(sku).qty>0);
-          if(pub.length) shop = [pub[Math.floor(Math.random()*pub.length)]];
+      const toDoor = ()=>{
+        const route = [[SPOT.door[0], 6.5], SPOT.doorOut, SPOT.doorIn];
+        A.walkTo(a, route, ()=>{ AU.bell(); this.log(`${c.name} came in.`, 'DOOR'); c.sawEnter = this.e.player.area==='counter' || this.e.player.area==='store';
+          browseThenCounter(); });
+      };
+      const loiter = life.loiter;
+      if(loiter && loiter.phase === 'arrival' && loiter.spot){
+        const lp = resolveSpot(loiter.spot);
+        if(lp){
+          c.state = 'loiter';
+          A.walkTo(a, [[lp.x, lp.z]], ()=> A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), toDoor));
+          return;
         }
-        const goCounter = ()=> A.walkTo(a, [SPOT.hatch, SPOT.customer], atCounter);
-        if(shop.length){
-          c.state = 'aisle';
-          const visit = (i)=>{
-            if(i>=shop.length) return goCounter();
-            const sku = shop[i], sp = inv.standPoint(sku);
-            if(!sp || inv.items.get(sku).qty<=0) return visit(i+1);
-            A.walkTo(a, [[sp.x, sp.z]], ()=>{
-              a.faceYaw = sp.yaw || 0;
-              A.wait(a, 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); visit(i+1); });
-            });
-          };
-          visit(0);
-        } else {
-          const inside = wander ? [SPOT.aisleMouths[0], SPOT.aisleMouths[2], [SPOT.aisleMouths[2][0], -2.2], SPOT.hatch, SPOT.customer] : [[3.2, 1.4], SPOT.hatch, SPOT.customer];
-          c.state = wander ? 'aisle' : 'walking';
-          A.walkTo(a, inside, atCounter);
-        }
-      }); };
-    if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask'){ c.car = null; toDoor(); }
+      }
+      toDoor();
+    };
+    if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask' || life.parkingKind === 'none'){ c.car = null; enterStore(); }
     else {
       const C = A.spawnCar(a, {dark: c.kinds.has('noHeadlights'), passenger: c.id==='n2-c6-hank-loomis'});
-      if(!C){ c.car = null; toDoor(); }
-      else { c.car = C; AU.car(C.car.position.x, C.car.position.z); C.onPark = ()=>{ AU.car(0,12.2); toDoor(); }; }
+      if(!C){ c.car = null; enterStore(); }
+      else { c.car = C; AU.car(C.car.position.x, C.car.position.z); C.onPark = ()=>{ AU.car(0,12.2); enterStore(); }; }
     }
   }
   leave(c, quick){
     const A = this.e.actors, a = c.actor; this.G.cur = null; this.closePanel(); if(a.hand){ A.S.remove(a.hand); a.hand = null; }
     const toCar = c.car && c.car.door ? c.car.door : SPOT.footStart;
-    const out = c.boss && c.result==='refuse' ? [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [0,9.0]] : [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0], 6.5], toCar];
-    c.state = 'leaving';
-    A.walkTo(a, out, ()=>{
-      if(c.boss && c.result==='refuse'){ a.faceYaw = Math.PI; c.state = 'watching'; return; }     // he waits under the canopy until dawn
+    const life = c.life || {};
+    const afterDoor = (done)=>{
+      const loiter = life.loiter;
+      if(loiter && loiter.phase === 'exit' && loiter.spot && !(c.boss && c.result==='refuse')){
+        const lp = resolveSpot(loiter.spot);
+        if(lp){ c.state = 'loiter'; A.walkTo(a, [[lp.x, lp.z]], ()=> A.wait(a, Math.max(0.5, loiter.durationGameMin || 1), done)); return; }
+      }
+      done();
+    };
+    const finish = ()=>{
+      if(c.boss && c.result==='refuse'){ a.faceYaw = Math.PI; c.state = 'watching'; return; }
       A.remove(a); if(c.car){ A.leaveCar(c.car); AU.car(0,12); } c.state = 'gone';
-    });
+    };
+    const out = c.boss && c.result==='refuse' ? [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [0,9.0]] : [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0], 6.5]];
+    c.state = 'leaving';
+    A.walkTo(a, out, ()=> afterDoor(()=>{
+      if(c.boss && c.result==='refuse') return finish();
+      A.walkTo(a, [toCar], finish);
+    }));
   }
   walkOut(c){
     const G = this.G; c.resolved = true;
@@ -290,7 +431,10 @@ export class Game {
   }
   async ask(qid){
     const c = this.G.cur; if(!c) return; const q = c.dialogue.talk.find(x=>x.id===qid); c.asked[qid] = true; this.closeSheet();
-    let ans = q.answer.replace(/Bobby/g, this.PLAYER);
+    const dlg = this.dlg();
+    if(dlg) dlg.recordTalk(c, qid, { first: Object.keys(c.asked).length <= 1 });
+    const line = dlg ? dlg.line(c, qid) : null;
+    const ans = (line && line.text) || q.answer;
     await this.say(c.name, `"${q.prompt}"\n\n${ans}`, {wait:true});
     // Imani fix: Talk reveals all of a monster's talk tells
     const tt = c.tells.filter(t=>t.type==='talk');
@@ -326,7 +470,9 @@ export class Game {
   greet(){
     const G = this.G, c = G.cur; if(!c || c.state!=='counter') return;
     this.openPanel();
-    if(!c.greeted){ c.greeted = true; this.say(c.name + (c.lineage && c.lineage.role==='mimic' ? '' : ''), c.dialogue.greeting.replace(/Bobby/g, this.PLAYER), {cust:true});
+    if(!c.greeted){ c.greeted = true; const dlg = this.dlg();
+      const greet = dlg ? dlg.line(c, 'greet').text : c.dialogue.greeting;
+      this.say(c.name + (c.lineage && c.lineage.role==='mimic' ? '' : ''), greet, {cust:true});
       if(c.kinds.has('delayedBathroom')) setTimeout(()=>{ AU.bell(); this.toastMsg('You hear the restroom door bell. She is still standing right here.'); }, 2500); }
   }
 
@@ -366,6 +512,7 @@ export class Game {
     }
     if(!correct){ G.mistakes++; G.totalMistakes++; }
     c.resolved = true;
+    if(this.dlg()) this.dlg().recordDecision(c, dec, { correct });
     G.results.push({name:c.name, monster:c.isMonster, dec, correct, tells:this.tellNames(c), outcome});
     if(c.boss) G.bossDone = true;
     this.hud();
@@ -438,7 +585,7 @@ export class Game {
   tickerHide(){ clearTimeout(this.dlgHide); this.dlgHide = setTimeout(()=>{ const el = $('dialogue'); if(!this.dlg.wait && !this.panelOpen && el.classList.contains('ticker')){ el.hidden = true; el.classList.remove('ticker','expanded'); } }, 6000); }
   tapDialogue(){ const d = this.dlg; if(d.typing) return this.finishTyping();
     if(d.waiting){ d.waiting = false; d.wait = false; $('dialogue').classList.remove('waiting'); if(!this.panelOpen) $('dialogue').hidden = true; const r = d.res; d.res = null; this.e.setControl(true); r && r(); return true; } return false; }
-  hudClock(){ $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').classList.toggle('late', this.G.clock >= 420); }
+  hudClock(){ $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
   hud(){
     const G = this.G; this.hudClock();
     $('hud-pay').childNodes[0].nodeValue = '$'+G.pay.toFixed(2);
@@ -447,7 +594,7 @@ export class Game {
   }
   change(k, amt){ if(!amt) return; this.G[k] = clamp(this.G[k] + amt); this.hud(); }
   money(a){ if(!a) return; this.G.pay += a; this.G.nightPay += a; const d = document.createElement('span'); d.className = 'delta '+(a>0?'pos':'neg'); d.textContent = (a>0?'+':'-')+'$'+Math.abs(a).toFixed(2); $('hud-pay').appendChild(d); setTimeout(()=>d.remove(), 1400); this.hud(); }
-  log(text, tag){ this.G.log.push({t:fmtClock(this.G.clock), tag, text}); }
+  log(text, tag){ const rec = {t:fmtClock(this.G.clock), tag, text}; this.G.log.push(rec); emit(EV.LOG, { text: (tag?`[${tag}] `:'')+text, time: rec.t }); }
   toastMsg(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(this.toastT); this.toastT = setTimeout(()=>el.hidden = true, 4200); }
 
   /* ================= overlays ================= */
@@ -455,12 +602,40 @@ export class Game {
   closeSheet(){ if($('sheet').hidden) return; $('sheet').hidden = true; this.e.setControl(true); }
   openPanel(){ this.panelOpen = true; $('panel').hidden = false; document.body.classList.add('panel-open'); this.e.setControl(true, true); requestAnimationFrame(()=>document.documentElement.style.setProperty('--panel-h', $('panel').offsetHeight+'px')); this.hud(); }
   closePanel(){ if(!this.panelOpen) return; this.panelOpen = false; $('panel').hidden = true; document.body.classList.remove('panel-open'); document.documentElement.style.setProperty('--panel-h','0px'); this.e.setControl(true); }
+  playerPlace(){
+    const area = this.e.player && this.e.player.area;
+    if(area === 'counter') return 'counter';
+    if(area === 'forecourt' || area === 'rear-lot') return 'lot';
+    // store / back rooms default to indoor signal; cooler is a dedicated 0-bar pocket if we add one later
+    return area === 'store' ? 'register' : 'counter';
+  }
   openPhone(){
-    const G = this.G, c = G.cur; $('phone').hidden = false; this.e.setControl(false, true);
-    const min = G.cfg.sheriffSlow ? 40 : 25;
-    $('phone-txt').innerHTML = c && c.state==='counter' && c.greeted ? `Report <b>${c.name}</b> to Sheriff Boone? It takes ${G.cfg.sheriffCallMinutes} minutes for him to get here${G.cfg.sheriffSlow?' tonight':''}. Calls left: ${G.calls}.<br><small>He won't come out if his trust in you is under ${min}.</small>`
-      : `Dial tone. There's nobody at the counter to report. ${G.calls} call${G.calls===1?'':'s'} left tonight.`;
-    $('dec-call').disabled = !(c && c.state==='counter' && c.greeted && G.calls>0);
+    // Wall phone at the register: landline always has a line (Imani). Flip phone is the cell (signal by place).
+    this.e.setControl(false, true);
+    emit(EV.LOCATION, { place: this.playerPlace() });
+    if(this.playerPlace() === 'counter' || this.e.player.area === 'counter') emit(EV.LANDLINE, { open: true });
+    else emit(EV.PHONE, { open: true });
+  }
+  async onSheriffCall(d = {}){
+    const G = this.G, c = G.cur;
+    const source = d.source || 'landline';
+    const isSheriff = (d.contact === 'SHERIFF') || d.number === '555-0147';
+    if(!isSheriff){
+      const ev = source === 'landline' ? EV.LANDLINE : EV.PHONE;
+      emit(ev, { state: 'busy', text: 'No answer. Try the sheriff.' });
+      return;
+    }
+    if(!(c && c.state==='counter' && c.greeted && G.calls>0)){
+      const ev = source === 'landline' ? EV.LANDLINE : EV.PHONE;
+      const text = c && c.state==='counter' && c.greeted ? 'No more calls tonight.' : 'Dial tone. Nobody at the counter to report.';
+      emit(ev, { state: 'busy', text });
+      this.e.setControl(true);
+      return;
+    }
+    const ev = source === 'landline' ? EV.LANDLINE : EV.PHONE;
+    emit(ev, { state: 'connected', text: 'County dispatch. Go ahead.' });
+    await this.decide('call');
+    emit(ev, { state: 'ended' });
   }
   openCams(){
     const G = this.G; this.camsOpen = true; $('cams').hidden = false; document.body.classList.add('cams-open'); this.e.setControl(false, true); this.selectCam(this.camSel || 'store');
@@ -482,14 +657,14 @@ export class Game {
     if(!this.e.world.power) cap = 'NO SIGNAL. The breaker in the back room tripped.';
     $('cam-caption').textContent = cap;
   }
-  closeAll(){ this.closeSheet(); this.closeCams(); this.closePanel(); $('phone').hidden = true; $('pause').hidden = true; }
+  closeAll(){ this.closeSheet(); this.closeCams(); this.closePanel(); $('phone').hidden = true; $('pause').hidden = true; emit(EV.PHONE, {open:false}); emit(EV.LANDLINE, {open:false}); }
   setWait(on){ this.waiting = on; ['btn-wait','btn-wait-desk'].forEach(id=>$(id).classList.toggle('on', on)); }
 
   rules(){ this.sheet('RULEBOOK', `<p><b>Every customer is a human or a monster.</b> Monsters always have at least one real tell. Humans can have a harmless quirk.</p>
     <p><b>Where to look:</b> OBSERVE them, TALK, check ITEMS and how they pay, the <b>monitors</b> behind the counter, the <b>shoplift mirror</b>, the <b>floor</b> (shadows, prints), the <b>door glass</b>, and their <b>breath</b> in the cold.</p>
     <p><b>✔ SERVE:</b> human = pay and +Rep. Monster = <b>-30 Sanity</b> and you lose sleep. Serve 3 monsters and you don't make it.</p>
     <p><b>✖ REFUSE:</b> monster = safe. Human = -12 Rep and a complaint. Rep at 0 means you're fired.</p>
-    <p><b>★ SHERIFF</b> (wall phone): monster = +Sanity, +Trust, $5. Human = -25 Trust. The call takes time, and Boone won't come if he doesn't trust you.</p>
+    <p><b>★ SHERIFF</b> (register landline, always a line; cell depends on signal): monster = +Sanity, +Trust, $5. Human = -25 Trust. The call takes time, and Boone won't come if he doesn't trust you.</p>
     <p><b>Away from the counter:</b> noises in the back room, cars at the pumps, the breaker, the restroom. Checking costs time and the counter is empty while you're gone. Anyone left waiting 45 minutes walks out (-8 Rep).</p>
     <p>From Night 3 every action costs 15 minutes. At 6 AM the shift ends.</p>`); }
   showLog(){ const html = this.G.log.slice().reverse().map(e=>`<div class="log-entry"><span class="t">${e.t}</span>${e.tag?`<b>[${e.tag}]</b> `:''}${e.text}</div>`).join('') || '<p>Nothing yet.</p>'; this.sheet('NIGHT LOGBOOK', html); }
@@ -508,7 +683,7 @@ export class Game {
     swipeToClose($('cams'), ()=>this.closeCams());
     $('btn-rules').onclick = ()=>this.rules();
     $('btn-panel-close').onclick = ()=>this.closePanel();
-    $('btn-log').onclick = ()=>this.showLog();
+    // #btn-log is owned by mountChores (receipt + log tabs). Do not overwrite its click.
     $('cams-close').onclick = ()=>this.closeCams();
     $('phone-close').onclick = ()=>{ $('phone').hidden = true; this.e.setControl(true); };
     const th = $('cam-thumbs'); th.innerHTML = '';

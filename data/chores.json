@@ -1,7 +1,7 @@
 {
  "schemaVersion": 3,
  "spotsSource": "/workspace/grave-shift-overhaul/art/spots.json (SPOT, 2D [x,z] floor points; y is shelf height)",
- "notes": "Chore economy for the GRAVE SHIFT overhaul (v2: definitive values for the UI/Phase 1). Durations are game minutes and run on the live clock (only walk-ins freeze it). Pay is added to G.pay at shift end. NPCs physically take items: generator.js needs[] reference these skus. See chores.md 'Answers for UI'.",
+ "notes": "Chore economy for the GRAVE SHIFT overhaul, mid-2000s (this week is October 2005). Durations are game minutes and run on the live clock (only walk-ins freeze it). Pay is added to G.pay at shift end. NPCs physically take items: generator.js needs[] reference these skus. Brands are generic (no trademarks). See chores.md 'Answers for UI'.",
  "choreStates": {
   "new": "On the clipboard, not done",
   "done": "Completed (time stamped)",
@@ -47,8 +47,8 @@
   "note": "clean-windows is added on any rain night (N1 is rain in customers3d.json). Auto chores (restock-shelf, mop-spill, take-out-trash, refill-coffee, change-receipt-roll) are added as they spawn. count-stock is never on the clipboard tally."
  },
  "economy": {
-  "payScale": "1977 dollars; base wage $2.30/hr x 8 = $18.40/night",
-  "shiftPayBase": 18.4,
+  "payScale": "2005 dollars; clerk wage $6.00/hr x 8 = $48.00/night",
+  "shiftPayBase": 48,
   "dirtPerCustomer": 1,
   "dirtPerCustomerRain": 2,
   "trashPerCustomer": 1,
@@ -61,33 +61,41 @@
   }
  },
  "places": {
+  "lightSwitch": {
+   "id": "light-switch",
+   "zone": "counter",
+   "spot": "lightSwitch",
+   "pos": [
+    -3.6,
+    -0.9
+   ],
+   "y": 1.2,
+   "spotStatus": "ok",
+   "label": "STORE / CANOPY switch bank behind the counter (not the breaker)"
+  },
   "caseRack": {
    "id": "case-rack",
    "zone": "back-room",
    "spot": "stockRack",
    "pos": [
-    -4.1,
-    -7.5
+    -5.6,
+    -7.9
    ],
    "y": 1,
-   "spotStatus": "missing",
-   "label": "Case rack in the stock room (restock pickup, coffee cans)",
-   "fallbackSource": "placeholder 1 m inside SPOT.stockDoor",
-   "proposedSpotId": "stockRack"
+   "spotStatus": "ok",
+   "label": "Case rack in the stock room (restock pickup, coffee cans)"
   },
   "trashCan": {
    "id": "trash-can",
    "zone": "counter",
    "spot": "trashCan",
    "pos": [
-    -2.45,
-    1
+    -3.45,
+    0.8
    ],
    "y": 0,
-   "spotStatus": "missing",
-   "label": "Store trash can (fills every 6 customers)",
-   "fallbackSource": "placeholder just outside SPOT.hatch",
-   "proposedSpotId": "trashCan"
+   "spotStatus": "ok",
+   "label": "Store trash can (fills every 6 customers)"
   }
  },
  "stock": {
@@ -105,7 +113,7 @@
    "askForOutItem": {
     "rep": -1,
     "mood": -2,
-    "note": "Customers do ask for OUT items (a line: 'Y'all out of Winstons?'). -1 Rep each time a customer wanted an OUT item. Then 50% substitute (another sku from their occupation list), else they go without"
+    "note": "Customers do ask for OUT items (a line: 'Y'all out of cigarettes?'). -1 Rep each time a customer wanted an OUT item. Then 50% substitute (another sku from their occupation list), else they go without"
    },
    "outPerHour": {
     "rep": -1,
@@ -124,19 +132,12 @@
     "zone": "counter",
     "spot": "registerRack",
     "pos": [
-     -6.35,
-     1.45,
-     -2.9
-    ],
-    "y": 1.2,
-    "spotStatus": "missing",
-    "label": "Behind-counter rack (cigarette rack wall)",
-    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
-    "proposedSpotId": "registerRack",
-    "v1pos": [
      -8.95,
      -1.7
-    ]
+    ],
+    "y": 1.2,
+    "spotStatus": "ok",
+    "label": "Behind-counter rack (cigarette rack wall)"
    },
    {
     "id": "coffee-station",
@@ -144,71 +145,47 @@
     "spot": "coffee",
     "pos": [
      -1.1,
-     1.0,
      0.6
     ],
     "y": 1,
     "spotStatus": "ok",
-    "label": "Coffee urn / roller grill",
-    "v1pos": [
-     -1.1,
-     0.6
-    ]
+    "label": "Coffee urn / roller grill"
    },
    {
     "id": "aisle-a",
     "zone": "aisle",
     "spot": "gondolaG1",
     "pos": [
-     1.24,
-     0.8,
-     -1.8
-    ],
-    "y": 0.8,
-    "spotStatus": "missing",
-    "label": "Aisle A (household), gondola G1, reached from aisleMouths[0]/[1]",
-    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
-    "proposedSpotId": "gondolaG1",
-    "v1pos": [
      1.64,
      -2
-    ]
+    ],
+    "y": 0.8,
+    "spotStatus": "ok",
+    "label": "Aisle A (household), gondola G1, reached from aisleMouths[0]/[1]"
    },
    {
     "id": "aisle-b",
     "zone": "aisle",
     "spot": "gondolaG2",
     "pos": [
-     3.28,
-     0.8,
-     -1.8
-    ],
-    "y": 0.8,
-    "spotStatus": "missing",
-    "label": "Aisle B (snacks, auto), gondola G2, reached from aisleMouths[1]/[2]",
-    "fallbackSource": "FLOOR_PLAN.md section 3 SKU remap",
-    "proposedSpotId": "gondolaG2",
-    "v1pos": [
      3.68,
      -2
-    ]
+    ],
+    "y": 0.8,
+    "spotStatus": "ok",
+    "label": "Aisle B (snacks, auto), gondola G2, reached from aisleMouths[1]/[2]"
    },
    {
     "id": "cooler",
     "zone": "cooler",
     "spot": "cooler",
     "pos": [
-     9.4,
-     1.0,
-     -2.3
+     9.7,
+     -2
     ],
     "y": 1,
     "spotStatus": "ok",
-    "label": "Cooler doors (aisle 4)",
-    "v1pos": [
-     9.7,
-     -2
-    ]
+    "label": "Cooler doors (aisle 4)"
    },
    {
     "id": "ice-chest",
@@ -216,16 +193,11 @@
     "spot": "iceChest",
     "pos": [
      5.7,
-     0.5,
-     2.25
+     2.2
     ],
     "y": 0.5,
     "spotStatus": "ok",
-    "label": "Ice chest by the door",
-    "v1pos": [
-     5.7,
-     2.2
-    ]
+    "label": "Ice chest by the door"
    },
    {
     "id": "map-rack",
@@ -233,38 +205,30 @@
     "spot": "mapRack",
     "pos": [
      2.4,
-     1.2,
      2.4
     ],
     "y": 1.2,
     "spotStatus": "ok",
-    "label": "Map spinner",
-    "v1pos": [
-     2.4,
-     2.4
-    ]
+    "label": "Map spinner"
    }
   ],
   "items": [
    {
-    "sku": "winstons",
-    "name": "Winstons (pack)",
-    "price": 0.6,
+    "sku": "cigarettes",
+    "name": "Cigarettes (pack)",
+    "price": 3.5,
     "shelf": "register-rack",
     "shelfMax": 10,
     "lowAt": 2,
     "rowSize": 2,
     "caseSize": 10,
     "casesBackRoom": 2,
-    "casesDelivery": 1,
-    "tags": [
-     "regular-usual"
-    ]
+    "casesDelivery": 1
    },
    {
-    "sku": "kools",
-    "name": "Kools (pack)",
-    "price": 0.6,
+    "sku": "menthols",
+    "name": "Menthol cigarettes (pack)",
+    "price": 3.5,
     "shelf": "register-rack",
     "shelfMax": 10,
     "lowAt": 2,
@@ -276,7 +240,7 @@
    {
     "sku": "coffee",
     "name": "Coffee (cup)",
-    "price": 0.35,
+    "price": 0.89,
     "shelf": "coffee-station",
     "shelfMax": 30,
     "lowAt": 7,
@@ -286,24 +250,24 @@
     "casesDelivery": 1,
     "unit": "cups",
     "refillChore": "refill-coffee",
-    "note": "Coffee is the urn, not a shelf: no cases, no restock-shelf. The refill-coffee chore (brew a pot) sets it back to 30 cups; each pot uses 1 of the 2 coffee cans in the back room (casesBackRoom)."
+    "note": "Coffee is the urn, not a shelf. Brewing a pot sets it back to 30 cups and uses 1 of 2 coffee cans in the back room."
    },
    {
-    "sku": "nodoz",
-    "name": "No-Doz",
-    "price": 1.1,
-    "shelf": "register-rack",
-    "shelfMax": 6,
-    "lowAt": 1,
-    "rowSize": 2,
+    "sku": "energydrink",
+    "name": "Energy drink",
+    "price": 1.99,
+    "shelf": "cooler",
+    "shelfMax": 12,
+    "lowAt": 3,
+    "rowSize": 3,
     "caseSize": 6,
-    "casesBackRoom": 1,
-    "casesDelivery": 1
+    "casesBackRoom": 3,
+    "casesDelivery": 2
    },
    {
     "sku": "aspirin",
     "name": "Aspirin",
-    "price": 0.89,
+    "price": 3.49,
     "shelf": "aisle-a",
     "shelfMax": 6,
     "lowAt": 1,
@@ -313,24 +277,21 @@
     "casesDelivery": 1
    },
    {
-    "sku": "tab",
-    "name": "Tab cola",
-    "price": 0.3,
+    "sku": "dietcola",
+    "name": "Diet cola",
+    "price": 0.75,
     "shelf": "cooler",
     "shelfMax": 12,
     "lowAt": 3,
     "rowSize": 3,
     "caseSize": 6,
     "casesBackRoom": 3,
-    "casesDelivery": 2,
-    "keepCaps": [
-     "Tab"
-    ]
+    "casesDelivery": 2
    },
    {
     "sku": "soda",
     "name": "Soda (bottle)",
-    "price": 0.3,
+    "price": 0.75,
     "shelf": "cooler",
     "shelfMax": 18,
     "lowAt": 4,
@@ -342,7 +303,7 @@
    {
     "sku": "milk",
     "name": "Milk (quart)",
-    "price": 0.45,
+    "price": 1.29,
     "shelf": "cooler",
     "shelfMax": 6,
     "lowAt": 1,
@@ -354,7 +315,7 @@
    {
     "sku": "ice",
     "name": "Bag of ice",
-    "price": 0.75,
+    "price": 1.49,
     "shelf": "ice-chest",
     "shelfMax": 8,
     "lowAt": 2,
@@ -366,7 +327,7 @@
    {
     "sku": "bait",
     "name": "Bait worms",
-    "price": 0.9,
+    "price": 2,
     "shelf": "cooler",
     "shelfMax": 6,
     "lowAt": 1,
@@ -378,22 +339,19 @@
    {
     "sku": "jerky",
     "name": "Beef jerky",
-    "price": 0.45,
+    "price": 1.29,
     "shelf": "aisle-b",
     "shelfMax": 12,
     "lowAt": 3,
     "rowSize": 4,
     "caseSize": 12,
     "casesBackRoom": 2,
-    "casesDelivery": 1,
-    "tags": [
-     "salted"
-    ]
+    "casesDelivery": 1
    },
    {
     "sku": "candy",
     "name": "Candy bar",
-    "price": 0.15,
+    "price": 0.75,
     "shelf": "register-rack",
     "shelfMax": 24,
     "lowAt": 6,
@@ -405,7 +363,7 @@
    {
     "sku": "gum",
     "name": "Gum",
-    "price": 0.1,
+    "price": 0.5,
     "shelf": "register-rack",
     "shelfMax": 20,
     "lowAt": 5,
@@ -417,7 +375,7 @@
    {
     "sku": "granola",
     "name": "Granola",
-    "price": 0.69,
+    "price": 1.29,
     "shelf": "aisle-b",
     "shelfMax": 6,
     "lowAt": 1,
@@ -429,7 +387,7 @@
    {
     "sku": "catfood",
     "name": "Cat food (can)",
-    "price": 0.35,
+    "price": 0.59,
     "shelf": "aisle-a",
     "shelfMax": 8,
     "lowAt": 2,
@@ -441,7 +399,7 @@
    {
     "sku": "prunes",
     "name": "Prunes",
-    "price": 0.79,
+    "price": 1.49,
     "shelf": "aisle-a",
     "shelfMax": 4,
     "lowAt": 1,
@@ -453,7 +411,7 @@
    {
     "sku": "diapers",
     "name": "Diapers",
-    "price": 2.49,
+    "price": 7.99,
     "shelf": "aisle-a",
     "shelfMax": 4,
     "lowAt": 1,
@@ -464,8 +422,8 @@
    },
    {
     "sku": "map",
-    "name": "Map of Kentucky",
-    "price": 0.5,
+    "name": "Road map",
+    "price": 2.99,
     "shelf": "map-rack",
     "shelfMax": 6,
     "lowAt": 1,
@@ -480,7 +438,7 @@
    {
     "sku": "matches",
     "name": "Matches (box)",
-    "price": 0.05,
+    "price": 0.5,
     "shelf": "register-rack",
     "shelfMax": 20,
     "lowAt": 5,
@@ -496,7 +454,7 @@
    {
     "sku": "candles",
     "name": "Candles (pair)",
-    "price": 0.79,
+    "price": 1.49,
     "shelf": "aisle-a",
     "shelfMax": 6,
     "lowAt": 1,
@@ -510,8 +468,8 @@
    },
    {
     "sku": "salt",
-    "name": "Morton salt (canister)",
-    "price": 0.39,
+    "name": "Table salt (canister)",
+    "price": 0.79,
     "shelf": "aisle-b",
     "shelfMax": 4,
     "lowAt": 1,
@@ -523,12 +481,12 @@
      "survival",
      "salt-line"
     ],
-    "note": "One canister lays one doorway line (survival-paths.md). NPCs buy it too. Survival items you take off the shelf for yourself are logged as 'used', not sold: no Rep cost for using them."
+    "note": "One canister lays one doorway line. NPCs buy it too. Survival items you take are logged as used, not sold."
    },
    {
     "sku": "batteries",
-    "name": "D batteries (2)",
-    "price": 1.29,
+    "name": "AA batteries (4)",
+    "price": 3.49,
     "shelf": "register-rack",
     "shelfMax": 6,
     "lowAt": 1,
@@ -544,7 +502,7 @@
    {
     "sku": "motoroil",
     "name": "Motor oil (qt)",
-    "price": 0.99,
+    "price": 2.99,
     "shelf": "aisle-b",
     "shelfMax": 12,
     "lowAt": 3,
@@ -557,15 +515,81 @@
     ]
    },
    {
-    "sku": "zigzags",
+    "sku": "rollingpapers",
     "name": "Rolling papers",
-    "price": 0.25,
+    "price": 0.99,
     "shelf": "register-rack",
     "shelfMax": 10,
     "lowAt": 2,
     "rowSize": 5,
     "caseSize": 10,
     "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "phonecard",
+    "name": "Prepaid phone card",
+    "price": 10,
+    "shelf": "register-rack",
+    "shelfMax": 8,
+    "lowAt": 2,
+    "rowSize": 2,
+    "caseSize": 8,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "tags": [
+     "phone"
+    ]
+   },
+   {
+    "sku": "blankcds",
+    "name": "Blank CDs (5-pack)",
+    "price": 4.99,
+    "shelf": "aisle-a",
+    "shelfMax": 6,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 6,
+    "casesBackRoom": 1,
+    "casesDelivery": 1,
+    "keepCaps": [
+     "CDs"
+    ]
+   },
+   {
+    "sku": "dispcamera",
+    "name": "Disposable camera",
+    "price": 6.99,
+    "shelf": "register-rack",
+    "shelfMax": 4,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "charger",
+    "name": "Car phone charger",
+    "price": 9.99,
+    "shelf": "aisle-b",
+    "shelfMax": 4,
+    "lowAt": 1,
+    "rowSize": 2,
+    "caseSize": 4,
+    "casesBackRoom": 1,
+    "casesDelivery": 1
+   },
+   {
+    "sku": "water",
+    "name": "Bottled water",
+    "price": 1,
+    "shelf": "cooler",
+    "shelfMax": 12,
+    "lowAt": 3,
+    "rowSize": 3,
+    "caseSize": 6,
+    "casesBackRoom": 2,
     "casesDelivery": 1
    }
   ]
@@ -580,8 +604,11 @@
    "spots": [
     {
      "spot": "stockRack",
-     "pos": null,
-     "spotStatus": "missing"
+     "pos": [
+      -5.6,
+      -7.9
+     ],
+     "spotStatus": "ok"
     },
     {
      "spot": "stockDoor",
@@ -801,8 +828,11 @@
    "spots": [
     {
      "spot": "trashCan",
-     "pos": null,
-     "spotStatus": "missing"
+     "pos": [
+      -3.45,
+      0.8
+     ],
+     "spotStatus": "ok"
     },
     {
      "spot": "rearExit",
@@ -966,8 +996,11 @@
     },
     {
      "spot": "stockRack",
-     "pos": null,
-     "spotStatus": "missing"
+     "pos": [
+      -5.6,
+      -7.9
+     ],
+     "spotStatus": "ok"
     }
    ],
    "clipboard": "auto",
@@ -1158,7 +1191,6 @@
    "effect": "Regulars' mood -2; the cold-caller's heat counter is unavailable."
   }
  ],
- "remapNote": "Malik P1: shelf pos remapped from v1 to Jamal's spots.json layout (v1 kept as v1pos). register-rack is the back cabinet behind the clerk (z -2.9); aisle-a = Aisle 1 (G1), aisle-b = Aisle 2 (G2, motor oil on G2 east face). Values otherwise unchanged from design/chores.json (schemaVersion 2).",
  "choreStations": {
   "mop-floor": {
    "spot": "sales floor (with the mop)"
@@ -1224,5 +1256,6 @@
     -10.1
    ]
   }
- }
+ },
+ "remapNote": "P1 era pass: 2005 SKUs and $6/hr wage from design/chores.json; choreStations kept from Jamal layout remap."
 }
