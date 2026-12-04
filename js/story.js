@@ -195,7 +195,10 @@ export class Story {
       const shot2 = move([-2.8, 1.5, -0.4], [2.2, 1.35, 1.8], [-3.6, 1.5, -0.5], [-0.5, 1.35, 1.2], 6200);
       await wait(6000);
       // ---- shot 3 (13.5-36 s): the counter, from where the clerk stands ----
-      if(bernie){ bernie.faceYaw = Math.PI; A.stopPose(bernie); }
+      if(bernie){ A.stopPose(bernie); bernie.path = []; bernie.legs = []; const px = SPOT.customer[0], pz = SPOT.customer[1];
+        // slow devices run the walk behind the cut: if she is not at the counter yet, she is there when the camera cuts (the cut hides it)
+        if(Math.hypot(bernie.root.position.x - px, bernie.root.position.z - pz) > 0.35){ bernie.root.position.set(px, 0, pz); if(bernie.body && bernie.body.x !== undefined){ bernie.body.x = px; bernie.body.z = pz; } }
+        bernie.root.rotation.y = Math.PI; bernie.faceYaw = Math.PI; }
       camAt([-4.7, 1.62, -0.55], [-5.2, 1.45, 0.85]);
       const slow = move([-4.7, 1.62, -0.55], [-5.2, 1.45, 0.85], [-4.95, 1.6, -0.1], [-5.2, 1.5, 0.85], 22000);
       if(bernie){ bernie.carry = false; bernie.setPlateInHand && bernie.setPlateInHand(true); A.play(bernie, 'reach', { once:true }); }
