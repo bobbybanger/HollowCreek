@@ -191,3 +191,31 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - Not yet integrated: the loading-2005 screen (GSLoading.set hook), UI frames, the price-card atlas, the reveal css. The title logo PNG keeps its black card background.
 - Cooler `door_N` hinges, the restock/back anchors and the hide anchors are loaded but not used yet. They will be wired in with the p2 hide module and chores.
 - Next up: the p2 modules, one at a time behind `?p2=1` via `gs.p2Emit`, starting with monsters. After that, chore completion and the rest of ui-p2.
+
+## 2026-12-04 ~04:10 ET — p2 gameplay on by default (commit aaaf403)
+- `js/p2rt.js` wires in Imani's monsters, chase, hide and survival modules, plus the director (directorMode normal). All events go out through `gs.p2Emit`. Defaults: `P2_DEFAULT`. Override with `?p2=0`, `?p2=1` or `?p2=a,b`.
+- npc.js is not switched on: npclife.js already runs the same seeded life.
+- **Monsters:** Jamal's 8 rigged monsters are in `assets/monsters2k`. Story mapping: Walter → pressed-salesman, Curtis → static-man, Hank → echo-trucker, Ellis → breaker-eater, Helen → cold-caller. Other story monsters keep the 2005 customer rig but get a p2 archetype.
+- **Tells:**
+  - static-man's chroma fringe shows within 2 m;
+  - glass-widow's second veil appears on refuse or chase;
+  - echo-trucker's phone backlight pulses while you talk to him;
+  - night-manager's badge carries the player name;
+  - breaker-eater's spark fires in a blackout;
+  - cold-caller frosts the DVR feeds.
+- **Chase:**
+  - Fairness gate before any chase starts. 3 s warning (RUN stamp), lunge, then an instant-death CAUGHT ending using the gore text.
+  - Triggers: watching static-man on cams for 8 s; staying near cold-caller for 20 s; looking at the door glass while glass-widow is inside; an echo-trucker sheriff call; a blackout with long-shadow or breaker-eater inside; night-manager at 05:30; a refused N4+ monster with a 25% chance to wait in the lot.
+  - A chase breaks off when it loses line of sight for 8 s, when you reach an exit, when you hide, or when the sheriff or dawn arrives. Breaking off counts as refused.
+  - Stamina is limited to 6 s of sprint during a chase. Chaser arrow on screen. NPC lot hunts are coded but only run with the npc flag on.
+- **Hide:**
+  - Three spots: counter 30 s, closet 60 s, cooler 45 s. The cooler uses the 3-door cooler's door hinge and anchor_hide_inside, and hides the shelf contents of the hide bay.
+  - Leaving is a hold when a monster is within 6 m. Hold breath lasts 4 s. A spot is compromised after 2 uses. Hiding drains Sanity.
+- **Survival:** front-door lock-in (holds arrivals; lock-breakers get through in 40 s), the STORE light switch (blackout path), sheriff tracking, and a report line for the paths used.
+- **Tests:**
+  - p2-check (src, defaults): rig + tells, chase → closet hide → it gives up (refused), cooler hide (door + bay), lock and lights, chase → CAUGHT + gs:death. 0 errors.
+  - Full night on the local release, desktop and 390px: 0 errors.
+  - Full night on live, desktop and 390px: decided 6 and 5, Night 2, 0 errors.
+- **Published:** deployment `dpl_5NWjgubaYX2GRRtk4krfumBt84Qe`, app.js SHA1 `13bad386…`. All 144 servable files match. Rollback: `dpl_G22TU1nYL3tua4Ua8R4eCEgfN4Xi`.
+- **Box:** esbuild and playwright-core now live in `/workspace/gs3d-pw`. Both were previously symlinked into /tmp and were lost in the reboot.
+- **Held back (budget):** chore completion and ui-p2 extras (loading-2005 screen, UI frames, price-card atlas: dropped). The full-night bot only covers Night 1, so later-night triggers were verified only through p2-check.
