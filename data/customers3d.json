@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "GRAVE SHIFT v2 — 3D customer and tell data",
-  "notes": "Route 9 Gas-N-Go, Harlan County, October 2005. First-person 3D night-shift sim. Shift is 22:00-06:00. The attendant's name is meta.playerName (required at New Game; no default); substitute it in dialogue. customers[]: id, night (1-5), order (arrival order), arrivalTime (game clock), name, isMonster, archetype, appearance (for modelers), dialogue.greeting plus dialogue.talk[] (2-3 prompt/answer pairs), purchase {item, money, sale}, tells[], and optional flags: boss, orderFlexible, preferredOrder, earliestOrder, lineage. Each tell: id, type (observe|talk|camera|reflection|shadow|footprint|proximity|purchase|delayed-bathroom), redHerring (bool), obvious, subtle, and optional location (counter|aisle|door|cooler|bathroom|office-crt|pumps), requiresProximity, sanityCost. Humans have 0-1 red-herring tells and no real tells. Monsters have 1-3 real tells and are never unidentifiable. When nights[n].subtle is true, present the subtle wording; otherwise use obvious. events[]: id, night, type (back-room|pumps|breaker|bathroom), optional subtype (e.g. power-flicker), triggerTime, description, clue {customerId, text}, consequenceIfIgnored, timeCostMinutes. Every night has back-room, pumps, and breaker. lineage.role is source (the original), mimic (a copy of a known regular), or disguise-return (a refused monster in a new body). lineage.sourceId points at the original. lineage.condition is always or ifRefused; ifRefused still keeps the slot filled (a sibling wearing a new face) so night counts stay stable. The N5 boss is flagged boss + orderFlexible so he prefers late arrival but can move. cameraCaption {obvious, subtle} is a hand-written CAM 2 / store DVR caption for every customer, using the same obvious/subtle convention as tells (honor nights[].subtle). It is flavor, not a tell, except where it restates an existing type:camera tell (camMissing, camFacing). Monsters with no camera tell must not be revealed by this caption.",
+  "notes": "Route 9 Gas-N-Go, Hollow Creek, October 2005. First-person 3D night-shift sim. Shift is 22:00-06:00. The attendant's name is meta.playerName (required at New Game; no default); substitute it in dialogue. customers[]: id, night (1-5), order (arrival order), arrivalTime (game clock), name, isMonster, archetype, appearance (for modelers), dialogue.greeting plus dialogue.talk[] (2-3 prompt/answer pairs), purchase {item, money, sale}, tells[], and optional flags: boss, orderFlexible, preferredOrder, earliestOrder, lineage. Each tell: id, type (observe|talk|camera|reflection|shadow|footprint|proximity|purchase|delayed-bathroom), redHerring (bool), obvious, subtle, and optional location (counter|aisle|door|cooler|bathroom|office-crt|pumps), requiresProximity, sanityCost. Humans have 0-1 red-herring tells and no real tells. Monsters have 1-3 real tells and are never unidentifiable. When nights[n].subtle is true, present the subtle wording; otherwise use obvious. events[]: id, night, type (back-room|pumps|breaker|bathroom), optional subtype (e.g. power-flicker), triggerTime, description, clue {customerId, text}, consequenceIfIgnored, timeCostMinutes. Every night has back-room, pumps, and breaker. lineage.role is source (the original), mimic (a copy of a known regular), or disguise-return (a refused monster in a new body). lineage.sourceId points at the original. lineage.condition is always or ifRefused; ifRefused still keeps the slot filled (a sibling wearing a new face) so night counts stay stable. The N5 boss is flagged boss + orderFlexible so he prefers late arrival but can move. cameraCaption {obvious, subtle} is a hand-written CAM 2 / store DVR caption for every customer, using the same obvious/subtle convention as tells (honor nights[].subtle). It is flavor, not a tell, except where it restates an existing type:camera tell (camMissing, camFacing). Monsters with no camera tell must not be revealed by this caption.",
   "enums": {
     "tellTypes": [
       "observe",
@@ -36,7 +36,7 @@
     }
   },
   "meta": {
-    "setting": "Route 9 Gas-N-Go, Harlan County, Kentucky",
+    "setting": "Route 9 Gas-N-Go, Hollow Creek, Kentucky",
     "year": 2005,
     "playerName": null,
     "shiftStart": "22:00",
@@ -47,13 +47,13 @@
       "Sheriff Trust"
     ],
     "playerNameRequired": true,
-    "era": "2004-2008 (this week is Thu Oct 27–Mon Oct 31, 2005)",
+    "era": "2004-2008 (this week is Mon Oct 24–Fri Oct 28, 2005)",
     "cameras": "grainy digital CCTV / DVR (not VHS/CRT)"
   },
   "nights": [
     {
       "night": 1,
-      "date": "Thu Oct 27",
+      "date": "Mon Oct 24",
       "weather": "rain",
       "subtle": false,
       "actionCostMinutes": 0,
@@ -64,7 +64,7 @@
     },
     {
       "night": 2,
-      "date": "Fri Oct 28",
+      "date": "Tue Oct 25",
       "weather": "dry",
       "subtle": false,
       "actionCostMinutes": 0,
@@ -75,7 +75,7 @@
     },
     {
       "night": 3,
-      "date": "Sat Oct 29",
+      "date": "Wed Oct 26",
       "weather": "rain",
       "subtle": false,
       "actionCostMinutes": 15,
@@ -86,7 +86,7 @@
     },
     {
       "night": 4,
-      "date": "Sun Oct 30",
+      "date": "Thu Oct 27",
       "weather": "rain",
       "subtle": true,
       "actionCostMinutes": 15,
@@ -97,14 +97,14 @@
     },
     {
       "night": 5,
-      "date": "Mon Oct 31",
+      "date": "Fri Oct 28",
       "weather": "rain",
       "subtle": true,
       "actionCostMinutes": 15,
       "sheriffCallMinutes": 30,
       "sheriffSlow": 30,
       "callsAllowed": 2,
-      "intro": "Halloween. The sheriff is spread thin, so calls take half an hour and he needs to trust you. Don't let anything behind the counter. Don't say come in."
+      "intro": "The last shift of Halloween week. The sheriff is spread thin, so calls take half an hour and he needs to trust you. Don't let anything behind the counter. Don't say come in."
     }
   ],
   "customers": [
@@ -113,10 +113,10 @@
       "night": 1,
       "order": 1,
       "arrivalTime": "22:12",
-      "name": "Earl Hodge",
+      "name": "Earl Dukes",
       "isMonster": false,
       "archetype": "regular",
-      "appearance": "Stocky white man in his late fifties, gray-brown beard and mustache, faded forest-green plaid over a white tee, oil-stained mesh cap with EARL in iron-on letters, wedding band, coffee-stained fingers. Walks like his knees hurt. Smells like cigarettes and motor oil.",
+      "appearance": "Stocky Black man in his late fifties, gray beard and mustache, faded forest-green plaid over a white tee, oil-stained mesh cap with EARL in iron-on letters, wedding band, coffee-stained fingers. Walks like his knees hurt. Smells like cigarettes and motor oil.",
       "dialogue": {
         "greeting": "Evenin', kid. The usual. cigarettes and a coffee.",
         "talk": [
@@ -157,7 +157,7 @@
       "night": 1,
       "order": 2,
       "arrivalTime": "23:05",
-      "name": "Diane Cole",
+      "name": "Diane Coleman",
       "isMonster": false,
       "archetype": "nurse",
       "appearance": "Black woman, early thirties, wrinkled white nurse's uniform under a beige cardigan, hair in a bun, practical shoes dark with rain, County Hospital badge on a clip, tired bloodshot eyes, a smear of betadine on one cuff.",
@@ -262,10 +262,10 @@
       "night": 1,
       "order": 4,
       "arrivalTime": "02:05",
-      "name": "Ray Belcher",
+      "name": "Roosevelt Belcher",
       "isMonster": false,
       "archetype": "farmer",
-      "appearance": "White man, mid-forties, straw hat dark with rain, denim overalls over a navy work shirt, mud to the knees, cracked hands, a chew in his lip, a fading bruise on one knuckle.",
+      "appearance": "Black man, mid-forties, straw hat dark with rain, denim overalls over a navy work shirt, mud to the knees, cracked hands, a chew in his lip, a fading bruise on one knuckle.",
       "dialogue": {
         "greeting": "Bag of ice and a dozen nightcrawlers, if they ain't drowned.",
         "talk": [
@@ -342,10 +342,10 @@
       "night": 2,
       "order": 1,
       "arrivalTime": "22:20",
-      "name": "Linda Voss",
+      "name": "LaShonda Tillman",
       "isMonster": false,
       "archetype": "mom",
-      "appearance": "White woman, early thirties, orange-print housedress, floral headscarf tied under the chin, a cardigan slipping off one shoulder, dry shoes on a dry night, a smear of baby powder on her wrist.",
+      "appearance": "Black woman, early thirties, orange-print housedress, floral headscarf tied under the chin, a cardigan slipping off one shoulder, dry shoes on a dry night, a smear of baby powder on her wrist.",
       "dialogue": {
         "greeting": "Milk and a pack of diapers, please. Baby won't sleep.",
         "talk": [
@@ -382,10 +382,10 @@
       "night": 2,
       "order": 2,
       "arrivalTime": "23:10",
-      "name": "Jimmy Peck",
+      "name": "DeMarcus Peck",
       "isMonster": false,
       "archetype": "teen",
-      "appearance": "Skinny white teenager, long brown hair, denim jacket over a navy tee, a cheap beaded bracelet, dry sneakers, a rash of acne, trying to look older than sixteen.",
+      "appearance": "Skinny Black teenager, short fade, denim jacket over a navy tee, a cheap beaded bracelet, dry sneakers, a rash of acne, trying to look older than sixteen.",
       "dialogue": {
         "greeting": "Uh, two slushies? Cherry. Thanks, man.",
         "talk": [
@@ -483,10 +483,10 @@
       "night": 2,
       "order": 4,
       "arrivalTime": "01:00",
-      "name": "Fr. Donnelly",
+      "name": "Brother Harold Oates",
       "isMonster": false,
       "archetype": "priest",
-      "appearance": "Older white priest, thin, black clericals, Roman collar, wire glasses, a worn breviary under one arm, dry dust on his shoes, a kind mouth that has said too many last rites this month.",
+      "appearance": "Older Black deacon, thin, dark suit, white shirt, wire glasses, a worn hymnal under one arm, dry dust on his shoes, a kind mouth that has said too many last rites this month.",
       "dialogue": {
         "greeting": "Bless you. A box of candles, if you have them. And a coffee.",
         "talk": [
@@ -756,10 +756,10 @@
       "night": 3,
       "order": 3,
       "arrivalTime": "23:40",
-      "name": "Peg Stover",
+      "name": "Gwen Stover",
       "isMonster": false,
       "archetype": "worker",
-      "appearance": "Wiry white woman, forties, a hard hat under one arm, olive work shirt, a faded mill patch, rain on her shoulders, an old pink scar where the left pinky was. She sets the pack of menthols down with her four-fingered hand like she's tired of people staring.",
+      "appearance": "Wiry Black woman, forties, a hard hat under one arm, olive work shirt, a faded mill patch, rain on her shoulders, an old pink scar where the left pinky was. She sets the pack of menthols down with her four-fingered hand like she's tired of people staring.",
       "dialogue": {
         "greeting": "Pack of menthols and an RC. Don't mind the hand. Sawmill, twelve years back.",
         "talk": [
@@ -807,10 +807,10 @@
       "night": 3,
       "order": 4,
       "arrivalTime": "00:30",
-      "name": "Andy Flynn",
+      "name": "Terrance Flynn",
       "isMonster": false,
       "archetype": "teen",
-      "appearance": "Rain-soaked white teenager, denim jacket too thin for the weather, a Farrah poster folded in the inner pocket, wet hair stuck to his forehead, shivering for real, a splash of mud up one jeans leg.",
+      "appearance": "Rain-soaked Black teenager, denim jacket too thin for the weather, a football schedule folded in the inner pocket, wet hair stuck to his forehead, shivering for real, a splash of mud up one jeans leg.",
       "dialogue": {
         "greeting": "Two slushies. Cherry. And, uh, can I stand here a second? It's coming down.",
         "talk": [
@@ -847,10 +847,10 @@
       "night": 3,
       "order": 5,
       "arrivalTime": "01:20",
-      "name": "Vic Harlan",
+      "name": "Vic Haskell",
       "isMonster": true,
       "archetype": "farmer",
-      "appearance": "Rawboned white man in a wet barn coat and a hunting cap, a sunburned neck, too-still eyes, a smile that arrives late. The coat drips. The shadow of the coat does not quite agree with the lights.",
+      "appearance": "Rawboned Black man in a wet barn coat and a hunting cap, a sunburned neck, too-still eyes, a smile that arrives late. The coat drips. The shadow of the coat does not quite agree with the lights.",
       "dialogue": {
         "greeting": "Bag of ice. And the nightcrawlers, if you've got 'em.",
         "talk": [
@@ -918,10 +918,10 @@
       "night": 3,
       "order": 6,
       "arrivalTime": "02:25",
-      "name": "Ruth Pembroke",
+      "name": "Mother Ruth Pembroke",
       "isMonster": false,
       "archetype": "oldlady",
-      "appearance": "Small elderly white woman, lilac coat, rain bonnet over a tight gray perm, thick glasses that fog when she comes in, a coin purse on a clasp, a smell of talc and cat food. She really is out of breath.",
+      "appearance": "Small elderly Black woman, lilac coat, rain bonnet over silver hair, thick glasses that fog when she comes in, a coin purse on a clasp, a smell of talc and cat food. She really is out of breath.",
       "dialogue": {
         "greeting": "Two cans of cat food, dear. Whiskers is fussy, and I was already up.",
         "talk": [
@@ -1019,7 +1019,7 @@
       "night": 4,
       "order": 1,
       "arrivalTime": "22:12",
-      "name": "Earl Hodge",
+      "name": "Earl Dukes",
       "isMonster": true,
       "archetype": "mimic-regular",
       "appearance": "Almost the Night 1 regular: stocky, gray-brown beard, forest-green plaid, EARL cap. The lettering on the cap is a little too clean. The smile stays a half-second too long. The wedding band is on the right hand tonight. He smells like cigarettes, but the pack he points at is the wrong color.",
@@ -1086,10 +1086,10 @@
       "night": 4,
       "order": 2,
       "arrivalTime": "23:00",
-      "name": "Patty Shaw",
+      "name": "Patrice Shaw",
       "isMonster": false,
       "archetype": "nurse",
-      "appearance": "White woman, late twenties, rumpled nurse whites, a cardigan buttoned wrong, rain in her hair, a County Hospital badge, red eyes, a paper cup of gas-station coffee already shaking in her hand before you've poured anything.",
+      "appearance": "Black woman, late twenties, rumpled nurse whites, a cardigan buttoned wrong, rain in her hair, a County Hospital badge, red eyes, a paper cup of gas-station coffee already shaking in her hand before you've poured anything.",
       "dialogue": {
         "greeting": "Hi, hon. Tab and aspirin. And another coffee, I don't care how old it is.",
         "talk": [
@@ -1177,10 +1177,10 @@
       "night": 4,
       "order": 4,
       "arrivalTime": "00:40",
-      "name": "Bud Lang",
+      "name": "Otis Lang",
       "isMonster": false,
       "archetype": "farmer",
-      "appearance": "White man, fifties, a dated black suit a little tight in the shoulders, a fedora spotted with rain, mud still on the dress shoes, eyes raw from crying, a folded funeral program sticking out of the breast pocket: LANG, in cheap black type.",
+      "appearance": "Black man, fifties, a dated black suit a little tight in the shoulders, a fedora spotted with rain, mud still on the dress shoes, eyes raw from crying, a folded funeral program sticking out of the breast pocket: LANG, in cheap black type.",
       "dialogue": {
         "greeting": "Coffee. Black. I just... I buried my brother today. I couldn't sit in that house.",
         "talk": [
@@ -1744,7 +1744,7 @@
       "description": "After Diane leaves, her hatchback is still at pump 1 with the lights on. Walking out in the rain teaches the pump lot. Inside: a child's seat, a County Hospital parking sticker, a tote of chart notes. A normal car, left running because she was tired.",
       "clue": {
         "customerId": "n1-c2-diane-cole",
-        "text": "Diane Cole is what she says she is. The lot can be walked. Headlights are worth checking."
+        "text": "Diane Coleman is what she says she is. The lot can be walked. Headlights are worth checking."
       },
       "consequenceIfIgnored": "The headlights stay on until the battery dies. Later a dark car in that stall is easier to misread."
     },
@@ -1832,7 +1832,7 @@
       "type": "back-room",
       "triggerTime": "01:40",
       "timeCostMinutes": 12,
-      "description": "Something knocks from inside the walk-in. If you open it, Vic Harlan's shadow is still on the back wall after Vic has gone back to the counter. The shadow turns its head first.",
+      "description": "Something knocks from inside the walk-in. If you open it, Vic Haskell's shadow is still on the back wall after Vic has gone back to the counter. The shadow turns its head first.",
       "clue": {
         "customerId": "n3-c5-vic-harlan",
         "text": "Vic's shadow can be in the walk-in while he is buying bait."

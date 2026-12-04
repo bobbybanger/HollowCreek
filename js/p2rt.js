@@ -98,7 +98,7 @@ export class P2Runtime {
     if(this.hideInfo) this.exitHide(true);
     if(this.chase) this.chase.active.splice(0);
     this.lightsOff = false; if(this.e.world.lights) this.e.world.lights.sales = true;
-    if(this.on('survival')){ const G = this.game.G; this.surv = createSurvival(this.adapter, { trust: G.trust, rep: G.rep, sanity: G.sanity, nightNo: n, codeWord: 'HARLAN' }); this.surv.state.callsLeft = G.calls; }
+    if(this.on('survival')){ const G = this.game.G; this.surv = createSurvival(this.adapter, { trust: G.trust, rep: G.rep, sanity: G.sanity, nightNo: n, codeWord: 'HOLLOW' }); this.surv.state.callsLeft = G.calls; }
     this.hide = this.on('hide') ? createHide(this.adapter, { spots: this.spots }) : null;
     emit(EV.CHASE, { on: false }); emit(EV.THREAT, { level: 'calm' }); emit(EV.HIDE, { spot: null });
   }

@@ -81,8 +81,8 @@ export class Traffic {
   constructor(world, opts = {}){
     this.w = world; this.S = world.scene; this.Q = world.Q; this.cars = []; this.models = {}; this.nextId = 1;
     this.lot = null; this.bays = new Map(); this.stalls = new Map(); this.throughT = 6; this.ambientT = 90; this.enabled = true; this.stats = {spawned:0, maxOverlap:0};
-    this.pool = []; const nPool = this.Q.minLights ? 1 : 2;
-    for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff0c8, 0, 28, Math.PI/7, 0.5, 1.4); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
+    this.pool = []; const nPool = this.Q.minLights ? 2 : 3;   // nearest 2-3 moving cars get real SpotLights (no shadows)
+    for(let i=0;i<nPool;i++){ const sp = new THREE.SpotLight(0xfff4d8, 0, 30, Math.PI/6.5, 0.55, 1.3); sp.position.set(0,-50,0); sp.target.position.set(0,-50,1); this.S.add(sp, sp.target); this.pool.push(sp); }
   }
   async preload(){
     // 2005 cars from assets-p2 (mobile LODs on low quality)
@@ -145,6 +145,14 @@ export class Traffic {
     [-1,1].forEach((sx,i)=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.085,12), (variant==='oneLight' && i===0) ? hlDead : hl); d.position.set(sx*(hw-0.32), 0.68, hd+0.01); g.add(d); });
     const tl = new THREE.MeshStandardMaterial({color:0x400000, emissive:0xff1010, emissiveIntensity: lightsOn ? 1.5 : 0});
     [-1,1].forEach(sx=>{ const d = new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.08), tl); d.position.set(sx*(hw-0.3), 0.78, -hd-0.01); d.rotation.y = Math.PI; g.add(d); });
+    // HC car lights: cheap additive ground beam + fog cone ahead, red glow behind (all cars; opacity driven by lampT in updateLights)
+    let beam = null, cone = null, rear = null;
+    if(lightsOn){
+      const BT = Traffic.beamTex();
+      beam = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 9).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({map:BT, color:0xfff0c8, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); beam.position.set(0, 0.04, hd + 4.6); beam.renderOrder = 2; g.add(beam);
+      cone = new THREE.Mesh(new THREE.ConeGeometry(1.7, 8, 14, 1, true).rotateX(-Math.PI/2).translate(0,0,4), new THREE.MeshBasicMaterial({color:0xfff0c8, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false})); cone.position.set(0, 0.72, hd); cone.rotation.x = 0.08; cone.renderOrder = 3; g.add(cone);
+      rear = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({map:BT, color:0xff2010, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); rear.position.set(0, 0.04, -hd - 1.0); rear.rotation.y = Math.PI; rear.renderOrder = 2; g.add(rear);
+    }
     if(opts.passenger){ const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.45,4,8), new THREE.MeshStandardMaterial({color:0x111111, roughness:1})); f.position.set(-0.4,0.95,0.1); g.add(f);
       const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd2.position.set(-0.4,1.45,0.1); g.add(hd2); }
     g.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
@@ -165,7 +173,7 @@ export class Traffic {
       });
     }
     const exitDriver = body.getObjectByName('exit_driver'), seatDriver = body.getObjectByName('seat_driver');
-    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, variant, color:col.getHex(), wheels, doors, exitDriver, seatDriver, passenger:!!opts.passenger,
+    return {id:this.nextId++, name, car:g, g, hw, hd, x:0, z:0, yaw:0, v:0, s:0, dir:1, path:null, state:'new', lightsOn, hlMat:hl, tl, lampT:0, lampHold:0, brk:0, vPrev:0, beam, cone, rear, variant, color:col.getHex(), wheels, doors, exitDriver, seatDriver, passenger:!!opts.passenger,
       body:{type:'obb', x:0, z:0, hw, hd, yaw:0, car:true}};
   }
   // hue/saturation remap for textured bodies: shift the texture's paint toward the target colour, leave greys/chrome alone
@@ -315,7 +323,7 @@ export class Traffic {
     }
     this.cars.filter(c=>c.state==='gone').forEach(c=>this.remove(c));
     this.tickPatrol(dt);
-    this.updateLights(ctx.camPos);
+    this.updateLights(ctx.camPos, dt);
   }
   ahead(C, sFrom, sTo, pad){
     for(let s = sFrom; s <= sTo; s += 0.5){ const [x,z,yaw0] = poseAt(C.path, s); const yaw = C.dir > 0 ? yaw0 : yaw0 + Math.PI; const me = {x, z, yaw, hw:C.hw, hd:C.hd};
@@ -350,13 +358,38 @@ export class Traffic {
       else if(C.next === 'gone'){ C.state = 'gone'; if(C === this.lot) this.lot = null; }
     }
   }
-  updateLights(camPos){
-    const lit = this.cars.filter(c=>c.lightsOn && c.state!=='parked' && c.state!=='waiting' && c.g.visible && c.z < 32 && c.z > -2);
+  static beamTex(){
+    if(Traffic._bt) return Traffic._bt;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0,0,0,128); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.55,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,.9)');
+    x.fillStyle = g; x.fillRect(0,0,64,128);
+    const m = x.createLinearGradient(0,0,64,0); m.addColorStop(0,'rgba(0,0,0,1)'); m.addColorStop(0.3,'rgba(0,0,0,0)'); m.addColorStop(0.7,'rgba(0,0,0,0)'); m.addColorStop(1,'rgba(0,0,0,1)');
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = m; x.fillRect(0,0,64,128);
+    return (Traffic._bt = new THREE.CanvasTexture(c));
+  }
+  // headlights on while driving/waiting and for ~1.5 s after parking; tail lights red, brighter when braking
+  tickLamps(dt){
+    for(const C of this.cars){
+      if(!C.lightsOn || !C.hlMat) continue;
+      const moving = C.state!=='parked' && C.state!=='new' && C.state!=='gone';
+      C.lampHold = moving ? 1.5 : Math.max(0, C.lampHold - dt);
+      const tgt = (moving || C.lampHold > 0) ? 1 : 0; C.lampT += (tgt - C.lampT) * Math.min(1, dt*8);
+      const dec = dt > 0 ? (C.vPrev - C.v)/dt : 0; C.vPrev = C.v;
+      const wantBrk = (moving && (dec > 0.6 || (C.v < 0.4 && C.state !== 'new'))) ? 1 : 0; C.brk += (wantBrk - C.brk) * Math.min(1, dt*10);
+      C.hlMat.emissiveIntensity = 4 * C.lampT;
+      C.tl.emissiveIntensity = C.lampT * (1.1 + 2.6*C.brk);
+      const vis = C.lampT > 0.02 && C.g.visible;
+      if(C.beam){ C.beam.visible = C.cone.visible = C.rear.visible = vis; if(vis){ C.beam.material.opacity = 0.34*C.lampT; C.cone.material.opacity = 0.05*C.lampT; C.rear.material.opacity = (0.10 + 0.22*C.brk)*C.lampT; } }
+    }
+  }
+  updateLights(camPos, dt = 0.1){
+    this.tickLamps(dt);
+    const lit = this.cars.filter(c=>c.lightsOn && c.lampT > 0.2 && c.g.visible && c.z < 32 && c.z > -2);
     if(camPos) lit.sort((a,b)=> Math.hypot(a.x-camPos.x, a.z-camPos.z) - Math.hypot(b.x-camPos.x, b.z-camPos.z));
     this.pool.forEach((sp,i)=>{ const C = lit[i];
       if(!C){ sp.intensity = 0; return; }
       const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), f = C.dir < 0 && C.state==='out' ? 1 : 1;
-      sp.position.set(C.x + fx*(C.hd-0.1), 0.7, C.z + fz*(C.hd-0.1)); sp.target.position.set(C.x + fx*(C.hd+10)*f, 0, C.z + fz*(C.hd+10)*f); sp.intensity = 60; });
+      sp.position.set(C.x + fx*(C.hd-0.1), 0.7, C.z + fz*(C.hd-0.1)); sp.target.position.set(C.x + fx*(C.hd+10)*f, 0, C.z + fz*(C.hd+10)*f); sp.intensity = 75 * C.lampT; });
   }
   // Sheriff Boone's cruiser (assets-p2 patrol livery): visual-only (no collider, no nav stamp) so it can never block a customer.
   sheriffVisit(secs = 45){

@@ -96,7 +96,7 @@ export function mountPhone(root, { carrier = 'NITELINK', getTime, getDate } = {}
   const body = el.querySelector('.lcd-body'), [sl, sc, sr] = el.querySelectorAll('.lcd-soft span');
   const S = { screen: 'home', digits: '', sel: 0, contact: null, t0: 0, timer: null, text: '', bars: 3, location: 'counter' };
   const clock = () => { if (getTime) return getTime(); const d = new Date(); return `${pad(d.getHours() % 12 || 12)}:${pad(d.getMinutes())}`; };
-  const dateLine = () => (getDate && getDate()) || 'THU 10/27/05';
+  const dateLine = () => (getDate && getDate()) || 'MON 10/24/05';
 
   function paintBars() {
     el.querySelectorAll('.sig i').forEach((i, n) => i.classList.toggle('off', n >= S.bars));

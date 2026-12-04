@@ -63,7 +63,7 @@ export class Game {
     if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(cfgDate||'')) return cfgDate;
     const mon = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
     const m = /([A-Za-z]{3}) (\d+)/.exec(cfgDate||'');
-    if(!m || !mon[m[1]]) return `10/27/${year}`;
+    if(!m || !mon[m[1]]) return `10/24/${year}`;
     return `${String(mon[m[1]]).padStart(2,'0')}/${String(+m[2]).padStart(2,'0')}/${year}`;
   }
   clockParts(){ const total = 22*60 + (this.G.clock||0); return { h: Math.floor(total/60)%24, m: Math.floor(total%60), s: 0 }; }
@@ -74,7 +74,7 @@ export class Game {
   syncClock(){ const p = this.clockParts(); emit(EV.CLOCK, { ...p, date: this.dvrDate(), night: this.G.night, running: false }); }
   dailySeed(){ const d = new Date(); return hashStr(`graveyard-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`); }
   dateForEndless(n, year = this.year()){
-    const dt = new Date(Date.UTC(year, 9, 26 + n)); // night 1 = Oct 27
+    const dt = new Date(Date.UTC(year, 9, 23 + n)); // night 1 = Mon Oct 24 (HOLLOW CREEK re-date)
     const w = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()];
     const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getUTCMonth()];
     return `${w} ${mon} ${dt.getUTCDate()}`;
@@ -170,6 +170,7 @@ export class Game {
     b.classList.add('show'); G.phase = 'intro';
     this.syncClock(); this.emitChores(n);
     this.log(`NIGHT ${n} begins. ${G.cfg.intro}`, 'SHIFT');
+    if(this.story && this.mode==='story') this.story.startNight(n);
     await Promise.race([sleep(this.e.testMode ? 300 : 6000), new Promise(r=>{ b.onclick = r; this._bannerRes = r; })]);
     b.classList.remove('show'); this._bannerRes = null;
     G.phase = 'active'; this.e.setControl(true);
@@ -183,12 +184,13 @@ export class Game {
     const unserved = G.queue.filter(c=>!c.boss && !c.resolved);
     unserved.forEach(c=>{ G.mistakes++; G.totalMistakes++; this.change('rep', -8); G.results.push({name:c.name, monster:c.isMonster, dec:'none', correct:false, tells:this.tellNames(c), outcome:'Never dealt with'}); });
     G.completeNights = (G.completeNights||0) + 1;
-    const rows = G.results.map(r=>`<tr><td>${r.name}<br><small>${r.tells.join('; ')||'no tells found'}</small></td><td>${r.monster?'<b class="bad">MONSTER</b>':'HUMAN'}</td>
+    const hn = (name)=>{ const c = G.queue.find(x=>x.name===name); const a = c && c.p2Arch && this.monsters && this.monsters.archetypes.find(m=>m.id===c.p2Arch); return a && a.hollowNote ? `<br><small class="hc-note">${a.hollowNote}</small>` : ''; };
+    const rows = G.results.map(r=>`<tr><td>${r.name}<br><small>${r.tells.join('; ')||'no tells found'}</small>${r.monster?hn(r.name):''}</td><td>${r.monster?'<b class="bad">MONSTER</b>':'HUMAN'}</td>
       <td>${{serve:'Served',refuse:'Refused',call:'Sheriff',none:'—',left:'Walked out'}[r.dec]}</td><td class="${r.correct?'ok':'bad'}">${r.correct?'✔':'✖'}</td></tr>`).join('');
     const dm = k => { const d = Math.round(G[k]-G.startMeters[k]); return (d>=0?'+':'')+d; };
     const last = G.night >= 5;
     const evs = G.events.map(e=>`<li>${e.type.toUpperCase()}: ${e.state==='done'?'<span class="ok">checked</span>':'<span class="bad">ignored</span>'}</li>`).join('');
-    $('report').innerHTML = `<img class="report-logo" src="assets/era2k/logo/logo-2005.png" alt="GRAVE SHIFT"><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
+    $('report').innerHTML = `<div class="hc-logo report-logo-hc"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
       <p>${G.cfg.date}, ${this.year()} &bull; Route 9 Gas-N-Go &bull; Attendant: ${this.PLAYER}</p>
       <table class="report-table"><tr><th>Customer</th><th>Truth</th><th>You</th><th></th></tr>${rows}</table>
       ${unserved.length?`<p class="bad">${unserved.length} customer(s) never got dealt with. (-${8*unserved.length} Rep)</p>`:''}
@@ -198,14 +200,15 @@ export class Game {
       <p><b>Away from the counter:</b></p><ul>${evs}</ul>${this.p2 ? this.p2.reportHtml() : ''}
       ${G.results.some(r=>!r.correct)?'':'<p class="ok">A clean night. Mgmt. is pleased.</p>'}
       ${G.sleepless?'<p class="bad">You let something in tonight. You won\'t sleep well.</p>':''}
-      <button class="btn big" id="btn-next">${last?'SEE THE MORNING':'NEXT NIGHT'}</button>`;
+      <button class="btn big" id="btn-next">${last?(this.mode==='story'?'CONTINUE':'SEE THE MORNING'):'NEXT NIGHT'}</button>`;
     this.e.show('report-screen');
     $('btn-next').onclick = ()=>{ AU.click();
       if(this.checkFail()) return;
-      if(last) return this.ending(G.served>=1 ? 'tainted' : (G.totalMistakes===0 && G.completeNights>=5 ? 'perfect' : 'survived'));
+      if(last){ const kind = G.served>=1 ? 'tainted' : (G.totalMistakes===0 && G.completeNights>=5 ? 'perfect' : 'survived'); return this.mode==='story' ? this.act1End(kind) : this.ending(kind); }
       this.startNight(G.night+1); };
     if(this.gs) this.gs.endNight({ meters: { sanity:G.sanity, rep:G.rep, trust:G.trust } });
   }
+  checkFailPeek(){ const G = this.G; return G.sanity<=0 || G.served>=3 || G.rep<=0; }
   checkFail(){ const G = this.G;
     if(G.sanity<=0 || G.served>=3){ this.ending('dead'); return true; }
     if(G.rep<=0){ this.ending('fired'); return true; }
@@ -213,12 +216,22 @@ export class Game {
   // p2 chase catch: instant death (the session's gs:death goes out through gs.p2Emit from the runtime)
   caught(p){
     const G = this.G; if(G.phase === 'ending') return; G.phase = 'ending'; this.closeAll(); this.e.setControl(false); AU.sting(); this.e.shake && this.e.shake();
-    $('ending').innerHTML = `<img class="ending-logo broken" src="assets/era2k/2d/logo-broken-2005.png" alt="GRAVE SHIFT">
+    $('ending').innerHTML = `<div class="hc-logo broken"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div>
       <h1 class="">CAUGHT</h1><p>${String(p.text || '').replace(/[<>&]/g, ch => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[ch]))}</p>
       <p>Nights worked: ${G.night} &bull; Pay: $${G.pay.toFixed(2)} &bull; Monsters served: ${G.served} &bull; Bad calls: ${G.totalMistakes}</p>
       <button class="btn big" id="btn-again">CLOCK IN AGAIN</button><button class="btn ghost" id="btn-totitle">TITLE</button>`;
     this.e.show('ending-screen');
     $('btn-again').onclick = ()=>{ emit(EV.MENU, {screen:'newgame'}); }; $('btn-totitle').onclick = ()=>{ document.body.classList.remove('shift'); this.e.toTitle(); };
+  }
+  // HOLLOW CREEK Act I: END OF ACT I card, then the Coming Soon screen. The run is recorded as finished.
+  async act1End(kind){
+    const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
+    if(this.gs) this.gs.endRun(kind);
+    if(this.story){ this.story.act1Done = true; this.story.save({ act1Kind:kind, mistakes:G.totalMistakes, served:G.served }); }
+    document.body.classList.remove('shift');
+    this.e.show('act1-card'); AU.tone(46, 3.0, 'sine', 0.12, 0);
+    await new Promise(r => setTimeout(r, this.e.testMode ? 80 : 4200));
+    $('btn-soon-again').hidden = false; this.e.show('coming-soon');
   }
   ending(kind){
     const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
@@ -233,7 +246,7 @@ export class Game {
     else if(kind==='survived') body = `Halloween's over. The sun burns the fog off the pumps. You made $${G.pay.toFixed(2)}, you're still mostly you, and you made ${G.totalMistakes} bad call${G.totalMistakes===1?'':'s'}. Dale says they're looking for somebody for November.`;
     else body = `Five full nights without a single mistake. Sheriff Boone leaves donuts and a deputy's star on the counter: "For the only one who could see them." On CAM 3, at the far end of the lot, something tall tips its hat and walks into the woods for good.`;
     const bad = kind==='dead' || kind==='fired';
-    $('ending').innerHTML = `<img class="ending-logo${bad?' broken':''}" src="assets/${bad?'era2k/2d/logo-broken-2005.png':'era2k/logo/logo-2005.png'}" alt="GRAVE SHIFT">
+    $('ending').innerHTML = `<div class="hc-logo${bad?' broken':''}"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div>
       <h1 class="${T[0]}">${T[1]}</h1><p>${body}</p>
       <p>Nights worked: ${G.night} &bull; Pay: $${G.pay.toFixed(2)} &bull; Monsters served: ${G.served} &bull; Bad calls: ${G.totalMistakes}</p>
       <button class="btn big" id="btn-again">CLOCK IN AGAIN</button><button class="btn ghost" id="btn-totitle">TITLE</button>`;
@@ -264,6 +277,7 @@ export class Game {
   advance(min){
     const G = this.G; if(min<=0) return;
     G.clock += min; this.hudClock();
+    if(this.story && this.mode==='story') this.story.tick(G.clock);
     if(this.e.inv && min>0) this.e.inv.tick(min, (n,msg)=>{ this.change('rep', n); this.log(msg, 'STOCK'); });
     // events
     for(const ev of G.events){
@@ -303,7 +317,8 @@ export class Game {
   spend(min){ if(!min) return; this.advance(min); this.toastMsg(`⏱ ${min} minutes pass.`); }
   async timeUp(){
     const G = this.G; if(G.phase!=='active') return; G.phase = 'resolving'; G.clock = SHIFT; this.closeAll();
-    await this.say('6:00 AM', 'Dale, the day man, comes in shaking off the weather. "Go home, you look like death."', {wait:true});
+    if(this.mode==='story' && G.night>=5 && this.story && !this.checkFailPeek()){ G.phase = 'resolving'; await this.story.shiftChange(); }
+    else await this.say('6:00 AM', 'Dale, the day man, comes in shaking off the weather. "Go home, you look like death."', {wait:true});
     this.endNight();
   }
 
@@ -599,7 +614,7 @@ export class Game {
     const G = this.G; if(G.phase!=='active') return;
     const lines = (window.GSData && window.GSData.RADIO[G.night]) || []; if(!lines.length) return;
     const l = first ? lines[0] : lines[Math.floor(Math.random()*lines.length)];
-    AU.radio(); await this.say('KXRN 1170', l.replace('take an hour','take half an hour'), {radio:true});
+    AU.radio(); await this.say('WGHC 1170', l.replace('take an hour','take half an hour'), {radio:true});
   }
   say(speaker, text, opts={}){
     return new Promise(res=>{

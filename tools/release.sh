@@ -7,12 +7,12 @@ cd $SRC
 /workspace/gs3d-pw/node_modules/.bin/esbuild js/main.js --bundle --format=esm --minify --target=es2020 \
   --alias:three/addons=./vendor/three/examples/jsm --alias:three=./vendor/three/build/three.module.js --outfile=$OUT/app.js --log-level=warning
 cat js/v1-data.js >> /dev/null
-{ sed 's|url("noise.png")|url("assets/noise.png")|; s|url(../assets/fonts/|url(assets/fonts/|g' assets/palette.css css/palette-2005.css css/fonts.css css/gs2k.css; cat css/styles.css css/loading.css; } > $OUT/app.css
+{ sed 's|url("noise.png")|url("assets/noise.png")|; s|url(../assets/fonts/|url(assets/fonts/|g' assets/palette.css css/palette-2005.css css/fonts.css css/gs2k.css; cat css/styles.css css/loading.css css/hollow.css; } > $OUT/app.css
 python3 - "$SRC" "$OUT" <<'PY'
 import sys,re
 src,out=sys.argv[1:3]
 h=open(src+'/index.html').read()
-h=re.sub(r'<link href="css/fonts.css" rel="stylesheet">\s*<link rel="stylesheet" href="assets/palette.css">\s*(<link rel="stylesheet" href="css/palette-2005.css">\s*)?<link rel="stylesheet" href="css/styles.css">\s*<link rel="stylesheet" href="css/loading.css">\s*(<link rel="stylesheet" href="css/gs2k.css">)?','<link rel="stylesheet" href="app.css">',h)
+h=re.sub(r'<link href="css/fonts.css" rel="stylesheet">\s*<link rel="stylesheet" href="assets/palette.css">\s*(<link rel="stylesheet" href="css/palette-2005.css">\s*)?<link rel="stylesheet" href="css/styles.css">\s*<link rel="stylesheet" href="css/loading.css">\s*(<link rel="stylesheet" href="css/gs2k.css">\s*)?(<link rel="stylesheet" href="css/hollow.css">)?','<link rel="stylesheet" href="app.css">',h)
 h=re.sub(r'<script type="importmap">.*?</script>\s*','',h,flags=re.S)
 h=h.replace('<script src="js/v1-data.js"></script>','<script>'+open(src+'/js/v1-data.js').read()+'</script>')
 h=h.replace('<script type="module" src="js/main.js"></script>','<script type="module" src="app.js"></script>')

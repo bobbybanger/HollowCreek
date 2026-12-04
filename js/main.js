@@ -1,4 +1,5 @@
 // GRAVE SHIFT 3D — boot, render loop, interaction, settings.
+import { Story } from './story.js';
 import * as THREE from 'three';
 import { PRESETS, LAYER, IS_TOUCH, loadSettings, saveSettings, SPOT, NAV_BOUNDS } from './config.js';
 import { World } from './world.js';
@@ -42,9 +43,9 @@ const STAGES = [[0.15,'CALIBRATING HEADS…'],[0.4,'LOADING THE LOT…'],[0.7,'T
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pr)); renderer.setSize(innerWidth, innerHeight, false);
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.7;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; // refreshed at ~15 Hz, never per flicker (LIGHTING.md)
-const camera = new THREE.PerspectiveCamera(IS_TOUCH ? 72 : 68, innerWidth/innerHeight, 0.05, 120);
+const camera = new THREE.PerspectiveCamera(IS_TOUCH ? 72 : 68, innerWidth/innerHeight, 0.05, 260);
 camera.layers.enable(LAYER.MAIN);
 
 const manager = new THREE.LoadingManager();
@@ -65,6 +66,7 @@ const eng = { settings, world, actors, player, renderer, camera, testMode: param
   shake(){ if(!settings.fx) return; document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
 };
 const game = new Game(eng);
+if(/[?&]cinematic=1/.test(location.search)) document.body.classList.add('cinematic');
 let glitch = 0, shadowT = 1;
 
 /* ---------- interactables ---------- */
@@ -215,6 +217,9 @@ function hasContinue(){ try { return !!(gs && gs.saves.summary().length); } catc
 $('ctrl-hint').textContent = IS_TOUCH ? 'Left stick to walk • drag right side to look • tap USE' : 'WASD walk • mouse look • E use • Z wait • Esc pause';
 $('btn-start').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
 $('btn-continue').onclick = ()=>{ AU.start(); game.continueGame(); if(!IS_TOUCH) player.lock(); };
+$('btn-soon').onclick = ()=>{ $('btn-soon-again').hidden = true; eng.show('coming-soon'); };
+$('btn-soon-back').onclick = ()=>eng.toTitle();
+$('btn-soon-again').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
 $('btn-howto').onclick = ()=>eng.show('howto'); $('btn-howto-back').onclick = ()=>eng.show('title');
 $('btn-settings').onclick = ()=>{ renderSettings($('settings-title')); $('settings-modal').hidden = false; };
 $('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
@@ -222,7 +227,7 @@ $('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
 const ui = mountGS2K({
   storage: sharedStorage,
   hud: $('hud'),
-  dvr: { cam: 1, label: 'REGISTER', date: '10/27/2005', night: 1, h: 22, m: 0, s: 0 },
+  dvr: { cam: 1, label: 'REGISTER', date: '10/24/2005', night: 1, h: 22, m: 0, s: 0 },
   clerk: () => (game.PLAYER || '').toUpperCase()
 });
 ui.root.dataset.shakeTarget = 'gl';
@@ -256,7 +261,7 @@ function crtUpdate(t, dt){
   if(!world.power) return;
   // DVR OSD follows the shift clock (night date + game time); low sanity adds macroblock glitching
   { const G0 = G(); fx.dvrGlitch = Math.max(0, (60 - (G0.sanity ?? 100)) / 120);
-    const ds = game.dvrDate ? game.dvrDate() : '10/27/2005', mm = /^(\d+)\/(\d+)\/(\d+)/.exec(ds) || [0,10,27,2005];
+    const ds = game.dvrDate ? game.dvrDate() : '10/24/2005', mm = /^(\d+)\/(\d+)\/(\d+)/.exec(ds) || [0,10,24,2005];
     const mins = (G0.clock || 0); fx.dvrTime = new Date(+mm[3], +mm[1]-1, +mm[2], 22, 0, 0); fx.dvrTime.setMinutes(fx.dvrTime.getMinutes() + mins); fx.dvrTime.setSeconds(Math.floor((t*7) % 60)); }
   const period = game.camsOpen ? 1/15 : 1/8;
   if(camTick >= period && (inside || game.camsOpen)){ camTick = 0;
@@ -269,7 +274,7 @@ function drawCamOverlay(t){
   const sel = world.cams.find(c=>c.id===game.camSel);
   fx.blitToRect(sel.rt.texture, $('cam-main').getBoundingClientRect(), t, 0.12 + (100-G().sanity)/400, !world.power);
   document.querySelectorAll('.cam-thumb').forEach(b=>{ const c = world.cams.find(x=>x.id===b.dataset.cam); fx.blitToRect(c.rt.texture, b.getBoundingClientRect(), t, 0.15, !world.power); });
-  $('cam-time').textContent = `${game.dvrDate ? game.dvrDate() : '10/27/2005'}  ${$('hud-clock').textContent}`;
+  $('cam-time').textContent = `${game.dvrDate ? game.dvrDate() : '10/24/2005'}  ${$('hud-clock').textContent}`;
 }
 
 /* ---------- main loop ---------- */
@@ -280,6 +285,8 @@ function loop(){
   fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
   if(G().paused){ return; }
   player.update(dt);
+  if(eng.camOverride){ camera.position.copy(eng.camOverride.pos); camera.lookAt(eng.camOverride.look); }
+  if(game.story) game.story.update(dt, t);
   syncSignal();
   game.update(dt);
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
@@ -363,10 +370,11 @@ function updateViewOffset(dt){
     const traffic = new Traffic(world); await traffic.preload(); traffic.setPhysics(phys, nav);
     actors.traffic = traffic; eng.traffic = traffic; eng.phys = phys; eng.nav = nav;
     traffic.setupNight();
+    { const story = new Story(eng, game); story.build(world); game.story = story; eng.story = story; INTER.push(...story.interactions(V)); }
     // Imani's p2 modules (each one behind its flag); events go out only through gs.p2Emit
     if(P2_ENABLED){ const p2 = new P2Runtime(eng, game, gs, P2); game.p2 = p2; eng.p2 = p2; INTER.push(...p2.interactions(V)); const pl = p2.preload(); if(eng.testMode || !IS_TOUCH) await pl; }
     // title backdrop: from the road, so the pole sign at (12.8, 20.2) and the new 22 m canopy share the frame
-    player.pos.set(6.5, 0, 28.8); player.yaw = IS_TOUCH ? -0.55 : -0.35; player.pitch = IS_TOUCH ? -0.08 : 0.18;
+    player.pos.set(6.5, 0, 28.8); player.yaw = IS_TOUCH ? -0.55 : 0.42; player.pitch = IS_TOUCH ? -0.08 : 0.18;
     renderer.compile(world.scene, camera);
   }catch(e){ console.error(e); $('status').textContent = 'TAPE JAMMED: '+e.message; return; }
   GSLoading.set(1, 'CLOCK IN');
@@ -374,7 +382,13 @@ function updateViewOffset(dt){
   loop();
 })();
 
-window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
+const CINE = { shots:{
+  'hero-road':[[14,1.7,31],[-2,3.2,10]], 'canopy-low':[[-14,1.1,22],[0,3.5,12]], 'pumps-wide':[[10,1.3,20],[0,1.4,12]], 'pump-closeup':[[3.0,1.4,14.6],[0,1.4,10.8]],
+  'counter-ots':[[-5.2,1.65,1.9],[-5.2,1.35,-1.0]], 'aisle-down':[[0.62,1.6,1.9],[1.64,1.1,-8]], 'cooler-row':[[9.6,1.5,2.5],[9.7,1.2,-4]], 'back-hall':[[0.6,1.6,-6.8],[2.4,1.4,-10.5]],
+  'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
+  go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
+  to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); } };
+window.GS3D = { cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
   teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps

@@ -121,28 +121,28 @@ const RATE = 2.30; // 1977 minimum wage per hour
 
 /* Night configs. Each night changes 1-2 levers. */
 const NIGHTS = [
-  {n:1, date:'Thu Oct 27', count:5, monsters:1, tells:[2,3], cats:['observe'], subtle:false, herring:0, cost:0, power:0, calls:3, weather:'rain', earl:'human',
+  {n:1, date:'Mon Oct 24', count:5, monsters:1, tells:[2,3], cats:['observe'], subtle:false, herring:0, cost:0, power:0, calls:3, weather:'rain', earl:'human',
    intro:'Tutorial night. Look close. They aren\'t trying hard yet.'},
-  {n:2, date:'Fri Oct 28', count:6, monsters:2, tells:[1,2], cats:['observe','cam','purchase'], camOnly:1, subtle:false, herring:0, cost:0, power:0, calls:3, weather:'dry',
+  {n:2, date:'Tue Oct 25', count:6, monsters:2, tells:[1,2], cats:['observe','cam','purchase'], camOnly:1, subtle:false, herring:0, cost:0, power:0, calls:3, weather:'dry',
    intro:'Clear sky tonight. Check the cameras. Some of them only show up on tape.'},
-  {n:3, date:'Sat Oct 29', count:7, monsters:[2,3], tells:[1,2], cats:['observe','cam','purchase','talk'], subtle:false, herring:0.5, cost:15, power:0, calls:3, weather:'rain', earl:'human',
+  {n:3, date:'Wed Oct 26', count:7, monsters:[2,3], tells:[1,2], cats:['observe','cam','purchase','talk'], subtle:false, herring:0.5, cost:15, power:0, calls:3, weather:'rain', earl:'human',
    intro:'From tonight, every action costs 15 minutes. Not every odd duck is a wolf.'},
-  {n:4, date:'Sun Oct 30', count:7, monsters:2, tells:[1,1], cats:['observe','cam','purchase','talk'], subtle:true, herring:0.5, cost:15, power:0.35, calls:3, weather:'rain', earl:'mimic',
+  {n:4, date:'Thu Oct 27', count:7, monsters:2, tells:[1,1], cats:['observe','cam','purchase','talk'], subtle:true, herring:0.5, cost:15, power:0.35, calls:3, weather:'rain', earl:'mimic',
    intro:'Storm\'s knocking the power around. A familiar face is the easiest one to wear.'},
-  {n:5, date:'Mon Oct 31', count:5, monsters:2, boss:true, tells:[1,1], cats:['observe','cam','purchase','talk'], subtle:true, herring:0.7, cost:15, power:0.2, calls:2, sheriffSlow:true, weather:'rain',
-   intro:'Halloween. The sheriff is spread thin, so calls take an hour and he needs to trust you. Don\'t let anything behind the counter.'}
+  {n:5, date:'Fri Oct 28', count:5, monsters:2, boss:true, tells:[1,1], cats:['observe','cam','purchase','talk'], subtle:true, herring:0.7, cost:15, power:0.2, calls:2, sheriffSlow:true, weather:'rain',
+   intro:'The last shift of Halloween week. The sheriff is spread thin, so calls take an hour and he needs to trust you. Don\'t let anything behind the counter.'}
 ];
 
 const RADIO = {
-  1:['…KXRN 1170, keepin\' you company through the dark. If it\'s cold enough to see your breath, it\'s cold enough to see theirs…',
-     '…count the fingers on your change, friends. Always count…','…rain through dawn over Harlan County. Folks, watch your shadows…'],
+  1:['…WGHC 1170, keepin\' you company through the dark. If it\'s cold enough to see your breath, it\'s cold enough to see theirs…',
+     '…count the fingers on your change, friends. Always count…','…rain through dawn over Hollow Creek. Folks, watch your shadows…'],
   2:['…clear skies tonight. Nothing should be coming in wet…','…if they ain\'t on the TV, they ain\'t in the room…',
      '…the eye in the ceiling don\'t lie, even when they do…','…old money spends funny after midnight…'],
   3:['…not every odd duck is a wolf, son. Drunks forget the date. Kids wear masks…','…ask \'em the year. The old ones always get it wrong…',
      '…the clock\'s running, friend, and so are you…','…a man who answers what you didn\'t ask has been listening a long time…'],
   4:['…power company reports outages all along Route 9…','…a familiar face is the easiest one to wear…',
      '…ask a regular what he always orders…','…the ones that don\'t blink have nowhere to be…'],
-  5:['…happy Halloween, Harlan County. Don\'t let anything in. Not behind the counter. Not ever…','…Sheriff\'s stretched thin tonight. Be sure before you call…',
+  5:['…last shift of Halloween week, Hollow Creek. Don\'t let anything in. Not behind the counter. Not ever…','…Sheriff\'s stretched thin tonight. Be sure before you call…',
      '…whatever you do, don\'t say "come in"…','…almost dawn. Almost…']
 };
 

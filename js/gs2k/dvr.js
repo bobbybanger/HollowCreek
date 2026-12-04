@@ -14,11 +14,11 @@ export function fmtTime(sec) {
 
 // Nights 1–5 of the Story week, late October 2005. The run ends Halloween night.
 export const NIGHT_DATES = Object.freeze([
-  { night: 1, date: '10/27/2005', dow: 'THU', short: 'THU 10/27/05' },
-  { night: 2, date: '10/28/2005', dow: 'FRI', short: 'FRI 10/28/05' },
-  { night: 3, date: '10/29/2005', dow: 'SAT', short: 'SAT 10/29/05' },
-  { night: 4, date: '10/30/2005', dow: 'SUN', short: 'SUN 10/30/05' },
-  { night: 5, date: '10/31/2005', dow: 'MON', short: 'MON 10/31/05', halloween: true },
+  { night: 1, date: '10/24/2005', dow: 'MON', short: 'MON 10/24/05' },
+  { night: 2, date: '10/25/2005', dow: 'TUE', short: 'TUE 10/25/05' },
+  { night: 3, date: '10/26/2005', dow: 'WED', short: 'WED 10/26/05' },
+  { night: 4, date: '10/27/2005', dow: 'THU', short: 'THU 10/27/05' },
+  { night: 5, date: '10/28/2005', dow: 'FRI', short: 'FRI 10/28/05', halloween: false },
 ]);
 export const dateForNight = n => NIGHT_DATES[Math.max(1, Math.min(5, n | 0)) - 1];
 export function shortDate(dateStr) {
@@ -32,7 +32,7 @@ export function shortDate(dateStr) {
   return `${dow} ${pad(m)}/${pad(d)}/${String(y).slice(2)}`;
 }
 
-export function mountDVR(root, { cam = 1, label = 'REGISTER', date = '10/27/2005', night = 1, h: hh = 2, m = 13, s = 47, store = 'GAS-N-GO #0413' } = {}) {
+export function mountDVR(root, { cam = 1, label = 'REGISTER', date = '10/24/2005', night = 1, h: hh = 2, m = 13, s = 47, store = 'GAS-N-GO #0413' } = {}) {
   const el = h(`<div class="dvr" aria-hidden="true">
     <div class="dvr-scan"></div><div class="dvr-blocks"></div><div class="dvr-band"></div><div class="dvr-vig"></div>
     <div class="dvr-top">

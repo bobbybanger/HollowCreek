@@ -49,7 +49,7 @@ const GSGen = (() => {
     return r;
   }
 
-  // ---------- content pools (October 2005, Harlan County KY) ----------
+  // ---------- content pools (October 2005, Hollow Creek GA) ----------
   const FIRST_M = ["Earl","Walter","Tom","Vic","Loyd","Ellis","Ray","Dale","Cecil","Harlan","Otis","Wendell","Buck","Amos","Clyde","Roy","Virgil","Lester","Dwight","Homer"];
   const FIRST_F = ["Diane","Clara","Helen","Vivian","Ivy","Mabel","Darlene","Ruth","Faye","Loretta","Opal","Bonnie","Wanda","Peggy","Irene","June","Nadine","Edna"];
   const LAST = ["Hodge","Hale","Briggs","Whitlock","Harlan","Osterman","Calhoun","Lyle","Reeve","Quinn","Cole","Turner","Sizemore","Napier","Caudill","Blevins","Combs","Noble","Shepherd","Pennington","Asher","Mullins","Fugate","Hensley"];

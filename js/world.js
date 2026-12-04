@@ -118,18 +118,18 @@ export class World {
     const S = this.scene, Q = this.Q;
     RectAreaLightUniformsLib.init();
     await this.loadTextures();
-    S.background = new THREE.Color(0x05070a);
-    S.fog = new THREE.FogExp2(0x0d0b08, Q.fog);
+    S.background = new THREE.Color(0x0f1620);
+    S.fog = new THREE.FogExp2(0x27303b, Math.max(0.012, Q.fog*0.33));   // HC lighting standard: visible fog, long sight lines
     // environment (night HDRI) for reflections on wet asphalt / glass
     new HDRLoader(this.manager).load('assets/env/moonless_golf_1k.hdr', (hdr)=>{
       const pm = new THREE.PMREMGenerator(this.r); const env = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
-      S.environment = env; S.environmentIntensity = 0.35;
+      S.environment = env; S.environmentIntensity = 0.7;
     });
-    S.add(new THREE.HemisphereLight(0x1a2420, 0x2a1a0e, 0.09));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
+    S.add(new THREE.HemisphereLight(0x5a6b82, 0x2b2a28, 0.6));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
     // face fill over the customer spot: the troffer above the counter, read as soft bounce so faces hold at 1.9 m (pass 3)
-    const faceFill = new THREE.PointLight(0xd8e8c8, 1.5, 3.4, 2); faceFill.position.set(-5.2, 2.5, 0.2); S.add(faceFill); this.faceFill = faceFill;
+    const faceFill = new THREE.PointLight(0xe8efe0, 3.0, 4.0, 2); faceFill.position.set(-5.2, 2.5, 0.2); S.add(faceFill); this.faceFill = faceFill;
 
-    this.buildInterior(); this.buildExterior(); this.buildLights(); this.buildRain(); this.buildCCTV(); this.buildMirrors();
+    this.buildInterior(); this.buildExterior(); this.buildLights(); this.buildTown(); this.buildRain(); this.buildCCTV(); this.buildMirrors();
     await Promise.all(this.propPromises());
     // October 2005 art pass (Jamal's era-2000s props + PBR sets); never fatal: the procedural world stays if anything fails
     try{ await applyEra2k(this); }catch(e){ console.warn('era2k', e && e.message); }
@@ -421,9 +421,9 @@ export class World {
     this.flickerables.push({mat:fLong, base:0.5, kind:'sign'}); this.flickerables.push({mat:fShort, base:0.5, kind:'sign'});
     const beam = this.flat(0x4a4a48,0.6,0.6); [-10.2,-3.5,0,3.5,10.2].forEach(x=> this.block(S, x-0.04,x+0.04, CY-0.25,CY-0.05, CZ0+0.1,CZ1-0.1, beam, {collide:false}));
     [[2.5,13.1,2.6,1.9],[-6.5,10.6,2.0,1.6],[0.6,12.2,3.0,2.2],[7.5,14.5,2.4,1.8]].forEach(([x,z,w,d],i)=> this.decal(S, 'grime-decal', w, d, x, CY-0.055, z, {rx:Math.PI/2, rz:i, opacity:0.8, color:0x9a8a70}));
-    const panelM = new THREE.MeshStandardMaterial({color:0xffc45a, emissive:0xe8a33d, emissiveIntensity:2.0, toneMapped:false});
+    const panelM = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xf4f6e8, emissiveIntensity:3.0, toneMapped:false});
     this.canopyPanel = panelM; this.canopyPanels = [];
-    [[-7,9.6,1],[-7,14.8,0.9],[0,9.6,1.05],[0,14.8,0.95],[7,9.6,0.6],[7,14.8,1],[-3.5,12.2,0.95],[3.5,12.2,1]].forEach(([x,z,k])=>{ const m = k===1 ? panelM : panelM.clone(); m.emissiveIntensity = 2.0*k;
+    [[-7,9.6,1],[-7,14.8,1],[0,9.6,1],[0,14.8,1],[7,9.6,1],[7,14.8,1],[-3.5,12.2,1],[3.5,12.2,1]].forEach(([x,z,k])=>{ const m = k===1 ? panelM : panelM.clone(); m.emissiveIntensity = 3.0*k;
       const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.5).rotateX(Math.PI/2), m); p.position.set(x,CY-0.06,z); S.add(p); this.canopyPanels.push(m);
       if(k!==1) this.flickerables.push({mat:m, base:2.0*k, kind:k<0.7?'dying-sodium':'static'}); });
     this.oldCanopy = S.children.slice(_cn0);
@@ -528,21 +528,21 @@ export class World {
       [-0.07,0.07].forEach(dz=>{ const t = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.2,8).rotateZ(Math.PI/2), tm); t.position.set(0,Y-0.06,dz); F.add(t); });
       const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.28,0.3).rotateX(Math.PI/2), lens); ln.position.set(0,Y-0.09,0); F.add(ln);
       [-0.4,0,0.4].forEach(dx=> this.box(F, 0.015,0.04,0.3, steel, dx,Y-0.07,0, {receive:false}));
-      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xc8c4a8, 4.5, rz?0.3:1.2, rz?1.2:0.3); L.position.set(x,Y-0.1,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===4); L.userData.base = 4.5; this.rects.push(L); }
+      if(i < Q.rect){ const L = new THREE.RectAreaLight(0xe8efe0, 7.0, rz?0.3:1.2, rz?1.2:0.3); L.position.set(x,Y-0.1,z); L.lookAt(x,0,z); S.add(L); L.userData.dying = (i===4); L.userData.base = 7.0; this.rects.push(L); }
     });
     this.flickerables.push({mat:tubeOn, base:2.2, kind:'tube'}, {mat:dyingTube, base:1.6, kind:'tube', dying:true}, {mat:lens, base:0.35, kind:'tube'});
     // point fills for fixtures without a RectAreaLight (low: 4 wide fills; med/high: the back half of the floor)
-    (Q.rect===0 ? [[-5.2,-0.6,7],[2.66,-1.6,8],[6.74,-1.6,8],[3.0,-5.0,8]] : Q.rect < 8 ? [[-5.6,-4.6,6],[4.7,-5.3,7],[8.78,-2.0,6]] : [[4.7,1.9,6]]).forEach(([x,z,r])=>{ const p = new THREE.PointLight(0xc8c4a8, 2.2, r, 2); p.position.set(x,2.7,z); p.userData.base = 2.2; S.add(p); this.rects.push(p); });
+    (Q.rect===0 ? [[-5.2,-0.6,10],[2.66,-1.6,11],[6.74,-1.6,11],[2.66,-4.6,10],[6.74,-4.6,10],[4.7,1.9,9]] : Q.rect < 8 ? [[-5.6,-4.6,8],[4.7,-5.3,9],[8.78,-2.0,8],[2.66,-1.6,9],[6.74,-1.6,9]] : [[4.7,1.9,8],[8.78,-2.0,7]]).forEach(([x,z,r])=>{ const p = new THREE.PointLight(0xe8efe0, 5.0, r, 1.6); p.position.set(x,2.7,z); p.userData.base = 5.0; S.add(p); this.rects.push(p); });
     // CRT glow: one green point light by the monitor bank
     this.crtLight = new THREE.PointLight(0x4b6e8a, 0.5, 1.6, 2); this.crtLight.position.set(-8.6,1.5,-1.8); S.add(this.crtLight);
     // shadow lights A (normal: shadow falls toward the door) and B (wrong-way)
-    const mk = (x,y,z, tx,ty,tz, layer)=>{ const L = new THREE.SpotLight(0xd8e8c8, 6, 9, Math.PI/3.2, 0.6, 1.6); L.position.set(x,y,z); L.target.position.set(tx,ty,tz);
+    const mk = (x,y,z, tx,ty,tz, layer)=>{ const L = new THREE.SpotLight(0xe8efe0, 9, 9, Math.PI/3.2, 0.6, 1.6); L.position.set(x,y,z); L.target.position.set(tx,ty,tz);
       L.castShadow = true; L.shadow.mapSize.set(Q.shadow, Q.shadow); L.shadow.bias = -0.0008; L.shadow.normalBias = 0.02; L.shadow.camera.near = 0.3; L.shadow.camera.far = 9;
       L.shadow.camera.layers.disableAll(); layer.forEach(l=>L.shadow.camera.layers.enable(l)); S.add(L, L.target); return L; };
     this.spotA = mk(-5.2,2.95,-1.75, -5.2,0,1.95, [LAYER.ENV, LAYER.SHADOW_A]);
-    this.spotB = mk(-5.0,2.95,2.6, -5.2,0,-1.0, [LAYER.SHADOW_B]); this.spotB.intensity = 4;
+    this.spotB = mk(-5.0,2.95,2.6, -5.2,0,-1.0, [LAYER.SHADOW_B]); this.spotB.intensity = 5;
     // back rooms
-    const bulb = (x,z)=>{ const p = new THREE.PointLight(0xffd8a0, 2.2, 6, 1.8); p.position.set(x,2.6,z); S.add(p);
+    const bulb = (x,z)=>{ const p = new THREE.PointLight(0xffe9c8, 3.8, 7, 1.6); p.position.set(x,2.6,z); S.add(p);
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffd8a0, emissiveIntensity:4})); b.position.set(x,2.75,z); S.add(b); return p; };
     // back of house: stock room (2 bulbs), hall/mop/office share one, restroom one; overflow cage is an emissive bulb only
     this.backBulb = bulb(-6.8,-8.9); this.backBulb.distance = 7; this.stockBulb = bulb(-2.8,-9.6); this.stockBulb.distance = 6;
@@ -550,13 +550,53 @@ export class World {
     { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8), new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffd8a0, emissiveIntensity:3})); b.position.set(8.9,2.85,-8.9); S.add(b); this.closetBulbMat = b.material; }
     // canopy sodium lights
     this.canopyLights = [];
-    (Q.minLights ? [[0,12]] : [[0,12],[-7,12],[7,12]]).forEach(([x,z],i)=>{ const L = new THREE.SpotLight(i===2? 0xa86b1a : 0xe8a33d, Q.minLights ? 55 : i? 26 : 40, Q.minLights ? 18 : 14, Q.minLights ? 1.0 : 0.75, 0.6, 2); L.position.set(x,4.3,z); L.target.position.set(x,0,z);
+    (Q.minLights ? [[0,12]] : [[0,12],[-7,12],[7,12]]).forEach(([x,z],i)=>{ const L = new THREE.SpotLight(0xf4f6e8, Q.minLights ? 140 : i? 70 : 100, Q.minLights ? 20 : 16, Q.minLights ? 1.1 : 0.9, 0.7, 2); L.position.set(x,4.3,z); L.target.position.set(x,0,z);
       if(i===0 && Q.shadowsEnv){ L.castShadow = true; L.shadow.mapSize.set(Q.shadow/2,Q.shadow/2); L.shadow.camera.far = 8; L.shadow.camera.layers.enableAll(); }
       S.add(L, L.target); this.canopyLights.push(L); });
     // street lamp light
-    this.streetLight = new THREE.PointLight(0xe8a33d, 14, 14, 2); this.streetLight.position.set(-9,4.0,21.4); S.add(this.streetLight);
+    this.streetLight = new THREE.PointLight(0xffd9a0, 34, 18, 2); this.streetLight.position.set(-9,4.0,21.4); S.add(this.streetLight);
     // spill of interior light through the windows onto the forecourt
-    if(!Q.minLights){ const spill = new THREE.RectAreaLight(0x9fd39a, 0.8, 18, 1.6); spill.position.set(0.5,1.5,3.2); spill.lookAt(0.5,0.6,8); S.add(spill); }
+    if(!Q.minLights){ const spill = new THREE.RectAreaLight(0xe8efe0, 2.2, 18, 1.6); spill.position.set(0.5,1.5,3.2); spill.lookAt(0.5,0.6,8); S.add(spill); }
+  }
+
+  /* ---------- HOLLOW CREEK: distant town, ridges, light shafts (no asset loads) ---------- */
+  buildTown(){
+    const S = this.scene, T = THREE, G = this.town = new T.Group(); G.name = 'town-backdrop';
+    // deterministic pseudo-random
+    let sd = 1234567; const rnd = ()=>{ sd = (sd*1664525 + 1013904223) >>> 0; return sd/4294967296; };
+    const ridge = (z, col, base, amp, seedOff, w=260)=>{
+      const sh = new T.Shape(); sh.moveTo(-w/2, 0);
+      const N = 48; for(let i=0;i<=N;i++){ const x = -w/2 + w*i/N; const h = base + amp*(0.5+0.5*Math.sin(i*0.55+seedOff)) + amp*0.4*Math.sin(i*1.7+seedOff*2); sh.lineTo(x, h); }
+      sh.lineTo(w/2, 0); sh.closePath();
+      const m = new T.Mesh(new T.ShapeGeometry(sh), new T.MeshBasicMaterial({color:col, fog:false})); m.position.set(0,-2,z); G.add(m); return m; };
+    ridge(-150, 0x131a23, 6, 14, 1.3); ridge(-105, 0x0d131a, 3, 9, 4.1);
+    // church steeple silhouette on the near ridge
+    const stp = new T.Mesh(new T.ConeGeometry(1.3, 7, 4), new T.MeshBasicMaterial({color:0x0a0f15, fog:false})); stp.position.set(-30,13,-104); G.add(stp);
+    const nav = new T.Mesh(new T.BoxGeometry(7,5,2), stp.material); nav.position.set(-30,8.5,-104); G.add(nav);
+    // glow sprite texture
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.25,'rgba(255,255,255,0.55)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,64,64);
+    const tex = new T.CanvasTexture(c);
+    const pts = (n, col, size, place)=>{ const pos = new Float32Array(n*3); for(let i=0;i<n;i++){ const p = place(i); pos.set(p, i*3); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos,3));
+      const pm = new T.Points(geo, new T.PointsMaterial({map:tex, color:col, size, sizeAttenuation:true, transparent:true, depthWrite:false, blending:T.AdditiveBlending, fog:false})); G.add(pm); return pm; };
+    // warm porch/window lights across both ridges (z -100 near ridge, -148 far ridge)
+    pts(34, 0xffc27a, 3.2, ()=>{ const x = -85 + rnd()*170; return [x, 2 + rnd()*7, -102 - rnd()*4]; });
+    pts(26, 0xffd9a0, 3.8, ()=>{ const x = -110 + rnd()*220; return [x, 4 + rnd()*13, -146 - rnd()*4]; });
+    // haint-blue windows (two) and a row of street lights along the main road
+    pts(4, 0xa8f0e4, 3.6, (i)=>[ -52 + i*17 + rnd()*3, 3.5 + rnd()*3, -101 ]);
+    pts(10, 0xffe2b0, 5.5, (i)=>[ -60 + i*14, 7.5, -96 ]);
+    this.townPts = G.children.filter(o=>o.isPoints);
+    S.add(G);
+    // fog sheet drifting low over the lot (alpha plane) and canopy / pole-sign light shafts
+    const sheetTex = new T.CanvasTexture((()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const id = x.createImageData(128,128);
+      for(let i=0;i<128*128;i++){ const v = 140 + rnd()*115; id.data[i*4]=v; id.data[i*4+1]=v; id.data[i*4+2]=v; id.data[i*4+3]=255*(0.15+0.85*rnd()); } x.putImageData(id,0,0); x.filter='blur(4px)'; x.drawImage(cv,0,0); return cv; })());
+    sheetTex.wrapS = sheetTex.wrapT = T.RepeatWrapping; sheetTex.repeat.set(5,5);
+    this.fogSheet = new T.Mesh(new T.PlaneGeometry(120,120).rotateX(-Math.PI/2), new T.MeshBasicMaterial({map:sheetTex, color:0x6a7a8c, transparent:true, opacity:0.10, depthWrite:false}));
+    this.fogSheet.position.set(0,0.5,10); this.fogSheet.renderOrder = 2; S.add(this.fogSheet);
+    const shaftMat = new T.MeshBasicMaterial({color:0xf4f6e8, transparent:true, opacity:0.016, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide, fog:false});
+    [[0,12.2],[-7,12.2],[7,12.2]].forEach(([x,z])=>{ const cn = new T.Mesh(new T.CylinderGeometry(2.0,4.2,4.2,20,1,true), shaftMat); cn.position.set(x,2.2,z); cn.renderOrder = 3; S.add(cn); });
+    const sh2 = new T.Mesh(new T.ConeGeometry(5.5,12,20,1,true).translate(0,-6,0), shaftMat.clone()); sh2.material.opacity = 0.01; sh2.position.set(12.8,11,20.2); S.add(sh2);
   }
 
   buildRain(){
@@ -697,6 +737,7 @@ export class World {
   /* ---------- per-frame ---------- */
   update(dt, t, ctx){
     this.time = t;
+    if(this.fogSheet){ this.fogSheet.material.map.offset.set(t*0.004, t*0.0025); }
     // rain
     const rainy = this.weather==='rain';
     this.rain.visible = rainy; this.splash.visible = rainy;
@@ -710,7 +751,7 @@ export class World {
     if(!this.power){ f = 0; fd = 0; }
     this.flicker = f;
     this.rects.forEach(L=>{ L.intensity = (L.userData.base||4) * (L.userData.dying ? fd : f); });
-    this.spotA.intensity = 6*f; this.spotB.intensity = 4*f;
+    this.spotA.intensity = 9*f; this.spotB.intensity = 5*f;
     this.flickerables.forEach(o=>{
       if(o.kind==='tube') o.mat.emissiveIntensity = o.base*(o.dying ? fd : f);
       else if(o.kind==='neon'){ o.mat.emissiveIntensity = o.base*(fx ? neonFlicker(t) : 1); }
@@ -720,10 +761,10 @@ export class World {
     this.crtLight.intensity = this.power ? 0.5 : 0;
     // light switch bank behind the counter (Aaliyah): SALES / CANOPY / SIGN / BACK
     const Ls = this.lights || {sales:true, canopy:true, sign:true, back:true}, bk = this.power && Ls.back ? 1 : 0;
-    this.backBulb.intensity = 2.2*bk; this.stockBulb.intensity = 2.2*bk; if(this.hallBulb) this.hallBulb.intensity = 2.2*bk; this.closetBulbMat.emissiveIntensity = 3*bk; this.bathBulb.intensity = 2.2*bk*(fx?0.85+Math.random()*0.15:1);
+    this.backBulb.intensity = 3.8*bk; this.stockBulb.intensity = 3.8*bk; if(this.hallBulb) this.hallBulb.intensity = 3.8*bk; this.closetBulbMat.emissiveIntensity = 3*bk; this.bathBulb.intensity = 3.8*bk*(fx?0.85+Math.random()*0.15:1);
     if(!Ls.sales){ this.rects.forEach(L=>L.intensity = 0); this.spotA.intensity = 0; this.spotB.intensity = 0; this.flickerables.forEach(o=>{ if(o.kind==='tube') o.mat.emissiveIntensity = 0; }); }
     this.canopyLights.forEach(L=>{ if(L.userData.base === undefined) L.userData.base = L.intensity; L.intensity = Ls.canopy ? L.userData.base : 0; });
-    if(this.canopyPanels) this.canopyPanels.forEach(m=>{ if(!Ls.canopy) m.emissiveIntensity = 0; else if(m.emissiveIntensity === 0) m.emissiveIntensity = 2.0; });
+    if(this.canopyPanels) this.canopyPanels.forEach(m=>{ if(!Ls.canopy) m.emissiveIntensity = 0; else if(m.emissiveIntensity === 0) m.emissiveIntensity = 3.0; });
     if(!Ls.sign){ [this.neonMat, this.fasciaMat, ...(this.poleSignMats||[])].forEach(m=>{ if(m) m.emissiveIntensity = 0; }); }
     if(this.neonLight) this.neonLight.intensity = Ls.sign ? 7 : 0;
     if(this.switches){ ['sales','canopy','sign','back'].forEach((k,i)=>{ this.switches[i].rotation.x = Ls[k] ? -0.4 : 0.4; }); }

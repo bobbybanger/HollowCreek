@@ -27,7 +27,7 @@ export const HUMAN_HABIT = {
   asksTheDate: ['You still asking folks what year it is, #playerName#?', 'Heard you ask everybody the date. It\'s #yearShort#, I promise.', 'Before you ask: #year#, #presidentShort#.', 'Somebody said you quiz folks on the president. Strange habit.'],
   talkSpam: ['You always got a question for me.', 'You\'re a talker, aren\'t you, #playerName#?', 'Go ahead, ask me about the weather. You always do.', 'Twenty questions every time with you.'],
   observeSpam: ['You\'re looking me over again.', 'Why you always look at folks\' hands like that?', 'Something on my face?', 'You give everybody the once-over, huh?'],
-  alwaysServe: ['You ring folks up quick. I like that.', 'In and out. That\'s why I stop here.', 'Fastest register in Harlan County.', 'You\'d sell a Coke to a scarecrow, ha.'],
+  alwaysServe: ['You ring folks up quick. I like that.', 'In and out. That\'s why I stop here.', 'Fastest register in Hollow Creek.', 'You\'d sell a Coke to a scarecrow, ha.'],
   alwaysRefuse: ['Heard you been turning folks away. Whole county\'s talking.', 'You gonna let me buy something, or is tonight one of those nights?', 'Word is you\'re picky about who you serve.', 'Folks at the diner say you sent somebody packing.'],
   sheriffSpam: ['#sheriff#\'s cruiser\'s been out here a lot, I hear.', 'You calling the law on me too? Ha.', 'Heard the sheriff\'s practically living in your lot.', '#sheriff# says you keep him busy.'],
   doorCamp: ['You always standing by the door like that?', 'Nearly ran into you coming in.', 'Waiting on somebody by that door?', 'You guard that door like a bouncer.'],

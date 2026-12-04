@@ -124,7 +124,9 @@
           "npcHunt": null
         },
         "explicit": null
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. The fog sends up things to try the doors."
     },
     {
       "schema": "monster/1",
@@ -252,7 +254,9 @@
           "catch": "Lake water and weed pour from its mouth as it gets its hands on you. Your last breath is water. Instant death.",
           "npcHunt": "It drags the customer under the pump island. Water and blood sheet across the concrete; a pale arm goes still in the sodium light."
         }
-      }
+      },
+      "hollowKind": "open-mouths",
+      "hollowNote": "Open Mouths in the Water. It shows in the glass and the puddles before it shows in the room."
     },
     {
       "schema": "monster/1",
@@ -363,7 +367,9 @@
           "catch": "The static jumps off the monitor and into your face. Skin and image tear together. Instant death.",
           "npcHunt": "On the DVR the customer becomes a smear of noise, then a body in the aisle with the face unreadable, blood pooling under the compression blocks."
         }
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. It moves wrong on the cameras."
     },
     {
       "schema": "monster/1",
@@ -475,7 +481,9 @@
           "catch": "Her gloved hands go through your chest as if you were glass, and then she pulls. Instant death.",
           "npcHunt": "In the lot glass she is empty air. In the world the customer is opened from throat to belt, blood steaming on the cold glass."
         }
-      }
+      },
+      "hollowKind": "open-mouths",
+      "hollowNote": "Open Mouths in the Water. Reflections show it before the eye does."
     },
     {
       "schema": "monster/1",
@@ -597,7 +605,9 @@
           "catch": "The face slips. What is under it bites down. Instant death.",
           "npcHunt": "It wears the regular's smile while it works the customer over by the pumps. The body is left in the regular's clothes, throat torn out."
         }
-      }
+      },
+      "hollowKind": "plat-eye",
+      "hollowNote": "Plat-Eye form. An almost-familiar face whose disguise is slightly wrong. It follows."
     },
     {
       "schema": "monster/1",
@@ -709,7 +719,9 @@
           "catch": "The shadow stands up off the floor and goes through you. You come apart along the line it drew. Instant death.",
           "npcHunt": "A long black shape folds the customer in half against the asphalt. Blood follows the shadow's path toward the light."
         }
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. It lives in the gap between two lights."
     },
     {
       "schema": "monster/1",
@@ -820,7 +832,9 @@
           "catch": "The coat comes open. Hooves and a mouth that is not a mouth. Instant death.",
           "npcHunt": "It runs the customer down on all fours. The body in the lot is trampled, the throat opened, bells still ringing."
         }
-      }
+      },
+      "hollowKind": "plat-eye",
+      "hollowNote": "Plat-Eye form. Tied to the low ground. It will not cross the pattern."
     },
     {
       "schema": "monster/1",
@@ -932,7 +946,9 @@
           "catch": "Frost races up your arms. Ice bursts the skin; blood freezes in the cracks. Your chest stops. Instant death.",
           "npcHunt": "The customer is left kneeling in the lot, glazed in ice, skin split, frozen blood on the concrete."
         }
-      }
+      },
+      "hollowKind": "plat-eye",
+      "hollowNote": "Plat-Eye form. It asks for a house that burned. It stands too close."
     },
     {
       "schema": "monster/1",
@@ -1026,7 +1042,9 @@
           "npcHunt": null
         },
         "explicit": null
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. Hungry for the stock, not for you."
     },
     {
       "schema": "monster/1",
@@ -1141,7 +1159,9 @@
           "catch": "The long limbs close. It takes you apart between the pumps, blood on the canopy posts. Instant death.",
           "npcHunt": "It pulls the customer down behind a pump island. Blood hits the dispenser and runs into the oil-stained concrete; a body lies half in the sodium light."
         }
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. It waits between the lights."
     },
     {
       "schema": "monster/1",
@@ -1254,7 +1274,9 @@
           "catch": "It pulls you into the stall and the door slams. Tile, blood, a second body that has your face. Instant death.",
           "npcHunt": null
         }
-      }
+      },
+      "hollowKind": "rider",
+      "hollowNote": "The Rider. It settles in the quiet rest places, wearing something almost right."
     },
     {
       "schema": "monster/1",
@@ -1364,7 +1386,9 @@
           "catch": "It answers with your voice while it crushes you against the counter. Instant death.",
           "npcHunt": "Your voice comes out of the dark and the customer runs the wrong way. They are run down in the lot; blood on a grill that was never there."
         }
-      }
+      },
+      "hollowKind": "hollow-has-your-shape",
+      "hollowNote": "The Hollow Has Your Shape. It says your name half a second late."
     },
     {
       "schema": "monster/1",
@@ -1480,7 +1504,9 @@
           "npcHunt": null
         },
         "explicit": null
-      }
+      },
+      "hollowKind": "open-mouths",
+      "hollowNote": "Open Mouths in the Water. It pulls sound and breath downward."
     },
     {
       "schema": "monster/1",
@@ -1604,7 +1630,9 @@
           "catch": "Cable hair wraps your throat and the current goes through you. Burned hands, a mouth full of sparks. Instant death.",
           "npcHunt": "The canopy light pops. In the flash the customer is cooked against a pump, smoke and blood, then darkness."
         }
-      }
+      },
+      "hollowKind": "lot",
+      "hollowNote": "Ordinary lot creature. It only exists where the lights fail."
     },
     {
       "schema": "monster/1",
@@ -1714,7 +1742,9 @@
           "catch": "He takes his toll from you — coins, then teeth, then the rest. Instant death.",
           "npcHunt": "He takes a 'toll' in the lot. The customer is left with empty pockets and an opened throat, coins in the blood."
         }
-      }
+      },
+      "hollowKind": "quiet-accounting",
+      "hollowNote": "The Quiet Accounting. It wants payment and records, not you."
     },
     {
       "schema": "monster/1",
@@ -1828,7 +1858,9 @@
           "catch": "It unfolds off the shelf and pulls you into the gap. Cans, bone, and blood. Instant death.",
           "npcHunt": null
         }
-      }
+      },
+      "hollowKind": "rider",
+      "hollowNote": "The Rider. It counts small repeated things: shelf stock, straws, change."
     },
     {
       "schema": "monster/1",
@@ -1951,7 +1983,9 @@
           "catch": "You turn and he is already wearing your face. The badge is yours, the blood on it is yours. Instant death.",
           "npcHunt": "He walks a customer into the dark like a manager walking out an employee. The body behind the dumpster has your smile."
         }
-      }
+      },
+      "hollowKind": "second-shift",
+      "hollowNote": "The Second Shift. It wants your place on the clock."
     }
   ],
   "fairness": {

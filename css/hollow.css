@@ -1,0 +1,68 @@
+/* HOLLOW CREEK: title lockup, credit, end-of-act + coming-soon screens, cinematic flag. */
+:root{--hc-blue:#9fe8e0;--hc-sign:#f4f6e8}
+.hc-credit{font-family:'Special Elite','Share Tech Mono',monospace;font-size:clamp(11px,2.9vw,15px);letter-spacing:.42em;text-indent:.42em;color:var(--cream,#e6e4da);opacity:0;margin:0 0 clamp(8px,2vh,16px);text-shadow:0 0 6px rgba(244,246,232,.35),0 1px 2px #000;text-align:center;
+  animation:hcFadeIn .9s ease-out .3s forwards, hcFlick 6s steps(1,end) 1.4s infinite}
+@keyframes hcFadeIn{to{opacity:.88}}
+@keyframes hcFlick{0%,100%{opacity:.88}12%{opacity:.7}14%{opacity:.88}47%{opacity:.88}48%{opacity:.62}49%{opacity:.86}51%{opacity:.74}52%{opacity:.88}83%{opacity:.8}85%{opacity:.88}}
+.hc-logo{display:flex;flex-direction:column;align-items:center;line-height:.9;margin:0;font-weight:normal;text-align:center}
+.hc-hollow{font-family:'Monoton','Silkscreen',sans-serif;font-size:clamp(46px,15vw,104px);letter-spacing:.04em;color:var(--hc-sign);text-shadow:0 0 6px #fff,0 0 18px rgba(159,232,224,.75),0 0 42px rgba(159,232,224,.4),0 2px 4px #000}
+.hc-creek{font-family:'Special Elite',monospace;font-size:clamp(22px,7.4vw,48px);letter-spacing:.5em;text-indent:.5em;color:#f2d79a;margin-top:.18em;padding-bottom:.28em;border-bottom:3px solid var(--hc-blue);text-shadow:0 0 12px rgba(232,163,61,.6),0 2px 3px #000;box-shadow:0 8px 14px -10px rgba(159,232,224,.9)}
+.hc-logo-title{opacity:0;animation:hcFadeIn 1.2s ease-out 1.6s forwards, hcSign 7s steps(1,end) 3s infinite}
+@keyframes hcSign{0%,100%{filter:none}60%{filter:brightness(.8)}61%{filter:none}63%{filter:brightness(.7)}64%{filter:none}}
+#title{gap:clamp(8px,1.6vh,16px);padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom));justify-content:center;overflow:hidden;
+  background:linear-gradient(to bottom,rgba(8,12,18,.62) 0%,rgba(8,12,18,.22) 34%,rgba(8,12,18,.5) 66%,rgba(8,12,18,.88) 100%)}
+#title .col{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px);max-height:100dvh;width:min(440px,100%)}
+#title .tagline{text-align:center;text-shadow:0 1px 3px #000,0 0 10px #000;margin:0}
+#title .menu{width:min(320px,100%);gap:10px}
+#title .menu .btn{min-height:46px}
+#title .fineprint{text-align:center;margin:0;text-shadow:0 1px 2px #000}
+@media (min-width:900px) and (orientation:landscape){#title{align-items:flex-start;padding-left:7vw}}
+@media (max-height:700px){#title .menu .btn{min-height:40px}#title .menu{gap:7px}}
+#loading #vhs .hc-logo{transform:scale(.9)}
+/* end of act I card */
+#act1-card{align-items:center;justify-content:center;background:#05080c}
+.act1-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px;text-align:center}
+.act1-card h2{font-family:'Special Elite',monospace;letter-spacing:.4em;text-indent:.4em;color:var(--cream);font-size:clamp(16px,4.6vw,26px);margin:10px 0 0}
+.act1-sub{font-family:'Share Tech Mono',monospace;opacity:.6;margin:0;letter-spacing:.12em;font-size:clamp(11px,3vw,14px)}
+#act1-card .hc-credit{animation:hcFadeIn .9s ease-out .3s forwards}
+/* coming soon */
+#coming-soon{align-items:center;justify-content:flex-start;overflow-y:auto;background:linear-gradient(to bottom,rgba(6,9,13,.9),rgba(6,9,13,.97));padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.soon{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%);margin:auto;text-align:center}
+.soon .hc-hollow{font-size:clamp(40px,12vw,76px)}.soon .hc-creek{font-size:clamp(18px,5.6vw,34px)}
+.soon-act{font-family:'Special Elite',monospace;letter-spacing:.28em;text-indent:.28em;color:var(--hc-blue);font-size:clamp(13px,3.8vw,19px);margin:6px 0 0;text-shadow:0 0 10px rgba(159,232,224,.5)}
+.soon-quote{font-family:'Special Elite',monospace;color:var(--cream);line-height:1.5;margin:0;font-size:clamp(13px,3.6vw,16px);opacity:.92}
+.soon-list{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+.soon-list li{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid rgba(159,232,224,.28);border-left:3px solid var(--hc-blue);background:rgba(20,28,36,.6)}
+.soon-list b{font-family:'Share Tech Mono',monospace;letter-spacing:.16em;color:#f2d79a;font-size:clamp(12px,3.4vw,14px)}
+.soon-list span{font-size:clamp(12px,3.3vw,14px);line-height:1.45;opacity:.9}
+.soon-foot{font-family:'Share Tech Mono',monospace;font-size:clamp(11px,3vw,13px);letter-spacing:.1em;opacity:.7;margin:2px 0}
+.soon-menu{width:min(320px,100%)}
+.soon-credit{font-family:'Special Elite',monospace;font-size:11px;letter-spacing:.25em;opacity:.45;margin:2px 0 0}
+/* end screens: HTML logo sizes */
+.ending .hc-logo,.paper .hc-logo{margin:0 auto 8px}
+.paper .hc-hollow{font-size:34px;color:#222;text-shadow:none}.paper .hc-creek{font-size:15px;color:#555;text-shadow:none;border-color:#6aa8a0;box-shadow:none}
+.ending .hc-hollow{font-size:clamp(34px,10vw,56px)}.ending .hc-creek{font-size:clamp(15px,4.4vw,24px)}
+.ending .hc-logo.broken .hc-hollow{color:#c8372d;text-shadow:0 0 10px rgba(200,55,45,.6);animation:hcSign 3s steps(1,end) infinite}
+/* ?cinematic=1: no HUD, no DVR overlay, no UI at all */
+body.cinematic #ui,body.cinematic #fx,body.cinematic .crt{display:none!important}
+
+/* Night 5 cliffhanger overlay */
+body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-on #hud-layer,body.cliff-on #stick,body.cliff-on #look-zone,body.cliff-on .touch-ui{display:none!important}
+#cliff{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;transition:opacity .6s}
+#cliff.on{opacity:1}
+#cliff .lb{position:absolute;left:0;right:0;height:9vh;background:#000}#cliff .lb.top{top:0}#cliff .lb.bot{bottom:0}
+#cliff-cam{position:absolute;left:5vw;right:5vw;top:calc(9vh + 12px);display:flex;justify-content:space-between;gap:8px;font-family:'VT323','Share Tech Mono',monospace;font-size:clamp(15px,4.2vw,22px);color:var(--dvr-white,#e8e8e0);text-shadow:0 0 6px rgba(0,0,0,.9);flex-wrap:wrap}
+#cliff-cam .rec{color:#d8281e}#cliff-cam i{font-style:normal;flex-basis:100%;opacity:.8;font-size:.85em}
+#cliff-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(9vh + 14px);width:min(640px,90vw);text-align:center;font-family:'Special Elite',monospace;font-size:clamp(14px,3.8vw,19px);line-height:1.5;color:#f1efe4;background:rgba(5,8,12,.78);padding:10px 14px;border-left:3px solid var(--hc-blue);opacity:0;transition:opacity .4s}
+#cliff-cap.on{opacity:1}#cliff-cap b{display:block;font-family:'Share Tech Mono',monospace;letter-spacing:.2em;color:#f2d79a;font-size:.8em;margin-bottom:2px}
+#cliff-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:min(560px,92vw)}
+#cliff-card .tc{position:relative;width:min(240px,42vw);min-height:150px;background:#eeeadc;color:#222;font-family:'Special Elite',monospace;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#cliff-card .tc.old{background:#c9b98a}#cliff-card .tc b{letter-spacing:.14em;font-size:clamp(12px,3.2vw,15px)}
+#cliff-card .tc small{opacity:.7}
+#cliff-card .st{margin-top:auto;font-family:'Share Tech Mono',monospace;color:#8a1010;border:2px solid #8a1010;padding:3px 6px;align-self:flex-start;transform:rotate(-4deg);font-size:clamp(13px,3.6vw,17px);opacity:0;animation:stampIn .25s ease-out forwards}
+#cliff-card .st.in{animation-delay:.4s}#cliff-card .st.out{animation-delay:2.4s;color:#12306a;border-color:#12306a}
+@keyframes stampIn{from{opacity:0;transform:rotate(-4deg) scale(1.8)}to{opacity:.92;transform:rotate(-4deg) scale(1)}}
+#cliff-skip{pointer-events:auto;position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(9vh + 56px);min-height:40px;padding:6px 14px}
+.report-logo-hc{margin:0 auto 6px}
+.hc-note{display:block;color:#3a6a64;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.hc-credit,.hc-logo-title{animation:none;opacity:.9}#cliff-card .st{animation:none;opacity:.92}}

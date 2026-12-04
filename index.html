@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0d0b08">
-<title>GRAVE SHIFT 3D — Night Attendant Wanted</title>
-<meta name="description" content="Walk the night shift at a 2005 gas station. Human or monster?">
+<meta name="theme-color" content="#0f1620">
+<title>HOLLOW CREEK — Night Clerk Wanted</title>
+<meta name="description" content="HOLLOW CREEK. A 2005 night shift at a Georgia gas station, and what lives under the town.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link href="css/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="assets/palette.css">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/loading.css">
 <link rel="stylesheet" href="css/gs2k.css">
+<link rel="stylesheet" href="css/hollow.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
 </script>
@@ -27,8 +28,8 @@
     <div class="letterbox top"></div>
     <div class="tracking" aria-hidden="true"></div>
     <div class="card">
-      <img class="sign" src="assets/era2k/logo/logo-2005.png" alt="GRAVE SHIFT">
-      <p class="tag">NIGHT ATTENDANT WANTED &mdash; 10PM TO 6AM<br><span>Harlan County, October 2005</span></p>
+      <div class="hc-logo" role="img" aria-label="HOLLOW CREEK"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div>
+      <p class="tag">NIGHT CLERK WANTED &mdash; 10PM TO 6AM<br><span>Hollow Creek, Georgia &middot; October 2005</span></p>
       <div class="tape" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tape">
         <span class="rec">● REC</span><span class="counter" id="counter">0:00:00</span><span class="bar"><i id="bar"></i></span><span class="sp">SP</span>
       </div>
@@ -41,11 +42,13 @@
   <!-- TITLE -->
   <section id="title" class="screen">
     <div class="col">
-      <img class="logo-img" src="assets/era2k/logo/logo-2005.png" alt="GRAVE SHIFT">
-      <p class="tagline">3D NIGHT SHIFT &mdash; 10PM TO 6AM<br><span>Route 9 Gas-N-Go, Harlan County, October 2005</span></p>
+      <p class="hc-credit" id="hc-credit">BOBBYBANGERR PRESENTS</p>
+      <h1 class="hc-logo hc-logo-title" role="img" aria-label="HOLLOW CREEK"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></h1>
+      <p class="tagline">NIGHT CLERK WANTED &mdash; 10PM TO 6AM<br><span>Route 9 Gas-N-Go &middot; Hollow Creek, Georgia &middot; October 2005</span></p>
       <div class="menu">
         <button class="btn big" id="btn-start">CLOCK IN</button>
         <button class="btn" id="btn-continue" hidden>CONTINUE</button>
+        <button class="btn" id="btn-soon">COMING SOON</button>
         <button class="btn" id="btn-howto">HOW TO PLAY</button>
         <button class="btn ghost" id="btn-settings">SETTINGS</button>
       </div>
@@ -178,6 +181,22 @@
 
   <section id="report-screen" class="screen paper-screen"><div class="paper" id="report"></div></section>
   <section id="ending-screen" class="screen"><div class="ending" id="ending"></div></section>
+  <section id="act1-card" class="screen"><div class="act1-card"><p class="hc-credit">BOBBYBANGERR PRESENTS</p><div class="hc-logo"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div><h2>END OF ACT I</h2><p class="act1-sub" id="act1-sub">Friday, October 28, 2005 &middot; 6:00 AM</p></div></section>
+  <section id="coming-soon" class="screen"><div class="soon col">
+    <p class="hc-credit">BOBBYBANGERR PRESENTS</p>
+    <div class="hc-logo"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div>
+    <h2 class="soon-act">ACT II: THE WEEKEND OFF</h2>
+    <p class="soon-quote">You kept the shift. The shift noticed.<br>The night is not the whole town.</p>
+    <ul class="soon-list">
+      <li><b>WALK THE TOWN</b><span>Step outside the lot. Main Street, the diner, the steps of Mt. Zion, the ridge road. Porch lights, and neighbors who know what time you get off.</span></li>
+      <li><b>DAYS AND WEEKENDS</b><span>Sleep, eat, visit, listen. Cookouts, the radio on the porch, Sunday service. The week has a shape, and so does what keeps it.</span></li>
+      <li><b>MORE OF THE HOLLOW</b><span>Things are coming up from the low ground that weren't there before. Some of them know your habits already.</span></li>
+      <li><b>THE RECORDS</b><span>Somebody is keeping count. Your week carries over.</span></li>
+    </ul>
+    <p class="soon-foot">COMING SOON &middot; Your save and your habits will carry over.</p>
+    <div class="menu soon-menu"><button class="btn big" id="btn-soon-back">BACK TO TITLE</button><button class="btn" id="btn-soon-again" hidden>CLOCK IN AGAIN</button></div>
+    <p class="soon-credit">&copy; 2026 BOBBYBANGERR</p>
+  </div></section>
 
   <div id="settings-modal" class="overlay dim" hidden>
     <div class="paper small">
@@ -186,6 +205,9 @@
       <button class="btn big" id="settings-close">DONE</button>
     </div>
   </div>
+  <div id="cliff" hidden aria-live="polite"><div class="lb top"></div><div class="lb bot"></div>
+    <div id="cliff-cam" hidden></div><div id="cliff-card" hidden></div><div id="cliff-cap"></div>
+    <button class="btn ghost" id="cliff-skip" hidden>SKIP</button></div>
   <div id="fx"><div class="lowsan"></div></div>
 </div>
 <script src="js/v1-data.js"></script>

@@ -9,31 +9,31 @@ export const PALLOR = 0xc9c6b8, MONSTER = 0x9aa892;
 
 // pat: plaid | check | print | solid. hat: cap | mesh | fedora | hardhat | hunting | scarf | bonnet | bandana | straw (farmer's own)
 export const ID = {
-  'n1-c1-earl-hodge':      {m:'man', h:1.74, w:1.14, skin:0xd6a585, hair:0x7a6c5c, beard:'full', beardCol:0x6a5a48, shirt:0x2f5a3a, pat:'plaid', patB:0x15251a, patC:0xc8c0a0, pants:0x3b4660, shoes:0x2a2018,
+  'n1-c1-earl-hodge':      {m:'man', h:1.74, w:1.14, skin:0x5a3a28, hair:0x7a6c5c, beard:'full', beardCol:0x6a5a48, shirt:0x2f5a3a, pat:'plaid', patB:0x15251a, patC:0xc8c0a0, pants:0x3b4660, shoes:0x2a2018,
                             hat:{t:'mesh', col:0x2f4f3f, text:'EARL', grime:true}, ring:'L', fingers:0xb08a5a, tee:0xe8e4da},
   'n1-c2-diane-cole':      {m:'woman', h:1.66, skin:0x6e4630, hair:0x16100c, top:0xeeece4, bottom:0xeeece4, shoes:0x2a2420, brows:0x16100c, bun:true, badge:'COUNTY HOSP.', cardigan:0xc8b48c},
   'n1-c3-walter-hale':     {m:'man', h:1.80, w:0.9, skin:0xe2cdb8, hair:0x2a2622, shirt:0x3a3a3f, pants:0x3a3a3f, shoes:0x0e0e0e, hat:{t:'fedora', col:0x26231f}, tie:0x0c0c0c, dry:true},
-  'n1-c4-ray-belcher':     {m:'farmer', h:1.80, w:1.0, skin:0xc8906c, shirt:0x26324a, overalls:0x3e5a80, strawCol:0x9a8450, bandCol:0x4a2a1a, boots:0x3a2a1a},
+  'n1-c4-ray-belcher':     {m:'farmer', h:1.80, w:1.0, skin:0x4a3022, shirt:0x26324a, overalls:0x3e5a80, strawCol:0x9a8450, bandCol:0x4a2a1a, boots:0x3a2a1a},
   'n1-c5-red-mooney':      {m:'man', h:1.86, w:1.22, skin:0xe0a888, hair:0x8a3a1e, beard:'full', beardCol:0x8a3a1e, shirt:0x8e3a26, pat:'plaid', patB:0x3a140e, patC:0xc89a6a, pants:0x34405a, shoes:0x2a2018,
                             hat:{t:'mesh', col:0x1f3c6a}, cb:true},
-  'n2-c1-linda-voss':      {m:'woman', h:1.64, skin:0xe8c0a0, hair:0x6b4a2a, top:0xd08a50, bottom:0xd08a50, pat:'print', patB:0xf0d8a0, shoes:0x6a4a3a, hat:{t:'scarf', col:0xd8b878}},
-  'n2-c2-jimmy-peck':      {m:'man', h:1.72, w:0.86, skin:0xe8c4a4, hair:0x5a3a20, longHair:true, shirt:0x4a6a9a, pants:0x3a4a70, shoes:0xd8d8d0},
+  'n2-c1-linda-voss':      {m:'woman', h:1.64, skin:0x8a5a3a, hair:0x15100c, top:0xd08a50, bottom:0xd08a50, pat:'print', patB:0xf0d8a0, shoes:0x6a4a3a, hat:{t:'scarf', col:0xd8b878}},
+  'n2-c2-jimmy-peck':      {m:'man', h:1.72, w:0.86, skin:0x7a4e34, hair:0x120c08, shirt:0x4a6a9a, pants:0x3a4a70, shoes:0xd8d8d0},
   'n2-c3-curtis-hall':     {m:'man', h:1.80, w:0.95, skin:0xd8c2aa, hair:0x3a3026, shirt:0x5a5a32, pants:0x3a3a30, shoes:0x2a2418, hat:{t:'hardhat', col:0xd8b43a}, patch:0x8a7a5a},
-  'n2-c4-fr-donnelly':     {m:'man', h:1.75, w:0.88, skin:0xe8cab4, hair:0xbcbcb4, shirt:0x18181a, pants:0x18181a, shoes:0x0e0e0e, collar:'roman', glasses:true},
+  'n2-c4-fr-donnelly':     {m:'man', h:1.75, w:0.88, skin:0x6a4430, hair:0xbcbcb4, shirt:0x18181a, pants:0x18181a, shoes:0x0e0e0e, collar:'roman', glasses:true},
   'n2-c5-sol-reyes':       {m:'woman', h:1.68, skin:0xa87048, hair:0x2a1e14, top:0x5a5a3a, bottom:0x4a4a36, shoes:0x5a4a3a, hat:{t:'bandana', col:0x9a3a2a}, glasses:true},
   'n2-c6-hank-loomis':     {m:'man', h:1.80, w:1.16, skin:0xd8a888, hair:0x4a3a2a, beard:'stubble', beardCol:0x3a3026, shirt:0x6a4a2a, pants:0x3a3a3a, shoes:0x2a2018, hat:{t:'cap', col:0xc8b048}},
   'n3-c1-tom-briggs':      {m:'man', h:1.80, w:1.24, skin:0xe0987a, hair:0x5a4a3a, shirt:0xb8a040, pants:0x34405a, shoes:0x3a2a1a, hat:{t:'mesh', col:0x4a3a2a}, wet:true},
   'n3-c2-clara-whitlock':  {m:'woman', h:1.66, skin:0xd8d4c6, hair:0x15120f, top:0x9fb8b0, bottom:0x9fb8b0, pat:'print', patB:0xc8d8c8, shoes:0xd8d4c6, plastered:true},
-  'n3-c3-peg-stover':      {m:'woman', h:1.66, skin:0xd8ac8c, hair:0x6a5a48, top:0x5a5a32, bottom:0x3a3a30, shoes:0x2a2418, patch:0x8a7a5a, underArm:'hardhat'},
-  'n3-c4-andy-flynn':      {m:'man', h:1.70, w:0.84, skin:0xe8c8b0, hair:0x6a4a2a, longHair:true, shirt:0x4a6a9a, pants:0x34406a, shoes:0x8a8a80, wet:true},
-  'n3-c5-vic-harlan':      {m:'man', h:1.84, w:1.0, skin:0xd8987a, hair:0x5a4a3a, shirt:0x5a4a30, pants:0x3a3a2a, shoes:0x2a2018, hat:{t:'hunting', col:0x8a2a20}, wet:true},
-  'n3-c6-ruth-pembroke':   {m:'woman', h:1.54, skin:0xeed6c6, hair:0xa8a8a2, top:0x9a7ab0, bottom:0x9a7ab0, shoes:0x3a3030, hat:{t:'bonnet', col:0xd8e4e4}, glasses:'thick'},
+  'n3-c3-peg-stover':      {m:'woman', h:1.66, skin:0x8e5e40, hair:0x1c1410, top:0x5a5a32, bottom:0x3a3a30, shoes:0x2a2418, patch:0x8a7a5a, underArm:'hardhat'},
+  'n3-c4-andy-flynn':      {m:'man', h:1.70, w:0.84, skin:0x70452e, hair:0x120c08, shirt:0x4a6a9a, pants:0x34406a, shoes:0x8a8a80, wet:true},
+  'n3-c5-vic-harlan':      {m:'man', h:1.84, w:1.0, skin:0x5e3c2a, hair:0x1c1410, shirt:0x5a4a30, pants:0x3a3a2a, shoes:0x2a2018, hat:{t:'hunting', col:0x8a2a20}, wet:true},
+  'n3-c6-ruth-pembroke':   {m:'woman', h:1.54, skin:0x7a5038, hair:0xa8a8a2, top:0x9a7ab0, bottom:0x9a7ab0, shoes:0x3a3030, hat:{t:'bonnet', col:0xd8e4e4}, glasses:'thick'},
   'n3-c7-june-calder':     {m:'woman', h:1.64, skin:0xe0c8b4, hair:0x3a2a1a, top:0xa8502a, bottom:0xa8502a, shoes:0x3a2a20, hat:{t:'scarf', col:0x3a3030}, bundle:0xd8ccbc},
-  'n4-c1-earl-hodge-mimic':{m:'man', h:1.74, w:1.14, skin:0xd6a585, hair:0x7a6c5c, beard:'full', beardCol:0x6a5a48, shirt:0x2f5a3a, pat:'plaid', patB:0x15251a, patC:0xc8c0a0, pants:0x3b4660, shoes:0x2a2018,
+  'n4-c1-earl-hodge-mimic':{m:'man', h:1.74, w:1.14, skin:0x5a3a28, hair:0x7a6c5c, beard:'full', beardCol:0x6a5a48, shirt:0x2f5a3a, pat:'plaid', patB:0x15251a, patC:0xc8c0a0, pants:0x3b4660, shoes:0x2a2018,
                             hat:{t:'mesh', col:0x2f4f3f, text:'EARL', clean:true}, ring:'R', tee:0xe8e4da},
-  'n4-c2-patty-shaw':      {m:'woman', h:1.65, skin:0xe8c2a2, hair:0xa87a4a, top:0xeae8e0, bottom:0xeae8e0, shoes:0xe0ded6, badge:'COUNTY HOSP.', cup:true, cardigan:0xb8a888},
+  'n4-c2-patty-shaw':      {m:'woman', h:1.65, skin:0x9a6a48, hair:0x1a120c, top:0xeae8e0, bottom:0xeae8e0, shoes:0xe0ded6, badge:'COUNTY HOSP.', cup:true, cardigan:0xb8a888},
   'n4-c3-dee-cho':         {m:'man', h:1.74, w:1.0, skin:0xd8b48c, hair:0x15120f, shirt:0x2a3038, pants:0x3a3a40, shoes:0x2a2418, hat:{t:'hardhat', col:0xe8c23d}, ring:'L'},
-  'n4-c4-bud-lang':        {m:'man', h:1.78, w:1.1, skin:0xd8a282, hair:0x6a5a4a, shirt:0x1c1c1e, pants:0x1c1c1e, shoes:0x0e0e0e, hat:{t:'fedora', col:0x2a2622}, tie:0x0c0c0c, program:true},
+  'n4-c4-bud-lang':        {m:'man', h:1.78, w:1.1, skin:0x65412c, hair:0x2a2220, shirt:0x1c1c1e, pants:0x1c1c1e, shoes:0x0e0e0e, hat:{t:'fedora', col:0x2a2622}, tie:0x0c0c0c, program:true},
   'n4-c5-ellis-calhoun':   {m:'man', h:1.80, w:0.9, skin:0xe2d2c2, hair:0x15130f, shirt:0x121214, pants:0x121214, shoes:0x0a0a0a, umbrella:true, coat:true},
   'n4-c6-vivian-lyle':     {m:'woman', h:1.66, skin:0xdcd4c6, hair:0x7a5a3a, top:0xa8e0c8, bottom:0xa8e0c8, shoes:0xeae6dc, bun:true, tag:'VIVIAN'},
   'n4-c7-connie-alvarez':  {m:'woman', h:1.62, skin:0xb88060, hair:0x18120e, top:0x5a5a3a, bottom:0x3a4a6a, shoes:0x3a2a1a, hat:{t:'bandana', col:0x2a4a8a}, button:'PEACE', wet:true},
@@ -47,8 +47,8 @@ export const ID = {
 
 const C = (h)=>new THREE.Color(h);
 // fluorescent pallor: humans pull toward #c9c6b8, monsters a step further toward #9aa892
-export function skinTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), 0.28); if(monster) c.lerp(C(MONSTER), 0.3); return c; }
-export function handTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), 0.5); if(monster) c.lerp(C(MONSTER), 0.45); return c; }
+export function skinTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), monster ? 0.28 : 0.06); if(monster) c.lerp(C(MONSTER), 0.3); return c; }
+export function handTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), monster ? 0.5 : 0.1); if(monster) c.lerp(C(MONSTER), 0.45); return c; }
 
 // object-space pattern on a skinned cloth material (bind pose, so the pattern sticks to the cloth)
 export function patternize(mat, kind, a, b, cell, ax, up, uvBand){

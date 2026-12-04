@@ -50,7 +50,7 @@ export function fixDate(date, year) {
 /** The five nights, Oct 27-31 of the era year. Weather/subtle flags follow customers3d.json. */
 export function nightsFor(year = DEFAULT_ERA_YEAR) {
   const w = ['rain', 'dry', 'rain', 'storm', 'rain'];
-  return w.map((weather, i) => ({ night: i + 1, date: `${weekdayName(year, 10, 27 + i)} Oct ${27 + i}`, weather, subtle: i >= 3 }));
+  return w.map((weather, i) => ({ night: i + 1, date: `${weekdayName(year, 10, 24 + i)} Oct ${24 + i}`, weather, subtle: i >= 3 }));
 }
 
 /**
