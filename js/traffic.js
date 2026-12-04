@@ -136,7 +136,7 @@ export class Traffic {
   remove(C){ this.S.remove(C.g); this.cars = this.cars.filter(x=>x!==C); if(this.phys) this.phys.remove(C.body); if(this.nav) this.nav.unstampOBB(C.body);
     if(this.lot === C) this.lot = null; for(const [k,v] of this.bays) if(v === C) this.bays.delete(k); for(const [k,v] of this.stalls) if(v === C) this.stalls.delete(k); }
   clear(){ [...this.cars].forEach(c=>this.remove(c)); this.lot = null; this.bays.clear(); this.stalls.clear(); }
-  park(C){ C.state = 'parked'; C.v = 0; if(this.nav) this.nav.stampOBB(C.body, 0.3, 1); }
+  park(C){ C.state = 'parked'; C.v = 0; C.ghost = false; if(this.nav) this.nav.stampOBB(C.body, 0.3, 1); }
   unpark(C){ if(this.nav) this.nav.unstampOBB(C.body); }
   setPath(C, pts, dir, vmax, next){ C.path = samplePath(pts); C.s = 0; C.dir = dir; C.vmax = vmax; C.next = next; const [x,z,yaw] = poseAt(C.path, 0); this.place(C, x, z, dir > 0 ? yaw : yaw + Math.PI); }
 
@@ -200,9 +200,9 @@ export class Traffic {
     const pose = this.poseForSpot(id); if(!pose) return false;
     const [sx, sz, yaw] = pose;
     this.claimStall(C, id); C.parkingSpot = id; C.stallYaw = yaw; this.lot = C;
-    const path = sx < 0
-      ? [[ROADX, WB], [20, WB], [sx, WB], [sx, sz]]
-      : [[ROADX, WB], [sx, WB], [sx, sz]];
+    // approach down the lane in front of the stalls (never through the other stalls), then turn in nose-first
+    const s = Math.sign(sx) || 1, lane = sx - s*3.9;
+    const path = [[ROADX, WB], ...(sx < 0 ? [[20, WB]] : []), [sx - s*1.0, WB], [lane, WB - 3.0], [lane, sz + 2.2], [sx - s*1.8, sz + 0.3], [sx, sz]];
     this.setPath(C, path, 1, 11, 'arrived');
     C.state = 'in'; C.g.visible = true; C.body.off = false; this.doorTowardStore(C, sx, sz); return true;
   }
@@ -213,8 +213,8 @@ export class Traffic {
     if(C.stallKey){ this.stalls.delete(C.stallKey); }
     // spaces / truck: reverse toward the road, then merge westbound
     if(!C.bay){
-      const sx = C.x, sz = C.z;
-      this.setPath(C, [[sx, sz], [sx, sz + (sz < WB ? 3.5 : -2)], [sx, WB], [sx - 8, WB]], -1, 2.4, 'reversed');
+      const sx = C.x, sz = C.z, s = Math.sign(sx) || 1;
+      this.setPath(C, [[sx, sz], [sx - s*2.4, sz + 0.4], [sx - s*3.9, sz + 2.4]], -1, 2.4, 'reversedStall');
       C.state = 'out'; return;
     }
     this.setPath(C, [[bx, bz], [bx, bz+4.5], [bx+1.2, bz+7.4], [bx+4.0, bz+8.8]], -1, 2.2, 'reversed'); C.state = 'out';
@@ -261,7 +261,7 @@ export class Traffic {
   drive(C, dt){
     const A = 3.0, B = 5.5, remain = C.path.len - C.s;
     const look = C.v*C.v/(2*B) + 3;
-    const block = this.ahead(C, C.s + 0.5, C.s + look, 0.35);
+    const block = C.ghost ? Infinity : this.ahead(C, C.s + 0.5, C.s + look, 0.35);
     let vt = C.vmax;
     if(block < Infinity) vt = Math.min(vt, Math.sqrt(2*B*Math.max(0, block - 1.0)));
     if(C.next !== 'gone') vt = Math.min(vt, Math.sqrt(2*A*Math.max(0, remain)) + 0.05);
@@ -272,12 +272,15 @@ export class Traffic {
     const [x,z,yaw0] = poseAt(C.path, ns); const yaw = C.dir > 0 ? yaw0 : yaw0 + Math.PI;
     // hard no-overlap: never take a step that intersects another car
     const me = {x, z, yaw, hw:C.hw, hd:C.hd};
-    for(const o of this.cars){ if(o === C || o.body.off) continue; if(Math.hypot(o.x - x, o.z - z) < 7 && Physics.obbOverlap(me, o.body, 0.02)){ C.v = 0; return; } }
+    if(!C.ghost) for(const o of this.cars){ if(o === C || o.body.off) continue; if(Math.hypot(o.x - x, o.z - z) < 7 && Physics.obbOverlap(me, o.body, 0.02)){ C.v = 0; if(C.kind !== 'through'){ C.stuckT = (C.stuckT || 0) + dt; if(C.stuckT > 10){ C.stuckT = 0; console.warn('traffic: unstuck (overlap)', C.id); C.s = C.path.len; const [ex, ez, ey0] = poseAt(C.path, C.path.len); this.place(C, ex, ez, C.dir > 0 ? ey0 : ey0 + Math.PI); C.ghost = true; } } return; } }
     const moved = ns - C.s; C.s = ns; this.place(C, x, z, yaw);
+    if(C.kind !== 'through' && moved < 0.002){ C.stuckT = (C.stuckT || 0) + dt; if(C.stuckT > 10){ C.stuckT = 0; console.warn('traffic: unstuck', C.id, C.state, C.next); C.s = C.path.len; const [ex, ez, ey0] = poseAt(C.path, C.path.len); this.place(C, ex, ez, C.dir > 0 ? ey0 : ey0 + Math.PI); C.ghost = true; } }
+    else C.stuckT = 0;
     C.wheels.forEach(w=> w.rotation.x += moved/0.33*C.dir);
     if(C === this.lot && C.state==='fwdOut' && C.z > 23.2){ this.lot = null; }
     if(C.s >= C.path.len - 0.02){
       if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; this.openDoors(C); C.next = 'doors'; }
+      else if(C.next === 'reversedStall'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0, Math.max(z0 + 1, WB - 2.5)], [x0 - 4, WB], [x0 - 12, WB], [-ROADX, WB]], 1, 10, 'gone'); C.state = 'fwdOut'; }
       else if(C.next === 'reversed'){ const x0 = C.x, z0 = C.z; this.setPath(C, [[x0, z0], [x0-2.5, z0+0.6], [x0-6.5, WB], [x0-14, WB], [-ROADX, WB]], 1, 12, 'gone'); C.state = 'fwdOut'; }
       else if(C.next === 'gone'){ C.state = 'gone'; if(C === this.lot) this.lot = null; }
     }

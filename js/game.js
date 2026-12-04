@@ -51,7 +51,7 @@ export class Game {
   }
   attachSession(gs){ this.gs = gs; }
   get PLAYER(){ return (this.gs && this.gs.playerName) || null; }  // never defaulted, never read from data
-  dlg(){ return this.gs && this.gs.dialogue; }
+  dlgEng(){ return this.gs && this.gs.dialogue; }
   year(){ return this.YEAR || 2005; }
   shiftPay(){ const e = this.e.inv && this.e.inv.econ; return (e && e.shiftPayBase != null) ? +e.shiftPayBase : +(8 * WAGE).toFixed(2); }
   isoDate(cfgDate, year = this.year()){
@@ -293,7 +293,7 @@ export class Game {
 
   /* ================= customers ================= */
   arrive(c){
-    const G = this.G, A = this.e.actors; G.cur = c; c.state = 'arriving'; if(this.dlg()) this.dlg().arrive(c);
+    const G = this.G, A = this.e.actors; G.cur = c; c.state = 'arriving'; if(this.dlgEng()) this.dlgEng().arrive(c);
     if(c.isMonster || Math.random()<0.2){ G.humSilence = 25; }
     const a = c.actor = A.spawn(c, c.kinds);
     a.root.visible = false;
@@ -431,7 +431,7 @@ export class Game {
   }
   async ask(qid){
     const c = this.G.cur; if(!c) return; const q = c.dialogue.talk.find(x=>x.id===qid); c.asked[qid] = true; this.closeSheet();
-    const dlg = this.dlg();
+    const dlg = this.dlgEng();
     if(dlg) dlg.recordTalk(c, qid, { first: Object.keys(c.asked).length <= 1 });
     const line = dlg ? dlg.line(c, qid) : null;
     const ans = (line && line.text) || q.answer;
@@ -470,7 +470,7 @@ export class Game {
   greet(){
     const G = this.G, c = G.cur; if(!c || c.state!=='counter') return;
     this.openPanel();
-    if(!c.greeted){ c.greeted = true; const dlg = this.dlg();
+    if(!c.greeted){ c.greeted = true; const dlg = this.dlgEng();
       const greet = dlg ? dlg.line(c, 'greet').text : c.dialogue.greeting;
       this.say(c.name + (c.lineage && c.lineage.role==='mimic' ? '' : ''), greet, {cust:true});
       if(c.kinds.has('delayedBathroom')) setTimeout(()=>{ AU.bell(); this.toastMsg('You hear the restroom door bell. She is still standing right here.'); }, 2500); }
@@ -512,7 +512,7 @@ export class Game {
     }
     if(!correct){ G.mistakes++; G.totalMistakes++; }
     c.resolved = true;
-    if(this.dlg()) this.dlg().recordDecision(c, dec, { correct });
+    if(this.dlgEng()) this.dlgEng().recordDecision(c, dec, { correct });
     G.results.push({name:c.name, monster:c.isMonster, dec, correct, tells:this.tellNames(c), outcome});
     if(c.boss) G.bossDone = true;
     this.hud();
