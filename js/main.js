@@ -415,7 +415,7 @@ const CINE = { shots:{
   'counter-ots':[[-5.2,1.65,1.9],[-5.2,1.35,-1.0]], 'aisle-down':[[0.62,1.6,1.9],[1.64,1.1,-8]], 'cooler-row':[[9.6,1.5,2.5],[9.7,1.2,-4]], 'back-hall':[[0.6,1.6,-6.8],[2.4,1.4,-10.5]],
   'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
   go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
-  to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); } };
+  to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); }, bernieHide(){ return game.story && game.story.bernieHide(); }, bernieLore(){ return game.story && game.story.bernieLore(); } };
 window.GS3D = { radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
   teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),

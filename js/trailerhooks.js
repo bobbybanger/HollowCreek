@@ -3,6 +3,7 @@
 // GS3D.spawnCrowd(types[], ring|positions[], { face:'store'|[x,z], freeze:true, sway:true }) -> handles[]
 // GS3D.clearMonsters(), GS3D.monsterTypes()
 import { MONSTER_GLBS } from './p2rt.js';
+import { Audio as AU } from './audio.js';
 
 const STORE = [-3.5, -3.0];          // middle of the store: what a crowd faces
 const yawTo = (x, z, t) => Math.atan2(t[0] - x, t[1] - z);
@@ -54,5 +55,36 @@ export function installTrailerHooks(GS3D){
   GS3D.clearMonsters = () => { [...list.values()].forEach(h => h.remove()); };
   GS3D.monsterTypes = () => MONSTER_GLBS.filter(t => A.baseMon && A.baseMon[t]);
   GS3D.trailerMonsters = list;
+  // GS3D.cine.blackoutCharge({ type, aisle, hold, dark, still }) -> Promise. Lights out, ~1.5 s of dark, red eyes + grin at the end of the aisle,
+  // a dead-still beat with a slow head tilt, then a too-fast lurch straight into the camera, hard cut to black, lights back.
+  const sleep = ms => new Promise(r => setTimeout(r, ms * (window.__cineSlow || 1)));
+  const stage = (n) => { window.__cineStage = n; };
+  GS3D.cine = GS3D.cine || {};
+  GS3D.cine.blackoutCharge = async (o = {}) => {
+    const W = GS3D.world, ax = o.aisle !== undefined ? o.aisle : 2.66, type = o.type || 'night-manager';
+    const cam = [ax, 1.6, 1.9], look = [ax, 1.42, -5];
+    GS3D.cine.to(cam, look);
+    const h = spawn(type, [ax, -5.4], { face:[ax, 9], freeze:true, sway:false }); const a = h.actor;
+    stage('bc-lit'); await sleep(o.hold !== undefined ? o.hold : 1200);
+    AU.breaker && AU.breaker(); W.power = false; const savedL = W.lights; W.lights = { sales:false, canopy:false, sign:false, back:false }; stage('bc-dark');
+    await sleep(o.dark !== undefined ? o.dark : 1500);
+    A.setEyes(a, true, { boost:1.0, grin:true }); AU.tone && AU.tone(46, 1.6, 'sine', 0.14, 0);
+    // dead still, then the head tilts, slowly, too far
+    stage('bc-eyes'); const t0 = performance.now(), still = (o.still !== undefined ? o.still : 2000) * (window.__cineSlow || 1);
+    while(performance.now() - t0 < still){ const u = Math.min(1, (performance.now() - t0) / (still * 0.8)); const e = u * u * (3 - 2 * u); a.root.rotation.z = -0.16 * e; a.headTilt = -0.16 * e; await sleep(16); }
+    await sleep(350);
+    // the lurch: no wind-up, already too fast
+    stage('bc-lurch'); h.frozen = false; A.play(a, 'run', { speed:1.6 }); AU.noise && AU.noise(0.5, 0.25, 900);
+    let z = -5.4, v = 4.2; const end = cam[2] - 0.55; let last = performance.now();
+    while(z < end){ const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; v = Math.min(9.5, v + 14 * dt); z += v * dt / (window.__cineSlow || 1); if(z > -1.5) stage('bc-close');
+      a.root.position.set(ax + Math.sin(z * 2.1) * 0.05, 0, Math.min(z, end)); a.root.rotation.y = 0; a.root.rotation.z = -0.16; if(a.body){ a.body.x = ax; a.body.z = z; } await sleep(16); }
+    const fade = document.getElementById('open-fade');
+    if(fade){ fade.style.transition = 'none'; fade.hidden = false; fade.classList.remove('clear'); }
+    AU.noise && AU.noise(0.35, 0.7, 120); AU.tone && AU.tone(38, 0.8, 'square', 0.2, 0);
+    await sleep(o.black !== undefined ? o.black : 900);
+    h.remove(); W.power = true; W.lights = savedL; stage('done');
+    if(fade){ fade.classList.add('clear'); setTimeout(() => { fade.style.transition = ''; fade.hidden = true; }, 600); }
+    return true;
+  };
   return true;
 }

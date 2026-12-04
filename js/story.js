@@ -15,6 +15,7 @@ export const BEATS = [
   { n:1, at:70, kind:'radio', who:'WHCR 101.3', text:`…Hornets up fourteen at the half, y'all, and it's cold out here in Hollow Creek… (under the music, a second voice, very low) …count it twice…` },
   { n:1, at:190, kind:'radio', who:'WHCR 101.3', text:`…Big Reg on the late shift, keeping your windows down and your radio up… somebody call in, I know you're out there…` },
   { n:2, at:5,  kind:'say', who:'MISS BERNIE', wait:true, text:`Smothered chops tonight. Eat before midnight, baby. Check the broom for me. Wind gets at it.`, plate:true },
+  { n:2, at:40, kind:'cine', fn:'bernieHide', story:true },
   { n:2, at:60, kind:'broom', text:`The broom by the front door has fallen over. Straws down.` },
   { n:2, at:95, kind:'say', who:'DEACON MAYFIELD', wait:true, text:`Evening. Alvin Mayfield, from Mt. Zion. Coffee, black. This station's been open thirty-four years without a night shut. Nobody ever asks why. I figure that's how it's kept.` },
   { n:2, at:160, kind:'radio', who:'WGHC 1170', text:`…community notices: Mt. Zion homecoming Sunday, the Mayfield family asks everyone to bring a covered dish. And a reminder from the old folks: first hard frost, leave something at the tree line…` },
@@ -26,9 +27,11 @@ export const BEATS = [
   { n:3, at:195, kind:'radio', who:'WHCR 101.3', text:`…this one's for the night clerk at the Route 9 station… (a half-second late) …your name… and we hope your night's going smooth…` },
   { n:3, at:240, kind:'say', who:'DEPUTY TYLER BOONE', wait:true, text:`Hey. Tyler Boone, the sheriff's nephew. Say, did a man in a suit come by here? Gray suit, hat? No? Never mind. Forget I asked. Lock up... no, don't lock up. Never mind.` },
   { n:4, at:5,  kind:'say', who:'MISS BERNIE', wait:true, text:`Baked chicken tonight, and there's a packet of salt in there. Put a line of it across the back door. Don't ask me, ask my mama's mama. The storm's coming, baby. Keep the canopy on.`, plate:true },
+  { n:4, at:120, kind:'cine', fn:'bernieLore', story:true },
   { n:4, at:75, kind:'radio', who:'WGHC 1170', text:`…(static, and under the carrier a low hum that is not music)…` },
   { n:4, at:125, kind:'say', who:'EARL DUKES', wait:true, text:`Night, son. I worked this counter twenty-nine years. In '68 there was a boy here, Albright, from Ohio. Locked every door and killed the canopy. He wasn't wrong that something was out there. He was wrong about the doors. You don't keep it out. You keep the same hours, so it knows where the edge is.` },
   { n:4, at:265, kind:'radio', who:'WGHC 1170', text:`…if you're out on the low road tonight, turn back…` },
+  { n:5, at:5, kind:'phone', who:'MISS BERNIE', voice:'bernie-11', story:true, text:`"Baby, it's Bernie. I can't come tonight, Daddy took a turn. Listen to me. No plate tonight, so you hold on. Don't you let nobody sit down in that booth. And if it gets to countin'... you count with it. I'll be there before the sun. I promise you."` },
   { n:5, at:70, kind:'radio', who:'WHCR 101.3', text:`…Friday night mixshow, y'all, the last shift of Halloween week… (the song finishes its last bar, and finishes it again)…` },
   { n:5, at:290, kind:'radio', who:'WGHC 1170', text:`…we remember seven from the fall of sixty-eight. Hattie Rawls. Floyd Mayfield. Wendell Boone. Josie Tate. Roy Lee Gaines. Eugene Pike. And the seventh… (static) …thank you for listening…` }
 ];
@@ -119,9 +122,12 @@ export class Story {
   async play(b){
     const g = this.g; this.busy = true;
     try{
-      if(b.kind === 'broom'){ this.setBroom(false); g.toastMsg(b.text); g.log(b.text, 'DOOR'); }
+      if(b.kind === 'cine'){ if(!b.story || g.mode === 'story') await this[b.fn](); }
+      else if(b.kind === 'broom'){ this.setBroom(false); g.toastMsg(b.text); g.log(b.text, 'DOOR'); }
       else if(b.kind === 'radio'){ AU.radio(); g.log(`${b.who}: ${b.text}`, 'RADIO'); await g.say(b.who, b.text, { radio:true }); }
-      else if(b.kind === 'phone'){ AU.ring(); await new Promise(r => setTimeout(r, 900)); await g.say(b.who + ' (LANDLINE)', b.text, { wait:true }); g.log(`${b.who} called to check on you.`, 'PHONE'); }
+      else if(b.kind === 'phone'){ if(b.story && g.mode !== 'story'){ this.busy = false; return; } AU.ring(); await new Promise(r => setTimeout(r, 900)); let vo = null;
+        if(b.voice && !this.e.testMode && !AU.muted && !this.noVoice){ try{ vo = new Audio(`assets/audio/${b.voice}.mp3`); vo.volume = 0.9; vo.play().catch(()=>{}); }catch(e){} }
+        await g.say(b.who + ' (LANDLINE)', b.text, { wait:true }); if(vo){ try{ vo.pause(); }catch(e){} } g.log(`${b.who} called to check on you.`, 'PHONE'); }
       else { if(b.plate){ this.plateReady = true; this.plateMesh.visible = true; AU.bell(); }
         g.log(`${b.who} stopped by.`, 'VISIT'); await g.say(b.who, b.text, { wait:true }); }
     }catch(e){ console.warn('story beat', e); }
@@ -238,6 +244,128 @@ export class Story {
     fade.classList.add('clear'); setTimeout(() => { fade.hidden = true; }, 1300);
     G.phase = 'intro'; this.openingDone = true; this.openingSeen = true; this.save();
     return !skipped;
+  }
+
+  // ---- shared cutscene kit (overlay, SKIP, subtitles, voice, camera moves); `end()` restores everything ----
+  cineKit(){
+    const g = this.g, eng = this.e, G = g.G, test = !!eng.testMode, k = test ? 0.04 : 1;
+    const ov = $('cliff'), cap = $('cliff-cap'), fade = $('open-fade'), skipBtn = $('cliff-skip');
+    const K = { k:k * (window.__cineSlow || 1), test, skipped:false, voice:null };
+    K.stage = (n) => { window.__cineStage = n; };
+    const onSkip = (ev) => { if(ev){ ev.stopPropagation(); ev.preventDefault && ev.preventDefault(); } K.skipped = true; if(K.voice){ try{ K.voice.pause(); }catch(e){} } };
+    const onKey = (ev) => { if(ev.code === 'Escape' || ev.code === 'Enter' || ev.code === 'Space') onSkip(ev); };
+    const unlock = () => { try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} };
+    const saved = { bg:this.world.scene.background.clone(), fog:this.world.scene.fog.color.clone(), phase:G.phase };
+    K.start = () => { G.phase = 'resolving'; g.closeAll(); eng.setControl(false); document.addEventListener('pointerlockchange', unlock); unlock();
+      ov.hidden = false; ov.classList.add('on'); document.body.classList.add('cliff-on'); fade.hidden = false; fade.classList.remove('clear');
+      skipBtn.hidden = false; skipBtn.textContent = 'SKIP'; skipBtn.onclick = onSkip; addEventListener('keydown', onKey, true); };
+    K.wait = async (ms) => { const end = performance.now() + ms * k; while(performance.now() < end && !K.skipped) await sleep(30); };
+    K.say = (who, txt, cls = 'bernie') => { cap.className = 'on ' + cls; cap.innerHTML = `<b>${who}</b>${txt}`; };
+    K.hush = () => { cap.className = ''; cap.innerHTML = ''; };
+    K.camAt = (p, l) => { eng.camOverride = { pos:new THREE.Vector3(...p), look:new THREE.Vector3(...l) }; };
+    K.move = async (p0, l0, p1, l1, ms, shake = 0) => { const t0 = performance.now(); const P = new THREE.Vector3(), L = new THREE.Vector3(); const dur = ms * k;
+      while(!K.skipped){ const u = Math.min(1, (performance.now() - t0) / Math.max(1, dur)); const e = u * u * (3 - 2 * u), s = shake * (1 - u);
+        P.set(p0[0] + (p1[0]-p0[0])*e + (Math.random()-0.5)*s, p0[1] + (p1[1]-p0[1])*e + (Math.random()-0.5)*s, p0[2] + (p1[2]-p0[2])*e); L.set(l0[0] + (l1[0]-l0[0])*e, l0[1] + (l1[1]-l0[1])*e, l0[2] + (l1[2]-l0[2])*e); eng.camOverride = { pos:P.clone(), look:L.clone() };
+        if(u >= 1) break; await sleep(16); } };
+    K.speak = (file, who, txt) => { K.say(who, txt); if(test || AU.muted || this.noVoice || K.skipped) return; try{ K.voice = new Audio(`assets/audio/${file}.mp3`); K.voice.volume = 0.95; K.voice.play().catch(()=>{}); }catch(e){} };
+    K.end = (phase) => { removeEventListener('keydown', onKey, true); skipBtn.onclick = null; document.removeEventListener('pointerlockchange', unlock);
+      if(K.voice){ try{ K.voice.pause(); }catch(e){} K.voice = null; }
+      this.world.scene.background.copy(saved.bg); this.world.scene.fog.color.copy(saved.fog);
+      eng.camOverride = null; K.hush(); ov.classList.remove('on'); ov.hidden = true; document.body.classList.remove('cliff-on'); skipBtn.hidden = true;
+      fade.classList.add('clear'); setTimeout(() => { fade.hidden = true; }, 1300);
+      G.phase = phase || (saved.phase === 'resolving' ? 'active' : saved.phase); eng.setControl(true); };
+    K.fadeIn = async () => { await sleep(60); fade.classList.add('clear'); };
+    K.fadeOut = async (ms = 900) => { fade.classList.remove('clear'); await K.wait(ms); };
+    return K;
+  }
+  // ---- Night 2 beat (also GS3D.cine.bernieHide()): the wrong customer at the register. Bernie grabs the clerk and pulls them down behind the counter. ~12 s, skippable. ----
+  async bernieHide(){
+    if(this._hideBusy) return false; this._hideBusy = true;
+    const A = this.e.actors, K = this.cineKit(); let bern = null, wrong = null;
+    try{
+      K.start();
+      const cx = SPOT.clerk[0], cz = SPOT.clerk[1], [ux, uz] = SPOT.customer;
+      const eye = [cx, 1.62, cz], atCust = [ux, 1.5, uz];
+      // the wrong customer: at the register, dead still, facing the clerk, head a little too far over
+      const mt = A.baseMon && (A.baseMon['pressed-salesman'] ? 'pressed-salesman' : Object.keys(A.baseMon)[0]);
+      if(mt){ wrong = A.spawn({ id:'hc-wrong-customer', name:'Customer', archetype:mt, _monGlb:mt, isMonster:true, tells:[] }, new Set());
+        wrong.root.position.set(ux, 0, uz); if(wrong.body){ wrong.body.x = ux; wrong.body.z = uz; } wrong.path = []; wrong.root.rotation.y = Math.PI; wrong.faceYaw = Math.PI; wrong.root.rotation.z = 0.1; }
+      // Bernie comes out of the back, behind the clerk's right shoulder
+      const bx = cx + 1.25, bz = cz - 0.35;
+      bern = this.spawnBernie(bx, bz, -Math.PI / 2 - 0.25);
+      this.world.scene.fog.color.lerp(new THREE.Color(0x10151c), 0.6); AU.noise(2.2, 0.035, 160);
+      K.camAt(eye, atCust); await K.fadeIn();
+      K.stage('hide-wrong'); await K.wait(2000);
+      // she reaches in from the right: the camera whips to her
+      if(bern){ A.play(bern, 'reach', { once:true, speed:1.4 }); }
+      K.speak('bernie-hide', 'MISS BERNIE', '<i>(whispering)</i> Come here, baby...');
+      await K.move(eye, atCust, [cx + 0.1, 1.58, cz - 0.05], [bx, 1.35, bz], 550, 0.04);
+      // the tug: pulled toward her and down behind the counter; she drops into a crouch with you
+      const low = [cx + 0.55, 0.98, cz - 0.55], face = [bx, 0.98, bz];
+      const t0 = performance.now(); const sink = async () => { while(!K.skipped && bern){ const u = Math.min(1, (performance.now() - t0) / (900 * K.k)); bern.root.position.y = -0.62 * u * u * (3 - 2 * u); bern.root.rotation.x = 0.12 * u; if(u >= 1) break; await sleep(16); } };
+      await Promise.all([K.move([cx + 0.1, 1.58, cz - 0.05], [bx, 1.35, bz], low, face, 900, 0.09), sink()]);
+      if(bern){ A.play(bern, 'idle'); } K.stage('hide-crouch');
+      K.say('MISS BERNIE', "<i>(whispering)</i> Come here, baby... Don't&mdash; don't look at the register. Don't... don't say nothin' to it.");
+      // crouched, trembling; she looks back over her shoulder at the register, then back at you
+      const yaw0 = Math.atan2(low[0] - bx, low[2] - bz), yawBack = Math.atan2(ux - bx, uz - bz);
+      const t1 = performance.now(), hold = 6200;
+      while(!K.skipped && performance.now() - t1 < hold * K.k){ const u = (performance.now() - t1) / (hold * K.k);
+        if(u > 0.3) K.stage('hide-look'); const look = u < 0.15 ? u / 0.15 : u < 0.55 ? 1 : u < 0.7 ? 1 - (u - 0.55) / 0.15 : 0, e = look * look * (3 - 2 * look);
+        if(bern){ bern.root.rotation.y = yaw0 + (yawBack - yaw0) * 0.75 * e; bern.faceYaw = bern.root.rotation.y;
+          bern.root.position.x = bx + (Math.random() - 0.5) * 0.012; bern.root.position.z = bz + (Math.random() - 0.5) * 0.012; }
+        await sleep(30); }
+      K.hush();
+      // you peek over the counter: the register is empty
+      if(wrong){ A.remove(wrong); wrong = null; }
+      await K.move(low, face, [cx + 0.2, 1.18, cz - 0.2], [ux, 1.35, uz], 1400);
+      K.stage('hide-peek'); await K.wait(1300);
+      await K.fadeOut(900);
+    }catch(e){ console.warn('bernieHide', e); }
+    if(wrong) A.remove(wrong); if(bern) A.remove(bern);
+    const ok = !K.skipped; K.end(); this._hideBusy = false; K.stage('done');
+    this.g.log('Miss Bernie pulled you down behind the counter. Something was standing at the register. When you looked again it was gone.', 'STORY');
+    Ledger.note && Ledger.note('bernieHide');
+    return ok;
+  }
+
+  // ---- Night 4 beat (also GS3D.cine.bernieLore()): Miss Bernie back from the hospital, the town, the plates, the rules. ~66 s, skippable, subtitled. ----
+  async bernieLore(){
+    if(this._loreBusy) return false; this._loreBusy = true;
+    const A = this.e.actors, K = this.cineKit(); let bern = null;
+    const L = [
+      [6, 6100, "Sit down a minute, baby. Daddy's resting. <i>(sighs)</i> I can't sit up there no more tonight."],
+      [7, 11100, "This whole town sits low. Water runs to the creek... and everything else runs with it. Old folks used to say the low ground keeps what you put in it."],
+      [8, 13800, "Thirty years I been bringing plates to this counter. Thirty years. Not one clerk I fed ever got hurt. The ones who didn't eat... some of 'em never clocked out. Their cards are still on that wall."],
+      [9, 12000, "So. You eat before midnight. Broom by the door, straws up. And that blue up on the ceiling, you leave it be. Haint blue. Don't nothin' cross it that ain't supposed to."],
+      [10, 7300, "And whatever's out there tonight... it's not yours to fix. You just keep the lights on. And you keep breathin'."] ];
+    try{
+      K.start();
+      const [ux, uz] = SPOT.customer, cx = SPOT.clerk[0], cz = SPOT.clerk[1];
+      bern = this.spawnBernie(ux, uz, Math.PI); if(bern){ A.play(bern, 'loiter_talk'); }
+      const pov = [cx + 0.15, 1.6, cz + 0.1], atB = [ux, 1.5, uz];
+      K.camAt(pov, atB); await K.fadeIn(); K.stage('lore-1');
+      K.speak('bernie-6', 'MISS BERNIE', L[0][2]); await K.move(pov, atB, [cx + 0.05, 1.58, cz + 0.4], [ux, 1.55, uz], L[0][1]);
+      // the town: past her shoulder, out through the glass into the fog over the low ground
+      K.stage('lore-2'); K.speak('bernie-7', 'MISS BERNIE', L[1][2]);
+      await K.move([ux - 1.1, 1.55, uz - 1.3], [ux + 2, 1.3, 10], [ux - 0.8, 1.5, uz - 1.0], [ux + 3, 1.2, 14], L[1][1]);
+      // the office wall: the time clock and the cards that never punched out
+      K.stage('lore-3'); K.speak('bernie-8', 'MISS BERNIE', L[2][2]);
+      const half = L[2][1] * 0.45; await K.move([cx + 0.05, 1.58, cz + 0.4], [ux, 1.55, uz], [cx, 1.6, cz + 0.55], [ux, 1.58, uz], half);
+      await K.move([2.4, 1.45, -9.4], [2.4, 1.4, -10.9], [2.4, 1.42, -9.9], [2.4, 1.4, -10.9], L[2][1] - half);
+      // the rules: the broom by the door, then up at the haint blue
+      K.stage('lore-4'); K.speak('bernie-9', 'MISS BERNIE', L[3][2]);
+      const d = SPOT.door; await K.move([d[0] - 1.6, 1.3, d[1] - 1.2], [d[0] + 1.15, 0.6, d[1] + 0.35], [d[0] - 1.3, 1.25, d[1] - 1.0], [d[0] + 1.15, 0.7, d[1] + 0.35], L[3][1] * 0.45);
+      await K.move([0, 1.5, 3.2], [0, 4.6, 9], [0, 1.45, 3.4], [0, 5.0, 10], L[3][1] * 0.55);
+      // close on her
+      K.stage('lore-5'); K.speak('bernie-10', 'MISS BERNIE', L[4][2]); if(bern) A.play(bern, 'idle');
+      await K.move([ux + 0.35, 1.55, uz - 0.9], [ux, 1.52, uz], [ux + 0.25, 1.55, uz - 0.7], [ux, 1.55, uz], L[4][1]);
+      K.hush(); await K.fadeOut(900);
+    }catch(e){ console.warn('bernieLore', e); }
+    if(bern) A.remove(bern);
+    const ok = !K.skipped; K.end(); this._loreBusy = false; K.stage('done');
+    this.g.log('Miss Bernie sat with you a while. The low ground keeps what you put in it. Eat before midnight. Broom straws up. Leave the blue be.', 'STORY');
+    Ledger.note && Ledger.note('bernieLore');
+    return ok;
   }
 
   // ---- Night 5 cliffhanger ----
