@@ -152,3 +152,42 @@ Wired Jamal's floor plan and collision into the playable loop, then smoke-tested
 - assets-p2: 4 rigged 2005 customers with clips and hidden props, 2005 cars with manifest doors (driver exits, doors swing), waypoints-2000s, 2005 pump, canopy, pole and store-sign textures. Not yet full-night tested.
 - era-2000s batch (logo, palette-2000s.css, 17 props, PBR sets, DVRPost replacing VHS, sheriff patrol car); the sedan/minivan mobile LOD rule (desktop GLB only on high quality).
 - p2 modules behind `?p2=1`, chore completion / mop, the remaining ui-p2 wiring (Replay incl. endless, seed/share, attempt count).
+
+## 2026-12-04 03:35 ET — assets-p2 + era-2000s (commit 7aa5099)
+
+### Shipped
+- **Characters:** all 6 rigged 2005 customers (male/female clerk, hoodie, trucker, denim, tracksuit). They have UAL clips. Phone, cigarette and carry props are hidden at load; cap and name badge stay visible. Uniformed archetypes use the clerk bodies.
+- **Cars:** 2005 and modern cars with manifest doors. The driver exits and the doors swing. Mobile LODs are used on low quality for all cars, including the sedan and minivan, which are now under 9k tris. Kenney cars are background-only.
+- **Sheriff:** a sheriff call brings a visual-only patrol-car-2000s with a flashing light bar for 45 s. It has no physics or nav, so it can't block anyone.
+- **Era props (22 shipped, in `js/era2k.js`, applied at the end of world.build):**
+  - forecourt: canopy, pumps, pole sign, payphone, squeegees;
+  - counter: POS register, lottery terminal, energy drinks, clock radio, cappuccino machine, roller grill, cigarette rack, coffee station;
+  - CCTV: a bank of 4 CRT monitors (their screens show the cam feeds), DVR box, CCTV domes;
+  - sales floor: glass coolers (3-door and 2-door, with depthWrite off and renderOrder 2 for alpha sorting), DVD spinner, ATM.
+  - The old procedural geometry is hidden, not removed, so colliders, nav and chores are unchanged.
+- **Surfaces and lighting:** 1K PBR sets (VCT floor, ceiling tile, cream wall, restroom tile, quarry back room, counter laminate, rubber mat); low quality loads the diffuse maps only. CFL light colours.
+- **2D:** 2005 posters and notices (PNGs), the 2005 logo (title and report), a broken logo for the bad ending, and `css/palette-2005.css`.
+- **DVRPost:** replaces the VHS look on the CCTV feeds (monitors and cams overlay), with the OSD date 10/27/2005, sanity-driven glitch and frost. The main view keeps grain but drops the scanlines.
+- **Crash fix:** `a.body` is overwritten by the physics body, which made `showProps` throw on smoke and phone clips. The model is now kept in `a.model`.
+
+### Tests (?test&q=low)
+- `p1-2k-check` passed on desktop and mobile: door opens, exit_car/pump_fuel/browse/grab poses, 0 errors.
+- Local release (:8780) full-night `play.js`:
+  - desktop: decided 6, Night 2, 0 errors;
+  - 390px: decided 5, Night 2, 0 errors.
+- **Live** full-night `play-base.js`, desktop and 390px: decided 6 and 5 (Earl serve, Diane serve, Walter refuse, Ray serve, Red serve), Night 2 started, 0 errors, exit 0.
+- All 135 servable release files match live by SHA1. README.md is not served by Vercel; that is expected.
+
+### Published 2026-12-04 ~03:27 ET
+- https://grave-shift-3d.vercel.app — deployment `dpl_G22TU1nYL3tua4Ua8R4eCEgfN4Xi` (136 files, 46M). Live app.js SHA1 `33cf7326…`.
+- Rollback: request_promote `dpl_FXYUJrDvg2DVXx2ZbZx55FkBytkw` (02:47 hotfix), or `pass3-live`.
+- Box notes:
+  - The box rebooted at about 03:22 and wiped /tmp, including the Playwright symlink target.
+  - playwright-core was reinstalled at `/workspace/gs3d-pw`.
+  - Upload staging is in `/workspace/gs3d-upload-era`.
+
+### Shipped but unused / held back
+- These ship but are unused: monitor-lcd-17in, flip-phone, floor_ceramic_beige.
+- Not yet integrated: the loading-2005 screen (GSLoading.set hook), UI frames, the price-card atlas, the reveal css. The title logo PNG keeps its black card background.
+- Cooler `door_N` hinges, the restock/back anchors and the hide anchors are loaded but not used yet. They will be wired in with the p2 hide module and chores.
+- Next up: the p2 modules, one at a time behind `?p2=1` via `gs.p2Emit`, starting with monsters. After that, chore completion and the rest of ui-p2.
