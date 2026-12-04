@@ -53,7 +53,7 @@ export class Player {
       fx = (k.KeyD||k.ArrowRight?1:0) - (k.KeyA||k.ArrowLeft?1:0) + this.move.x;
     }
     const l = Math.hypot(fx,fz); if(l>1){ fx/=l; fz/=l; }
-    const sp = this.speed * (this.keys.ShiftLeft||this.keys.ShiftRight ? 1.6 : 1);
+    const sp = this.speed * ((this.keys.ShiftLeft||this.keys.ShiftRight||this.runLatch) && !this.sprintBlock ? 1.6 : 1);
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const dx = (fx*cos - fz*sin)*sp*dt, dz = (-fx*sin - fz*cos)*sp*dt;
     const ox = this.pos.x, oz = this.pos.z;

@@ -153,6 +153,7 @@ export class Game {
       if(c.archetype==='the-gentleman' || c.archetype==='kid-in-mask') c.noVehicle = true;
     }
     attachLifeToQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n, data: this.lifeData });
+    if(this.p2){ this.p2.prepareQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n }); this.p2.startNight(n); }
     const evNight = (this.mode==='story') ? n : ((n-1)%5+1);
     G.events = (D.events||[]).filter(e=>e.night===evNight && this.mode==='story').map(e=>Object.assign({}, e, {at:toMin(e.triggerTime), state:'pending'}));
     if(G.seed) seedAll(G.seed, n);
@@ -176,7 +177,7 @@ export class Game {
   }
   endNight(){
     const G = this.G; if(G.phase==='report'||G.phase==='ending') return;
-    G.phase = 'report'; this.closeAll(); this.e.setControl(false);
+    G.phase = 'report'; if(this.p2) this.p2.endNight(); this.closeAll(); this.e.setControl(false);
     const wage = this.shiftPay(); G.pay += wage; G.nightPay += wage;
     // Imani fix: unserved customers count as mistakes (-8 Rep each)
     const unserved = G.queue.filter(c=>!c.boss && !c.resolved);
@@ -194,7 +195,7 @@ export class Game {
       <div class="stat-grid"><span>◉ Sanity: ${Math.round(G.sanity)} (${dm('sanity')})</span><span>$ Rep: ${Math.round(G.rep)} (${dm('rep')})</span>
       <span>★ Sheriff trust: ${Math.round(G.trust)} (${dm('trust')})</span><span>Monsters served (total): ${G.served}/3</span>
       <span>Wages: $${wage.toFixed(2)}</span><span>Earned tonight: $${G.nightPay.toFixed(2)}</span></div>
-      <p><b>Away from the counter:</b></p><ul>${evs}</ul>
+      <p><b>Away from the counter:</b></p><ul>${evs}</ul>${this.p2 ? this.p2.reportHtml() : ''}
       ${G.results.some(r=>!r.correct)?'':'<p class="ok">A clean night. Mgmt. is pleased.</p>'}
       ${G.sleepless?'<p class="bad">You let something in tonight. You won\'t sleep well.</p>':''}
       <button class="btn big" id="btn-next">${last?'SEE THE MORNING':'NEXT NIGHT'}</button>`;
@@ -209,6 +210,16 @@ export class Game {
     if(G.sanity<=0 || G.served>=3){ this.ending('dead'); return true; }
     if(G.rep<=0){ this.ending('fired'); return true; }
     return false; }
+  // p2 chase catch: instant death (the session's gs:death goes out through gs.p2Emit from the runtime)
+  caught(p){
+    const G = this.G; if(G.phase === 'ending') return; G.phase = 'ending'; this.closeAll(); this.e.setControl(false); AU.sting(); this.e.shake && this.e.shake();
+    $('ending').innerHTML = `<img class="ending-logo broken" src="assets/era2k/2d/logo-broken-2005.png" alt="GRAVE SHIFT">
+      <h1 class="">CAUGHT</h1><p>${String(p.text || '').replace(/[<>&]/g, ch => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[ch]))}</p>
+      <p>Nights worked: ${G.night} &bull; Pay: $${G.pay.toFixed(2)} &bull; Monsters served: ${G.served} &bull; Bad calls: ${G.totalMistakes}</p>
+      <button class="btn big" id="btn-again">CLOCK IN AGAIN</button><button class="btn ghost" id="btn-totitle">TITLE</button>`;
+    this.e.show('ending-screen');
+    $('btn-again').onclick = ()=>{ emit(EV.MENU, {screen:'newgame'}); }; $('btn-totitle').onclick = ()=>{ document.body.classList.remove('shift'); this.e.toTitle(); };
+  }
   ending(kind){
     const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
     if(this.gs){ if(kind==='dead') this.gs.die({ cause: G.sanity<=0 ? 'sanity' : 'served' }); else this.gs.endRun(kind); }
@@ -266,7 +277,7 @@ export class Game {
       if(next){
         let due = next.arrive - 6;
         if(next.boss && G.clock >= 420) due = G.clock;      // the Gentleman always gets his turn before dawn
-        if(G.clock >= due) this.arrive(next);
+        if(G.clock >= due && !(this.p2 && this.p2.arrivalBlocked(next))) this.arrive(next);
       }
     }
     // shift end; the boss is always resolved first
@@ -434,6 +445,7 @@ export class Game {
   observe(){
     const G = this.G, c = G.cur; if(!c || c.state!=='counter') return;
     if(!c.observed){ c.observed = true; this.spend(G.cfg.actionCostMinutes); }
+    if(this.p2) this.p2.director('observe', c);
     const near = this.e.player.pos.distanceTo(c.actor.root.position) < 2.0;      // clerk-to-customer across the counter is ~1.88 m
     const lines = [c.appearance];
     c.tells.filter(t=>t.type==='observe').forEach(t=>lines.push('• '+this.reveal(c,t)));
@@ -445,6 +457,7 @@ export class Game {
   talk(){
     const G = this.G, c = G.cur; if(!c || c.state!=='counter') return;
     if(!c.talked){ c.talked = true; this.spend(G.cfg.actionCostMinutes); }
+    if(this.p2) this.p2.director('talk', c);
     const qs = c.dialogue.talk.map(q=>`<button class="btn q" data-q="${q.id}">${c.asked[q.id]?'✓ ':''}"${q.prompt}"</button>`).join('');
     this.sheet('TALK', `<p>What do you ask ${c.name.split(' ')[0]}?</p>${qs}`);
     $('sheet-body').querySelectorAll('[data-q]').forEach(b=>b.onclick = ()=>this.ask(b.dataset.q));
@@ -474,7 +487,7 @@ export class Game {
     const t = c.tells.find(t=>t.type==='reflection' && t.id.endsWith('noReflection'));
     if(t) return this.sheet('SHOPLIFT MIRROR', `<p>${this.reveal(c,t)}</p>`);
     this.sheet('SHOPLIFT MIRROR', `<p>The mirror shows ${c.name.split(' ')[0]} exactly where they're standing, bent into a fish-eye. Nothing odd.</p>`); }
-  lookDoor(){ const c = this.G.cur; const t = c && c.tells.find(t=>t.type==='reflection' && (t.id.endsWith('windowReflection') || t.location==='door'));   // Ivy Quinn (N5)
+  lookDoor(){ if(this.p2) this.p2.onLookDoor(); const c = this.G.cur; const t = c && c.tells.find(t=>t.type==='reflection' && (t.id.endsWith('windowReflection') || t.location==='door'));   // Ivy Quinn (N5)
     if(t) return this.sheet('DOOR GLASS', `<p>${this.reveal(c,t)}</p>`);
     this.sheet('DOOR GLASS', `<p>Your own reflection in the door glass, ${this.G.cfg.weather==='rain'?'rain running through it':'the dark lot behind it'}. You look tired.</p>`); }
   lookFloor(){ const c = this.G.cur; const lines = [];
@@ -506,6 +519,7 @@ export class Game {
       // Imani fix: check trust before charging the call or the time
       if(G.trust < minTrust){ this.closeAll(); this.log('The sheriff refused to come out.', 'SHERIFF'); await this.say('DISPATCH', `"Sheriff Boone says he's done driving out for you tonight." Click. You're on your own with this one.`, {wait:true}); return; }
     }
+    if(dec==='call' && this.p2 && this.p2.interceptCall(c)) return;   // echo-trucker answers for dispatch
     G.phase = 'resolving'; this.closeAll(); let correct, text, outcome; c.result = dec;
     if(dec==='serve'){
       if(c.isMonster){ correct = false; G.served++; this.change('sanity', c.boss ? -100 : -30); G.lingering = true; G.sleepless = true; if(c.boss) G.bossServed = true;
@@ -522,7 +536,7 @@ export class Game {
         text = `"Unbelievable." The door slams behind them. You'll hear about this from the manager.`; outcome = 'Refused a human';
         this.log(`COMPLAINT: ${c.name} called the regional office about being refused service. (-${pen} Rep)`, 'COMPLAINT'); }
     } else {
-      G.calls--; const mins = cfg.sheriffCallMinutes || 20; AU.ring();
+      G.calls--; const mins = cfg.sheriffCallMinutes || 20; AU.ring(); if(this.p2) this.p2.onSheriffCall(c);
       this.advance(mins); this.toastMsg(`⏱ ${mins} minutes on the phone and waiting for Boone.`);
       AU.siren(); if(this.e.traffic && this.e.traffic.sheriffVisit) this.e.traffic.sheriffVisit(45);
       if(c.isMonster){ correct = true; this.change('sanity', 12); this.change('trust', 10); this.money(5);
@@ -542,6 +556,7 @@ export class Game {
     G.phase = 'active';
     if(dec==='call' && c.isMonster){ const A = this.e.actors; this.G.cur = null; if(c.actor.hand) A.S.remove(c.actor.hand); A.remove(c.actor); if(c.car) A.leaveCar(c.car); }
     else if(dec==='serve' && c.isMonster){ const A = this.e.actors; this.G.cur = null; if(c.actor.hand) A.S.remove(c.actor.hand); A.remove(c.actor); if(c.car) A.leaveCar(c.car); }
+    else if(dec==='refuse' && c.isMonster && this.p2 && this.p2.onRefuse(c)){ this.G.cur = null; this.closePanel(); }
     else this.leave(c);
     c.state = 'done';
     if(Math.random() < 0.5) setTimeout(()=>this.radio(), 2500);
@@ -552,7 +567,7 @@ export class Game {
     const G = this.G; ev.state = 'active';
     const cue = { 'back-room':'A knock from the back room. Then a slow drip.', pumps:'Out at the pumps, a car\'s lights are doing something they shouldn\'t.', breaker:'The tubes stutter. Something in the back hall clacks.', bathroom:'The restroom tap turns on by itself.' }[ev.type];
     if(ev.type==='back-room'){ AU.knock(); this.dripT = 8; }
-    if(ev.type==='breaker'){ AU.breaker(); if(ev.subtype==='power-flicker' || G.night>=4){ this.e.world.power = false; if(ev.subtype==='power-flicker') ev.restoreAt = G.clock + 20; this.toastMsg('⚡ The power is out. The breaker box is in the back room.'); } else G.flickerT = 3; }
+    if(ev.type==='breaker'){ AU.breaker(); if(ev.subtype==='power-flicker' || G.night>=4){ this.e.world.power = false; if(this.p2) this.p2.onBlackout('breaker'); if(ev.subtype==='power-flicker') ev.restoreAt = G.clock + 20; this.toastMsg('⚡ The power is out. The breaker box is in the back room.'); } else G.flickerT = 3; }
     if(ev.type==='bathroom') AU.noise(1.5, 0.15, 900, [2.6,1,-7,1,15]);
     if(ev.type==='pumps') AU.car(0,12);
     if(ev.type!=='breaker' || this.e.world.power) this.toastMsg('⚠ ' + cue);
@@ -658,10 +673,10 @@ export class Game {
     emit(ev, { state: 'ended' });
   }
   openCams(){
-    const G = this.G; this.camsOpen = true; $('cams').hidden = false; document.body.classList.add('cams-open'); this.e.setControl(false, true); this.selectCam(this.camSel || 'store');
+    const G = this.G; this.camsOpen = true; this.camT0 = performance.now(); $('cams').hidden = false; document.body.classList.add('cams-open'); this.e.setControl(false, true); this.selectCam(this.camSel || 'store');
     const c = G.cur; if(c && c.state==='counter' && !c.camsChecked){ c.camsChecked = true; this.spend(G.cfg.actionCostMinutes); }
   }
-  closeCams(){ if(!this.camsOpen) return; this.camsOpen = false; $('cams').hidden = true; document.body.classList.remove('cams-open'); this.e.setControl(true); }
+  closeCams(){ if(!this.camsOpen) return; this.camsOpen = false; if(this.p2) this.p2.director('cams', null, (performance.now() - (this.camT0||0))/1000); $('cams').hidden = true; document.body.classList.remove('cams-open'); this.e.setControl(true); }
   selectCam(id){
     this.camSel = id; const cam = this.e.world.cams.find(c=>c.id===id); $('cam-main-label').textContent = cam.label;
     document.querySelectorAll('.cam-thumb').forEach(b=>b.classList.toggle('on', b.dataset.cam===id));

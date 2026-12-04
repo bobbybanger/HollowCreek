@@ -4,7 +4,7 @@ set -e
 SRC=/workspace/grave-shift-3d; OUT=/workspace/grave-shift-3d-release
 rm -rf $OUT; mkdir -p $OUT/assets $OUT/data
 cd $SRC
-/workspace/gs3d-src/node_modules/.bin/esbuild js/main.js --bundle --format=esm --minify --target=es2020 \
+/workspace/gs3d-pw/node_modules/.bin/esbuild js/main.js --bundle --format=esm --minify --target=es2020 \
   --alias:three/addons=./vendor/three/examples/jsm --alias:three=./vendor/three/build/three.module.js --outfile=$OUT/app.js --log-level=warning
 cat js/v1-data.js >> /dev/null
 { sed 's|url("noise.png")|url("assets/noise.png")|; s|url(../assets/fonts/|url(assets/fonts/|g' assets/palette.css css/palette-2005.css css/fonts.css css/gs2k.css; cat css/styles.css css/loading.css; } > $OUT/app.css
@@ -35,4 +35,5 @@ cp assets/era2k/props/*.glb $OUT/assets/era2k/props/; cp assets/era2k/tex/*.jpg 
 cp assets/era2k/logo/logo-2005.png $OUT/assets/era2k/logo/; cp assets/era2k/2d/logo-broken-2005.png $OUT/assets/era2k/2d/
 for f in poster-energy poster-lottery calendar-oct-2005 notice-cameras poster-help-wanted poster-hotfood notice-prepay notice-no-loitering poster-lost-dog notice-id price-rail-tobacco; do cp assets/era2k/2d/posters/$f.png $OUT/assets/era2k/2d/posters/; done
 cp assets/era2k/dvr/vfx/dvr/frost_vignette.png $OUT/assets/era2k/dvr/vfx/dvr/; cp assets/era2k/dvr/textures-2000s/*.png $OUT/assets/era2k/dvr/textures-2000s/
+mkdir -p $OUT/assets/monsters2k; cp assets/monsters2k/*.glb assets/monsters2k/name-badge-2005-template.png $OUT/assets/monsters2k/
 echo "release: $(find $OUT -type f | wc -l) files, $(du -sh $OUT | cut -f1)"

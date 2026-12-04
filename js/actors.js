@@ -66,9 +66,10 @@ export class Actors {
   spawn(cust, tellKinds){
     const look = LOOK[cust.archetype] || LOOK.regular;
     const id = ID[cust.id] || null; const H = id ? id.h : look.h;
-    const v2k = this.pick2k(cust, id, look);
-    const model = v2k ? 'p2' : (id ? id.m : look.m);
-    const base = v2k ? this.base2k[v2k] : this.base[model];
+    const monId = (cust._monGlb && this.baseMon && this.baseMon[cust._monGlb]) ? cust._monGlb : null;   // p2 monsters: Jamal's rigged monster
+    const v2k = monId ? null : this.pick2k(cust, id, look);
+    const model = (v2k || monId) ? 'p2' : (id ? id.m : look.m);
+    const base = monId ? this.baseMon[monId] : v2k ? this.base2k[v2k] : this.base[model];
     const root = new THREE.Group(); root.name = cust.id;
     const body = skClone(base.scene);
     // normalise height
@@ -76,7 +77,8 @@ export class Actors {
     body.scale.multiplyScalar(H / hNow); if(id && id.w){ body.scale.x *= id.w; body.scale.z *= Math.sqrt(id.w); } body.updateMatrixWorld(true);
     const bb2 = new THREE.Box3().setFromObject(body, true); body.position.y -= bb2.min.y;
     root.add(body);
-    if(v2k) this.dress2k(body, id, cust, look);
+    if(monId) this.dressMon(body);
+    else if(v2k) this.dress2k(body, id, cust, look);
     else if(id) this.dressBody(body, id, cust, model, H);
     else {
       // fallback (no identity card): Jamal's pallor pass on the archetype tint
@@ -91,11 +93,12 @@ export class Actors {
     // accessories attached to the head bone (keep world size stable by compensating scale)
     const acc = new THREE.Group(); root.add(acc);
     const headY = H - 0.12;
-    if(id){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
+    if(monId){ /* the monster rig brings its own hat, veil, badge */ }
+    else if(id){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
     else this.legacyHead(acc, look, tellKinds);
     // the trucker rig wears a cap; drop it when the identity card brings its own hat or mask
     if(v2k && acc.userData && (acc.userData.hat || acc.userData.mask)) body.traverse(n=>{ if(/^prop_cap/.test(n.name)) n.visible = false; });
-    if(id) this.dressProps(root, id, cust, model, H);
+    if(id && !monId) this.dressProps(root, id, cust, model, H);
     // animation
     const mixer = new THREE.AnimationMixer(body); const clips = base.animations; const A = ANIM[model];
     const walk = mixer.clipAction(clips.find(c=>A.walk.test(c.name)) || clips[0]); const idle = mixer.clipAction(clips.find(c=>A.idle.test(c.name)) || clips[0]);
@@ -104,7 +107,7 @@ export class Actors {
     if(v2k){ const cw = clips.find(c=>c.name==='carry_walk'), ci = clips.find(c=>c.name==='carry_idle');
       if(cw && ci){ walkC = mixer.clipAction(cw); idleC = mixer.clipAction(ci); walkC.play(); idleC.play(); walkC.weight = 0; idleC.weight = 0; } }
     const headAnimated = !!head && clips.some(c=>c.tracks.some(t=>t.name.startsWith(head.name+'.quaternion')));
-    const a = { cust, root, body, model: body, head, acc, accY:headY, mixer, walk, idle, walkC, idleC, p2: !!v2k, variant: v2k, clips, H, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
+    const a = { cust, root, body, model: body, head, acc, accY:headY, mixer, walk, idle, walkC, idleC, p2: !!(v2k || monId), variant: v2k || (monId && 'mon:'+monId), mon: monId, clips, H, path:[], speed: cust.archetype==='oldlady'?0.75:1.15, state:'arrive', lookAt:null,
       kinds:tellKinds, headAnimated, headBase: head ? head.quaternion.clone() : null, stride:0, lastPrint:null, breathT:Math.random()*3, lag:new THREE.Vector3(), shadowTwin:null, wet: (this.w.weather==='rain') };
     if(cust.archetype==='the-gentleman' || cust.archetype==='kid-in-mask') a.onFoot = true;
     this.setLayers(a);
@@ -118,6 +121,16 @@ export class Actors {
     this.S.add(root); this.list.push(a); return a;
   }
 
+  // Jamal's monsters (assets-p2/monsters): keep tell nodes, hide the second veil / spark / fringe until the p2 runtime shows them
+  dressMon(body){
+    const pallor = new THREE.Color(PALLOR);
+    body.traverse(n=>{
+      if(n.name === 'veil_inner' || n.name === 'tell_spark' || n.name === 'tell_fringe') n.visible = false;
+      if(!n.isMesh) return; n.castShadow = true; n.frustumCulled = false;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      const out = mats.map(m0=>{ const m = m0.clone(); if(m.color && !/^(tell_|badge|veil)/.test(m.name||'') && !m.transparent) m.color.lerp(m.color.clone().multiply(pallor), 0.2); return m; });
+      n.material = Array.isArray(n.material) ? out : out[0]; });
+  }
   // assets-p2 rig: hide hand/carry props, tint clothes toward the identity card, pallor + monster wash
   dress2k(body, id, cust, look){
     const mon = cust.isMonster, pallor = new THREE.Color(PALLOR), monC = new THREE.Color(MONSTER), white = new THREE.Color(0xffffff);

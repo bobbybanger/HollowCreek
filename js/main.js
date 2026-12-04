@@ -16,11 +16,13 @@ import { createGameSession, bridgeWindow, seedFromLocation, getSharedStorage } f
 // one shared storage adapter for the UI prefs, saves, dialogue memory and the director (Forget me wipes run data, keeps gore)
 const sharedStorage = getSharedStorage();
 import { GSGen } from './generator.js';
+import { P2Runtime, p2Flags } from './p2rt.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // Imani p2 gameplay modules: after era pass + NPC life, enable with ?p2=1, one module at a time.
-const P2_ENABLED = params.get('p2') === '1';
+const P2 = p2Flags(params);            // ?p2=1 all, ?p2=0 none, ?p2=monsters,chase,… some; default P2_DEFAULT
+const P2_ENABLED = P2.size > 0;
 let gs = null;
 const settings = loadSettings();
 if(IS_TOUCH) document.body.classList.add('touch');
@@ -281,6 +283,7 @@ function loop(){
   syncSignal();
   game.update(dt);
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
+  if(game.p2) game.p2.update(dt);
   if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
   world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:[player.pos, ...actors.list.map(a=>a.root.position)] });
   AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
@@ -333,7 +336,7 @@ function updateViewOffset(dt){
       storage: sharedStorage,
       GSGen, data: game.authored, monsters: game.monsters, chores: inv.chores,
       year: 2005, shareBase: location.origin + location.pathname.replace(/index\.html$/, ''),
-      directorMode: 'off', sheriffName: 'Boone'
+      directorMode: P2.has('director') ? 'normal' : 'off', sheriffName: 'Boone'
     });
     bridgeWindow(gs.bus);
     gs.attachUi();
@@ -360,6 +363,8 @@ function updateViewOffset(dt){
     const traffic = new Traffic(world); await traffic.preload(); traffic.setPhysics(phys, nav);
     actors.traffic = traffic; eng.traffic = traffic; eng.phys = phys; eng.nav = nav;
     traffic.setupNight();
+    // Imani's p2 modules (each one behind its flag); events go out only through gs.p2Emit
+    if(P2_ENABLED){ const p2 = new P2Runtime(eng, game, gs, P2); game.p2 = p2; eng.p2 = p2; INTER.push(...p2.interactions(V)); const pl = p2.preload(); if(eng.testMode || !IS_TOUCH) await pl; }
     // title backdrop: from the road, so the pole sign at (12.8, 20.2) and the new 22 m canopy share the frame
     player.pos.set(6.5, 0, 28.8); player.yaw = IS_TOUCH ? -0.55 : -0.35; player.pitch = IS_TOUCH ? -0.08 : 0.18;
     renderer.compile(world.scene, camera);
@@ -369,11 +374,11 @@ function updateViewOffset(dt){
   loop();
 })();
 
-window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, get gs(){ return gs; },
+window.GS3D = { eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; },
   teleport(x,z,yaw=0,pitch=0){ player.pos.set(x,0,z); player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps
-  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1});
+  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1);
     if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

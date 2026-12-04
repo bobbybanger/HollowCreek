@@ -1,0 +1,302 @@
+{
+ "era": "2000s (Oct 2005)",
+ "rig": "Same Quaternius UBC rig + bone names as characters/ (clips are interchangeable)",
+ "goreRule": "No gore on choir-children or any child (choir-children intentionally not built).",
+ "monsters": [
+  {
+   "id": "pressed-salesman",
+   "file": "monsters/pressed-salesman.glb",
+   "MB": 1.03,
+   "tris": 15767,
+   "look": "Charcoal wool suit, fedora, leather sample case",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "prop_fedora",
+    "prop_sample_case"
+   ],
+   "emissiveTell": "none (tell is behavioural: hat-tip freeze + DVR timestamp skip on CAM 2). Wool roughness 0.85; ignore wetness.",
+   "sheet": "monsters-2000s/pressed-salesman.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "static-man",
+   "file": "monsters/static-man.glb",
+   "MB": 1.14,
+   "tris": 27714,
+   "look": "Grey work shirt; emissive chroma-fringe shell (tell_fringe)",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "tell_fringe"
+   ],
+   "emissiveTell": "tell_fringe: inflated body shell, DVR teal #4b6e8a emissive, alpha 0.22. Show within 2 m (chroma fringe); on DVR layer swap to vfx/dvr/macroblock_*.png cutout + timestamp scramble.",
+   "sheet": "monsters-2000s/static-man.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "glass-widow",
+   "file": "monsters/glass-widow.glb",
+   "MB": 1.09,
+   "tris": 17990,
+   "look": "Widow black, lily-mauve double veil (veil_outer / veil_inner)",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "veil_outer",
+    "veil_inner"
+   ],
+   "emissiveTell": "none. veil_outer lily #b8b0c8 alpha 0.35; veil_inner (second veil) hide at load, show on refuse. Hide from MIRROR layer / lag reflection.",
+   "sheet": "monsters-2000s/glass-widow.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "lot-lurker",
+   "file": "monsters/lot-lurker.glb",
+   "MB": 1.02,
+   "tris": 15220,
+   "look": "Station-orange jumpsuit, canopy-white cap",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [],
+   "emissiveTell": "none; camera-only tell. Render on CAM 1 (lot DVR) layer; hitch the timestamp while it moves. Three-joint arm reveal = runtime lowerarm scale/extra bend (not baked).",
+   "sheet": "monsters-2000s/lot-lurker.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "echo-trucker",
+   "file": "monsters/echo-trucker.glb",
+   "MB": 1.05,
+   "tris": 16334,
+   "look": "Denim, green cap, mirrored aviators, CB mic, flip phone on belt (2005 silhouette change)",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "prop_flip_phone",
+    "tell_phone_backlight",
+    "prop_cb_mic",
+    "prop_cb_led",
+    "prop_aviators",
+    "prop_aviators_under"
+   ],
+   "emissiveTell": "tell_phone_backlight #8fd0ff: pulse emissiveIntensity 0->3 while the PLAYER speaks (talk tell). prop_cb_led amber #c8641f. prop_aviators_under = second pair revealed when shades lower.",
+   "sheet": "monsters-2000s/echo-trucker.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "cold-caller",
+   "file": "monsters/cold-caller.glb",
+   "MB": 1.03,
+   "tris": 15819,
+   "look": "Heavy dark coat, frost on shoulders (tell_frost, emissive)",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "tell_frost_r",
+    "tell_frost_l"
+   ],
+   "emissiveTell": "tell_frost_* frost white #d9e0e8 (emissive, low). While inside, overlay vfx/dvr/frost_vignette.png on ALL DVR monitors.",
+   "sheet": "monsters-2000s/cold-caller.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "breaker-eater",
+   "file": "monsters/breaker-eater.glb",
+   "MB": 1.02,
+   "tris": 15248,
+   "look": "Black slicker; dying-tube green spark on right hand (tell_spark)",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "tell_spark"
+   ],
+   "emissiveTell": "tell_spark dying-tube green #b8e0c8 on hand_r: flash 0.2 s with a PointLight + vfx/particles/spark_*.png when it reaches into the breaker.",
+   "sheet": "monsters-2000s/breaker-eater.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  },
+  {
+   "id": "night-manager",
+   "file": "monsters/night-manager.glb",
+   "MB": 1.03,
+   "tris": 15633,
+   "look": "Gas-N-Go maroon blazer, brass badge with blank text plane for {PLAYER}",
+   "clips": [
+    "browse",
+    "crouch_idle",
+    "death",
+    "flee",
+    "grab",
+    "hit",
+    "idle",
+    "loiter_lean",
+    "loiter_talk",
+    "reach",
+    "run",
+    "sit_idle",
+    "walk",
+    "walk_formal"
+   ],
+   "tellNodes": [
+    "prop_badge_brass",
+    "badge_player"
+   ],
+   "emissiveTell": "badge_player: material 'badge_player' — assign a CanvasTexture reading {PLAYER} (meta.playerName). Enable on all 4 DVR camera layers at once; DVR white #e8e8e0.",
+   "sheet": "monsters-2000s/night-manager.svg",
+   "attachPoints": {
+    "head": "Head",
+    "rightHand": "hand_r",
+    "leftHand": "hand_l",
+    "chest": "spine_03",
+    "hips": "pelvis"
+   },
+   "missingNodes": []
+  }
+ ]
+}
