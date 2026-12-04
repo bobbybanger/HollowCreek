@@ -160,6 +160,8 @@ export class Story {
     const wait = async (ms) => { const end = performance.now() + ms * k; while(performance.now() < end && !skipped) await sleep(30); };
     const saved = { bg:this.world.scene.background.clone(), fog:this.world.scene.fog.color.clone() };
     G.phase = 'resolving'; g.closeAll(); eng.setControl(false);
+    // a locked pointer sends every click to the canvas: keep it free for the whole cutscene so SKIP is clickable
+    const unlock = () => { try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} }; document.addEventListener('pointerlockchange', unlock); unlock();
     ov.hidden = false; ov.classList.add('on'); document.body.classList.add('cliff-on'); fade.hidden = false; fade.classList.remove('clear');
     skipBtn.hidden = false; skipBtn.textContent = 'SKIP'; skipBtn.onclick = onSkip; addEventListener('keydown', onKey, true);
     const traffic = eng.traffic; let car = null, bernie = null, voice = null;
@@ -223,6 +225,7 @@ export class Story {
     }catch(e){ console.warn('openingCutscene', e); }
     // ---- cleanup (also the skip path): everything lands in the same final state ----
     removeEventListener('keydown', onKey, true); skipBtn.onclick = null;
+    document.removeEventListener('pointerlockchange', unlock);
     if(voice){ try{ voice.pause(); }catch(e){} voice = null; }
     if(bernie) A.remove(bernie);
     if(car && traffic) traffic.remove(car);
@@ -239,6 +242,7 @@ export class Story {
     const g = this.g, eng = this.e, G = g.G, test = !!eng.testMode, k = test ? 0.04 : 1;
     const ov = document.getElementById('cliff'); const cap = document.getElementById('cliff-cap'), frame = document.getElementById('cliff-cam'), stamp = document.getElementById('cliff-card');
     const skipBtn = document.getElementById('cliff-skip');
+    try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){}
     let skipped = false; const skipOK = this.act1Seen; skipBtn.hidden = !skipOK; skipBtn.onclick = () => { skipped = true; };
     const wait = async (ms) => { const end = performance.now() + ms*k; while(performance.now() < end && !skipped) await sleep(40); };
     const say = async (who, txt, ms) => { cap.innerHTML = `<b>${who}</b> ${txt}`; cap.classList.add('on'); await wait(ms); cap.classList.remove('on'); await wait(250); };
