@@ -168,12 +168,16 @@
       </div>
     </div>
 
-    <div id="pause" class="overlay dim" hidden>
-      <div class="paper small">
-        <h2>BREAK ROOM</h2>
-        <div class="settings" id="settings-pause"></div>
-        <button class="btn big" id="btn-resume">BACK TO WORK</button>
-        <button class="btn ghost dark" id="btn-quit">CLOCK OUT (TITLE)</button>
+    <div id="pause" class="overlay dim settings-overlay" hidden>
+      <div class="paper small settings-panel" role="dialog" aria-labelledby="pause-h">
+        <div class="settings-head">
+          <h2 id="pause-h">BREAK ROOM</h2>
+          <button class="btn dark settings-x" id="btn-resume">BACK</button>
+        </div>
+        <div class="settings-body">
+          <div class="settings" id="settings-pause"></div>
+          <button class="btn ghost dark" id="btn-quit">CLOCK OUT (TITLE)</button>
+        </div>
       </div>
     </div>
     <div id="flash"></div>
@@ -198,11 +202,15 @@
     <p class="soon-credit">&copy; 2026 BOBBYBANGERR</p>
   </div></section>
 
-  <div id="settings-modal" class="overlay dim" hidden>
-    <div class="paper small">
-      <h2>SETTINGS</h2>
-      <div class="settings" id="settings-title"></div>
-      <button class="btn big" id="settings-close">DONE</button>
+  <div id="settings-modal" class="overlay dim settings-overlay" hidden>
+    <div class="paper small settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-h">
+      <div class="settings-head">
+        <h2 id="settings-h">SETTINGS</h2>
+        <button class="btn dark settings-x" id="settings-close">CLOSE</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings" id="settings-title"></div>
+      </div>
     </div>
   </div>
   <div id="open-fade" hidden></div>

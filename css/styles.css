@@ -234,3 +234,31 @@ body.carrying #btn-wait,body.carrying #btn-wait-desk{visibility:hidden}
 /* 2000s UI: DVR/belt stay hidden on the title card; scanlines are the DVR's now. */
 body:not(.shift) .dvr, body:not(.shift) .belt, body:not(.shift) .slip-peek, body:not(.shift) .stamina { visibility: hidden !important; }
 body.shift #fx .scanlines { display: none; }
+
+/* Settings / pause: the whole panel must fit and scroll at 1280x800, 390x844 and short landscape phones.
+   Close/Back stays in a sticky header so you can always leave. */
+.settings-overlay{align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.settings-panel{max-width:min(400px,100%);width:100%;max-height:100%;margin:auto;display:flex;flex-direction:column;
+  overflow:hidden;padding:0;min-height:0}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;position:sticky;top:0;z-index:2;
+  background:var(--paper);padding:14px 16px 10px;border-bottom:2px solid rgba(26,18,10,.12)}
+.settings-head h2{margin:0;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-head .btn,.settings-x{width:auto;margin:0;min-height:44px;padding:6px 14px;flex:0 0 auto;letter-spacing:.06em}
+.settings-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 18px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.settings-body .settings{margin:0 0 12px}
+.settings-body .btn{width:100%}
+@media (max-height:520px){
+  .settings-head{padding:8px 12px}
+  .settings-head h2{font-size:1.25em}
+  .settings-head .btn{min-height:40px;padding:4px 12px}
+  .toggle{min-height:40px}
+  .settings-body{padding:8px 12px 12px}
+}
+/* gs2k settings block is styled for the blue OSD; inside the cream settings paper, use ink so the labels read */
+.paper .gs-settings .set-lbl,
+.paper .gs-settings .set-rm-note,
+.paper .gs-settings .set-forget-note{color:var(--ink);opacity:.8}
+.paper .gs-settings .seg .gs-btn{background:rgba(26,18,10,.08);color:var(--ink);border-color:var(--ink)}
+.paper .gs-settings .seg .gs-btn[aria-checked="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.paper .gs-settings .set-rm{background:rgba(26,18,10,.08);color:var(--ink);border-color:var(--ink)}

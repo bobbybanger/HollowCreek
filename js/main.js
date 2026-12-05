@@ -170,7 +170,7 @@ canvas.addEventListener('click', ()=>{ AU.start(); if(IS_TOUCH) return; if(!play
 addEventListener('keydown', e=>{
   AU.start();
   if(game._bannerRes && (e.code==='KeyE' || e.code==='Space' || e.code==='Enter')){ game._bannerRes(); return; }
-  if(e.code==='Escape'){ if(!$('sheet').hidden) game.closeSheet(); else if(game.camsOpen) game.closeCams(); else if(!$('phone').hidden){ $('phone').hidden = true; eng.setControl(true); } else if(game.panelOpen) game.closePanel(); else if(active()) togglePause(); return; }
+  if(e.code==='Escape'){ if(!$('settings-modal').hidden){ closeTitleSettings(); return; } if(!$('sheet').hidden) game.closeSheet(); else if(game.camsOpen) game.closeCams(); else if(!$('phone').hidden){ $('phone').hidden = true; eng.setControl(true); } else if(game.panelOpen) game.closePanel(); else if(active()) togglePause(); return; }
   if(e.repeat) return;
   if(e.code==='KeyQ'){ if(game.carry){ game.dropCarry(false); return; } }
   if(e.code==='KeyE' || e.code==='Space'){ if(!$('sheet').hidden && e.code==='KeyE'){ game.closeSheet(); return; } if(hot && hot.hold){ keyHeld = true; holdStart(); } else use(); }
@@ -226,8 +226,13 @@ $('btn-soon').onclick = ()=>{ $('btn-soon-again').hidden = true; eng.show('comin
 $('btn-soon-back').onclick = ()=>eng.toTitle();
 $('btn-soon-again').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
 $('btn-howto').onclick = ()=>eng.show('howto'); $('btn-howto-back').onclick = ()=>eng.show('title');
-$('btn-settings').onclick = ()=>{ renderSettings($('settings-title')); $('settings-modal').hidden = false; };
-$('settings-close').onclick = ()=>{ $('settings-modal').hidden = true; };
+function openTitleSettings(){ renderSettings($('settings-title')); $('settings-modal').hidden = false; }
+function closeTitleSettings(){ if($('settings-modal').hidden) return; $('settings-modal').hidden = true; }
+$('btn-settings').onclick = openTitleSettings;
+$('settings-close').onclick = closeTitleSettings;
+$('settings-modal').addEventListener('pointerdown', e=>{ if(e.target === $('settings-modal')) closeTitleSettings(); });
+$('pause').addEventListener('pointerdown', e=>{ if(e.target === $('pause') && !$('pause').hidden) togglePause(); });
+
 
 const ui = mountGS2K({
   storage: sharedStorage,
