@@ -320,3 +320,8 @@ Live build dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP, app.js SHA1 44c16d8e73aec29c6570b19
 - DEPLOY (P1-6): dpl_2oeyvNmKguMaqMFL5w54UiKcHPkk (production; 158 files at root-relative paths; app.js SHA1 379317ac… verified live). Rollback: dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP.
 - Live lean check: play-live d errors 0 (5 correct decisions, night 2 started); collision-check OK (32,662 samples, 0 violations, errs []); backroomEscape on live: 0 collider violations, doors open to 0.81, lights restored, errs [].
 - Not re-run on the final build (budget): local cliff d/m and opening (green on the previous build rel5/rel6 changes touched only walker avoidance), live 390 px play/cliff/open.
+
+## Round P1-7 (Dec 5, settings + phone UI)
+- Settings/pause: sticky CLOSE/BACK header, scrollable body. Fits and closes (button, Esc, tap-outside) at 1280x800, 390x844 and 844x390 landscape. Resume returns to title or the unpaused game with input re-enabled. Ink-colored gs2k labels on the cream paper.
+- Phone night (390x844, isMobile/hasTouch): full Night 1, 5/5 correct, 0 console errors, 77 shots in /workspace/hollow-creek/qa/phone-night/.
+- Cheap phone fixes: WAIT no longer overlaps LIGHT/FLARE/ITEM; radio ticker sits under the DVR stamp; belt/touch/DVR hidden on the report and ending and while cams are open; CLOCK IN/BACK sticky on the employee clock-in form; "HUMAN OR MONSTER?" wraps instead of ellipsizing.
