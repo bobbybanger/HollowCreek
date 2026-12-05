@@ -84,5 +84,7 @@ body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-o
   .m-bar{width:clamp(16px,6vw,36px)}
   .hud-pay{flex:0 0 auto;white-space:nowrap;font-size:.85em}
 }
-/* 390 px: the radio ticker ran over the DVR timestamp; the stamp steps aside while the ticker is up */
-@media (max-width:430px){ body:has(#dialogue.ticker:not([hidden])) .dvr-stamp{opacity:0;transition:opacity .2s} }
+/* 390 px: sit the radio ticker just under the DVR stamp + REGISTER label so they don't overlap */
+@media (max-width:430px){
+  body.touch:not(.panel-open) #dialogue{top:calc(var(--sa-t, 0px) + var(--gs-hud-h, 52px) + 8px + 3.15em)}
+}

@@ -74,7 +74,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 #stick-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(232,163,61,.55);pointer-events:none!important}
 #look-zone{position:absolute;right:0;top:0;bottom:0;width:58%;touch-action:none;z-index:1}
 #btn-use{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));min-width:110px;z-index:3}
-#btn-wait{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));z-index:3}
+#btn-wait{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));z-index:3}
+body.touch #btn-wait{bottom:calc(var(--sa-b, 0px) + var(--gs-thumb-h, 96px) + 80px)}
 #btn-wait-desk{position:absolute;right:16px;bottom:16px}
 
 /* dialogue + panel (column capped at 560px) */
@@ -211,7 +212,7 @@ body.touch:not(.panel-open) #dialogue.ticker:not(.expanded) .dlg-more{display:no
 .sheet-card.dragging,#cams.dragging{transition:none}
 .sheet-card.snap,#cams.snap{transition:transform .18s ease-out}
 .panel-q{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:400px){.panel-q{letter-spacing:.04em;font-size:.88em}}
+@media (max-width:430px){.panel-q{white-space:normal;letter-spacing:.03em;font-size:.8em;line-height:1.15;overflow:visible;text-overflow:unset}}
 /* touch look-zone (z-index:1) was covering the top dialogue, so it couldn't be tapped */
 #dialogue{z-index:5}
 
@@ -262,3 +263,15 @@ body.shift #fx .scanlines { display: none; }
 .paper .gs-settings .seg .gs-btn{background:rgba(26,18,10,.08);color:var(--ink);border-color:var(--ink)}
 .paper .gs-settings .seg .gs-btn[aria-checked="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .paper .gs-settings .set-rm{background:rgba(26,18,10,.08);color:var(--ink);border-color:var(--ink)}
+
+/* phone: don't let the belt, wait button or DVR stamp sit on top of the report / ending / cam UI */
+body:has(#report-screen.active) .dvr,
+body:has(#report-screen.active) .belt,
+body:has(#report-screen.active) #touch,
+body:has(#report-screen.active) #btn-wait,
+body:has(#ending-screen.active) .dvr,
+body:has(#ending-screen.active) .belt,
+body:has(#ending-screen.active) #touch,
+body:has(#coming-soon.active) .dvr,
+body:has(#act1-card.active) .dvr,
+body.cams-open .dvr{visibility:hidden!important}

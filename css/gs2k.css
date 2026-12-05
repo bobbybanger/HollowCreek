@@ -176,6 +176,9 @@ body:not(.touch) .receipt { transform: rotate(-1.2deg); max-height: 86dvh; paddi
 .ng-actions { display: flex; gap: 10px; margin-top: 4px; }
 .ng-actions .gs-btn { min-height: 52px; }
 .ng-actions .primary { flex: 1; font-size: 18px; }
+.gs-newgame .osd-panel{max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gs-newgame .ng-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:10px 0 2px;background:linear-gradient(rgba(13,36,104,0), #0d2468 28%);border-top:1px solid rgba(127,166,255,.35)}
+
 
 /* ---------- chase: vignette, RUN stamp, stamina, arrow, RUN toggle ---------- */
 .chase-vig { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .4s;
