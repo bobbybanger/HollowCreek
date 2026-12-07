@@ -38,7 +38,8 @@ const ARCH_CAR_OLD = { trucker:'c_pickup', farmer:'c_pickup', 'mill-worker':'c_p
 // customers need a car whose driver door opens (pickup/estate are parked-only in the source)
 const ARCH_CAR = { trucker:'offroad-4x4-2000s', farmer:'offroad-4x4-2000s', 'mill-worker':'offroad-4x4-2000s', worker:'offroad-4x4-2000s', mom:'minivan-2000s', oldlady:'sedan-2000s', teen:'compact-hatch-2000s', hippie:'compact-hatch-2000s', nurse:'compact-hatch-2000s', priest:'sedan-2000s', suit:'sedan-2000s', 'salesman-from-1952':'sedan-2000s', regular:'sedan-2000s', 'mimic-regular':'sedan-2000s' };
 const DEG = Math.PI / 180;
-export const PUMP_BAYS = [[-5.35,12.2],[-1.65,12.2],[1.65,12.2],[5.35,12.2]];
+// lane centers between the canopy posts (x = -7 / 0 / 7). The old bays sat 1.65 m off each island, which put a wide SUV through the post and the pump.
+export const PUMP_BAYS = [[-4.85,12.2],[-2.25,12.2],[2.25,12.2],[4.85,12.2]];
 export const STALLS = [[-12.75,7.75,Math.PI/2],[-12.75,10.95,Math.PI/2],[-12.75,14.15,Math.PI/2],[13.25,7.75,-Math.PI/2],[13.25,10.95,-Math.PI/2],[13.25,14.15,-Math.PI/2],[-13.0,18.8,Math.PI/2]];
 // spots.json parking ids → stall pose. NPCs never use carPark / carDoor (center island).
 export const SPACE_STALLS = {
@@ -53,7 +54,7 @@ export const SPACE_STALLS = {
 const PLAYER_PARK = [0, 12.2];
 const bayKey = b => b[0] + ',' + b[1];
 const stallKey = s => (typeof s === 'string' ? s : s[0] + ',' + s[1]);
-const isPlayerBay = b => Math.hypot(b[0] - PLAYER_PARK[0], b[1] - PLAYER_PARK[1]) < 3.5;
+const isPlayerBay = b => Math.hypot(b[0] - PLAYER_PARK[0], b[1] - PLAYER_PARK[1]) < 1.7;
 
 const WB = 24.2, EB = 27.8, ROADX = 75;
 
@@ -157,6 +158,8 @@ export class Traffic {
       const hd2 = new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8), f.material); hd2.position.set(-0.4,1.45,0.1); g.add(hd2); }
     g.traverse(n=>{ n.layers.enable(LAYER.CCTV); n.layers.enable(LAYER.MIRROR); n.layers.enable(LAYER.SHADOW_A); n.layers.enable(LAYER.MAIN); });
     const wheels = []; body.traverse(n=>{ if(/wheel_(f|r)[lr]$/i.test(n.name) || /wheel_(FL|FR|RL|RR)$/.test(n.name)) wheels.push(n); });
+    // right-side wheels are stored as a 180° yaw. Writing rotation.x rewrites that as Euler (π, 0, π) and the tire climbs off the ground.
+    wheels.forEach(w => { w.userData.spinSign = w.quaternion.y < -0.5 ? -1 : 1; });
     // Doors: assets-p2 cars have hinge-pivoted door nodes (manifest axis/openDeg, slide for minivan rears).
     // Parked-only cars (ambientOnly) have none. Old pack cars keep the code-built pivots.
     let doors = [];
@@ -264,7 +267,8 @@ export class Traffic {
   beginPumpEntry(C){
     const bay = this.freeBay(); if(!bay) return false; this.bays.set(bay[0], C); C.bay = bay; this.lot = C;
     const bx = bay[0], bz = bay[1];
-    this.setPath(C, [[ROADX, WB], [bx+16, WB], [bx+6, WB], [bx+1.2, 21.0], [bx, 17.5], [bx, bz]], 1, 12, 'arrived');
+    // line up on the bay x north of the posts (z = 16). The last three points are colinear so the spline cannot bow into a pillar.
+    this.setPath(C, [[ROADX, WB], [bx + 20, WB], [bx + 8, WB], [bx + 2.2, 23.4], [bx, 22.2], [bx, 20.4], [bx, bz]], 1, 12, 'arrived');
     C.state = 'in'; C.g.visible = true; C.body.off = false; this.doorTowardStore(C, bx, bz); return true;
   }
   beginStallEntry(C){
@@ -273,7 +277,7 @@ export class Traffic {
     const [sx, sz, yaw] = pose;
     this.claimStall(C, id); C.parkingSpot = id; C.stallYaw = yaw; this.lot = C;
     // approach down the lane in front of the stalls (never through the other stalls), then turn in nose-first
-    const s = Math.sign(sx) || 1, lane = sx - s*3.9;
+    const s = Math.sign(sx) || 1, lane = sx - s*3.15;
     const path = [[ROADX, WB], ...(sx < 0 ? [[20, WB]] : []), [sx - s*1.0, WB], [lane, WB - 3.0], [lane, sz + 2.2], [sx - s*1.8, sz + 0.3], [sx, sz]];
     this.setPath(C, path, 1, 11, 'arrived');
     C.state = 'in'; C.g.visible = true; C.body.off = false; this.doorTowardStore(C, sx, sz); return true;
@@ -349,7 +353,7 @@ export class Traffic {
     const moved = ns - C.s; C.s = ns; this.place(C, x, z, yaw);
     if(C.kind !== 'through' && moved < 0.002){ C.stuckT = (C.stuckT || 0) + dt; if(C.stuckT > 10){ C.stuckT = 0; console.warn('traffic: unstuck', C.id, C.state, C.next); C.s = C.path.len; const [ex, ez, ey0] = poseAt(C.path, C.path.len); this.place(C, ex, ez, C.dir > 0 ? ey0 : ey0 + Math.PI); C.ghost = true; } }
     else C.stuckT = 0;
-    C.wheels.forEach(w=> w.rotation.x += moved/0.33*C.dir);
+    C.wheels.forEach(w => w.rotateX((moved / 0.33) * C.dir * (w.userData.spinSign || 1)));
     if(C === this.lot && C.state==='fwdOut' && C.z > 23.2){ this.lot = null; }
     if(C.s >= C.path.len - 0.02){
       if(C.next === 'arrived'){ this.park(C); if(C === this.lot) this.lot = null; C.door = this.driverExit(C); if(C.kind !== 'ambient') this.openDoors(C); C.next = 'doors'; if(C.kind === 'ambient') C.doorWait = 0; }

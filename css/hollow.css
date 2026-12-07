@@ -18,6 +18,17 @@
 #title .fineprint{text-align:center;margin:0;text-shadow:0 1px 2px #000}
 @media (min-width:900px) and (orientation:landscape){#title{align-items:flex-start;padding-left:7vw}}
 @media (max-height:700px){#title .menu .btn{min-height:40px}#title .menu{gap:7px}}
+@media (max-height:460px){
+  #title{overflow:auto;justify-content:flex-start;gap:2px;padding-top:6px;padding-bottom:6px}
+  #title .col{gap:2px}
+  #title .hc-credit{margin-bottom:0;font-size:11px}
+  #title .hc-hollow{font-size:40px}
+  #title .hc-creek{font-size:16px;letter-spacing:.28em;text-indent:.28em;padding-bottom:.08em}
+  #title .tagline{font-size:12px;line-height:1.2}
+  #title .menu{gap:4px}
+  #title .menu .btn{min-height:32px;padding:3px 12px}
+  #title .fineprint{font-size:11px}
+}
 #loading #vhs .hc-logo{transform:scale(.9)}
 /* end of act I card */
 #act1-card{align-items:center;justify-content:center;background:#05080c}

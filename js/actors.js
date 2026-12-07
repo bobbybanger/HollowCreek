@@ -36,6 +36,22 @@ const SPORTY_F = new Set(['teen','hippie']);
 // uniformed (polo + name badge): Jamal's clerk variants for service-job and pressed-suit archetypes
 const CLERK_F = new Set(['waitress','nurse']), CLERK_M = new Set(['salesman-from-1952','suit','the-gentleman']);
 
+// in-place the locomotion clips: a pelvis that also translates makes the feet skate while the actor root moves
+export function plantLocomotion(gltf){
+  if(!gltf || !gltf.animations) return;
+  gltf.userData = gltf.userData || {};
+  if(gltf.userData._planted) return;
+  gltf.userData._planted = true;
+  for(const clip of gltf.animations){
+    if(!/walk|run|flee/.test(clip.name)) continue;
+    for(const tr of clip.tracks){
+      if(tr.name !== 'pelvis.position' && tr.name !== 'root.position') continue;
+      const v = tr.values; if(!v || v.length < 3) continue;
+      const x0 = v[0], z0 = v[2];
+      for(let i = 0; i < v.length; i += 3){ v[i] = x0; v[i + 2] = z0; }
+    }
+  }
+}
 export class Actors {
   constructor(world){ this.w = world; this.S = world.scene; this.list = []; this.prints = []; this.puffs = []; this.base = {}; }
 
@@ -43,8 +59,8 @@ export class Actors {
     const L = this.w.gltf;
     this.base2k = {};
     await Promise.all([
-      ...['man','woman','farmer'].map(async n=>{ this.base[n] = await L.loadAsync(`assets/chars/${n}.glb`); }),
-      ...CHARS_2K.map(async n=>{ try{ this.base2k[n] = await L.loadAsync(`assets/chars2k/${n}.glb`); }catch(e){ console.warn('char2k', n, e && e.message); } })
+      ...['man','woman','farmer'].map(async n=>{ this.base[n] = await L.loadAsync(`assets/chars/${n}.glb`); plantLocomotion(this.base[n]); }),
+      ...CHARS_2K.map(async n=>{ try{ this.base2k[n] = await L.loadAsync(`assets/chars2k/${n}.glb`); plantLocomotion(this.base2k[n]); }catch(e){ console.warn('char2k', n, e && e.message); } })
     ]);
     console.info('chars2k', Object.keys(this.base2k));
     // footprint textures (procedural): shoe + bare/long
@@ -90,7 +106,7 @@ export class Actors {
         m.roughness = look.wet ? 0.15 : 0.78; m.metalness = 0; m.emissive = wash.clone(); m.emissiveIntensity = 0.03; } });
     }
     body.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.frustumCulled = false; } });
-    if(cust.isMonster) body.scale.y *= 1.04;
+    // uniform scale only: a non-uniform Y scale on the skinned root leaves the mesh in its bind A-pose
     const head = this.findBone(body, /^(Head|mixamorigHead)$/i) || this.findBone(body, /Head/i);
     // accessories attached to the head bone (keep world size stable by compensating scale)
     const acc = new THREE.Group(); root.add(acc);
@@ -121,6 +137,7 @@ export class Actors {
       a.shadowTwin = twin; a.twinMixer = new THREE.AnimationMixer(twin); a.twinMixer.clipAction(clips.find(c=>A.idle.test(c.name))||clips[0]).play();
     }
     a.body = {type:'circle', x:0, z:0, r:0.24, npc:true}; if(this.phys) this.phys.add(a.body);
+    a.mixer.update(0);
     this.S.add(root); this.list.push(a); return a;
   }
 
@@ -129,6 +146,7 @@ export class Actors {
     const pallor = new THREE.Color(PALLOR);
     body.traverse(n=>{
       if(n.name === 'veil_inner' || n.name === 'tell_spark' || n.name === 'tell_fringe') n.visible = false;
+      if(n.name === 'prop_sample_case'){ n.position.set(-0.02, -0.2, 0.12); n.rotation.set(0.5, 0, 1.15); }
       if(!n.isMesh) return; n.castShadow = true; n.frustumCulled = false;
       const mats = Array.isArray(n.material) ? n.material : [n.material];
       const out = mats.map(m0=>{ const m = m0.clone(); if(m.color && !/^(tell_|badge|veil)/.test(m.name||'') && !m.transparent) m.color.lerp(m.color.clone().multiply(pallor), 0.2); return m; });
@@ -157,10 +175,16 @@ export class Actors {
   // play a named clip (assets-p2 rig only); loops unless once. Walking cancels it. Shows that clip's props.
   play(a, name, opts = {}){
     if(!a || !a.p2) return false; const clip = a.clips.find(c=>c.name===name); if(!clip) return false;
-    if(a.poseAct && a.pose !== name) a.poseAct.stop();
-    const act = a.mixer.clipAction(clip); act.reset(); act.enabled = true;
+    const act = a.mixer.clipAction(clip);
+    const loco = act === a.idle || act === a.walk || act === a.walkC || act === a.idleC;
+    if(a.poseAct && a.poseAct !== act && a.pose !== name) a.poseAct.stop();
+    act.reset(); act.enabled = true;
     if(opts.once){ act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; } else act.setLoop(THREE.LoopRepeat, Infinity);
-    act.timeScale = opts.speed || 1; act.weight = a.pw || 0; act.play(); a.pose = name; a.poseAct = act; this.showProps(a, name); return true;
+    act.timeScale = opts.speed || 1;
+    // idle/walk are the locomotion pair. Treating them as a pose overlay zeroed their weight and left the bind A-pose on screen.
+    if(loco){ act.weight = 1; a.pose = null; a.poseAct = null; a.pw = 0; }
+    else { act.weight = a.pw || 0; a.pose = name; a.poseAct = act; }
+    act.play(); this.showProps(a, name); return true;
   }
   stopPose(a){ if(!a || !a.pose) return; a.pose = null; this.showProps(a, null); }
   showProps(a, clip){ const on = new Set(CLIP_PROPS[clip] || []); (a.model || a.body).traverse(n=>{ if(/^prop_(phone|cigarette)/.test(n.name)) n.visible = on.has(n.name); }); }
@@ -342,11 +366,16 @@ export class Actors {
   wait(a, sec, then){ a.task = {t:sec, fn:then}; }
   giveCarry(a, sku){
     if(!this.inv) return;
-    if(!a.carryGrp){ a.carryGrp = new THREE.Group(); if(a.p2) a.carryGrp.position.set(0.0, 1.02 * (a.H||1.75) / 1.75, 0.34); else a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
-    const m = this.inv.unitMesh(sku); m.position.set(0.06*a.carryGrp.children.length, 0.05*a.carryGrp.children.length, 0);
+    if(!a.carryGrp){
+      a.carryGrp = new THREE.Group();
+      const hand = a.p2 && this.findBone(a.model, /^hand_r$/);
+      if(hand){ hand.add(a.carryGrp); a.carryGrp.position.set(0.0, 0.08, 0.05); a.carryGrp.rotation.x = -0.6; }
+      else { a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
+    }
+    const m = this.inv.unitMesh(sku); m.position.set(0.04*a.carryGrp.children.length, 0.04*a.carryGrp.children.length, 0);
     a.carryGrp.add(m); a.carry = a.carryGrp;
   }
-  clearCarry(a){ if(a.carryGrp){ a.root.remove(a.carryGrp); a.carryGrp = null; } else if(a.carry && a.carry.parent) a.carry.parent.remove(a.carry); a.carry = null; }
+  clearCarry(a){ if(a.carryGrp){ if(a.carryGrp.parent) a.carryGrp.parent.remove(a.carryGrp); a.carryGrp = null; } else if(a.carry && a.carry.parent) a.carry.parent.remove(a.carry); a.carry = null; }
 
   dropPrint(a, pos, yaw){
     const bare = false;
@@ -397,9 +426,9 @@ export class Actors {
         if(!a.pose && a.poseAct && a.pw < 0.02){ a.poseAct.stop(); a.poseAct = null; }
         const cr = (a.carry && a.walkC) ? 1 : 0, rest = 1 - a.pw;
         a.walk.weight = a.mv*(1-cr)*rest; a.idle.weight = (1-a.mv)*(1-cr)*rest;
-        if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; a.walkC.timeScale = Math.max(0.55, (a.vel||a.speed)/a.clipSpeed); }
+        if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; a.walkC.timeScale = Math.max(0.2, (a.vel||a.speed)/a.clipSpeed); }
         if(a.poseAct) a.poseAct.weight = a.pw;
-        a.walk.timeScale = Math.max(0.55, (a.vel||a.speed)/a.clipSpeed);
+        a.walk.timeScale = Math.max(0.2, (a.vel||a.speed)/a.clipSpeed);
       } else {
       const wW = moving ? 1 : 0; a.walk.weight += (wW - a.walk.weight)*(1 - Math.exp(-dt*9)); a.idle.weight = 1 - a.walk.weight;
       a.walk.timeScale = a.speed/1.1;

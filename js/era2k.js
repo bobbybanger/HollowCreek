@@ -9,6 +9,31 @@ const DEG = Math.PI / 180;
 const BASE = 'assets/era2k/';
 
 function hide(list){ (list || []).forEach(o => { if(o) o.visible = false; }); }
+// the hose mesh ends short of the holstered nozzle, so the handle reads as floating. Pull each nozzle onto the nearest hose vertex.
+function joinNozzles(root){
+  root.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), best = new THREE.Vector3(), target = new THREE.Vector3();
+  for(const side of ['L', 'R']){
+    const hose = root.getObjectByName('hose_' + side), noz = root.getObjectByName('nozzle_' + side);
+    if(!hose || !noz) continue;
+    let mesh = hose.isMesh ? hose : null;
+    if(!mesh) hose.traverse(n => { if(!mesh && n.isMesh) mesh = n; });
+    const attr = mesh && mesh.geometry && mesh.geometry.attributes.position;
+    if(!attr) continue;
+    mesh.updateWorldMatrix(true, false);
+    noz.getWorldPosition(target);
+    let bestD = Infinity;
+    for(let i = 0; i < attr.count; i++){
+      v.fromBufferAttribute(attr, i).applyMatrix4(mesh.matrixWorld);
+      const d = v.distanceToSquared(target);
+      if(d < bestD){ bestD = d; best.copy(v); }
+    }
+    const parent = noz.parent; parent.updateWorldMatrix(true, false);
+    parent.worldToLocal(best);
+    noz.position.copy(best);
+    noz.position.y -= 0.07;
+  }
+}
 function mats(o){ const out = []; o.traverse(n => { if(!n.isMesh) return; (Array.isArray(n.material) ? n.material : [n.material]).forEach(m => out.push({ n, m })); }); return out; }
 
 export async function applyEra2k(w){
@@ -35,7 +60,8 @@ export async function applyEra2k(w){
   // pumps: two-sided, faces toward the lanes (rotate 90 deg about Y)
   (w.pumps || []).forEach(([x, z], i) => jobs.push(put('pump-2005', x, 0.16, z, Math.PI / 2, { cast: true }).then(g => { if(!g) return; (P.pumps ||= []).push(g);
     if(w.pumpGroups && w.pumpGroups[i]) w.pumpGroups[i].visible = false;
-    g.traverse(n => { if(n.isMesh && /header_sign/.test(n.material.name)){ n.material.depthWrite = false; n.renderOrder = 3; } }); })));
+    g.traverse(n => { if(n.isMesh && /header_sign/.test(n.material.name)){ n.material.depthWrite = false; n.renderOrder = 3; } });
+    joinNozzles(g); })));
   [-7, 0, 7].forEach(x => jobs.push(put('squeegee-station-2005', x, 0.16, 12.2, 0)));
   // pole sign (cabinet at y 10.8, same as before)
   jobs.push(put('pole-sign-2005', 12.8, 0, 20.2, -0.35, { cast: true }).then(g => { if(!g) return; P.pole = g; hide(w.oldPole);
@@ -49,7 +75,8 @@ export async function applyEra2k(w){
     if(w.register) w.register.visible = false;
     g.traverse(n => { if(/^pole/.test(n.name)) n.visible = false; }); }));   // our VFD (inventory.js) stays the pole display
   jobs.push(put('lottery-terminal-2005', -3.95, 1.0, 0.08, 0));
-  jobs.push(put('energy-drinks-2005', -4.75, 1.0, 0.18, 0));
+  jobs.push(put('energy-drinks-2005', -4.75, 1.02, 0.18, 0).then(g => { if(!g) return;
+    let k = 0; g.traverse(n => { if(!n.isMesh || !n.material) return; n.material.polygonOffset = true; n.material.polygonOffsetFactor = -1 - (k % 3); n.material.polygonOffsetUnits = -1; k++; }); }));
   jobs.push(put('clock-radio-2005', -8.1, 1.0, -0.15, Math.PI).then(g => { if(!g) return; P.radio = g; if(w.radio) w.radio.visible = false; }));
   jobs.push(put('cappuccino-machine-2005', -8.75, 1.0, 0.0, 0, { cast: true }));
   jobs.push(put('roller-grill-2005', -7.95, 1.0, 0.05, 0));
