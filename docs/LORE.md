@@ -1,7 +1,7 @@
 # HOLLOW CREEK — LORE (source of truth)
 
 > Saved verbatim from Bobby's chat message t65u (Fri Dec 4 2026, 3:46 AM ET), the "EXTREMELY DETAILED LORE" half, as relayed by the parent agent.
-> Do not edit the text below the rule. Adaptations and the Act 1 story are in STORY-ACT1.md.
+> Do not edit the text below the rule. Adaptations and the Act 1 story are in STORY.md.
 
 ---
 
