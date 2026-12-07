@@ -1,5 +1,7 @@
 # HOLLOW CREEK
 
+> 📖 **New here? Read the full [Story Bible](docs/STORY-BIBLE.md)**: the lore and Acts I–III in one document.
+
 **BOBBYBANGERR PRESENTS** — a free, browser-based first-person horror game.
 
 Formerly **GRAVE SHIFT** / **GRAVE SHIFT 3D**. You work the night shift at a roadside gas station in Hollow Creek, October 2005. Customers come in. Some of them aren't people.
