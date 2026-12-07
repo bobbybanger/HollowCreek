@@ -52,10 +52,26 @@ export function scheduleTick(G, fire){
 /* ---------- HollowLedger ---------- */
 const KEY = 'gs3d.hollow.v1';
 const blank = () => ({ v:1, shiftsKept:0, totals:{}, spots:{}, nights:{}, seenAt:{} });
+// Story and the ledger share this key. Each used to write the whole object, so a story beat
+// erased habit totals and a habit note erased which notes had been read. Merge the caller's fields only.
+export function readHollow(){
+  try{ const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if(r && typeof r === 'object' && !Array.isArray(r)) return r; }catch(e){}
+  return {};
+}
+export function mergeHollow(patch){
+  const next = Object.assign({}, readHollow(), patch, { v:1 });
+  try{ localStorage.setItem(KEY, JSON.stringify(next)); }catch(e){}
+  return next;
+}
 export const Ledger = {
   d:blank(),
   load(){ try{ const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if(r && r.v === 1) this.d = Object.assign(blank(), r); }catch(e){} return this; },
-  save(){ try{ localStorage.setItem(KEY, JSON.stringify(this.d)); }catch(e){} },
+  save(){
+    const d = this.d;
+    const patch = { shiftsKept: d.shiftsKept || 0, totals: d.totals || {}, spots: d.spots || {}, nights: d.nights || {}, seenAt: d.seenAt || {} };
+    if(d.act2) patch.act2 = d.act2;
+    mergeHollow(patch);
+  },
   // note('refused'), note('hide', 'cooler'), note('plateEaten')
   note(kind, detail, night){
     const d = this.d, n = String(night || (window.GS3D && GS3D.game && GS3D.game.G && GS3D.game.G.night) || 1);
