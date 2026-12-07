@@ -1,0 +1,99 @@
+# Changelog
+
+Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
+
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md).
+
+## Pass 3 — Nov 27, 2026, 12:38 PM ET
+
+Identity cards for all 31 customers in `js/identity.js` (skin, hair, beard, plaid/check/print shader, hats including Earl's mesh cap, glasses, badges, props, pallor hands). `js/actors.js` dresses body, head, and props per card.
+
+Jamal's station pass in `js/world.js`: front door, back/bath doors, pumps and globes, canopy fascia and I-beams, counter laminate and wear, neon pole, bloom and tube lighting. Pass-3 textures packed into `assets/tex-{hi,lo}.glb` as `p3_*`. Title camera from the road shoulder.
+
+- **Deploy:** `dpl_24xahzTgP4gutC9KMCBQ1ApwTsXK`
+- **Tests:** Night 1 desktop and 390 px, 0 errors; tells, fixes, and Aaliyah verify scripts green.
+
+## Overhaul Phase 1 — layout, collision, traffic — Nov 27, 2026, 7:42 PM ET
+
+Store rebuilt to Jamal's floor plan: building x −9.5..10.5, z −11.5..3; sales floor, stock, hall, office/safe, mop/breaker, restroom, overflow; canopy 22×10.4 with three islands and six pumps. `js/collision.js` (static AABB hash, dynamic circles/OBBs, 0.25 m nav grid). `js/traffic.js` lot graph and CC0 cars (Grab3D, tevy, Kenney). Self-hosted fonts. `oldcar.glb` removed from the pack (license not confirmed).
+
+- **Commit / ship increment** logged at 19:38 ET; published 19:42 ET.
+- **Deploy:** `dpl_8XCb5yX6mZeWnceKvin5Y9x9p27K`
+- **Rollback tag:** `pass3-live`
+- **Tests:** Night 1 desktop and 390 px, 0 errors, 5/5 correct decisions; 98 static colliders; live smoke 0 errors.
+
+## Stock, NPC pickup, player restock — Dec 4, 2026, 1:55 AM ET
+
+Inventory wired into boot: shelf fill, tally board, LOW/OUT tags, register readout, back-room cases. NPCs path to a public SKU, take a unit, and carry it to the counter. The player can PICK UP a labelled case, place a row, or DROP / Q to set it down.
+
+- **Deploy:** `dpl_Ega7pLajmzHviAVuoDf33F8BDmWq`
+- **Tests:** Night 1 desktop and 390 px, 0 errors; 43 SKUs / 436 units / 42 cases on boot.
+
+## 2005 era, NPC life, GS2K UI — Dec 4, 2026, 2:17 AM ET
+
+Re-dated to October 2005 (this increment used Thu Oct 27–Mon Oct 31; later MUST re-dated to Mon Oct 24–Fri Oct 28). Imani's authored `customers3d.json`, 2000s SKUs, $6.00/hr. Required Employee Clock-In (no default name). DVR stamp, landline and flip-phone, receipt chores. NPC life: browse, bathroom, loiter, pump vs space parking, hinged car doors.
+
+- **Deploy:** `dpl_9QNaQFoD9b5KbVrRKhsqi6YS1wUp`
+- **Tests:** era smoke on src and release, desktop and 390 px, 0 errors. Full-night `play.js` was not re-run in this increment.
+
+## Hotfix: first-customer crash and stuck cars — Dec 4, 2026, 2:47 AM ET
+
+The first customer arrival threw `this.dlg is not a function` (dialogue state shadowed the dialogue-engine method) and froze Night 1. A customer car driving down a parking column could get stuck in `arriving` and freeze the clock.
+
+- **Commit:** `69137a9`
+- **Deploy:** `dpl_FXYUJrDvg2DVXx2ZbZx55FkBytkw` (only `app.js` changed vs the 2:17 build)
+
+## Assets-p2 and era-2000s — Dec 4, 2026, ~3:27 AM ET
+
+Jamal's 2005 character rigs (`assets/chars2k`), cars (`assets/cars2k`, including the sheriff's patrol car), monsters, and store textures. Door pivots and mobile LODs.
+
+- **Commit:** `7aa5099` (assets); later `aaaf403` turned p2 gameplay on by default (~4:10 AM ET).
+- **Deploy (assets-p2):** `dpl_G22TU1nYL3tua4Ua8R4eCEgfN4Xi` (136 files). Rollback: `dpl_FXYUJrDvg2DVXx2ZbZx55FkBytkw`.
+- **Deploy (p2 gameplay on by default):** `dpl_5NWjgubaYX2GRRtk4krfumBt84Qe`. Rollback: `dpl_G22TU1nYL3tua4Ua8R4eCEgfN4Xi`.
+
+## Hollow Creek MUST — Dec 4, 2026
+
+Rebrand to **HOLLOW CREEK**, start page with **BOBBYBANGERR PRESENTS**, brighter lighting, fog, distant town, car lights. Act I story: notes, radio WGHC 1170, Miss Bernie's plate, broom, H1–H4 texts, Night 5 cliffhanger, End of Act I card, Coming Soon (also on the start menu). `?cinematic=1`. Re-dated to **Mon Oct 24 – Fri Oct 28, 2005**.
+
+- **Commit:** `47e9854` on `p1-wip`
+- **Deploy:** `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`
+- **Rollback:** `dpl_5NWjgubaYX2GRRtk4krfumBt84Qe`
+- **Live tests:** Night 1 desktop and 390 px, 0 errors; Night 5 cliffhanger desktop and 390 px through Coming Soon, 0 errors.
+
+## SHOULD tier and QA — Dec 4, 2026, 8:34 AM ET
+
+Graphics: ceiling/roof z-fight, oversized breath-puff, collar/cardigan planes on the p2 rig, clothing color, motion smoothing (turns, velocity, walk cycle), 390 px HUD overlap, cutscene SKIP (pointer stays unlocked). Miss Bernie model (`js/bernie.js`) and a 44-second opening cutscene with ElevenLabs voice (Kelli LaShae). Weekday HUD clock, sky curve, weekday schedule, HollowLedger (`gs3d.hollow.v1`), procedural WHCR / WGHC / WSOL radio beds, completable clipboard chores.
+
+- **Commit:** `07b2d34` (gate green locally)
+- **First create (bad):** `dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ` published files under `/src/` and 404'd the root URL.
+- **Live deploy:** `dpl_5mYX75z4625kFWcTTpvVqkxhdWi2` (root-relative paths; `app.js` SHA1 `06c7666d04ade89d5784bea2f2ca55067c6f34a7`)
+- **Rollback:** `dpl_3CYpAUKYg77z6xAjiDQeuKGW2Vgw`
+- **Live gate (8:52 AM ET):** play, cliff, and opening, desktop and 390 px, all 0 errors.
+
+## Round P1-5 — Dec 4, 2026, 11:17 AM ET onward (live verified 12:20 PM ET)
+
+Debug-only trailer hooks in `js/trailerhooks.js` (`?trailer` / `?test` / `?cinematic`): `GS3D.spawnMonster`, `spawnCrowd`, `clearMonsters`, `monsterTypes`. Miss Bernie arc: N2 10:40 PM `bernieHide` (she pulls the player down behind the counter), N4 midnight `bernieLore`, N5 10:05 PM landline call into the existing SHIFT CHANGE cliffhanger. All skippable and subtitled. `GS3D.cine.blackoutCharge()`: lights out, then a charge down the aisle. This round also shipped glowing red eyes and a grin on chasers; both were removed in P1-6.
+
+- **Deploy:** `dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP` (157 files). `app.js` SHA1 `44c16d8e73aec29c6570b191be03b9d473c3bff3`.
+- **Rollback:** `dpl_5mYX75z4625kFWcTTpvVqkxhdWi2`
+- **Live tests:** play, cliff, opening (desktop and 390 px), bernieHide, blackoutCharge, and N2/N4/N5 beats, 0 errors. No second deploy.
+
+## Round P1-6 — Dec 4, 2026, 1:29 PM ET onward
+
+`js/collguard.js`: swept slide-along-wall resolution every frame for the player and every actor. Teleports only push out of geometry. Walk targets and spawns snap onto free ground. New colliders on pump-island end posts. Walkers no longer treat parked-car OBBs as local-avoidance obstacles (that had pinned customers against the guard).
+
+Red eyes and the grin removed everywhere. Blackout charge kept as a silhouette with lights out. Bernie's hide waits for her whole line (minimum 8.6 s). `GS3D.cine.backroomEscape()`: lights out, monster scream, then a run from the back room through the stock door, aisles, front door, and out to the lot on an A* path, with doors held open.
+
+- **Related commits:** `ade9b4d` (guard, eyes/grin removed, longer hide), `95d70da` (backroomEscape), `b64bed5` (walkers avoid only circle bodies — fixed a customer pinned at a pump island).
+- **Deploy:** `dpl_2oeyvNmKguMaqMFL5w54UiKcHPkk` (158 files). `app.js` SHA1 `379317ac…`.
+- **Rollback:** `dpl_EPs9Uoe7Py5FfBtseikDotGbB9VP`
+- **Tests:** `collision-check.js` — 32,662 samples, 0 violations, including a simulated night, tunnel, monsters, and crowd. Live: Night 1 desktop 0 errors; collision-check OK; backroomEscape 0 collider violations. Local 390 px play was re-run after the pump-island fix. Some phone-size live tests were not re-run on the final build (budget).
+
+## Round P1-7 — Dec 5, 2026 (source tree; no production deploy ID logged)
+
+Settings / pause: sticky CLOSE/BACK header, scrollable body. Fits and closes (button, Esc, tap-outside) at 1280×800, 390×844, and 844×390 landscape. Resume returns to the title or the unpaused game with input re-enabled.
+
+Phone night (390×844): WAIT no longer overlaps LIGHT/FLARE/ITEM; radio ticker sits under the DVR stamp; belt / touch / DVR hidden on the report, the ending, and while cameras are open; CLOCK IN / BACK sticky on the employee clock-in form; "HUMAN OR MONSTER?" wraps instead of ellipsizing. A full Night 1 on phone was recorded at 5/5 correct, 0 console errors.
+
+- **Commits:** `d9ec136` (settings), `d9a317a` (phone UI), `dce7eb8` (progress log)
+- **Deploy:** not logged. These commits are in this repository and may not yet be the live Vercel build (the last logged production deploy is P1-6, `dpl_2oeyvNmKguMaqMFL5w54UiKcHPkk`).
