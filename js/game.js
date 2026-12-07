@@ -116,6 +116,7 @@ export class Game {
   // Called after gs.newGame (attachUi or code). Session already has the name, seed, and generated run.
   newGame(){ if(!this.gs || !this.gs.playerName){ emit(EV.MENU, { screen: 'newgame' }); return; } this.beginShift(); }
   beginShift(){
+    if (this.weekend && this.weekend.active) this.weekend.stop();
     const run = this.gs.run;
     this.mode = run.mode; this.YEAR = run.year || this.YEAR || 2005;
     if(this.gs.generatedRun) this.applyRun(this.gs.generatedRun); else this.D = this.authored;
@@ -232,12 +233,19 @@ export class Game {
   // HOLLOW CREEK Act I: END OF ACT I card, then the Coming Soon screen. The run is recorded as finished.
   async act1End(kind){
     const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
+    this._keptName = this.PLAYER;
     if(this.gs) this.gs.endRun(kind);
     if(this.story){ this.story.act1Done = true; this.story.save({ act1Kind:kind, mistakes:G.totalMistakes, served:G.served }); }
     document.body.classList.remove('shift');
     this.e.show('act1-card'); AU.tone(46, 3.0, 'sine', 0.12, 0);
     await new Promise(r => setTimeout(r, this.e.testMode ? 80 : 4200));
-    $('btn-soon-again').hidden = false; this.e.show('coming-soon');
+    this.e.show('weekend-card');
+    await new Promise(r => {
+      const b = $('btn-weekend');
+      if (b) b.onclick = () => r();
+      else r();
+    });
+    if (this.weekend) await this.weekend.begin({ fresh: true });
   }
   ending(kind){
     const G = this.G; G.phase = 'ending'; this.closeAll(); this.e.setControl(false);
@@ -260,9 +268,34 @@ export class Game {
     $('btn-again').onclick = ()=>{ emit(EV.MENU, {screen:'newgame'}); }; $('btn-totitle').onclick = ()=>{ document.body.classList.remove('shift'); this.e.toTitle(); };
   }
 
+  // Headless Act I regression (?test). Resolves the queue cleanly and rolls the clock to dawn.
+  async skipNight(){
+    if (!this.e.testMode) return false;
+    const G = this.G;
+    if (G.phase === 'intro' && this._bannerRes) this._bannerRes();
+    const t0 = performance.now();
+    while (G.phase !== 'active' && performance.now() - t0 < 20000) await new Promise(r => setTimeout(r, 40));
+    if (G.phase !== 'active') return false;
+    for (const c of G.queue){
+      if (c.resolved) continue;
+      c.state = 'done'; c.resolved = true; c.result = c.isMonster ? 'refuse' : 'serve';
+      G.results.push({ name: c.name, monster: !!c.isMonster, dec: c.result, correct: true, tells: [], outcome: 'shift kept' });
+    }
+    G.cur = null; G.bossDone = true;
+    if (this.e.actors) [...this.e.actors.list].forEach(a => { if (!a.trailer) this.e.actors.remove(a); });
+    if (this.chores3d) for (const c of this.chores3d.items.values()) if (c.state === 'open' || c.state === 'late') c.state = 'done';
+    G.clock = 479;
+    this._autoSay = true;
+    try { await this.timeUp(); }
+    finally { this._autoSay = false; }
+    return G.phase === 'report' || G.phase === 'ending' || G.phase === 'resolving';
+  }
+
   /* ================= per-frame ================= */
   update(dt){
-    const G = this.G; if(G.phase!=='active' && G.phase!=='resolving') return;
+    const G = this.G;
+    if (G.phase === 'weekend'){ if (!G.paused && this.weekend) this.weekend.update(dt); return; }
+    if(G.phase!=='active' && G.phase!=='resolving') return;
     if(G.paused) return;
     // Imani N3/N4 fix: the clock is frozen while a customer walks in (car, door, aisles) until they reach the counter.
     // WAIT still works during a walk-in: it fast-forwards the walk instead of the clock.
@@ -623,6 +656,7 @@ export class Game {
     AU.radio(); await this.say('WGHC 1170', l.replace('take an hour','take half an hour'), {radio:true});
   }
   say(speaker, text, opts={}){
+    if (this._autoSay) return Promise.resolve();
     return new Promise(res=>{
       const d = this.dlg; clearInterval(d.timer); if(d.res && !d.wait){ const r = d.res; d.res = null; r(); }
       $('dialogue').hidden = false; $('dlg-speaker').textContent = speaker; $('dlg-speaker').className = 'dlg-speaker'+(opts.radio?' radio':'');
@@ -647,6 +681,7 @@ export class Game {
     $('hud-pay').childNodes[0].nodeValue = '$'+G.pay.toFixed(2);
     for(const [id,v] of [['m-sanity',G.sanity],['m-rep',G.rep],['m-trust',G.trust]]){ const m = $(id); m.querySelector('i').style.transform = `scaleX(${v/100})`; m.classList.toggle('low', v<30); m.classList.toggle('crit', v<25); m.setAttribute('aria-label', `${m.title} ${Math.round(v)}`); }
     document.body.classList.toggle('sanity-low', G.sanity<30 && G.phase!=='idle'); $('calls-left').textContent = 'CALLS: '+G.calls;
+    if (G.phase === 'weekend' && this.weekend) this.weekend.paintHud();
   }
   change(k, amt){ if(!amt) return; this.G[k] = clamp(this.G[k] + amt); this.hud(); }
   money(a){ if(!a) return; this.G.pay += a; this.G.nightPay += a; const d = document.createElement('span'); d.className = 'delta '+(a>0?'pos':'neg'); d.textContent = (a>0?'+':'-')+'$'+Math.abs(a).toFixed(2); $('hud-pay').appendChild(d); setTimeout(()=>d.remove(), 1400); this.hud(); }
@@ -699,6 +734,10 @@ export class Game {
   }
   closeCams(){ if(!this.camsOpen) return; this.camsOpen = false; if(this.p2) this.p2.director('cams', null, (performance.now() - (this.camT0||0))/1000); $('cams').hidden = true; document.body.classList.remove('cams-open'); this.e.setControl(true); }
   selectCam(id){
+    if (this.weekend && this.weekend.locksCam2 && id !== 'store'){
+      this.toastMsg('CAM 2 will not leave the register.');
+      id = 'store';
+    }
     this.camSel = id; const cam = this.e.world.cams.find(c=>c.id===id); $('cam-main-label').textContent = cam.label;
     document.querySelectorAll('.cam-thumb').forEach(b=>b.classList.toggle('on', b.dataset.cam===id));
     $('cam-nosignal').hidden = this.e.world.power;
@@ -711,6 +750,7 @@ export class Game {
       if(!cap && id==='store') cap = `${c.name.split(' ')[0]} on the tape, grainy but there.`;
     } else cap = id==='back' ? 'The back room. Boxes, the rack, the breaker box.' : 'Nothing moving.';
     if(!this.e.world.power) cap = 'NO SIGNAL. The breaker in the back room tripped.';
+    if (this.weekend && this.weekend.locksCam2 && id === 'store') cap = this.weekend.cam2Line();
     $('cam-caption').textContent = cap;
   }
   closeAll(){ this.closeSheet(); this.closeCams(); this.closePanel(); $('phone').hidden = true; $('pause').hidden = true; emit(EV.PHONE, {open:false}); emit(EV.LANDLINE, {open:false}); }

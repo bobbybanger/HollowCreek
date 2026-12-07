@@ -1,11 +1,32 @@
 #!/bin/bash
-# Build a flat, bundled copy for static hosting: /workspace/grave-shift-3d-release
+# Build a flat, bundled copy for static hosting.
+# Paths are relative to this repo. Output defaults to a sibling grave-shift-3d-release
+# (the historical location) when that parent directory is writable, otherwise ./release.
+# Override with RELEASE_OUT. esbuild is taken from ESBUILD, ./node_modules, or PATH, then npx.
 set -e
-SRC=/workspace/grave-shift-3d; OUT=/workspace/grave-shift-3d-release
-rm -rf $OUT; mkdir -p $OUT/assets $OUT/data
-cd $SRC
-/workspace/gs3d-pw/node_modules/.bin/esbuild js/main.js --bundle --format=esm --minify --target=es2020 \
-  --alias:three/addons=./vendor/three/examples/jsm --alias:three=./vendor/three/build/three.module.js --outfile=$OUT/app.js --log-level=warning
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$ROOT"
+PARENT="$(cd "$ROOT/.." && pwd)"
+if [ -n "${RELEASE_OUT:-}" ]; then
+  OUT="$RELEASE_OUT"
+elif [ -w "$PARENT" ]; then
+  OUT="$PARENT/grave-shift-3d-release"
+else
+  OUT="$ROOT/release"
+fi
+rm -rf "$OUT"; mkdir -p "$OUT/assets" "$OUT/data"
+cd "$SRC"
+if [ -n "${ESBUILD:-}" ]; then
+  ESBUILD_CMD=("$ESBUILD")
+elif [ -x "$ROOT/node_modules/.bin/esbuild" ]; then
+  ESBUILD_CMD=("$ROOT/node_modules/.bin/esbuild")
+elif command -v esbuild >/dev/null 2>&1; then
+  ESBUILD_CMD=("$(command -v esbuild)")
+else
+  ESBUILD_CMD=(npx --yes esbuild)
+fi
+"${ESBUILD_CMD[@]}" js/main.js --bundle --format=esm --minify --target=es2020 \
+  --alias:three/addons=./vendor/three/examples/jsm --alias:three=./vendor/three/build/three.module.js --outfile="$OUT/app.js" --log-level=warning
 cat js/v1-data.js >> /dev/null
 { sed 's|url("noise.png")|url("assets/noise.png")|; s|url(../assets/fonts/|url(assets/fonts/|g' assets/palette.css css/palette-2005.css css/fonts.css css/gs2k.css; cat css/styles.css css/loading.css css/hollow.css; } > $OUT/app.css
 python3 - "$SRC" "$OUT" <<'PY'
@@ -18,7 +39,7 @@ h=h.replace('<script src="js/v1-data.js"></script>','<script>'+open(src+'/js/v1-
 h=h.replace('<script type="module" src="js/main.js"></script>','<script type="module" src="app.js"></script>')
 open(out+'/index.html','w').write(h)
 PY
-cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json $OUT/data/
+cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json data/story2.json $OUT/data/
 mkdir -p $OUT/assets/fonts; cp assets/fonts/*.woff2 $OUT/assets/fonts/
 cp assets/favicon.svg assets/logo.svg assets/logo-broken.svg assets/logo-emissive.webp assets/noise.png assets/props-*.glb assets/tex-*.glb $OUT/assets/
 mkdir -p $OUT/assets/audio; cp assets/audio/*.mp3 $OUT/assets/audio/

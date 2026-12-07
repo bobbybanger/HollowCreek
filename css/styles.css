@@ -274,4 +274,7 @@ body:has(#ending-screen.active) .belt,
 body:has(#ending-screen.active) #touch,
 body:has(#coming-soon.active) .dvr,
 body:has(#act1-card.active) .dvr,
+body:has(#weekend-card.active) .dvr,
+body:has(#part1-card.active) .dvr,
+body:has(#part2-card.active) .dvr,
 body.cams-open .dvr{visibility:hidden!important}

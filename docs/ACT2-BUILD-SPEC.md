@@ -1,6 +1,6 @@
 # HOLLOW CREEK — Act II build spec: "The Weekend Off"
 
-Status: plan only. Nothing here is built. Based on repo `bobbybanger/HollowCreek` @ `b5f978c` (static three.js r187, no build step in dev, `tools/release.sh` esbuild flat bundle, Vercel upload to `hollowcreek`). Story canon: `docs/ACT2.md` (Sat Oct 29 – Mon Oct 31, 2005). Style modeled on `docs/PHASE1-SPEC.md`. Written Dec 7, 2026 (ET).
+Status: **M1 and M2 are in the game** (Act II Part One, Saturday Oct 29 only). M3 onward (Main Street, diner, church, creek, Monday, the full thin-point cliffhanger) are not built. `copyAccuracy` is defined in `js/town/schedule.js`. Based on repo `bobbybanger/HollowCreek` (static three.js r187, no build step in dev, `tools/release.sh` esbuild flat bundle). Story canon: `docs/ACT2.md` (Sat Oct 29 – Mon Oct 31, 2005). Style modeled on `docs/PHASE1-SPEC.md`. Written Dec 7, 2026 (ET). Part One landed the same day.
 
 **Size unit.** 1 **HUD-fix unit (HFU)** = mobile HUD overhaul PR #2: +418/-6 across 4 files, one cloud-agent run plus a deploy/verify pass. Ranges are low–high; high assumes a visual-iteration loop (map/art work needs more screenshot QA than a CSS/layout PR).
 
