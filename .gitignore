@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Vercel project / link files (do not publish)
+.vercel/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local test and capture output
+playwright-report/
+test-results/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
