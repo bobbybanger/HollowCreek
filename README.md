@@ -8,7 +8,7 @@ Formerly **GRAVE SHIFT** / **GRAVE SHIFT 3D**. You work the night shift at a roa
 
 It runs in any modern browser. There is no install. Development needs no build step.
 
-This README includes the full documented story and every documented future plan. Nothing here is invented. Where a later act or phase is only a hook, a Coming Soon blurb, or a title with no script yet, that is stated plainly.
+This README includes the full documented story, the later-act plans, and every documented future build note. Act I is the shipped bible. Act II and Act III now have full story plans (written Dec 7, 2026; not yet built), summarized here and written in full under `docs/`. Act IV is only a hook. Build phases 3–5 are still titles except where these plans fill them in. Where something is only a hook or a title, that is stated plainly.
 
 ### Contents
 
@@ -19,17 +19,20 @@ This README includes the full documented story and every documented future plan.
 5. [The lore and the mystery](#the-lore-and-the-mystery)
 6. [The families and characters (2005)](#the-families-and-characters-2005)
 7. [Act I — "The Margin"](#act-i--the-margin) (fully written)
-8. [Act II — "The Weekend Off"](#act-ii--the-weekend-off) (outline and hooks only, not yet written as a full act)
-9. [Later acts and build phases](#later-acts-and-build-phases) (no Act III+ story is planned; Phases 3–5 are titles only)
-10. [Roadmap / planned updates](#roadmap--planned-updates)
-11. [Tech stack and project structure](#tech-stack)
-12. [Run locally, test, and deploy](#run-locally)
-13. [Upgrade history](#upgrade-history)
-14. [Credits and licenses](#credits-and-licenses)
+8. [Act II — "The Weekend Off"](#act-ii--the-weekend-off) (full story plan, not yet built)
+9. [Act III — "Below the Line"](#act-iii--below-the-line) (draft story plan, not yet built)
+10. [Later acts and build phases](#later-acts-and-build-phases) (Act IV hook only; Phases 3–5 titled, partly filled by the Act II–III plans)
+11. [Roadmap / planned updates](#roadmap--planned-updates)
+12. [Tech stack and project structure](#tech-stack)
+13. [Run locally, test, and deploy](#run-locally)
+14. [Upgrade history](#upgrade-history)
+15. [Credits and licenses](#credits-and-licenses)
 
 Verbatim source documents also live in this repo:
 
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
+- [`docs/ACT2.md`](docs/ACT2.md) — Act II full story plan (not yet built)
+- [`docs/ACT3.md`](docs/ACT3.md) — Act III draft story plan (not yet built)
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
 - [`docs/PHASE1-SPEC.md`](docs/PHASE1-SPEC.md) — Phase 1 (+ early Phase 2) build spec
@@ -301,7 +304,17 @@ Haint blue is on the canopy underside, the back-door frame, and the restroom doo
 
 ## Act II — "The Weekend Off"
 
-**Status: outline and hooks only, not yet written as a full act.** There is no Act II beat sheet, no night-by-night (or day-by-day) script, and no playable daytime or weekend content in the current game. What exists is the Coming Soon / Next Update screen copy (also reachable from the title menu) and a list of hooks for the next update. Halloween (Monday, October 31, 2005) is named as the Act II hook. Real day, home, and town play were explicitly cut from the first ship week and reserved for Act II.
+**Status: Act II, full story plan (written Dec 7, 2026; not yet built).** The Coming Soon copy and all ten hooks are kept and now sit inside a complete weekend script. The full plan is [`docs/ACT2.md`](docs/ACT2.md). There is still no playable daytime or weekend content in the current game.
+
+**Dates:** Saturday, October 29 – Monday, October 31, 2005 (the weekend after Act I, through Halloween Monday).
+
+**Logline:** You kept the week. The shift noticed. The weekend is yours — and someone is still behind the counter.
+
+After Bernie sends the clerk up the ridge ("Go home. Sleep. Put the broom by *your* door."), the town opens: ridge house, Main Street, Miss Dess's diner, the steps of Mt. Zion, the sheriff's door, the creek and old foundation, and the station lot you can visit but cannot clock into. Days are for walking, eating, visiting, and Sunday service (gospel stays whole). Nights are off the clock. The Records (debt, habits, notes) carry over. The Second Shift keeps the weekend nights. New playable behavior: Plat-Eye follows on the road, the Rider tests the bed at your house (it counts the broom), Open Mouths at the creek. Sheriff Ray Boone is visible in town for the first time as a person, still declining to write a report; his longer arc is Act III. Mother Ruth will not show the quilt or the older register yet. Judith is only paperwork: "See 1853."
+
+**Beat sheet (tight):** Sat day, "The Porch" — wake at the ridge house, broom already up, walk the town, diner, Boone on the steps. Sat night, "Someone Kept the Shift" — sleep and the Rider, or the lot and the figure at the register, no fight, no clock-in. Sun day, "Church and the Quilt" — service, Mother Ruth's refusal, covered dish, Earl will not give the seventh name, unsung verses of "Cool Water" stay unsung. Sun night, "The Creek" — warm foundation, Bernie's warning, still do not dig. Mon day, "Halloween" — the thin point in foggy daylight; a ledger page; the debt number is visible. Mon night, "The Thin Point" — birthings that know your habits; someone treats the figure as the clerk; cameras and the house disagree about where you are. Tuesday's shift is coming due.
+
+Branches change texture, not the door: kept vs broken habits, whether you argued with the figure, whether you visited the lot, whether you tried to force the quilt (it stays closed). The save carries into Act III, which begins Tuesday, November 1.
 
 ### Coming Soon screen (documented copy)
 
@@ -323,9 +336,9 @@ Layout: the same lockup rules as the title (credit above, centered, non-overlapp
 
 Footer: "COMING SOON" · "Your save and your habits will carry over." · `BACK TO TITLE` (primary) · `CLOCK IN AGAIN` (replay Act I). Small credit line: "© 2026 BOBBYBANGERR". No spoilers on this screen: no figure, no names, no 1968.
 
-In Act I itself, weekend and day phases are only a single 2D "WEEKEND" interstitial (a text card with ridge porch art: broom by the door, haint-blue trim). There is no playable day.
+In the **shipped Act I game**, weekend and day phases are only a single 2D "WEEKEND" interstitial (a text card with ridge porch art: broom by the door, haint-blue trim). There is no playable day yet. The Act II plan above is what that interstitial is meant to open into.
 
-### Hooks for the next update (Act II)
+### Hooks for the next update (Act II) — all kept in the full plan
 
 These are documented story hooks, not a finished script:
 
@@ -344,9 +357,25 @@ The Phase 1 spec also reserved early Phase 2 map hooks (cut for the first week, 
 
 ---
 
+## Act III — "Below the Line"
+
+**Status: Act III, draft story plan (written Dec 7, 2026; not yet built).** Full plan: [`docs/ACT3.md`](docs/ACT3.md). Continues directly from Act II's Halloween-night cliffhanger.
+
+**Dates:** Tuesday, November 1 – Saturday, November 5, 2005.
+
+**Logline:** The weekend was covered. Tuesday you have to clock in anyway. The line on the old map is real, the names the county scratched out are still kept somewhere, and the count is no longer only happening at the station.
+
+The town stays open by day; night shifts are required again, with the Second Shift already occupying the pattern. **Sheriff Ray Boone is on screen for the length of the act** (not only his cruiser): he looks at the time cards, sits with Judith's ledgers, and stands at the elevation line. Judith Boone Tate appears for the first time. Mother Ruth may show the older register and the quilt. The seventh name is given with dignity: **Pearl Annie Shorter**, 41 in 1968, who walked down to the station when the canopy went dark and was "found wrong." The county scratched her out; the church did not.
+
+**What's under the foundation (payoff):** the unmarked graves of the enslaved, never moved after 1853, and later burials from the 1847 church fire closer to the water. The station sits at the margin, not on those graves. The Foundation That Breathes is the Hollow using that ground as a vessel — slow, heavy, mournful, local. It is not a hunt and not a jump scare. **Who keeps count (payoff):** not Judith and not Boone. The Hollow accounts by habit, presence, and absence. The three families keep the margin by repetition. Paper is only a shadow. Albright tried to stop the count by locking the doors; the seven were the cost; his OUT stamp closes his line so the night presence can continue in a new name. The Second Shift is how the margin stays lit when the living clerk steps off the pattern.
+
+**Beat sheet (tight):** Tue, "Clock In Again" — required shift, the figure may already be working, Boone in person at the rack. Wed, "See 1853" — Judith's records, the map line, the station at the margin. Thu, "The Quilt and the Register" — Pearl Annie named; unsung verses of "Cool Water" as names, not as a scare. Fri, "The Warm Ground" — the foundation set piece with Bernie and Boone. Sat dawn, "The Name on the Clock" — a punch or a blank line that implies the player; DVR face-lag; hook into Act IV (whether the clerk remains a person in the valley or only a shift). Act IV is not written.
+
 ## Later acts and build phases
 
-**No Act III, Act IV, or later story act is planned in the documents.** There is no bible, no beat sheet, and no Coming Soon copy for any act after Act II. The locked plan does not name story acts past Act II. It names **build phases**. Phases 3–5 are titles only; no feature list, town map, or story outline was written for them beyond what is already in the vision, the lore, and the Act II hooks.
+**Act IV is not written.** The reserved hook from the end of Act III: the Hollow has started to take the player's shape in records, cameras, and other people's speech; a line is open for a new name; the graves have not been moved and must not be. There is no Act IV bible, beat sheet, or Coming Soon copy.
+
+The locked plan also names **build phases** (these are not extra story acts). Phases 3–5 were titles only; the Act II and Act III plans now fill in living-town play, escalation, psychological tells, and branching for those phases. No separate Phase 3–5 design docs exist beyond that.
 
 The locked phased build:
 
@@ -355,9 +384,9 @@ The locked phased build:
 | 0 | Design Lock | Done (the locked plan and lore themselves). |
 | 1 | Station Foundation + Quality Bar | Finish the station overhaul. Add a day/night clock, schedule enforcement, a player home stub, and pattern/debt tracking. Apply brighter lighting, fix broken customers and store geometry, stabilize textures, clean the UI. Build a polished start page. Implement early story. This is the phase Act I was built in. The home stub and walkable town were cut from the first week and reserved. |
 | 2 | Minimal Open Area | Continuous outdoor space (lot, road, short main street). 4–5 interactive spots. Simple NPCs. Music on the radio. Overlaps the Act II "walk the town" outline. Early Phase 2 hooks were cut from the first ship week and reserved only as null map anchors. |
-| 3 | Living Town & Culture | **Title only, not yet written.** The Phase 1 spec says a `Schedule` object (`{day, shiftRequired: Mon-Fri, weekend:false}`) should exist so Phase 3 can use it, and that Friday dawn shows a "WEEKEND OFF" card. No town layout, NPC list, or culture-systems design was written under this heading. |
-| 4 | Full Escalation & Psychological Systems | **Title only, not yet written.** The locked plan's systems overview (not a Phase 4 spec) already names the intended ingredients: pattern tracking; Hollow-born monsters, NPC reactions, lore framing, music, and psychological effects that shift in response; a psychological layer (memory fraying, route occupation, reflection/recording desync, social unraveling, debt tracking, bodily/sensory intrusion); layered dread cues; new monsters that unlock or adapt as the player nears the truth. There is no Phase 4 document that turns this into a build list or a story act. |
-| 5 | Polish & Branching | **Title only, not yet written.** Branching endings were explicitly cut from the first ship week and reserved. No branching design is written. |
+| 3 | Living Town & Culture | **Title in the locked plan; now filled in by the Act II–III story plans** (walkable town, diner, church, ridge house, day/weekend play). Still not built. The Phase 1 spec also says a `Schedule` object should exist so Phase 3 can use it. |
+| 4 | Full Escalation & Psychological Systems | **Title in the locked plan; now partly filled by Act III** (Quiet Accounting, DVR lag, delayed names, short pay, habit-fed pressure). The locked plan's systems overview still stands. Not built, and there is no separate Phase 4 design doc. |
+| 5 | Polish & Branching | **Title in the locked plan; branching is now outlined in the Act II–III plans** (habits, Boone writing, the quilt, digging). No Act IV or ending-matrix doc exists yet. Not built. |
 
 The locked **core pillars** (the long-term vision, not a claim that all of this is in the current build): the station night shift remains the required anchor and main survival loop; daytime and weekends are free exploration and social time inside a real town; authentic 2005 Black Southern culture is the default texture; Black folklore shapes local rules and monster behaviors without replacing everyday life; remaining white settler-descended families exist but are secondary; full customer/NPC characterization with strong Black customization emphasis; adaptive systems (the Hollow and the town respond to patterns, not just flags); psychological and audio dread escalate with understanding and debt; 2005 music lives in the radio, diner, cars, and porches, and can distort when pressure is high; brighter, readable lighting; clean graphics; polished, non-overlapping UI on phone and desktop; a high-quality start page.
 
@@ -369,14 +398,11 @@ A **town**, when it is built, is described as a small walkable area: station lot
 
 Everything below is taken from the locked plan, the Phase 1 spec, the build-order CUT list, the Act II hooks, the trailer notes, and the progress logs. Items already shipped in later rounds are not repeated as if they were still unbuilt (for example, the day/night clock, HollowLedger, procedural radio beds, Miss Bernie's arc, and the collision guard did ship after the first-week SHOULD/CUT list was written). This section is the remainder, plus documented gaps.
 
-### Next story update (Act II) — outline only
+### Next story updates (planned, not built)
 
-- Playable daytime and weekends ("The Weekend Off").
-- Walk the town: Main Street, the diner, the steps of Mt. Zion, the ridge road, porch lights, neighbors who know what time you get off.
-- More of the Hollow: new or adjusted birthings as the player is inside the accounting (Plat-Eye follow, Rider in your own bed, Open Mouths at the creek).
-- The records: saves and habits carry over; somebody is keeping count.
-- The ten Act II hooks listed above (the Second Shift on weekend shifts, Albright's OUT stamp, the seventh name, Mother Ruth's quilt, the foundation, Judith's "See 1853" ledgers, Halloween Monday, the ridge house and the broom on the player's door, unsung verses of "Cool Water").
-- Halloween (Monday, October 31, 2005) as the annual thin point.
+- **Act II, "The Weekend Off"** — full plan in [`docs/ACT2.md`](docs/ACT2.md). Sat Oct 29–Mon Oct 31, 2005. Walk the town, days and weekends, more of the Hollow, the Records; all ten hooks kept; cliffhanger on Halloween night.
+- **Act III, "Below the Line"** — draft plan in [`docs/ACT3.md`](docs/ACT3.md). Tue Nov 1–Sat Nov 5, 2005. Boone on screen; Judith; the quilt and the seventh name; foundation and count payoffs; cliffhanger into Act IV.
+- **Act IV** — not written. Hook only: whether the clerk remains a person in the valley or only a shift.
 
 ### Reserved build features (cut from the first ship week, still documented as future work)
 
@@ -393,7 +419,7 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 
 ### Documented gaps and unfinished work in the current game
 
-- **Visible Sheriff Ray Boone.** He is a written story character. In the current build he has no visible actor or body; only his real cruiser with the light bar pulls up. A visible "real" Boone model is not in the game yet.
+- **Visible Sheriff Ray Boone.** He is a written story character. In the current build he has no visible actor or body; only his real cruiser with the light bar pulls up. The Act II plan puts him on the office steps in person; the Act III plan gives him a full on-screen arc. A visible Boone model is not in the game yet.
 - **P1-7 settings page and phone UI — deploy pending.** The scrollable settings page (sticky CLOSE/BACK, Esc, tap-outside) and the phone UI fixes (WAIT no longer overlapping other belt items, radio ticker under the DVR stamp, hidden chrome on the report, sticky CLOCK IN, wrapping "HUMAN OR MONSTER?") are in this source tree (`d9ec136`, `d9a317a`, `dce7eb8`). No production deploy ID was logged for that round. The last logged live deploy is P1-6 (`dpl_2oeyvNmKguMaqMFL5w54UiKcHPkk`). Live Vercel may still be the P1-6 build.
 - **Phone glitches.** After the P1-6 collision pass, remaining glitches on the phone were called out, and a full Night 1 playthrough on a phone-size screen was started so they could be seen and fixed together with the settings page. That work was stopped before a live update was confirmed. Some phone-size live tests were also not re-run on the final P1-6 build (budget). This README does not invent a list of specific unfixed phone bugs beyond what was already patched in P1-7 source.
 - **Held-back UI extras** from the 2005 art pass, logged as unused or dropped: the loading-2005 screen, UI frames, and the price-card atlas. The title logo PNG was logged as still having a black card background at that time.
