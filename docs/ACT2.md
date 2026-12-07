@@ -1,145 +1,137 @@
-# Act II — "The Weekend Off"
+# HOLLOW CREEK — story bible (Act II)
 
-**Status:** Act II, full story plan (written Dec 7, 2026; not yet built).
-
-This is a complete story plan at the same depth as Act I's bible. It is not in the playable game yet. It keeps every Coming Soon promise (Walk the Town, Days and Weekends, More of the Hollow, The Records) and all ten Act II hooks from the Act I bible. It is consistent with the locked lore, the families, and the Act I SHIFT CHANGE ending. Nothing here recasts the enslaved dead as monsters, distorts gospel into a scare, or turns the Boone line into cartoon villains.
+This is the Act II story bible for Hollow Creek: the weekend, the town, the Second Shift, and the Halloween-night cliffhanger. It expands `docs/ACT2.md` to the grain of `docs/STORY.md`. Decisions in that plan are kept; new detail is listed under "What I added". Not yet built.
 
 ---
 
-## Title and dates
+# HOLLOW CREEK — ACT II: "THE WEEKEND OFF" (Sat Oct 29 – Mon Oct 31, 2005)
 
-**HOLLOW CREEK — ACT II: "THE WEEKEND OFF"**
+Three days and nights, Friday dawn to Halloween night. **Logline:** You kept the week. The shift noticed. The weekend is yours, and someone is still behind the counter. No required shift Saturday or Sunday. Halloween 2005 falls on a Monday, and the town already treats that Monday like the weekend: schools closed, Miss Dess closed, no clerk scheduled. The player stays off the clock. The Hollow does not. Lore is LORE.md; mysteries stay open (§10).
 
-**Saturday, October 29 – Monday, October 31, 2005** (the weekend after Act I's Friday dawn, through Halloween Monday, the annual thin point).
+## 0. Charter for the history (Act I §0 applies unchanged; Act II additions)
+1. Daylight is ordinary (food, errands, church, football, porch talk). Dread lives at the edges: dusk road, creek, station glass.
+2. Service and homecoming stay whole. No creature in the sanctuary or at the covered-dish tables.
+3. The quilt and register are family memory, not puzzles; they stay closed. Pushing costs (`ruthPushed`).
+4. Halloween is a children's holiday. Children are never monsters and never in danger on screen.
+5. The unsung "Cool Water" verses are never performed in Act II. Review gate: every §7 text is shown to Bobby before it ships.
 
-The player has no required night shift on Saturday or Sunday. Monday is Halloween, and the town still treats it as a day off the clock — but the Hollow does not.
+## 1. How the story is delivered
+As Act I: no cutscenes except the skippable cliffhanger (§8). The broom at your door, a plate, a ticket, a church program, the payphone, the porch radio, the station glass, the rack. Data: `data/story2.json`, beats `{id, day, phase: day|night, time, place, kind: note|radio|npc|plate|sfx|card|cam|phone, text, once, req}`. Played by `js/story.js` via the `Schedule` (Fri dawn → "WEEKEND OFF" card → ridge house), `advance()`, `town.enter(place)` and `INTER`. Day 8:00 AM–6:00 PM, night 6:00 PM–6:00 AM, with "wait/sleep until" at the house. Hours: diner Thu–Sun 7–3; Sunday service 11:00; Boone on the steps 8–10 AM. All beats optional.
 
-## Premise and logline
+## 2. The cast this weekend (families unchanged from Act I §2)
+**The player.** Each night chooses sleep, walk, visit, or the lot. Can argue with the figure; Earl's note said not to.
+**Hargrove line.** *Miss Bernie* checks your broom, feeds you, warns you; won't dig. She said "Morning" to the figure once and will not pretend she didn't. *Dale* works the weekend day shift and says "Morning" to the figure without looking hard: habit, not cruelty — the first proof the Second Shift is accepted. *Earl Dukes*, porch or diner, talks around 1968, will not say the seventh name, repeats: "If it looks like you and you aren't, don't argue. Walk out the back." *Mabel* answers his door. *Mr. Luke*, phone only, checks the station didn't close.
+**Mayfield line.** *Miss Dess* is the weekend table: "You eating? Check your door." *Deacon Alvin* greets Sunday and changes the subject. *Tamika*: choir, the covered dish, maybe a plate at your house. *Mother Ruth* will not show the register or the quilt this act: "It isn't for today."
+**Boone line.** *Sheriff Ray Boone* is on screen as a person for the first time (office steps or diner counter): tired, courteous, short; complicit through what he doesn't write; full arc in Act III. *Tyler*, jumpier, still asks about a man in a suit, now in daylight. *Judith* is not on screen: a file, a stamp, "See 1853." *Andre Whitfield*, off duty on a porch, calls it folklore; keeps the town ordinary.
+**The Gentleman / the Second Shift.** At the station after dark, on the cameras doing chores in order. Occupies the pattern; does not attack. Copy accuracy follows Act I's `copyAccuracy` and this weekend's habits.
+**New minor townsfolk:** *Rev. Samuel Odom* (58, Mt. Zion pastor). *Loretta Gaines* (40s, post office; great-niece of Roy Lee Gaines, 1968 name 5). *Jerome "June Bug" Pike* (50s, grocery; nephew of Eugene Pike, name 6). Two or three lines and one errand each; texture, never exposition.
 
-**Logline:** You kept the week. The shift noticed. The weekend is yours — and someone is still behind the counter.
+## 3. Town roster and weekend lot traffic (new ids; Act I ids reused where noted)
+| When | Where | Who |
+|---|---|---|
+| Sat day | House / road | Bernie (broom check, note 7) · Andre Whitfield (porch, "Big game Friday?") |
+| Sat day | Diner | Miss Dess · Earl and Mabel · DeMarcus Peck (n2-c2, Hornets won) · Diane Coleman (n1-c2, off a double) |
+| Sat day | Sheriff steps | Ray Boone (coffee) · Tyler (suit question) |
+| Sat day | Main St | Loretta Gaines (post office: one spare name tag "came Friday") · June Bug Pike (grocery, salt, "Halloween's Monday") |
+| Sat day | Station | Dale ("night got covered") |
+| Sat night | Lot (through the glass) | Red Mooney (n1-c5) and Sol Reyes (n2-c5) buy from the Second Shift; neither looks twice |
+| Sun day | Mt. Zion | Rev. Odom · Deacon Alvin · Tamika · Mother Ruth (n3-c6) · Brother Harold Oates (n2-c4) · LaShonda Tillman (n2-c1, baby better) |
+| Sun night | Creek road | Clara Whitlock (n3-c2) as an Open Mouths reflection only |
+| Mon day | Main St / church lot | Toby Meeks (n5-c1) in his mask with his aunt · Otis Lang (n4-c4) handing out candy · Gwen Stover (n3-c3) |
+| Mon night | Ridge road | Hollow Regular (Plat-Eye, almost-Earl) · Cold Caller asks for "the church by the water" (burned 1847) · Barefoot Pilgrim stops at a salt line |
+Creatures reuse Act I archetypes per spec §7 (Plat-Eye: hollow-regular, cold-caller, barefoot-pilgrim; Rider: shelf-crawler, restroom-tenant; Open Mouths: drowned-hitcher, glass-widow, adult-height choir). Dialogue rules as Act I §3.
 
-After the SHIFT CHANGE dawn, Miss Bernie sent the night clerk up the ridge: "Go home. Sleep. Put the broom by *your* door." Act II is the first time the game leaves the station lot as a living place. Days and a Sunday are for walking the town, eating, visiting, and sleeping in a small house on the safer ridge. The records from Act I carry over. While the player is off the clock, the Second Shift keeps the weekend nights so the margin does not break. Halloween Monday is the thin point, with a debt number that now exists. The act ends when the town begins to treat that other clerk as real, and Tuesday's shift is coming due.
+## 4. Day-by-day beat sheet
+**D1 Sat Oct 29, day, clear and cold: "The Porch."** 8:10 Wake at the ridge house. The broom is already by the door, straws up (Bernie set it at dawn); note 7 on the table. 9:00 Sheriff's steps: Boone, in the body, a paper cup. "You're the Route 9 clerk. Anything worth writing down?" Whatever you say: "Didn't think so." Tyler, low: "Man in a suit come by your place? Not the station. Your place." 10:00 Diner. Dess: "You eating? Sit. Check your door when you get home." A 1967 staff photo hangs behind the register: an older waitress beside a young Dess. Asked who: "Somebody who used to work here. Eat your fish." 11:30 Post office: Loretta hands over a small envelope "addressed to the station, but it says your name. Came Friday." Inside: one spare name tag you did not order. 1:00 Station, day: Dale at the register. The rack: Albright **OUT**, your Friday **IN 5:58 AM**, and Saturday and Sunday slots already stamped **IN 10:00 PM** in the clock's ink (`sawRack`). Dale: "Night got covered." Asked by whom: "It got covered. Leave it." 5:30 Porch light (habit `porchLight`).
+*Variants:* `bossServed` → Boone adds "Heard you let somebody sit down Friday." Low `copyAccuracy` → Dale hesitates before "covered".
 
-## Returning characters and arcs
+**N1 Sat Oct 29, night, fog after 11: "Someone Kept the Shift."** First night off the clock. Three paths, any order. **Sleep:** 11:00 lights out. 2:10 the Rider tests the house: weight on the chest, short breath, straws counted on the porch. Broom up: the count runs long; you wake at 2:40 grey but whole (−4 Sanity). Broom down: it gets in easier; you wake at 5:50 (−12 Sanity, `riderIn`). It leaves before full light. **Ridge road,** after 11:30: a dog that walks like a person keeps pace in the ditch, one pale eye in the porch-light reflection. Following costs; refusing and walking home limits it (`followedPlatEye` if you follow). **The lot:** canopy on, front unlocked. Through the glass a clerk in your uniform works the register, chores in the right order, cooler faced, till counted twice. It does not lunge. Inside, CAM 2 holds on it; your face on the monitor is the figure's. The time clock refuses your card ("ALREADY IN"). Note 9 is on the counter. Speaking to it = `arguedFigure` (it answers only "Count the till twice"; −8 Sanity; debt +0.5).
 
-- **The player (night clerk).** Lives in a small ridge house. Learns the town by daylight. Has to decide whether to sleep, walk, visit, or go back to the lot at night — and whether to argue with the figure at the register (Earl's note said not to).
-- **Bernice "Miss Bernie" Hargrove-Cole.** Checks that the broom is at the player's door. Will feed you and warn you. Will not dig, and will not let you treat the low ground like a puzzle. Watchful. She already said "Morning" to the figure once; she will not pretend she didn't.
-- **Dale** (day man, Bernie's nephew). Works the station by day, including the weekend day shift. Says "Morning" to the figure without looking hard. Not cruel — habit. His arc is the first clear proof that the Second Shift is being accepted.
-- **Earl Dukes.** On a porch or at the diner, not behind the counter. Kind. He will talk around 1968 and will not say the seventh name. He repeats his own advice: if it looks like you and you aren't, don't argue; walk out the back.
-- **Odessa "Miss Dess" Mayfield.** Diner is open Thursday through Sunday, so she is the weekend table. She calls you "baby," asks if you ate, tells you to check your door. Ordinary care is the point.
-- **Deacon Alvin Mayfield.** Sunday service. Soft-spoken, still evasive about the canopy. He will not lecture; he will change the subject.
-- **Tamika Mayfield-Greer.** Choir and the Sunday covered dish. May bring a plate to the ridge house if Bernie can't.
-- **Mother Ruth Pembroke.** At Mt. Zion. She has an older register and a quilt she will not show you in this act. "It isn't for today." The refusal is the hook, not a tease delivered as exposition.
-- **Lucius "Mr. Luke" Hargrove.** Phone only, if at all. Bad heart, still checking that the station did not close.
-- **Sheriff Ray Boone.** On-screen in town for the first time as a person, not only a cruiser: on the office steps or at a diner counter, tired, courteous, short. "Anything worth writing down?" still means he would rather not. His full ledger arc is Act III; here he is visible, human, and already complicit through what he doesn't write.
-- **Deputy Tyler Boone.** Jumper than his uncle. Still asking if a man in a suit was seen in daylight.
-- **Deputy Andre Whitfield.** Off-duty or on a porch; treats the old stories as folklore. Present so the town feels ordinary.
-- **Judith Boone Tate.** Not on screen in Act II. Her paperwork is: a file, a stamp, the words "See 1853."
-- **The Gentleman / the Second Shift.** At the station after dark, and already on the cameras doing chores in the correct order. Does not attack. Occupies the pattern. Copy accuracy still depends on how cleanly the player kept Act I (and this weekend's habits).
+**D2 Sun Oct 30, day, bright, first hard frost: "Church and the Quilt."** 9:00 Frost on the ridge. Andre sets a pie plate at the tree line: "Grandmama's rule." 11:00 Mt. Zion homecoming (the covered dish from Act I's N2 radio). Rev. Odom preaches; Tamika directs; the choir sings "Cool Water" in the verses everyone knows. 12:40 Deacon Alvin greets, then evades: asked about the canopy, "Did you get some of Tamika's macaroni?" 1:10 Mother Ruth on a folding chair, the older register in a bag at her feet. Ask: "It isn't for today." Ask again: she closes the bag. Push a third time: `ruthPushed`; she leaves; the path stays closed until Act III. 1:30 H5 (§7), the homecoming program's history page. 2:30 Earl will sit if you sit. He will not give the seventh name: "Some names you don't say on a Sunday afternoon to somebody new. Ask me when you've been here a winter." He gives note 10. 3:30 Bernie, if present, watched the door and the road the whole service, not the pulpit. "You slept?" (reacts to `riderIn`).
 
-## New locations (walkable town)
+**N2 Sun Oct 30, night, frost then fog: "The Creek."** The margin is thinner. **The creek/foundation trail**, from 8:00 PM: the old foundation is warm; frost stops at a clean edge; fog moves like breath. Stay past 90 seconds by the water and Open Mouths show in the puddles first, then the creek: wet, partial, pulling sound down. They do not follow onto the ridge. Bernie, if she finds you (9:30, flashlight): "Those are our people. Don't thank it. Don't dig." then H8 (§7). A shovel leans on the old mill stone; picking it up = `triedDig`; the ground answers as dread only (sound drops, breath under the soil, Sanity −15) and Bernie takes the shovel. **The station:** the Second Shift is still working; CAM 4 shows the low ground breathing. **The house:** note 11 already inside the door. Porch radio, 1170 gospel hour: a hum under it; the song resumes whole.
 
-A continuous outdoor space, as reserved in the Phase 2 hooks, now actually built for this act:
+**D3 Mon Oct 31, Halloween, fog that won't lift: "Halloween."** 9:00 Schools are closed; Main Street is porch decorations and candy bowls. Dess's is dark (Thu–Sun, as always). Toby Meeks in his mask with his aunt. 10:00 Sheriff's office: Boone left a folder on the window ledge. Inside, a page of Judith's ledger, note 12, and H7 (§7). The seventh name is still withheld. The house record book now shows **DEBT** as a number. Boone, at the door: "I don't write Halloween reports." Tyler: "I seen him. The man in the suit. Daylight. Outside the post office." 12:00 Mr. Luke calls the ridge house, checking the station didn't close; he does not ask you to work. 3:00 Trunk-or-treat in the Mt. Zion lot (coffee and leftover Sunday cake, not a diner service); Otis Lang hands out candy. 5:15 Bernie at your door with a plate and a salt packet: "Stay in tonight, baby. It's a thin one. Put a line at *your* back door."
 
-- **The ridge house** — small place on the safer ridge; haint-blue trim if the family painted it; a straw broom by the door; a bed the Rider can test; a porch radio.
-- **Ridge road** — between the house, the lot, and Main Street. Fog, porch lights, the first Plat-Eye follows.
-- **Main Street** — short, ordinary: grocery, post office, volunteer fire, a few porches.
-- **Miss Dess's diner** — breakfast all day; the social table of the weekend.
-- **Steps of Mt. Zion Missionary Baptist** — Saturday quiet; Sunday service (gospel stays whole).
-- **Sheriff's office door** — knock or wait on the steps; Boone's cruiser in the bay; no full interior required in this act (a stoop and a window are enough).
-- **Payphone** on Main Street (the landline at the station still works if you go there).
-- **Woods trail and creek / old foundation** — reachable, warm ground, breathing fog. You can get close. You must not dig. The Foundation That Breathes is ambient only, as in Act I: sound, fog, ground; never a chase and never a jump scare.
-- **The station lot** — still visitable by day (Dale) and by night (the Second Shift). The player cannot clock in on a weekend. Front door still unlocked; canopy still on.
+**N3 Mon Oct 31, night: "The Thin Point."** No living clerk is scheduled. The player is still off the clock; going to the lot will not let you punch in. The Second Shift keeps the thin night so the margin does not break — the same weekend pattern, now at the annual thin point. Birthings already know your habits: a follow on the road you used all weekend; a Rider that knows whether the broom was moved; Open Mouths in any standing water, including the bucket on your porch. Stay in, go to the lot, or walk: all paths reach §8 by 11:40.
 
-## New monster and creature behavior
+### The 1968 clerk (Act II pieces)
+Albright's yellowed card was never the timesheet a living clerk used after 1968. Silas, then Earl (1974–2003), then later night clerks — including the player — punched their own cards. Albright's stayed **IN** as an unclosed line in the Hollow's account, not as an open job. The Friday **OUT** did not hire the player; it closed that unfinished 1968 line because a living clerk had just kept a full week, so the account could move the open slot. Earl worked a real shift on a real card the whole time. The Second Shift keeps the margin lit when no living clerk is on the pattern; it never needed Albright's card to do Earl's job.
+Pieces, in order: D1 the rack (Albright OUT; weekend slots pre-stamped) and the spare name tag; D2 Earl: "That old card wasn't anybody's timesheet. We had our own. His just never went out. Friday it did, and I don't like what that means." N2 Bernie: "I stood that counter in '68 when I was fifteen. Me and Luke. We used our own cards. His sat there IN until Friday." D3 a 1969 letter from Albright's mother in Dayton, stamped NO REPLY. Unresolved: where he went; who stamped the OUT; why the slot closed when the player's week was kept.
 
-No new "types" that violate the lore. The Act I hooks become playable:
+## 5. The plate, the table, the covered dish
+**Sat:** Bernie's foil plate on the ridge-house table at 8:10 (biscuits, sausage, grits). **Sat/Sun:** Miss Dess's diner, open Thu–Sun (fried fish, smothered chops, greens, cornbread, sweet tea). **Sun:** homecoming covered dishes (Tamika's macaroni, someone's greens, pound cake); Tamika sends a plate home with you. **Mon:** diner closed; leftover Sunday plate at the house, then Bernie at 5:15 with baked chicken and the salt packet.
+Gameplay: `fed` replaces `plateEaten` for the weekend. Eating once before dark each day: +6 Sanity, `fed[day]`. Skipping bumps Rider and Plat-Eye slightly. Bernie's arc: watchful → frightened, and she will not dress it up.
 
-- **The Second Shift** keeps the weekend nights. Visible at the counter and on CAM 2. Other people can mistake it for the player for short periods.
-- **Plat-Eye forms** follow on the ridge road and at the edges of the lot. The disguise is slightly wrong. Refusal to follow, and salt if the player still has Bernie's packet, limits them.
-- **The Rider** tests sleep at the ridge house. It counts broom straws. If the broom is down or missing, it gets in easier. High-routine players may find it waiting in the "safe" bed. It must leave before full light.
-- **Open Mouths in the Water** in the creek, ditches, and puddles if the player walks the low ground. Reflections first. They do not chase far onto the ridge.
-- **Ordinary lot creatures** only if the weekend habits break or the player loiters on the lot when the margin is thin.
-- **The Foundation That Breathes** — still not an AI enemy. If the player stands at the old foundation, the ground is warm and the fog moves like breath. No digging payoff in this act (that is Act III).
+## 6. Haint blue, the broom, salt, found notes, radio
+**Haint blue.** The ridge-house porch ceiling and back-door frame are pale blue-green, painted in September before you moved in. Asked who: Bernie, "Somebody who wanted you to stay."
+**The broom.** By your door, straws up. Ledger routine `broomByDoor` now checks at home at 6:00 AM. The Rider counts the straws; a long count buys time.
+**Salt (limited habit).** Bernie's packet lays one line at one door (back door by default). The Barefoot Pilgrim will not cross it. Full bonuses wait for Act III.
+**Found notes (continuing Act I's numbering):**
+7. (D1, ridge house table, Bernie) "Broom stays straws-up here too. Eat something. Don't walk the low road after dark unless you have to. — B."
+8. (D1, Dess's ticket) "Paid. You look tired, baby. Come by before I close."
+9. (N1, station counter, unsigned, already there) "SHIFTS KEPT. WEEKEND COVERED."
+10. (D2, Earl, a scrap he doesn't want back) "I told you not to argue with it. I didn't say don't look. Looking is how you know to go home."
+11. (N2, inside your door, your own handwriting) "Got home fine. Broom's up." You did not write it.
+12. (D3, Boone's folder) "See 1853." — J.B.T.
+13. (D3, folder, typed, 1969) "Dear Sheriff, I am writing again about my son Dennis. — Mrs. F. Albright, Dayton, O." Stamped NO REPLY.
+14. (N3, porch, Bernie's hand, if she comes back) "Don't open for my voice. Open for my knock. Three, then two."
+**Radio (porch, diner, car; stations unchanged; songs fictional):**
+| When | Station | Line |
+|---|---|---|
+| D1 8:15 | 101.3 Big Reg | football recap, Hornets won; under the bed: "...still on the clock..." |
+| N1 11:20 | 96.9 Mr. Cleo | quiet-storm instrumental; the last two seconds repeat |
+| D2 11:00 | 1170 | Mt. Zion homecoming remote. If debt ≥ 2 the signal drops; when it returns the hymn is still the hymn |
+| N2 9:00 | 1170 gospel hour | a low hum under the carrier; the song resumes whole |
+| N3 11:40 | 1170 Night Watch | Halloween notices; "If you're out on the low road tonight, turn back," now said to you by name, half a second late |
 
-## New gameplay mechanics and systems
+## 7. The slavery-era history (gated text; Bobby reviews before ship)
+Delivered as documents and spoken memory, not a lecture. No depiction of violence, no reenactment, no visual of bodies.
+- **H5 (D2, Mt. Zion homecoming program, "Our History"):** "Mt. Zion was gathered in 1867 by freedpeople on the ridge. Before that our people were made to sit in the back of the church by the water, and some were laid down below it. When that church burned in October 1847, nobody built by the water again. We came up the hill. We did not forget the way down."
+- **H6 (D2, Mother Ruth, only if not `ruthPushed`, as she leaves):** "My grandmother said they sang going down to the water so the names wouldn't go in by themselves. That's what the other verses are. You don't sing them for company."
+- **H7 (D3, Judith's folder, a copied 1853 ledger page):** "Ground below the mill road closed to burial by order of the court. The old ground of Pratt's people let lie as it is. No count was made." Judith's 1968 pencil in the margin: "See 1853."
+- **H8 (N2, Bernie, at the foundation):** "Granddaddy Silas said the canopy's a porch light. You keep it on so folks know somebody's home. Down there's home for them. Up here's us. The light is the edge."
 
-Fits early Phase 2 (minimal open area) and the first slice of Phase 3 (living town) and Phase 4 (pattern carrying over):
+## 8. The cliffhanger: Halloween night ("THE THIN POINT")
+Triggered when a Story-mode run reaches 11:40 PM Monday by any path. **~90 s**, scripted, skippable after first view. As the plan required: someone treats the figure as the clerk out loud; the time clock punches when the player is not in the hall; CAM 2 and the ridge house disagree about where the player is.
+1. **11:40** Porch radio (or station radio if on the lot): 1170 "turn back" line, with your name half a second late.
+2. **11:52** At the end of the ridge road a pale light holds still at eye height. If `followedPlatEye`, it is at your gate.
+3. **11:58** The ridge-house phone rings. Bernie, from the station landline: "Baby, you home?" Yes. "Stay there. Don't open for my voice." Over the line, the door bell at the station and, in your own voice: "Evening, Miss Bernie." She doesn't answer it. Then, to Dale, away from the phone: "Say morning, then. Go on. Say it like you mean it." Dale: "...Morning." She comes back on, very quietly: "It took the plate."
+4. **12:00 AM Tue Nov 1** Over the line, the time clock: *chunk-chunk*. The line goes dead. All radios go to dead air for 4 s. Your porch: the sound of straws being counted.
+5. Second ring. Sheriff Boone: "This the night clerk? ... Tyler says he just bought coffee off you at the Route 9. Says you looked fine." Pause. "Where are you right now?" Whatever you answer: "Don't come down the low road tonight. I'll — I won't write it down."
+6. **If on the lot instead:** CAM 2 shows the counter clerk; CAM 4 shows a second figure in your uniform walking up the ridge road toward the house. The rack shows your card stamped **IN 12:00 AM TUE**, a full shift early.
+7. Fade on three stills: the unlocked front door with the canopy still on; the rack with Albright's card gone from its slot; the ridge-house broom, moved or counted.
+Title card **HOLLOW CREEK: END OF ACT II**, then the Coming Soon screen (§9). Unresolved: what the figure is; whether it took Albright's slot; what Dale sees; the seventh name.
+*Variants (text only):* `arguedFigure` → over the phone the figure says "Count the till twice." `riderIn` → step 4's straw count is inside the room. High `copyAccuracy` → Boone: "Says you looked fine." Low → "Says you looked off." `ruthPushed` → no Bernie line in step 3; she hangs up first. Never visited the station at night → steps 3–5 still land at the house (a call that already thinks you're at work).
 
-- **Schedule:** no required shift Sat–Sun; Monday is a free Halloween day until the night thin point. Friday dawn of Act I leads into a "WEEKEND OFF" card, then the ridge house.
-- **Daytime play:** walk, visit, eat, sit, listen. Time of day matters (diner hours, Sunday service window, sheriff on the steps in the morning).
-- **Sleep:** optional, but exhaustion has a cost. Sleeping is how the Rider is staged. Staying up all night is allowed and has its own cost (Sanity, the road at 3 AM).
-- **The Records:** Act I ledger, debt, notes found, and `copyAccuracy` carry over and remain visible (a simple record book or clipboard at the house, and the station rack if you visit). Debt can now be seen as a number. Forget-me still wipes it.
-- **Ridge-house broom:** a habit check now lives at *your* door, not only the station's. Bernie notices.
-- **Town NPCs:** short, repeatable visits; none are exposition machines. Trust and presence unlock a little more talk, never a dump.
-- **Station at night, off the clock:** you can look; you cannot take the shift back by punching in.
+## 9. COMING SOON / NEXT UPDATE screen
+Same lockup as Act I §9. **BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT III: BELOW THE LINE**
+> The weekend was covered. Tuesday, you clock in anyway.
+- **BACK ON THE CLOCK** — Four nights. The counter isn't empty when you get there.
+- **THE PAPER** — Written down in 1853. Scratched out in 1968.
+- **THE LINE** — There is a line on the old map. You will stand at it.
+- **THE COUNT** — It's still counting. It's started to count you.
+Footer: "COMING SOON" · "Your save and your habits will carry over." · `BACK TO TITLE` · `REPLAY THE WEEKEND`. "© 2026 BOBBYBANGERR". No names, no 1853 contents.
 
-## Day-by-day and night-by-night synopsis
+## 10. Hooks for the next update (Act III)
+1. Tuesday's shift is required and the pattern is already occupied.
+2. Boone said he wouldn't write it down; he will be asked to.
+3. Judith's folder: "See 1853," "No count was made," and Mrs. Albright's unanswered letter.
+4. Mother Ruth's register and quilt, open only if she wasn't pushed.
+5. The unnamed waitress in the 1967 diner photo.
+6. "Cool Water": the other verses are names.
+7. The warm ground below the line; the shovel.
+8. Tyler saw the man in the suit in daylight; he wants to do something.
+9. Albright's card is gone from the rack.
+10. Your own handwriting on a note you didn't write.
 
-### Saturday, October 29, day — "The Porch"
+## 11. Systems, branches and build notes
+**Systems (Phase 2 open area; first slices of Phase 3 town and Phase 4 carry-over):** `Schedule` weekend mode (Sat, Sun, and holiday Monday Oct 31); day/night phases; optional sleep (exhaustion costs; staying up costs Sanity and puts you on the 3 AM road); **The Records** (Act I ledger, debt, notes, `copyAccuracy` carry over; the house record book shows DEBT as a number; Forget me wipes it); home routines (`broomByDoor`, `fed`, `porchLight`, `saltLine`); short NPC visits; station visitable, no clock-in. **Debt:** +0.5 per broken home routine per day, +0.5 `arguedFigure`, +1 `triedDig`, +0.5 low road after dark, −0.25 per fully kept day; range 0..6 (≥6 DVR face-lag on CAM 2 if you visit the lot).
+**Branches (texture, not the door):** kept → accurate copy, long Rider count, town knows you; broken → copy slightly wrong, faster Rider, a regular hesitates on your name, lot creatures; argue → no fight, Sanity cost; never visit at night → cliffhanger at the house; foundation → warning only, payoff Act III; force the quilt → closed until Act III.
+**Save:** ledger, debt, notes 7–14, visits, `slept{sat,sun}`, `riderIn`, `sawFigure`, `sawRack`, `arguedFigure`, `followedPlatEye`, `ruthPushed`, `triedDig`, `fed`, `act2Complete`. Act III begins Tue Nov 1, 2005.
+**Build notes (free tools only):** lot, road, short Main Street; ridge-house interior; diner; church steps and simple sanctuary; sheriff stoop and window; post office and grocery counters; woods trail. CC0-rig NPCs; daylight on the existing clock; Rider-at-home, Plat-Eye follow, Open Mouths, weekend Second Shift (reuse Act I clone staging). Boone needs a visible body. Same stack; existing licensed voices only.
 
-The player wakes (or arrives) at the ridge house. A broom is already by the door, straws up. The town is walkable for the first time: Main Street in ordinary daylight, Miss Dess's diner ("You eating? Check your door"), the payphone, the sheriff's steps. Boone is there in the body — tired, courteous, a coffee in a paper cup. He will say there is nothing worth writing down. Tyler may ask about a man in a suit. The church steps are empty. By day the station is Dale's; the rack still shows Albright **OUT** and the player's Friday **IN**. Dale will say the night "got covered." He does not want to discuss it.
+---
 
-### Saturday, October 29, night — "Someone Kept the Shift"
-
-First night off the clock. If the player sleeps, the Rider tests the house and counts the broom. If they walk the ridge road, a Plat-Eye may follow, slightly wrong. If they go to the lot, the canopy is on, the front door is unlocked, and a clerk in the player's uniform is already at the register, doing the work in the right order. It does not lunge. CAM 2 holds. The player cannot clock in. Radio inside the station plays a normal Saturday rotation until a line repeats, or a name lands half a second late.
-
-### Sunday, October 30, day — "Church and the Quilt"
-
-Morning service at Mt. Zion. Gospel is sincere and stays whole (the Hollow may take the signal later; it does not twist the song). Deacon Alvin greets, then evades. Tamika is in the choir. Mother Ruth will not show the older register or the quilt: "It isn't for today." Afterward, a covered dish, the diner, or a porch. Earl will sit if you sit. He will not give the seventh name. "Cool Water" may be sung in the verses everyone knows; the unsung verses are not performed. Bernie, if present, watches the door and the road, not the pulpit.
-
-### Sunday, October 30, night — "The Creek"
-
-The margin is thinner. A walk to the creek or the old foundation shows warm ground and breathing fog. Open Mouths if you stay too long by the water. Bernie, if she finds you there: the same rule as dawn on Friday — those are our people; don't thank it; don't dig. At the station the Second Shift is still working. At the house, a note may already be waiting (see samples). Radio: a Sunday gospel hour holds, a hum bleeds under it, the song resumes whole.
-
-### Monday, October 31, day — "Halloween"
-
-The annual thin point, in daylight that stays a little too foggy. The town is still itself: a mask, a porch, a child with an aunt (Toby Meeks, if you want the roster to pass through). Miss Dess may close early. At the sheriff's office, or in a folder Boone did not put away, a page of Judith's ledger: **"See 1853."** The seventh name is still withheld. The debt number is visible on the player's records. Boone will not write a Halloween report. Tyler has seen the man in the suit in town in the daytime.
-
-### Monday, October 31, night — "The Thin Point" (cliffhanger into Act III)
-
-More of the Hollow: birthings that already know the player's habits (a follow on the road they used all weekend; a Rider that knows whether the broom was moved; Open Mouths in any standing water). At the station, a regular — or Dale, late, or early for Tuesday — treats the figure as the clerk out loud. The time clock may punch when the player is not in the hall. CAM 2 and the ridge house start to disagree about where the player is. The act ends on that split: tomorrow the shift is required again, and the pattern is already occupied. Fade on the unlocked front door, the canopy still on, and the broom at the ridge house — moved or counted.
-
-## Key scenes and set pieces
-
-1. First waking in the ridge house; broom already in place.
-2. Miss Dess's diner in daylight; ordinary talk; "Check your door."
-3. Boone on the sheriff's steps, in person, declining to write.
-4. Saturday night: the player at the glass, the Second Shift at the register, no fight.
-5. Sunday service; Mother Ruth's refusal of the quilt and register.
-6. The warm foundation and Bernie's warning, still not a boss fight.
-7. Halloween night: someone says "Morning" (or the equivalent) to the figure; the records and the cameras no longer agree.
-
-## Sample notes and radio lines
-
-**Notes**
-
-- (Ridge house, Saturday, in Bernie's hand, if she was first to the door) "Broom stays straws-up here too. Eat something. Don't walk the low road after dark unless you have to. — B."
-- (Diner receipt, Sunday, Miss Dess) "Paid. You look tired, baby. Come by before I close."
-- (Station, Saturday night, unsigned, already on the counter when you look) "SHIFTS KEPT. WEEKEND COVERED."
-- (Earl, if you sit with him, a scrap he doesn't want back) "I told you not to argue with it. I didn't say don't look. Looking is how you know to go home."
-- (Sheriff's office window or a file left out, Monday) "See 1853." — J.B.T.
-
-**Radio (porch, diner, or car; stations unchanged)**
-
-- Saturday afternoon, 101.3 Big Reg: a football preview, then, under the bed, "...still on the clock..."
-- Saturday night, 96.9 Mr. Cleo: a quiet-storm instrumental; the last two seconds repeat.
-- Sunday morning, 1170: a service remote from Mt. Zion. If debt is high the signal drops; when it returns the hymn is still the hymn.
-- Monday night, 1170 Night Watch: community notices for Halloween; "If you're out on the low road tonight, turn back" — the same line as Act I, now said as if to you by name, half a second late.
-
-## Branches and endings of the act
-
-Act II always reaches Halloween night and the same cliffhanger door; the texture changes.
-
-- **Habits kept** (broom up, plate or a diner meal, no digging, limited low-ground walking): the Second Shift is accurate; the Rider spends a long time counting; people in town still know you in daylight.
-- **Habits broken:** copy is slightly wrong; the Rider is faster; a regular hesitates on your name in the diner; lot creatures possible on the weekend lot.
-- **If you argue with the figure:** it will not fight you. The cameras keep it. Sanity cost. Earl's advice stands.
-- **If you never visit the station at night:** you still hear it from Dale or a regular; the cliffhanger can land at the house (a punch on a clock you don't own, or a call that already thinks you are at work).
-- **If you go to the foundation:** warning and atmosphere only. Digging is refused or stopped (Bernie, or the ground itself as dread, not a grab). The payoff is Act III.
-- **If you try to force the quilt or the register:** Mother Ruth closes the door. That path stays closed until Act III.
-
-The save carries ledger, debt, notes, visits, whether you slept, whether you saw the figure, and `act2Complete` into Act III, which begins Tuesday, November 1, 2005, when the night shift is required again.
-
-## Build notes (not yet built; free tools only)
-
-Walkable lot, road, and short Main Street; ridge-house interior; diner interior or a deep stoop and booths; church steps plus a simple sanctuary for the Sunday scene; sheriff stoop and window. Simple town NPCs (existing CC0 rigs, new identity cards). Daylight sky and a weekend schedule on the existing clock. Sleep / exhaustion and the Rider-at-home beat. Plat-Eye follow on roads; Open Mouths at water; Second Shift weekend occupancy (reuse the clone-clerk staging from the Act I cliffhanger). Carry-over Records UI. No paid assets; same stack (three.js, CC0 rigs, procedural audio, existing ElevenLabs voices only if already licensed to the project). Boone needs a visible character, even if his longer scenes wait for Act III.
+## What I added (new vs. `docs/ACT2.md`)
+Kept: title, dates, logline, every role, location, creature rule, system, all six beats, the seven set pieces, their notes (7, 8, 9, 10, 12) and radio lines, all branches, carry-over and build notes. New: Act I section structure; timed beats; town roster; Rev. Odom, Loretta Gaines, June Bug Pike, Mabel on screen; homecoming Sunday; pre-stamped weekend slots; one spare name tag; an unnamed 1967 diner photo (no name until Act III); notes 11, 13, 14; H5–H8; scripted cliffhanger and variants; Act III Coming Soon and hooks; debt and save flags; Albright's card as an unclosed 1968 line, not Earl's job. Later fixes: Monday is a town holiday (diner closed), not a special family-shift rule.
