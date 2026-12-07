@@ -67,6 +67,7 @@ body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-o
 .hc-note{display:block;color:#3a6a64;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.hc-credit,.hc-logo-title{animation:none;opacity:.9}#cliff-card .st{animation:none;opacity:.92}}
 
+
 /* Opening cutscene (Miss Bernie): black fade under the letterbox overlay */
 #open-fade{position:fixed;inset:0;z-index:69;background:#000;opacity:1;pointer-events:none;transition:opacity 1.2s ease}
 #open-fade.clear{opacity:0}
@@ -87,4 +88,379 @@ body.cliff-on .dvr-top,body.cliff-on .dvr-label,body.cliff-on .belt,body.cliff-o
 /* 390 px: sit the radio ticker just under the DVR stamp + REGISTER label so they don't overlap */
 @media (max-width:430px){
   body.touch:not(.panel-open) #dialogue{top:calc(var(--sa-t, 0px) + var(--gs-hud-h, 52px) + 8px + 3.15em)}
+}
+
+/* Play chrome lives in #gs2k (z-index 100), so it paints over every overlay
+   inside #ui. Hide it whenever a modal covers the playfield. gs2k dialogs
+   (forget-me, the receipt, the landline) stay in that higher layer. */
+body:is(
+  :has(#pause:not([hidden])),
+  :has(#settings-modal:not([hidden])),
+  :has(#sheet:not([hidden])),
+  :has(#phone:not([hidden])),
+  :has(#cams:not([hidden])),
+  :has(#report-screen.active),
+  :has(#ending-screen.active),
+  :has(#act1-card.active),
+  :has(#coming-soon.active),
+  :has(#howto.active)
+) :is(#touch, #btn-wait, #btn-wait-desk, #prompt, #crosshair, #carry-tag, #dialogue, #toast, #away),
+body:is(
+  :has(#pause:not([hidden])),
+  :has(#settings-modal:not([hidden])),
+  :has(#sheet:not([hidden])),
+  :has(#phone:not([hidden])),
+  :has(#cams:not([hidden])),
+  :has(#report-screen.active),
+  :has(#ending-screen.active),
+  :has(#act1-card.active),
+  :has(#coming-soon.active)
+) :is(.belt, .slip-peek, .stamina, .run-btn, .run-stamp, .chaser-arrow, .breath-btn, .leave-btn),
+body:is(
+  :has(#pause:not([hidden])),
+  :has(#settings-modal:not([hidden])),
+  :has(#report-screen.active),
+  :has(#ending-screen.active),
+  :has(#act1-card.active),
+  :has(#coming-soon.active),
+  :has(#cams:not([hidden]))
+) :is(.dvr, #hud),
+body.phone-open :is(#panel, #touch, #btn-wait, #btn-wait-desk, #prompt, #crosshair, #dialogue, #toast, #away, .belt, .run-btn, .breath-btn, .leave-btn),
+body.sheet-open :is(#panel, #touch, #btn-wait, #btn-wait-desk, #prompt, #crosshair, #dialogue, #toast, #away, .belt, .run-btn),
+body.cams-open :is(#panel, .belt, .run-btn, .breath-btn, .leave-btn),
+body.panel-open :is(.belt, .run-btn, .breath-btn, .leave-btn, .stamina, .chaser-arrow, .slip-peek){
+  visibility:hidden !important;
+}
+body.sheet-open .receipt{max-height:calc(100dvh - var(--sa-t) - var(--sa-b) - var(--gs-hud-h) - 70px)}
+
+/* Phone HUD. Movement stays on the left thumb, actions on the right.
+   Clock, tape time and date stack at the top; meters are their own row.
+   Desktop (no body.touch, or wider than a phone) is unchanged. */
+@media (max-width:960px){
+  body.touch{
+    --dock-pad:12px;
+    --stick:116px;
+    --use-h:56px;
+    --wait-h:44px;
+    --use-w:136px;
+    --belt-h:54px;
+    --stack-gap:8px;
+    --gs-dvr-block:40px;
+    --gs-dock:calc(var(--dock-pad) + var(--stick) + var(--stack-gap) + var(--belt-h));
+  }
+  body.touch #hud-layer.screen{padding:0}
+  body.touch #hud{
+    height:auto;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto auto;
+    grid-template-areas:"clock pay log pause" "meters meters meters meters";
+    align-items:center;
+    column-gap:6px;
+    row-gap:4px;
+    margin-top:var(--sa-t);
+    padding:6px calc(8px + var(--sa-r)) 6px calc(10px + var(--sa-l));
+  }
+  body.touch .hud-clock{
+    grid-area:clock;
+    position:relative;
+    min-width:0;
+    font-size:clamp(15px,4.8vw,20px);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  body.touch .hud-clock[data-day]::before{
+    position:static;
+    display:inline;
+    font-size:.62em;
+    letter-spacing:.08em;
+    margin:0 .4em 0 0;
+    top:auto;
+    vertical-align:.12em;
+  }
+  body.touch .hud-pay{grid-area:pay;min-width:0;font-size:14px;white-space:nowrap}
+  body.touch #btn-log{
+    grid-area:log;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    width:auto;
+    min-width:64px;
+    height:44px;
+    min-height:44px;
+    padding:0 8px;
+    font-size:12px;
+    flex:0 0 auto;
+  }
+  body.touch #btn-pause{
+    grid-area:pause;
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+    flex:0 0 44px;
+  }
+  body.touch .hud-meters{
+    grid-area:meters;
+    flex:none;
+    width:100%;
+    min-width:0;
+    overflow:visible;
+    justify-content:space-between;
+    gap:6px;
+    background:rgba(0,0,0,.35);
+    border:1px solid rgba(239,227,200,.22);
+    border-radius:2px;
+    padding:4px 6px;
+  }
+  body.touch .meter{flex:1 1 0;min-width:0;gap:4px;font-size:11px;letter-spacing:.04em}
+  body.touch .m-lbl{display:inline;opacity:.85}
+  body.touch .m-ico{font-size:13px}
+  body.touch .m-bar{flex:1 1 auto;width:auto;min-width:16px;height:8px}
+
+  body.touch .dvr-top{
+    top:calc(var(--sa-t) + var(--gs-hud-h) + 2px);
+    left:calc(var(--sa-l) + 10px);
+    right:calc(var(--sa-r) + 10px);
+    font-size:13px;
+  }
+  body.touch .dvr-label{
+    top:calc(var(--sa-t) + var(--gs-hud-h) + 2px + 1.2em);
+    left:calc(var(--sa-l) + 10px);
+    font-size:12px;
+  }
+  body.touch:not(.panel-open) #dialogue{
+    top:calc(var(--sa-t) + var(--gs-hud-h) + var(--gs-dvr-block) + 4px);
+    bottom:auto;
+    left:calc(var(--sa-l) + 8px);
+    right:calc(var(--sa-r) + 8px);
+    width:auto;
+    max-width:none;
+    max-height:22dvh;
+    transform:none;
+    z-index:6;
+  }
+  body.touch:not(.panel-open) #toast{
+    top:calc(var(--sa-t) + var(--gs-hud-h) + var(--gs-dvr-block) + 128px);
+    bottom:auto;
+    max-width:calc(100% - var(--sa-l) - var(--sa-r) - 24px);
+    z-index:7;
+  }
+  body.touch .landline-sheet,
+  body.touch .phone-sheet{padding-top:calc(var(--sa-t) + var(--gs-hud-h) + var(--gs-dvr-block) + 10px)}
+  body.touch #away{
+    top:calc(var(--sa-t) + var(--gs-hud-h) + var(--gs-dvr-block) + 40px);
+    max-width:calc(100% - var(--sa-l) - var(--sa-r) - 16px);
+    white-space:normal;
+    text-align:center;
+    z-index:7;
+  }
+  body.touch .night-banner{z-index:40}
+
+  body.touch #touch{top:var(--gs-hud-h,52px);right:0;bottom:0;left:0}
+  body.touch #stick{
+    left:calc(var(--dock-pad) + var(--sa-l));
+    bottom:calc(var(--dock-pad) + var(--sa-b));
+    width:var(--stick);
+    height:var(--stick);
+  }
+  body.touch #stick-knob{width:52px;height:52px;margin:-26px}
+  body.touch #btn-use,
+  body.touch #btn-wait{
+    left:auto;
+    right:calc(var(--dock-pad) + var(--sa-r));
+    width:var(--use-w);
+    min-width:44px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    font-size:15px;
+    padding:0 10px;
+    z-index:4;
+  }
+  body.touch #btn-use{
+    bottom:calc(var(--dock-pad) + var(--sa-b));
+    min-height:var(--use-h);
+    height:var(--use-h);
+  }
+  body.touch #btn-wait{
+    bottom:calc(var(--dock-pad) + var(--sa-b) + var(--use-h) + var(--stack-gap));
+    min-height:var(--wait-h);
+    height:var(--wait-h);
+  }
+  body.touch #btn-drop{
+    right:calc(var(--dock-pad) + var(--sa-r) + var(--use-w) + 10px);
+    bottom:calc(var(--dock-pad) + var(--sa-b) + 2px);
+    width:52px;
+    height:52px;
+    min-width:44px;
+    min-height:44px;
+    z-index:4;
+  }
+  body.touch .belt{
+    left:calc(var(--dock-pad) + var(--sa-l));
+    right:calc(var(--dock-pad) + var(--sa-r));
+    bottom:calc(var(--sa-b) + var(--dock-pad) + var(--stick) + var(--stack-gap));
+    transform:none;
+    width:auto;
+    justify-content:stretch;
+    gap:8px;
+    z-index:4;
+  }
+  body.touch .tool{
+    flex:1 1 0;
+    width:auto;
+    min-width:44px;
+    height:var(--belt-h);
+    min-height:44px;
+    padding:4px 2px;
+  }
+  body.touch #prompt{
+    top:auto;
+    bottom:calc(var(--sa-b) + var(--gs-dock) + 10px);
+    max-width:calc(100% - var(--sa-l) - var(--sa-r) - 24px);
+    white-space:normal;
+    text-align:center;
+    z-index:6;
+  }
+  body.touch #carry-tag{bottom:calc(var(--sa-b) + var(--gs-dock) + 52px);max-width:calc(100% - 24px)}
+  body.touch .stamina{top:auto;bottom:calc(var(--sa-b) + var(--gs-dock) + 12px)}
+  body.touch .run-btn{right:calc(var(--sa-r) + var(--dock-pad));bottom:calc(var(--sa-b) + var(--gs-dock) + 8px)}
+
+  body.touch #panel{
+    max-height:calc(100dvh - var(--sa-t) - var(--gs-hud-h,52px) - 8px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding-bottom:calc(8px + var(--sa-b));
+    padding-left:calc(8px + var(--sa-l));
+    padding-right:calc(8px + var(--sa-r));
+    z-index:8;
+  }
+  body.touch .actions .btn,
+  body.touch .decide .btn.hold,
+  body.touch .qbtn{min-height:44px}
+  body.touch #cams{padding:var(--sa-t) var(--sa-r) var(--sa-b) var(--sa-l)}
+  body.touch .cam-thumb{min-width:44px;min-height:44px}
+  body.touch .xbtn{width:44px;height:44px;min-width:44px;min-height:44px}
+  body.touch .sheet{top:calc(var(--sa-t) + var(--gs-hud-h,52px));padding-left:var(--sa-l);padding-right:var(--sa-r)}
+}
+
+/* Landscape phones are short: one HUD row, stick on the left, actions stacked on the right. */
+@media (max-width:960px) and (orientation:landscape){
+  body.touch{
+    --dock-pad:8px;
+    --stick:100px;
+    --use-h:48px;
+    --wait-h:48px;
+    --use-w:148px;
+    --belt-h:50px;
+    --gs-dvr-block:36px;
+    --gs-dock:calc(var(--dock-pad) + var(--use-h) + var(--stack-gap) + var(--belt-h));
+  }
+  body.touch #hud{
+    grid-template-columns:auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"clock meters pay log pause";
+    row-gap:0;
+    padding-top:4px;
+    padding-bottom:4px;
+  }
+  body.touch .hud-meters{width:auto;justify-content:center;padding:2px 8px}
+  body.touch .m-bar{flex:none;width:clamp(28px,6vw,64px)}
+  body.touch .hud-clock{font-size:clamp(15px,2.2vw,20px)}
+  body.touch #btn-wait{
+    width:92px;
+    right:calc(var(--dock-pad) + var(--sa-r) + var(--use-w) + 8px);
+    bottom:calc(var(--dock-pad) + var(--sa-b));
+  }
+  body.touch #btn-drop{
+    right:calc(var(--dock-pad) + var(--sa-r) + var(--use-w) + 8px + 92px + 8px);
+    bottom:calc(var(--dock-pad) + var(--sa-b));
+  }
+  body.touch .belt{
+    left:auto;
+    width:auto;
+    right:calc(var(--dock-pad) + var(--sa-r));
+    bottom:calc(var(--sa-b) + var(--dock-pad) + var(--use-h) + var(--stack-gap));
+    justify-content:flex-end;
+  }
+  body.touch .tool{flex:0 0 auto;width:74px}
+  body.touch #cams{display:flex;flex-direction:column}
+  body.touch #cams .cams-head{flex:0 0 44px}
+  body.touch #cams .cams-body{
+    flex:1 1 auto;
+    min-height:0;
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(168px,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    align-items:center;
+    justify-items:center;
+    gap:6px;
+    padding:4px 8px 6px;
+  }
+  body.touch #cams .cam-main{
+    grid-column:1;
+    grid-row:1 / span 2;
+    height:calc(100dvh - var(--sa-t) - var(--sa-b) - 96px);
+    width:calc((100dvh - var(--sa-t) - var(--sa-b) - 96px) * 4 / 3);
+    max-width:min(56vw,100%);
+    max-height:calc(100dvh - var(--sa-t) - var(--sa-b) - 96px);
+    aspect-ratio:auto;
+    align-self:center;
+    justify-self:center;
+  }
+  body.touch #cams .cam-thumbs{
+    grid-column:2;
+    grid-row:1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    width:100%;
+    max-width:none;
+    max-height:100%;
+    align-self:end;
+    align-content:end;
+  }
+  body.touch #cams .cam-thumb{
+    max-height:calc((100dvh - 180px) / 2);
+    height:auto;
+    aspect-ratio:4/3;
+  }
+  body.touch #cams .cam-caption{
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+    max-width:none;
+    max-height:4.6em;
+    overflow:auto;
+    text-align:left;
+    margin:0;
+  }
+  body.touch .decide .btn.hold{min-height:44px}
+  body.touch .hold-hint{margin:0}
+  body.touch .receipt{max-height:calc(100dvh - var(--sa-t) - var(--sa-b) - var(--gs-hud-h) - var(--gs-dvr-block) - 18px)}
+}
+@media (max-height:520px){
+  body.touch .settings-head .btn,
+  body.touch .settings-x,
+  body.touch .toggle{min-height:44px}
+}
+@media (max-width:960px) and (max-height:520px){
+  body.phone-open :is(#hud,.dvr,#dialogue,#toast,#away){visibility:hidden !important}
+  body.touch.phone-open .landline-sheet,
+  body.touch.phone-open .phone-sheet{padding-top:calc(var(--sa-t) + 8px)}
+}
+@media (max-width:960px) and (max-height:520px){
+  body.touch .landline-sheet,
+  body.touch .phone-sheet{align-items:flex-start;overflow:auto}
+  body.touch .wp-handset{display:none}
+  body.touch .callrow{
+    position:sticky;
+    bottom:0;
+    z-index:3;
+    padding-top:6px;
+    background:linear-gradient(#d7c4a8,#b89a78);
+  }
 }

@@ -243,6 +243,20 @@ const ui = mountGS2K({
 ui.root.dataset.shakeTarget = 'gl';
 document.documentElement.style.setProperty('--gs-hud-h', '52px');
 document.documentElement.style.setProperty('--gs-thumb-h', IS_TOUCH ? '96px' : '0px');
+// Phone HUD is two rows in portrait, so the DVR stamp and radio ticker follow the real bar height.
+function syncHudChrome(){
+  const hud = $('hud');
+  if(!hud) return;
+  const phone = document.body.classList.contains('touch') && matchMedia('(max-width: 960px)').matches;
+  if(!phone){ document.documentElement.style.setProperty('--gs-hud-h', '52px'); return; }
+  const h = Math.ceil(hud.getBoundingClientRect().height);
+  if(h < 24) return;
+  document.documentElement.style.setProperty('--gs-hud-h', h + 'px');
+}
+addEventListener('resize', syncHudChrome);
+matchMedia('(max-width: 960px)').addEventListener('change', syncHudChrome);
+if(window.ResizeObserver){ const hudEl = $('hud'); if(hudEl) new ResizeObserver(syncHudChrome).observe(hudEl); }
+syncHudChrome();
 
 on(EV.UI_BACK, () => { /* stay on title */ });
 on(EV.UI_CALL, d => { game.onSheriffCall(d); });
