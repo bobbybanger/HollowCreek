@@ -1,0 +1,19 @@
+{
+  "part": 1,
+  "day": "Saturday, October 29, 2005",
+  "beats": [
+    { "id": "note7", "day": 0, "phase": "day", "time": "08:10", "place": "house", "kind": "note", "once": true, "text": "Broom stays straws-up here too. Eat something. Don't walk the low road after dark unless you have to. — B." },
+    { "id": "plate", "day": 0, "phase": "day", "time": "08:10", "place": "house", "kind": "plate", "once": true, "text": "Biscuits, sausage, grits. Still warm." },
+    { "id": "porch", "day": 0, "phase": "day", "time": "17:30", "place": "house", "kind": "card", "once": true, "text": "Porch light. On by 5:30, the way the ridge does it." },
+    { "id": "radio815", "day": 0, "phase": "day", "time": "08:15", "place": "house", "kind": "radio", "once": true, "text": "101.3, the football recap. The Hornets won. Under the bed, something else: still on the clock." },
+    { "id": "sleep", "day": 0, "phase": "night", "time": "02:10", "place": "house", "kind": "card", "once": true, "text": "Weight on the chest. A short breath. On the porch, the straws, counted." },
+    { "id": "sleepUp", "day": 0, "phase": "night", "time": "02:40", "place": "house", "kind": "card", "once": true, "text": "The count runs long. You wake at 2:40, grey but whole." },
+    { "id": "sleepDown", "day": 0, "phase": "night", "time": "02:10", "place": "house", "kind": "card", "once": true, "text": "The count is short. It gets in easier. You come to under the canopy. The hours are gone." },
+    { "id": "plat", "day": 0, "phase": "night", "time": "23:30", "place": "road", "kind": "card", "once": true, "text": "In the ditch, something on two legs keeps your pace. One pale eye, where a porch light would catch it." },
+    { "id": "glass", "day": 0, "phase": "night", "time": "22:00", "place": "lot", "kind": "card", "once": true, "text": "Through the glass: a clerk in your uniform. Cooler faced. Till counted twice. It does not lunge." },
+    { "id": "note9", "day": 0, "phase": "night", "time": "22:00", "place": "lot", "kind": "note", "once": true, "text": "SHIFTS KEPT. WEEKEND COVERED." },
+    { "id": "cam2", "day": 0, "phase": "night", "time": "22:00", "place": "lot", "kind": "cam", "once": true, "text": "CAM 2 holds on the register. The face on the tape is yours. The picture is a half-second late." },
+    { "id": "till", "day": 0, "phase": "night", "time": "22:00", "place": "lot", "kind": "npc", "once": true, "text": "Count the till twice." },
+    { "id": "already", "day": 0, "phase": "night", "time": "22:00", "place": "lot", "kind": "card", "once": true, "text": "ALREADY IN" }
+  ]
+}

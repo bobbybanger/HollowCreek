@@ -1,7 +1,7 @@
 // HOLLOW CREEK: Act I story layer. Beats woven into the 5 nights (visits, calls, radio interruptions), the plate, the broom,
 // the office wall (time clock + corkboard notes), and the Night 5 cliffhanger ("SHIFT CHANGE"). Source of truth: /workspace/hollow-creek/*.md
 // Charter: no jump-scares with the enslaved dead, no slurs, church/gospel never distorted; history texts are neutral placeholders until reviewed.
-import { Ledger } from './hollow.js';
+import { Ledger, mergeHollow } from './hollow.js';
 import * as THREE from 'three';
 import { SPOT } from './config.js';
 import { Audio as AU } from './audio.js';
@@ -56,7 +56,7 @@ export class Story {
     this.broomTipped = false; this.broomOK = true; this.pending = [];
     try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s){ (s.seen||[]).forEach(x=>this.seen.add(x)); this.act1Seen = !!s.act1Seen; this.act1Done = !!s.act1Done; } }catch(e){}
   }
-  save(extra){ try{ localStorage.setItem(KEY, JSON.stringify({ v:1, seen:[...this.seen], act1Seen:this.act1Seen, act1Done:this.act1Done, ...extra })); }catch(e){} }
+  save(extra){ mergeHollow(Object.assign({ seen:[...this.seen], act1Seen:!!this.act1Seen, act1Done:!!this.act1Done }, extra || {})); }
   // ---- world dressing: broom, plate, office wall, haint-blue trim, low ground + foundation (Night 5 shot) ----
   build(world){
     const S = world.scene; this.world = world;

@@ -39,7 +39,7 @@ h=h.replace('<script src="js/v1-data.js"></script>','<script>'+open(src+'/js/v1-
 h=h.replace('<script type="module" src="js/main.js"></script>','<script type="module" src="app.js"></script>')
 open(out+'/index.html','w').write(h)
 PY
-cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json $OUT/data/
+cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json data/story2.json $OUT/data/
 mkdir -p $OUT/assets/fonts; cp assets/fonts/*.woff2 $OUT/assets/fonts/
 cp assets/favicon.svg assets/logo.svg assets/logo-broken.svg assets/logo-emissive.webp assets/noise.png assets/props-*.glb assets/tex-*.glb $OUT/assets/
 mkdir -p $OUT/assets/audio; cp assets/audio/*.mp3 $OUT/assets/audio/

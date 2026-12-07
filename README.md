@@ -10,7 +10,7 @@ Formerly **GRAVE SHIFT** / **GRAVE SHIFT 3D**. You work the night shift at a roa
 
 It runs in any modern browser. There is no install. Development needs no build step.
 
-This README includes the full documented story, the later-act bibles, and every documented future build note. Act I is the shipped bible. Act II and Act III now have full story bibles (expanded Dec 7, 2026; not yet built), summarized here and written in full under `docs/`. Act IV is only a hook. Build phases 3–5 are still titles except where these bibles fill them in. Where something is only a hook or a title, that is stated plainly.
+This README includes the full documented story, the later-act bibles, and every documented future build note. Act I is playable. Act II Part One (Saturday, October 29) is playable. The rest of Act II and all of Act III are story bibles (expanded Dec 7, 2026), summarized here and written in full under `docs/`. Act IV is only a hook. Build phases 3–5 are still titles except where these bibles fill them in. Where something is only a hook or a title, that is stated plainly.
 
 ### Contents
 
@@ -21,7 +21,7 @@ This README includes the full documented story, the later-act bibles, and every 
 5. [The lore and the mystery](#the-lore-and-the-mystery)
 6. [The families and characters (2005)](#the-families-and-characters-2005)
 7. [Act I — "The Margin"](#act-i--the-margin) (fully written)
-8. [Act II — "The Weekend Off"](#act-ii--the-weekend-off) (full story bible, not yet built)
+8. [Act II — "The Weekend Off"](#act-ii--the-weekend-off) (Part One playable; the rest is the story bible)
 9. [Act III — "Below the Line"](#act-iii--below-the-line) (full story bible, not yet built)
 10. [Later acts and build phases](#later-acts-and-build-phases) (Act IV hook only; Phases 3–5 titled, partly filled by the Act II–III bibles)
 11. [Roadmap / planned updates](#roadmap--planned-updates)
@@ -33,7 +33,8 @@ This README includes the full documented story, the later-act bibles, and every 
 Verbatim source documents also live in this repo:
 
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
-- [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (not yet built)
+- [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (Part One is in the game; Sunday and Monday are not)
+- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M2 / Part One built; M3 onward not)
 - [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (not yet built)
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
@@ -53,7 +54,7 @@ Your job is simple on paper: greet the regulars, watch them, talk to them, check
 
 The town has its own rules, the ones nobody wrote down: the broom stays by the door, straws up. The canopy stays on all night. The front door stays unlocked. Eat what Miss Bernie brings before midnight. Something under the low ground is keeping count.
 
-The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I**, set entirely on the night shift at the station.
+The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I** and **Act II Part One**. Act I is the five night shifts at the station. Part One is Saturday, October 29, at the ridge house, on the ridge road, and back at the lot after dark. Sunday, Halloween, and the rest of town are not built.
 
 ---
 
@@ -64,7 +65,8 @@ The locked vision for the game (not all of it is built yet) is a 2005 analog-hor
 3. At the counter, **Observe**, **Talk**, and check **Items**. Walk the aisles, the stock room, and the lot. Check the four CCTV cameras.
 4. Decide: hold **SERVE**, **REFUSE**, or **SHERIFF**. A wrong call costs you. A right one keeps the shift going.
 5. Do the clipboard chores, restock shelves from the back room, and follow Miss Bernie's small rules when you can.
-6. Survive until dawn. Night 5 ends on the **SHIFT CHANGE** cliffhanger and an End of Act I / Coming Soon card.
+6. Survive until dawn. Night 5 ends on the **SHIFT CHANGE** cliffhanger, an End of Act I card, then a **WEEKEND** card.
+7. Saturday, October 29, starts at 8:10 AM in the ridge house. Eat, leave the broom straws-up, and turn the porch light on by 5:30. After dark: sleep, walk the ridge road, or go down to the lot. Every path ends at the lot. The time clock says **ALREADY IN**. That is the end of Act II, Part One.
 
 Failed runs still have their existing endings (rebranded). Story beats are optional to see; none of them block the loop.
 
@@ -306,7 +308,7 @@ Haint blue is on the canopy underside, the back-door frame, and the restroom doo
 
 ## Act II — "The Weekend Off"
 
-**Status: Act II, full story bible (expanded Dec 7, 2026; not yet built).** The Coming Soon copy and all ten hooks are kept and now sit inside a complete weekend script. The full bible is [`docs/ACT2.md`](docs/ACT2.md). There is still no playable daytime or weekend content in the current game.
+**Status: Act II Part One is playable (Dec 7, 2026). Sunday through Halloween are not.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1 and M2 of that spec: the ridge house on Saturday, the ridge road after 11:30, and the lot at night, ending on the Saturday cliffhanger. Main Street, the diner, Mt. Zion, the creek, and Monday are Part Two.
 
 **Dates:** Saturday, October 29 – Monday, October 31, 2005 (the weekend after Act I, through Halloween Monday). Halloween Monday is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. The player stays off the clock; the Second Shift keeps that thin night.
 
@@ -338,7 +340,7 @@ Layout: the same lockup rules as the title (credit above, centered, non-overlapp
 
 Footer: "COMING SOON" · "Your save and your habits will carry over." · `BACK TO TITLE` (primary) · `CLOCK IN AGAIN` (replay Act I). Small credit line: "© 2026 BOBBYBANGERR". No spoilers on this screen: no figure, no names, no 1968.
 
-In the **shipped Act I game**, weekend and day phases are only a single 2D "WEEKEND" interstitial (a text card with ridge porch art: broom by the door, haint-blue trim). There is no playable day yet. The Act II bible above is what that interstitial is meant to open into.
+Finishing Act I opens a **WEEKEND** card and then the ridge house at 8:10 AM. The record book in the house keeps debt, the notes you find, and whether the day was fed. `copyAccuracy` (0 to 1) is computed from Act I: each refusal and each failed chore costs 0.1, an ignored plate costs 0.15, and a broken Saturday routine costs another 0.1. It only changes how closely the figure at the register follows the chore order, and the wording of "Count the till twice." New lines are captions. Forget-me still wipes the save, including the weekend. A reload mid-Saturday offers Continue.
 
 ### Hooks for the next update (Act II) — all kept in the full bible
 

@@ -12,6 +12,7 @@ import { spotsData, archetypeById, dist } from './p2/data.js';
 import { SPOT } from './config.js';
 import { EV, emit, on } from './gs2k/index.js';
 import { Audio as AU } from './audio.js';
+import { plantLocomotion } from './actors.js';
 
 export const P2_MODULES = ['monsters', 'chase', 'hide', 'survival', 'npc', 'director'];
 export const P2_DEFAULT = ['monsters', 'chase', 'hide', 'survival', 'director'];   // npc: npclife.js already runs the same seeded life
@@ -73,7 +74,7 @@ export class P2Runtime {
   async preload(){
     if(!this.on('monsters')) return;
     const A = this.e.actors, L = this.e.world.gltf; A.baseMon = A.baseMon || {};
-    await Promise.all(MONSTER_GLBS.map(async id => { try { A.baseMon[id] = await L.loadAsync(`assets/monsters2k/${id}.glb`); } catch(e){ console.warn('monster glb', id, e && e.message); } }));
+    await Promise.all(MONSTER_GLBS.map(async id => { try { A.baseMon[id] = await L.loadAsync(`assets/monsters2k/${id}.glb`); plantLocomotion(A.baseMon[id]); } catch(e){ console.warn('monster glb', id, e && e.message); } }));
     try { const img = new Image(); img.src = 'assets/monsters2k/name-badge-2005-template.png'; await img.decode(); this.badgeImg = img; } catch(e){ /* text-only badge */ }
     console.info('monsters2k', Object.keys(A.baseMon));
   }

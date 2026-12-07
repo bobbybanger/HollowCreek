@@ -223,7 +223,8 @@ export class World {
     this.block(S, -3.4,-2.9, 0,0.96, -2.8,-1.75, counterFront, {cast:true});
     this.block(S, -3.45,-2.85, 0.96,1.0, -0.85,-0.45, topM, {collide:false}); this.block(S, -3.45,-2.85, 0.96,1.0, -2.85,-1.75, topM, {collide:false});
     // hatch: a lifted flap leaf (visual) leaning against the wall-side end
-    const flap = this.box(S, 0.5,0.04,0.9, topM, -3.15,1.22,-1.3); flap.rotation.z = 1.25; flap.position.set(-3.42,1.22,-1.3);
+    // closed hatch lid, flat on the opening. A tilted board read as a pipe stuck through the rack.
+    this.box(S, 0.46,0.028,0.82, topM, -3.15,1.016,-1.3);
     this.hatch = {x0:-3.4, x1:-2.9, z0:-1.75, z1:-0.85};
     // rubber mat in front of the register side of the counter
     this.mats.mat = this.block(S, -6.6,-3.9, 0.001,0.012, 0.38,1.35, this.flat(0x1a1714,0.95), {collide:false}).material;
@@ -505,10 +506,11 @@ export class World {
     globe.position.set(0,1.78,0); globe.scale.set(0.85,0.95,1.0); globe.visible = false; // 2005 dispensers have no globe
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.06,16), trim); collar.position.set(0,1.6,0); g.add(collar);
     // hose (r 0.03, dark rubber) + nozzle in a 0.08 x 0.16 boot
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.39,1.1,0), new THREE.Vector3(0.56,0.55,0.05), new THREE.Vector3(0.52,0.22,0.12), new THREE.Vector3(0.45,0.95,0.2)]);
+    const boot = new THREE.Vector3(0.46, 0.98, 0.18);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.30,1.05,0.02), new THREE.Vector3(0.55,0.55,0.08), new THREE.Vector3(0.58,0.30,0.14), boot.clone()]);
     const hose = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.03, 8), this.flat(0x1a1714,0.55)); hose.castShadow = true; g.add(hose);
-    this.box(g, 0.08,0.16,0.1, trim, 0.43,1.0,0.2);
-    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.014,0.2,10), this.flat(0xb8b8b0,0.3,0.9)); noz.rotation.z = 0.9; noz.position.set(0.5,1.06,0.2); g.add(noz);
+    this.box(g, 0.08,0.16,0.1, trim, boot.x, boot.y, boot.z);
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.014,0.2,10), this.flat(0xb8b8b0,0.3,0.9)); noz.rotation.z = 0.5; noz.position.set(boot.x + 0.02, boot.y + 0.08, boot.z); g.add(noz);
   }
 
   buildLights(){
@@ -589,6 +591,7 @@ export class World {
     pts(4, 0xa8f0e4, 3.6, (i)=>[ -52 + i*17 + rnd()*3, 3.5 + rnd()*3, -101 ]);
     pts(10, 0xffe2b0, 5.5, (i)=>[ -60 + i*14, 7.5, -96 ]);
     this.townPts = G.children.filter(o=>o.isPoints);
+    G.traverse(n => { n.frustumCulled = false; });
     S.add(G);
     // fog sheet drifting low over the lot (alpha plane) and canopy / pole-sign light shafts
     const sheetTex = new T.CanvasTexture((()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); const id = x.createImageData(128,128);
@@ -703,7 +706,9 @@ export class World {
     out.push(P('k_shelf-bags', -5.8,0,-5.95, 0, 2.0, {cast:true, solid:true}));
     out.push(P('utility_box_01', 10.75,0,-3, -Math.PI/2, 1, {solid:true}));
     out.push(P('street_lamp_01', -9,0,21.6, 0, 1.15)); this.colliders.push({x0:-9.2,x1:-8.8,z0:21.4,z1:21.8});
-    out.push(P('metal_jerrycan', -7.5,0.16,12.6, 1.2, 0.9)); out.push(P('small_oil_can_01', 7.45,0.16,12.1, 0.3, 1));
+    const seat = (o, y) => { if(!o) return; o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if(isFinite(bb.min.y)) o.position.y += y - bb.min.y; };
+    out.push(P('metal_jerrycan', -7.15,0.3,12.4, 1.2, 0.9).then(o => seat(o, 0.175)));
+    out.push(P('small_oil_can_01', 7.15,0.3,12.05, 0.3, 1).then(o => seat(o, 0.175)));
     // ---- stock room (x -9.3..-1.0, z -11.3..-6.5): case racks along the back wall, the rear exit between them ----
     this.caseRacks = [[-8.0,-10.85],[-6.4,-10.85],[-2.6,-10.85]];
     this.caseRacks.forEach(([x,z])=> out.push(P('worn_metal_rack', x,0,z, 0, 1, {cast:true, solid:true})));

@@ -33,3 +33,22 @@ Final v4: 93.0 seconds, 1920×1080 and 1080×1920, no HUD, no letterbox, no URL,
 Re-filmed on the P1-6 game, after the collision guard and after the red eyes and grin were removed. Bernie's hide holds for her full line. The run is one continuous point-of-view shot of `backroomEscape` (lights out and a monster scream, then a bolt from the back room through the aisles and out to the lot). The charge is a silhouette, no eyes or grin. The ending crowd is about 30 figures around the station in the fog. Voices were brought back up front (crisp EQ, no reverb, heavy sidechain on the score). Shots that had clipped through walls or shelves were dropped or replaced.
 
 The delivered v5 cut is **89 seconds**, landscape and vertical, with a new poster. Capture and mix notes are in the original trailer working file; this repo does not include the video files.
+
+## Part One hooks (v6 shot list)
+
+`?trailer` and `?cinematic` add `body.cinematic`, which hides `#ui`, `#gs2k` (the DVR stamp and the belt), `#fx`, and `.crt`. The existing `GS3D.cine.go` / `cine.to(pos, look)` shots still work. New calls, all on `GS3D.cine`:
+
+| Call | What it does |
+|---|---|
+| `zone('ridgehouse' \| 'ridgeroad' \| 'lot', { minute, fog, accuracy })` | Loads that zone behind the current scene. `minute` is minutes from Saturday 00:00 (8:10 AM is 490, 2:10 AM is 1570). `fog` is an absolute fog density. `accuracy` is `copyAccuracy` (0–1) for the double. |
+| `clock(minute)` | Sets the Saturday clock and the day/night sky. |
+| `fog(density)` | Pins fog density. |
+| `rider()` | Ridge-house bed at 2:10. Camera at the foot of the quilt. |
+| `platEye()` | Ridge road at 11:45 PM. A hunched clerk rig in the ditch, one pale eye, walk clip. |
+| `double()` | The lot at night. The clerk rig in the player's uniform at the register. |
+| `cam2()` | Store camera held on that clerk, then a close view of the office monitors. DVR lag is forced up. |
+| `alreadyIn()` | The stamp card: **ALREADY IN**, Saturday and Sunday **IN 10:00 PM**, Albright **OUT**. |
+| `to(pos, look, frames)` | Moves from the current camera to `pos`/`look` in `frames` steps of 1/24 s. Sets `window.__cineFrame` and `window.__cineDt` (1/24) for that run. `to(pos, look)` with no frame count still cuts. |
+| `fixedDt` | `1/24`. |
+
+`GS3D.weekend.pose('house' \| 'porch' \| 'bed' \| 'road' \| 'lot' \| 'cam2' \| 'rack')` frames the same beats for a still. The shot list and the voice manifest for the v6 cut are `trailer/SHOTLIST.md` and `trailer/VO-LINES.md`.

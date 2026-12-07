@@ -4,6 +4,10 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md).
 
+## Act II Part One — Dec 7, 2026
+
+Saturday, October 29, is playable after the Act I cliffhanger. Ridge house (note 7, plate, broom, porch light, record book), ridge road after dark (Plat-Eye in the ditch), and the lot at night (the double, CAM 2, note 9, the rack, **ALREADY IN**). Ends on "END OF ACT II, PART ONE" and a Part Two card. Ledger `act2` is merge-written. `copyAccuracy` comes from Act I habits. Trailer hooks are on `GS3D.cine` (`?trailer` hides the HUD). Not deployed.
+
 ## Pass 3 — Nov 27, 2026, 12:38 PM ET
 
 Identity cards for all 31 customers in `js/identity.js` (skin, hair, beard, plaid/check/print shader, hats including Earl's mesh cap, glasses, badges, props, pallor hands). `js/actors.js` dresses body, head, and props per card.
