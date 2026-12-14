@@ -31,7 +31,7 @@
 }
 #loading #vhs .hc-logo{transform:scale(.9)}
 /* end of act I card */
-#act1-card,#weekend-card,#part1-card{align-items:center;justify-content:center;background:#05080c;overflow:auto}
+#act1-card,#weekend-card,#part1-card,#act2-end{align-items:center;justify-content:center;background:#05080c;overflow:auto}
 #part2-card{align-items:center;justify-content:flex-start;overflow-y:auto;background:linear-gradient(to bottom,rgba(6,9,13,.9),rgba(6,9,13,.97));padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 #part1-card h2{letter-spacing:.14em;text-indent:0;max-width:16em}
 #weekend-card .btn,#part1-card .btn{margin-top:8px}
@@ -46,7 +46,7 @@
 .act1-sub{font-family:'Share Tech Mono',monospace;opacity:.6;margin:0;letter-spacing:.12em;font-size:clamp(11px,3vw,14px)}
 #act1-card .hc-credit{animation:hcFadeIn .9s ease-out .3s forwards}
 /* coming soon */
-#coming-soon{align-items:center;justify-content:flex-start;overflow-y:auto;background:linear-gradient(to bottom,rgba(6,9,13,.9),rgba(6,9,13,.97));padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#act3-soon,#coming-soon{align-items:center;justify-content:flex-start;overflow-y:auto;background:linear-gradient(to bottom,rgba(6,9,13,.9),rgba(6,9,13,.97));padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 .soon{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%);margin:auto;text-align:center}
 .soon .hc-hollow{font-size:clamp(40px,12vw,76px)}.soon .hc-creek{font-size:clamp(18px,5.6vw,34px)}
 .soon-act{font-family:'Special Elite',monospace;letter-spacing:.28em;text-indent:.28em;color:var(--hc-blue);font-size:clamp(13px,3.8vw,19px);margin:6px 0 0;text-shadow:0 0 10px rgba(159,232,224,.5)}
@@ -122,7 +122,7 @@ body:is(
   :has(#report-screen.active),
   :has(#ending-screen.active),
   :has(#act1-card.active),
-  :has(#coming-soon.active),
+  :has(#coming-soon.active), :has(#act3-soon.active), :has(#act2-end.active),
   :has(#howto.active)
 ) :is(#touch, #btn-wait, #btn-wait-desk, #prompt, #crosshair, #carry-tag, #dialogue, #toast, #away),
 body:is(
@@ -134,7 +134,7 @@ body:is(
   :has(#report-screen.active),
   :has(#ending-screen.active),
   :has(#act1-card.active),
-  :has(#coming-soon.active)
+  :has(#coming-soon.active), :has(#act3-soon.active), :has(#act2-end.active)
 ) :is(.belt, .slip-peek, .stamina, .run-btn, .run-stamp, .chaser-arrow, .breath-btn, .leave-btn),
 body:is(
   :has(#pause:not([hidden])),
@@ -142,7 +142,7 @@ body:is(
   :has(#report-screen.active),
   :has(#ending-screen.active),
   :has(#act1-card.active),
-  :has(#coming-soon.active),
+  :has(#coming-soon.active), :has(#act3-soon.active), :has(#act2-end.active),
   :has(#cams:not([hidden]))
 ) :is(.dvr, #hud),
 body.phone-open :is(#panel, #touch, #btn-wait, #btn-wait-desk, #prompt, #crosshair, #dialogue, #toast, #away, .belt, .run-btn, .breath-btn, .leave-btn),
@@ -512,3 +512,14 @@ body.town-choosing #toast{visibility:hidden}
 /* Act II M6/M7 documents: notes in a hand, typed letters */
 #sheet .hand{font-family:'Special Elite',Georgia,serif;font-style:italic;font-size:1.15em;color:#2a2a3a;background:#efe8d8;padding:10px 12px;transform:rotate(-.6deg)}
 #sheet .doc{font-family:'Courier New',monospace;font-size:.92em;line-height:1.5;margin:.4em 0}
+
+#act2-end .soon-act{letter-spacing:.3em;font-size:clamp(20px,6vw,34px)}
+#act2-end .soon-quote{letter-spacing:.4em;opacity:.7}
+@media (max-height:480px){
+  #act3-soon .hc-credit,#act3-soon .soon-credit{display:none}
+  #act3-soon .hc-logo{transform:scale(.62);transform-origin:center top;margin-bottom:-46px}
+  #act3-soon .soon-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #act3-soon .soon-list li{padding:6px 8px}
+  #act3-soon .soon-menu{display:flex;flex-direction:row;gap:10px;margin-top:6px;width:auto}
+  #act3-soon .soon-menu .btn{font-size:15px;padding:8px 14px;white-space:nowrap;min-width:0;width:auto}
+}
