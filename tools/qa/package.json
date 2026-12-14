@@ -1,0 +1,9 @@
+{
+  "name": "hollowcreek-qa",
+  "private": true,
+  "type": "commonjs",
+  "description": "HOLLOW CREEK headless QA suites (Playwright + Chrome, SwiftShader)",
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}

@@ -1,0 +1,18 @@
+const L = require('./lib'), K = require('./wk');
+(async()=>{ const b = await L.launch(); let {page, errs, miss} = await L.open(b, 'land', '?test&q=low'); await L.clockIn(page);
+  await K.toWeekend(page, 500);
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.act().flags.partOne = true; W.stop(); await W.startSunday(); W.act().sunday.done=true; W.stop(); await W.startMonday(); });
+  await page.waitForFunction(()=>GS3D.weekend.active && GS3D.weekend.day==='mon', null, {timeout:60000});
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.minute=700; await W.enter('road',{instant:true,quiet:true}); await W.enter('main',{instant:true,quiet:true}); W.save(); });
+  const ctx = page.context(); await page.reload(); await page.waitForTimeout(2500);
+  const cont = await page.evaluate(()=>!document.getElementById('btn-continue').hidden); console.log('continue shown', cont);
+  await page.click('#btn-continue', {force:true});
+  await page.waitForFunction(()=>GS3D.weekend.active, null, {timeout:60000});
+  console.log('resumed', await page.evaluate(()=>({day:GS3D.weekend.day, z:GS3D.weekend.zone, m:Math.round(GS3D.weekend.minute)})));
+  await page.evaluate(()=>{ GS3D.weekend.finishAct2({}); }); await page.waitForTimeout(1200);
+  await page.screenshot({path:'/tmp/mn/a3-land.png'});
+  const fit = await page.evaluate(()=>{ const s=document.querySelector('#act3-soon .soon'); const r=s.getBoundingClientRect(); const btn=document.getElementById('btn-a3-halloween').getBoundingClientRect(); return {h:Math.round(r.height), sh:s.scrollHeight, ch:s.clientHeight, vh:innerHeight, btnBottom:Math.round(btn.bottom)}; });
+  console.log('fit', JSON.stringify(fit));
+  await page.reload(); await page.waitForTimeout(2500);
+  console.log('after complete continue hidden?', await page.evaluate(()=>document.getElementById('btn-continue').hidden));
+  console.log('errs', errs.length, errs.slice(0,4).join(' | '), 'miss', miss.length); await b.close(); })();

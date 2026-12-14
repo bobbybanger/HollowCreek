@@ -437,12 +437,12 @@ Also fixed on Dec 14, 2026: the gas station restroom is reachable again (a shelf
 
 ### Act III build progress
 
-Planned on Dec 14, 2026. Bobby chose the full act. M1 is built but not yet reachable in the live game. Estimates are percentage points of the weekly usage limit (see [`docs/ACT3-BUILD-SPEC.md`](docs/ACT3-BUILD-SPEC.md)).
+Planned on Dec 14, 2026. Bobby chose the full act. M1 and M2 are built but not yet reachable in the live game. The Act IV title is approved: **What Stays Put**. Estimates are percentage points of the weekly usage limit (see [`docs/ACT3-BUILD-SPEC.md`](docs/ACT3-BUILD-SPEC.md)).
 
 | Milestone | What | Est. usage | Status |
 |---|---|---|---|
 | M1 | Act III shell and Tuesday, "Clock In Again" (generalized shift loop, handoff, Tue–Fri calendar, payroll choice) | 7–9% | **Done (Dec 14, 2026; hidden from players)** |
-| M2 | Station systems (Quiet Accounting, Second Shift on the floor, habit bonuses) and Wednesday night | 6–8% | Planned |
+| M2 | Station systems (Quiet Accounting, Second Shift on the floor, habit bonuses, the Toll Man), Wednesday night, Tuesday daytime | 6–8% | **Done (Dec 14, 2026; hidden from players)** |
 | M3 | Wednesday day: records room, Judith, the 1853 map (H9) | 6–8% | Planned |
 | M4 | Thursday day: the register and quilt, Corinne (H10, H11) | 6–8% | Planned |
 | M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |

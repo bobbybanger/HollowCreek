@@ -22,7 +22,7 @@
    "sheriffCallMinutes": 20,
    "sheriffSlow": false,
    "callsAllowed": 3,
-   "intro": "(not built yet)"
+   "intro": "Wednesday, November 2, 2005. Dry and cold, no fog yet. In the county annex a ledger is open to 1853. Here, the clipboard is already on the counter, and some of it is already done."
   },
   {
    "night": 8,
@@ -62,6 +62,20 @@
   },
   "a3-n1-c4-ray-boone": {
    "fromTown": "boone"
+  },
+  "a3-n2-c4-toll-man": {
+   "m": "man",
+   "h": 1.88,
+   "w": 0.86,
+   "skin": "#cdbcae",
+   "hair": "#3a3836",
+   "top": "#5e5f63",
+   "bottom": "#55565a",
+   "shoes": "#141414",
+   "brows": "#3a3836"
+  },
+  "a3-n2-c5-tyler-boone": {
+   "fromTown": "tyler"
   }
  },
  "customers": [
@@ -193,6 +207,155 @@
    "id": "a3-n1-c6-curtis-hall",
    "order": 6,
    "arrivalTime": "04:40"
+  },
+  {
+   "night": 7,
+   "from": "n2-c1-linda-voss",
+   "id": "a3-n2-c1-lashonda-tillman",
+   "name": "LaShonda Tillman",
+   "order": 1,
+   "arrivalTime": "22:20",
+   "greeting": "Milk and diapers again. She's teething. ...You were on last night too? I drove by at four and saw you through the glass. You were standing real still."
+  },
+  {
+   "night": 7,
+   "from": "n3-c4-andy-flynn",
+   "id": "a3-n2-c2-terrance-flynn",
+   "name": "Terrance Flynn",
+   "order": 2,
+   "arrivalTime": "23:30",
+   "greeting": "Two cherry slushies. My cousin dared me to run the low road with the lights off. I didn't. ...Is it true y'all got a card on the clock that nobody works?"
+  },
+  {
+   "night": 7,
+   "from": "n2-c4-fr-donnelly",
+   "id": "a3-n2-c3-harold-oates",
+   "name": "Brother Harold Oates",
+   "order": 3,
+   "arrivalTime": "00:50",
+   "greeting": "Candles, if you have them. And a coffee. Revival's tomorrow night at Mt. Zion. Mother Ruth asked for more candles than usual. She says we'll be reading names."
+  },
+  {
+   "night": 7,
+   "id": "a3-n2-c4-toll-man",
+   "order": 4,
+   "arrivalTime": "01:30",
+   "name": "The Toll Man",
+   "archetype": "salesman-from-1952",
+   "isMonster": false,
+   "noVehicle": true,
+   "a3": {
+    "toll": true
+   },
+   "appearance": "A thin man in a gray suit too formal for the hour, hat brim pressed flat. He lays a register ticket on the counter: this station's, tonight's date, every line filled in. Where the total goes, it says your name.",
+   "dialogue": {
+    "greeting": "Your ticket's already paid. Tonight, too.",
+    "talk": [
+     {
+      "id": "small",
+      "prompt": "Cold one tonight, huh?",
+      "answer": "It's settled weather. Everything's settled, once it's written down."
+     },
+     {
+      "id": "where",
+      "prompt": "Where you headed this late?",
+      "answer": "Down the mill road and back. I collect. I don't take. People get those confused."
+     },
+     {
+      "id": "date",
+      "prompt": "Settle a bet for me. What year is it, and who's president?",
+      "answer": "It's whatever year the book is open to. Tonight it's open to yours."
+     }
+    ]
+   },
+   "purchase": {
+    "item": "NOTHING. \"It's settled.\"",
+    "money": "NONE",
+    "sale": 0
+   },
+   "tells": [
+    {
+     "id": "a3-n2-c4-toll-man-ticket",
+     "type": "behavior",
+     "redHerring": true,
+     "location": "counter",
+     "requiresProximity": false,
+     "sanityCost": 2,
+     "obvious": "The ticket on the counter lists tonight's sales in order. Some of them haven't happened yet. The last line is a customer at 5:55: DALE. MORNING.",
+     "subtle": "The ticket is filled in past the time on the clock."
+    }
+   ],
+   "cameraCaption": {
+    "obvious": "CAM 2: a man in a gray suit at the counter. No car in the lot.",
+    "subtle": "CAM 2: a man at the counter."
+   }
+  },
+  {
+   "night": 7,
+   "id": "a3-n2-c5-tyler-boone",
+   "order": 5,
+   "arrivalTime": "02:00",
+   "name": "Deputy Tyler Boone",
+   "archetype": "regular",
+   "isMonster": false,
+   "noVehicle": true,
+   "a3": {
+    "tyler": true
+   },
+   "appearance": "Deputy Tyler Boone, twenty-four, uniform jacket over a hoodie, off the clock and not acting like it. Mud dried gray on his boots to the ankle. He keeps looking at the hall, then at the shovels on the end cap.",
+   "dialogue": {
+    "greeting": "Coffee. ...Y'all sell shovels? Not the little ones. A real one.",
+    "talk": [
+     {
+      "id": "small",
+      "prompt": "Cold one tonight, huh?",
+      "answer": "Ground's not cold. That's the thing. I put my hand on it down there and it's not cold."
+     },
+     {
+      "id": "where",
+      "prompt": "Where you headed this late?",
+      "answer": "Aunt Judith had the map out today like it's scripture. 1853. A line. Somebody ought to dig it up and settle it. Uncle Ray won't."
+     },
+     {
+      "id": "date",
+      "prompt": "Settle a bet for me. What year is it, and who's president?",
+      "answer": "2005. ...Why does everybody in this town keep asking that?"
+     }
+    ]
+   },
+   "purchase": {
+    "item": "COFFEE, BLACK",
+    "money": "$1 BILL",
+    "sale": 0.89
+   },
+   "tells": [
+    {
+     "id": "a3-n2-c5-tyler-boone-mud",
+     "type": "behavior",
+     "redHerring": true,
+     "location": "counter",
+     "requiresProximity": true,
+     "sanityCost": 0,
+     "obvious": "The mud on his boots is red clay from below the mill road, and it's warm. You can see it steam a little under the lights.",
+     "subtle": "Red mud on his boots."
+    }
+   ],
+   "cameraCaption": {
+    "obvious": "CAM 2: the deputy at the counter, turned halfway toward the hall.",
+    "subtle": "CAM 2: a deputy at the counter."
+   }
+  },
+  {
+   "night": 7,
+   "from": "n4-c6-vivian-lyle",
+   "id": "a3-n2-c6-vivian-lyle",
+   "name": "Vivian Lyle",
+   "order": 6,
+   "arrivalTime": "03:00",
+   "a3": {
+    "platEye": true
+   },
+   "greeting": "Hey, hon. Key to the ladies', then a coffee to go. Dess is short a girl, you know that? She's been short one since '68."
   }
  ],
  "beats": [
@@ -220,6 +383,36 @@
    "who": "DALE",
    "wait": true,
    "text": "\"Morning.\" He says it to you. Then his eyes go to the hall, and stay there a second too long."
+  },
+  {
+   "n": 7,
+   "at": 5,
+   "kind": "say",
+   "who": "MISS BERNIE",
+   "wait": true,
+   "plate": true,
+   "voice": "bernie-a3-2",
+   "text": "Oxtails tonight, baby, with rice and gravy. There's a packet of salt folded in the foil. Back door, one line, end to end. (She taps the clipboard without looking at it.) And if that thing starts telling you what you already did, don't you argue with it. Just don't sign under it."
+  },
+  {
+   "n": 7,
+   "at": 95,
+   "kind": "broom",
+   "text": "The broom by the front door has fallen over. Straws down. There's no wind tonight."
+  },
+  {
+   "n": 7,
+   "at": 160,
+   "kind": "radio",
+   "who": "1170 WGHC",
+   "text": "…Night Watch on 1170, a few notices. Mt. Zion A.M.E. holds revival tomorrow evening, all welcome, bring a covered dish. And the Shorter family thanks you for your prayers in this difficult (paper rustling) …I'm sorry, folks. That's an old card. That card is from October of 1968. I don't know how it got in tonight's stack. (a long pause) …Let's have some music."
+  },
+  {
+   "n": 7,
+   "at": 475,
+   "kind": "say",
+   "who": "DALE",
+   "text": "\"Morning.\" He looks at the rack before he looks at you. Then he looks at the clipboard. \"You do all that?\" He doesn't wait for an answer."
   }
  ],
  "rack": {
@@ -245,6 +438,63 @@
   "reportOpen": "PAYROLL: an envelope by the register, unopened."
  },
  "dawn": {
-  "6": "Dale hangs his coat on the hook and doesn't look at the rack. \"Go on home. Get some sleep. You look like you already did a shift tonight.\""
+  "6": "Dale hangs his coat on the hook and doesn't look at the rack. \"Go on home. Get some sleep. You look like you already did a shift tonight.\"",
+  "7": "Dale hangs up his coat and doesn't look at the rack this time, which is worse. \"Go on home,\" he says. \"Get some sleep. Thursday's the revival. They'll want everybody there that can stand.\""
+ },
+ "wed": {
+  "intro": "Wednesday. The clipboard is already on the counter.",
+  "ssHall": "Someone in your uniform stands at the end of the back hall, facing the store. When you look straight at it, it steps through the hall door. On CAM 2 it stays three more sweeps.",
+  "ssBeside": "There are two clerks behind the counter tonight. The other one stands a half-step to your left, and when you breathe, it breathes a half-second later.",
+  "ssServe": "Before you can open your mouth, the clerk beside you rings them up. Your hands didn't move. The drawer is warm.",
+  "qaChore": "CLIPBOARD: “{chore}” is checked off. The check mark is in your pen, in your hand. You didn't make it. (No pay.)",
+  "ticket": "TICKET: the register tape shows {n} sales. You rang up {m}. One line is missing, and the drawer still balances to the penny.",
+  "tollServe": "You take the ticket. It's warm, like it came out of somebody's pocket. The drawer opens by itself and closes on nothing. \"Settled,\" he says, and goes out into the dry cold. There's no car.",
+  "tollRefuse": "\"It's paid either way,\" he says, kindly, and leaves the ticket on the counter. When you look again it's a blank register ticket with tonight's date.",
+  "tollServeLog": "The Toll Man's ticket is in the drawer. Tonight is paid for. You don't know by whom. (Debt +0.5)",
+  "tollRefuseLog": "You didn't take the Toll Man's ticket. A blank one sits by the register with tonight's date.",
+  "reportTollPaid": "QUIET ACCOUNTING: tonight was paid in advance.",
+  "reportTollLeft": "QUIET ACCOUNTING: one blank ticket, dated tonight.",
+  "saltLaid": "You pour one line, end to end, across the back door sill. Under these lights it looks whiter than salt should.",
+  "saltStops": "On CAM 3 a woman in a waitress dress comes up the back walk first. She stops at the sill. She looks down at the salt for a long time. Then she walks all the way around the building to the front door. (+2 Sanity)",
+  "platWait": "She doesn't drive off. Past the canopy, at the very edge of the light, she stands and waits for you to come out after her.",
+  "platGone": "You didn't go out. When you look again, the edge of the light is empty. The waiting is over. (+3 Sanity)",
+  "followed": "You stepped out under the canopy. She is closer than she was. Much closer, and her coffee is still steaming. You get back inside without remembering the door. (−8 Sanity)",
+  "broomKept": "The broom stood straws up at dawn. Whatever counts the beds will come an hour later than it meant to. (Rider delayed +1 hour)",
+  "broomDown": "The broom was still down at dawn. (Debt +0.5)",
+  "reportBroom": "BROOM: straws up at dawn.",
+  "reportBroomDown": "BROOM: down at dawn.",
+  "reportSalt": "BACK DOOR: one line of salt, unbroken.",
+  "reportNoSalt": "BACK DOOR: no salt. The packet is still in the foil.",
+  "tyler": {
+   "title": "TYLER",
+   "sheet": "<p>Tyler stands with his coffee going cold, looking past you down the hall. The clay on his boots is the red kind, from below the mill road.</p><p>\"Somebody ought to dig it up and settle it,\" he says. \"Uncle Ray won't. Aunt Judith says see 1853, like that's an answer. It's a <i>year</i>.\" His hands won't stay still on the counter.</p>",
+   "opts": [
+    "Talk him down. Tell him what Bernie told you: don't dig.",
+    "Shrug. It isn't your county."
+   ],
+   "stopped": "You tell him. Don't dig. Don't thank it. He laughs once, the wrong way, and then he doesn't. \"Bernie said that to me when I was nine,\" he says. He doesn't buy the shovel.",
+   "loose": "\"Yeah,\" he says. \"Nobody's county.\" He stands in the lot a long time, looking down the road toward the low ground, before the cruiser pulls out the wrong way.",
+   "stoppedLog": "You talked Tyler down. He left without the shovel. (tylerStopped)",
+   "looseLog": "You let Tyler go. His cruiser turned toward the low road. (tylerLoose, Debt +0.5)",
+   "refusedLog": "You wouldn't serve Tyler. He went out without a word, toward the low road. (tylerLoose)",
+   "reportStopped": "TYLER: talked down. No shovel.",
+   "reportLoose": "TYLER: last seen turning toward the low road."
+  }
+ },
+ "tuesday": {
+  "title": "TUESDAY, NOVEMBER 1 · 1:00 PM · THE RIDGE HOUSE",
+  "town": "<p>The town the day after Halloween. Candy wrappers in the gutters all the way up the ridge road, a smashed pumpkin at the foot of the Pikes' mailbox, and on every porch rail you pass, a saucer of salt nobody has emptied yet.</p>",
+  "broomMoved": "<p>The broom isn't where you left it. It's on the other side of the door, straws up, leaning just so, like somebody stood it there carefully. You live alone.</p>",
+  "broomKept": "<p>The broom is by the door where you left it, straws up.</p>",
+  "dess": "<p>At one o'clock Miss Dess's Buick pulls into the yard. The diner's dark on Tuesdays, so she brings the diner to you: half a caramel cake under foil, still in the pan.</p><p>\"You eating? You look like you slept in your shoes.\" She sets the pan on your counter and doesn't sit. She's looking at the calendar on your wall, the free one from the station, at today's square. Somebody has already written <i>10 PM</i> in it.</p><p>\"That your handwriting, baby?\"</p>",
+  "opts": [
+   "Eat a slice with her. Tell her it's yours.",
+   "Tell her you already ate."
+  ],
+  "ate": "<p>She cuts you a slice the size of her hand and watches you eat every bite of it. \"There,\" she says. \"Now you're somebody who ate today.\"</p><p>On her way out she touches the doorframe once, the way church people touch the end of a pew. (+4 Sanity)</p>",
+  "declined": "<p>\"Mm-hm.\" She leaves the cake anyway.</p><p>At the door she stops. \"Mama had a girl at the counter who used to say that. <i>I already ate, Miss Dess.</i> Worked nights.\" She doesn't say what happened to the girl. The Buick backs out slow. (−2 Sanity)</p>",
+  "ateLog": "Tuesday, 1:00 PM. Miss Dess brought caramel cake to the ridge house. You ate. Somebody had written 10 PM on today's square. (+4 Sanity)",
+  "declinedLog": "Tuesday, 1:00 PM. Miss Dess brought caramel cake. You said you'd already eaten. She left it anyway. (−2 Sanity)",
+  "go": "Drive down to the station (9:50 PM)"
  }
 }

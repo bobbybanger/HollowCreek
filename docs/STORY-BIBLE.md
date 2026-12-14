@@ -486,7 +486,7 @@ Triggered at 6:00 AM Saturday in a Story run alive and employed. **~90 s**, skip
 *Variants:* `tylerLoose` → Tyler's cruiser is parked below the line at dawn, door open, radio on. `ruthPushed` → no register page in the save; Bernie's line ends "and nobody wrote her down for you." Boone wrote → note 20 braver text in the save.
 
 ### 9. COMING SOON / NEXT UPDATE screen (draft; Act IV is not written)
-**BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV** (title TBD)
+**BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV: WHAT STAYS PUT** (title approved by Bobby, Dec 14, 2026, 4:02 PM ET)
 > The count has room for one more.
 - **YOUR NAME** — Somebody else is answering to it.
 - **DAYLIGHT** — Can you still walk the town as yourself?
@@ -518,5 +518,5 @@ Kept from their plan: title, dates, logline, every role and arc (Pearl Annie's f
 
 # Part 5: What Comes Next
 
-- **Act IV** isn't written yet. It picks up from Act III's Saturday-dawn hook, where the clerk's own name enters the account.
+- **Act IV: WHAT STAYS PUT** (title approved by Bobby, Dec 14, 2026, 4:02 PM ET) isn't written yet. It picks up from Act III's Saturday-dawn hook, where the clerk's own name enters the account.
 - The planned game updates and build phases are in the README under "Roadmap / planned updates."

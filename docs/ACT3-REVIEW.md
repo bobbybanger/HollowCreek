@@ -69,6 +69,7 @@ Proposed starting list for the eleven of 1847, **approved by Bobby on Dec 14, 20
 
 ## Decisions log
 - **Dec 14, 2026, 3:26 PM ET (Bobby):** H9–H12 approved as written. H10 uses the 11-name list (canon). Payroll envelope and cash choice approved for M1. 3–4 new Bernie voice lines approved (ElevenLabs, same voice as bernie-1 to bernie-11), each recorded in the milestone where it plays. Full act, not Lite. Act IV title: options proposed, not chosen.
+- **Dec 14, 2026, 4:02 PM ET (Bobby):** Act IV title approved: **WHAT STAYS PUT**.
 
 ## How this will be handled in the build
 - Each entry is added as `history.h9` … `h12` with `reviewed:false` and ships blank (a neutral placeholder: "an old family record") until approved.

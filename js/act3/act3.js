@@ -54,12 +54,14 @@ export class Act3 {
   found(n){ const s = this.st(); if (s && !s.notes.includes(n)){ s.notes.push(n); Ledger.save(); } }
 
   // ---- entering Act III (test mode only until the act ships) ----
-  async beginTest(o = {}){ if (!this.eng.testMode) return false; return this.begin({ test: true, handoff: o.handoff, keep: o.keep }); }
-  async begin({ test = false, handoff = null, keep = false } = {}){
+  async beginTest(o = {}){ if (!this.eng.testMode) return false; return this.begin({ test: true, handoff: o.handoff, keep: o.keep, night: o.night, debt: o.debt, day: !!o.day }); }
+  async begin({ test = false, handoff = null, keep = false, night = null, debt = null, day = !test } = {}){
     const data = await this.load();
     let h = this.readHandoff();
     if (!h){ if (!test) return false; h = this.testHandoff(handoff || {}); } else if (handoff) h = Object.assign(h, handoff, { flags: Object.assign({}, h.flags, handoff.flags || {}) });
     if (!keep || !Ledger.d.act3) Ledger.d.act3 = blankAct3(h);
+    if (test && night) Ledger.d.act3.night = night;
+    if (test && debt != null) Ledger.d.act3.debt = debt;
     Ledger.save();
     ACTS.cur = 3;
     await this.inject(data);
@@ -68,6 +70,7 @@ export class Act3 {
     g.mode = 'story';
     if (h.sanity != null) G.sanity = h.sanity;
     Object.assign(G, { served: 0, totalMistakes: G.totalMistakes || 0, completeNights: G.completeNights || 0, sleepless: false });
+    if (day && (this.st().night || 6) === 6 && !this.st().tuesday) await this.tuesdayDay();
     document.body.classList.add('shift');
     await g.startNight(this.st().night || 6);
     return true;
@@ -91,7 +94,10 @@ export class Act3 {
         if (ID[o.id] && !ID[s.id]) ID[s.id] = ID[o.id];
         if (s.greeting) c.dialogue = Object.assign({}, c.dialogue, { greeting: s.greeting });
       } else { c = JSON.parse(JSON.stringify(s)); delete c.new; }
-      Object.assign(c, { id: s.id, night: 6, order: s.order, arrivalTime: s.arrivalTime });
+      Object.assign(c, { id: s.id, night: s.night || 6, order: s.order, arrivalTime: s.arrivalTime });
+      if (s.name) c.name = s.name;
+      if (s.a3) c.a3 = Object.assign({}, s.a3);
+      if (s.from && s.dialogue) c.dialogue = Object.assign({}, c.dialogue, s.dialogue);
       if (this.rigs && this.rigs[s.id]) c._rig = this.rigs[s.id];
       if (s.id === 'a3-n1-c4-ray-boone'){
         const nm = g.PLAYER || 'clerk', late = this.debt() >= 3;
@@ -111,6 +117,15 @@ export class Act3 {
   startNight(n){
     const s = this.st(), d = this.data; if (!s || !d) return;
     s.night = n; Ledger.save();
+    this.m2 = { n, qaDone: false, ssServed: false, platEye: null, tyler: null };
+    this.clearSecond();
+    if (this.salt) this.salt.visible = false;
+    if (n >= 7){
+      const w = d.wed || {}; s.saltPackets = (s.saltPackets || 0) + 1; s.nights[n] = Object.assign({}, s.nights[n], { salt: false });
+      if (this.secondShiftServes()) this.spawnSecond('register');
+      else if (s.flags.secondShiftAtRegister) this.spawnSecond('hall');
+      if (w.intro) this.g.log(w.intro, 'WEDNESDAY');
+    }
     if (n === 6){
       this.found(15);
       this.g.log(d.rack.yourCard, 'RACK'); this.g.log('NOTE 15 — ' + d.rack.note15, 'NOTE');
@@ -124,17 +139,141 @@ export class Act3 {
     if (ate && clean) this.addDebt(DEBT.keptNight, 'kept night');
     else if (!ate) this.addDebt(DEBT.brokenRoutine, 'plate not eaten');
     if (n === 6 && !s.payroll.decided) g.log(d.payroll.unopened, 'PAYROLL');
-    s.nights[n] = { done: true, ate, served: G.served, debt: s.debt };
+    const extra = n >= 7 ? this.endWed(n) : '';
+    s.nights[n] = Object.assign({}, s.nights[n], { done: true, ate, served: G.served, debt: s.debt });
+    this.clearSecond(); if (this.m2) this.m2.platEye = null;
     if (this.env) this.env.visible = false;
     Ledger.save();
     const pay = n === 6 ? (s.payroll.decided ? (s.payroll.cashed ? d.payroll.reportCashed : d.payroll.reportKept) : d.payroll.reportOpen) : '';
-    return '<p class="hc-note">' + (pay ? pay + '<br>' : '') + 'DEBT ' + s.debt.toFixed(2) + ' / ' + DEBT_MAX + '</p>';
+    return '<p class="hc-note">' + (pay ? pay + '<br>' : '') + extra + 'DEBT ' + s.debt.toFixed(2) + ' / ' + DEBT_MAX + '</p>';
   }
   shiftsKept(n){ const s = this.st(); return ACTS.act3.shiftsBefore + Object.keys((s && s.nights) || {}).length; }
   dawnLine(n){ return (this.data && this.data.dawn && this.data.dawn[n]) || null; }
   endBuilt(){
     const g = this.g; g.G.phase = 'idle'; g.closeAll(); this.eng.setControl(false); document.body.classList.remove('shift');
     ACTS.cur = 1; Ledger.save(); this.eng.show('act3-soon');
+  }
+
+
+  // ---- M2: station systems (Quiet Accounting, the Second Shift, habit bonuses, the Toll Man, Tyler) ----
+  setDebt(v){ if (!this.eng.testMode) return false; const s = this.st(); if (!s) return false; s.debt = clamp(+v, 0, DEBT_MAX); Ledger.save(); return s.debt; }
+  w(){ return (this.data && this.data.wed) || {}; }
+  spawnSecond(where){
+    const A = this.g.e.actors; if (!A || this.second) return;
+    try {
+      // dressed as you: the station polo, dark slacks, no hat (the Second Shift wears your uniform)
+      if (!ID['a3-second-shift']) ID['a3-second-shift'] = card({ m: 'man', h: 1.78, skin: '#7a4e34', hair: '#1a1410', top: '#7c2626', bottom: '#2c2c32', shoes: '#16120e', brows: '#1a1410' });
+      const a = A.spawn({ id: 'a3-second-shift', archetype: 'suit', name: 'The clerk', purchase: {}, tells: [] }, new Set());
+      const p = where === 'register' ? [-4.35, -0.75] : [-0.3, -7.3];
+      a.root.position.set(p[0], 0, p[1]); a.faceYaw = where === 'register' ? Math.PI : 0; a.root.rotation.y = a.faceYaw; a.root.visible = true;
+      try { A.play(a, 'idle'); } catch (e) {}
+      // phone perf: the figure stands still behind the counter, so it skips its shadow twin (about -10 draw calls)
+      if (a.shadowTwin){ A.S.remove(a.shadowTwin); a.shadowTwin = null; }
+      this.second = a; this.second.where = where; this.second.until = where === 'hall' ? 40 : Infinity;
+      this.g.log(where === 'register' ? this.w().ssBeside : this.w().ssHall, 'SHIFT');
+    } catch (e) { console.warn('second shift', e); }
+  }
+  clearSecond(){ if (this.second){ try { this.g.e.actors.remove(this.second); } catch (e) {} this.second = null; } }
+  tick(dt){
+    const s = this.st(), g = this.g, G = g.G, m = this.m2; if (!s || !m || G.phase !== 'active' && G.phase !== 'resolving') return;
+    const w = this.w(), clk = G.clock;
+    if (this.second && clk >= this.second.until) this.clearSecond();
+    if (m.n < 7) return;
+    // Quiet Accounting: a chore you didn't do, checked off in your pen
+    if (!m.qaDone && clk >= 200 && g.chores3d){
+      m.qaDone = true;
+      const c = [...g.chores3d.items.values()].find(x => x.state === 'open' || x.state === 'late');
+      if (c){ c.pay = 0; g.chores3d.complete(c); g.log((w.qaChore || '').replace('{chore}', c.text), 'CLIPBOARD'); s.nights[m.n].qaChore = c.id; Ledger.save(); }
+    }
+    // debt >= 8: the clerk beside you serves the next customer before you can
+    const c = G.cur;
+    if (!m.ssServed && this.secondShiftServes() && clk >= 180 && G.phase === 'active' && c && c.state === 'counter' && !(c.a3 && (c.a3.toll || c.a3.tyler))){
+      m.ssServed = true; c.greeted = true; g.log(w.ssServe, 'SHIFT'); g.toastMsg(w.ssServe); s.nights[m.n].ssServed = c.id; Ledger.save(); this._ssDecide = true; g.decide('serve').finally(() => { this._ssDecide = false; });
+    }
+    // refusal: the Plat-Eye waits at the edge of the light for you to follow
+    if (m.platEye && !m.platEye.done){
+      const p = g.e.player.pos;
+      if (p.z > 4.3){ m.platEye.done = 'followed'; g.change('sanity', -8); g.say('THE LOT', w.followed); g.log(w.followed, 'CREATURE'); s.flags.followedPlatEye3 = true; Ledger.save(); }
+      else if (clk >= m.platEye.until){ m.platEye.done = 'gone'; g.change('sanity', 3); g.log(w.platGone, 'ROUTINE'); g.toastMsg(w.platGone); s.flags.refusedPlatEye = true; Ledger.save(); }
+    }
+  }
+  // returns true when Act III handled the decision itself
+  async preDecide(c, dec){
+    const s = this.st(), g = this.g, G = g.G, w = this.w(); if (!s || !c || !c.a3 || this._ssDecide) return false;
+    if (c.a3.toll && (dec === 'serve' || dec === 'refuse')){
+      G.phase = 'resolving'; g.closeAll(); c.result = dec; c.resolved = true;
+      if (dec === 'serve'){ this.addDebt(0.5, 'took the Toll Man\'s ticket'); this.nudgeCopy(0.05); s.flags.tollPaid = true; g.log(w.tollServeLog, 'QUIET'); }
+      else { this.nudgeCopy(-0.05); s.flags.tollPaid = false; g.log(w.tollRefuseLog, 'QUIET'); }
+      G.results.push({ name: c.name, monster: false, dec, correct: dec === 'refuse', tells: [], outcome: dec === 'serve' ? 'Took the Toll Man\'s ticket' : 'Left the ticket on the counter' });
+      s.nights[s.night] = Object.assign({}, s.nights[s.night], { toll: dec }); Ledger.save(); g.hud();
+      await g.say('—', dec === 'serve' ? w.tollServe : w.tollRefuse, { wait: true });
+      c.state = 'done'; G.phase = 'active'; g.leave(c); return true;
+    }
+    if (c.a3.tyler && !c.a3.decided && dec === 'serve'){
+      const t = w.tyler; g.closeAll();
+      const btns = '<p class="a3-choices">' + t.opts.map((o, i) => '<button type="button" class="btn a3-tyler" data-i="' + i + '">' + o + '</button>').join('') + '</p>';
+      g.sheet(t.title, t.sheet + btns);
+      document.querySelectorAll('#sheet-body .a3-tyler').forEach(b => { b.onclick = () => {
+        const stop = +b.dataset.i === 0; c.a3.decided = true;
+        s.flags.tylerStopped = stop; s.flags.tylerLoose = !stop; s.nights[s.night] = Object.assign({}, s.nights[s.night], { tyler: stop ? 'stopped' : 'loose' });
+        if (!stop) this.addDebt(0.5, 'let Tyler go toward the low ground'); Ledger.save();
+        g.closeSheet(); g.toastMsg(stop ? t.stopped : t.loose); g.log(stop ? t.stoppedLog : t.looseLog, 'TYLER');
+        setTimeout(() => g.decide('serve'), 60);
+      }; });
+      return true;
+    }
+    if (c.a3.tyler && !c.a3.decided && dec === 'refuse'){ c.a3.decided = true; s.flags.tylerLoose = true; s.flags.tylerStopped = false; s.nights[s.night] = Object.assign({}, s.nights[s.night], { tyler: 'loose' }); Ledger.save(); g.log(w.tyler.refusedLog, 'TYLER'); }
+    return false;
+  }
+  onArrive(c){
+    const s = this.st(), w = this.w(); if (!s || !c || !c.a3) return;
+    if (c.a3.platEye && s.nights[s.night] && s.nights[s.night].salt){ this.g.log(w.saltStops, 'CAM 3'); this.g.change('sanity', 2); s.nights[s.night].saltStopped = true; Ledger.save(); }
+  }
+  onDecide(c, dec){
+    const s = this.st(), w = this.w(), g = this.g; if (!s || !c || !c.a3 || !this.m2) return;
+    if (c.a3.platEye && dec === 'refuse'){ this.m2.platEye = { until: g.G.clock + 45 }; g.log(w.platWait, 'AWAY'); }
+  }
+  endWed(n){
+    const s = this.st(), g = this.g, G = g.G, w = this.w(), night = s.nights[n] || {}, out = [];
+    const story = g.story, broom = !story || story.broomOK !== false;
+    if (broom){ s.riderDelay = (s.riderDelay || 0) + 1; g.log(w.broomKept, 'ROUTINE'); out.push(w.reportBroom); }
+    else { this.addDebt(DEBT.brokenRoutine, 'broom down at dawn'); g.log(w.broomDown, 'ROUTINE'); out.push(w.reportBroomDown); }
+    out.push(night.salt ? w.reportSalt : w.reportNoSalt);
+    if (G.served > 0) out.push(w.ticket.replace('{n}', String(G.served - 1)).replace('{m}', String(G.served)));
+    if (night.tyler) out.push(night.tyler === 'stopped' ? w.tyler.reportStopped : w.tyler.reportLoose);
+    if (night.toll) out.push(night.toll === 'serve' ? w.reportTollPaid : w.reportTollLeft);
+    s.nights[n] = Object.assign({}, night, { broom });
+    return out.filter(Boolean).join('<br>') + '<br>';
+  }
+  laySalt(){
+    const s = this.st(), w = this.w(); if (!s || !(s.saltPackets > 0)) return;
+    s.saltPackets--; s.nights[s.night] = Object.assign({}, s.nights[s.night], { salt: true }); if (this.salt) this.salt.visible = true;
+    this.g.toastMsg(w.saltLaid); this.g.log(w.saltLaid, 'ROUTINE'); Ledger.save();
+  }
+
+
+  // ---- Tuesday daytime, 1:00 PM at the ridge house: Miss Dess's cake (M2 day scene; the walkable Act III day model comes with M3) ----
+  tuesdayDay(){
+    const s = this.st(), d = this.data.tuesday, g = this.g, h = s.handoff || {};
+    const moved = !!(h.flags && h.flags.riderIn) || s.debt >= 3;
+    s.tuesday = { moved, cake: null }; Ledger.save();
+    return new Promise(res => {
+      let done = false; const finish = () => { if (done) return; done = true; clearInterval(iv); Ledger.save(); res(); };
+      const go = '<p class="a3-choices"><button type="button" class="btn a3-tue-go">' + d.go + '</button></p>';
+      const btns = '<p class="a3-choices">' + d.opts.map((o, i) => '<button type="button" class="btn a3-tue" data-i="' + i + '">' + o + '</button>').join('') + '</p>';
+      g.sheet(d.title, d.town + (moved ? d.broomMoved : d.broomKept) + d.dess + btns);
+      const wire = () => {
+        document.querySelectorAll('#sheet-body .a3-tue').forEach(b => { b.onclick = () => {
+          const ate = +b.dataset.i === 0; s.tuesday.cake = ate ? 'ate' : 'declined'; s.flags.dessCake = s.tuesday.cake;
+          g.change('sanity', ate ? 4 : -2); if (ate) (s.fed = s.fed || {}).tue = true;
+          g.log(ate ? d.ateLog : d.declinedLog, 'TUESDAY'); Ledger.save();
+          document.getElementById('sheet-body').innerHTML = (ate ? d.ate : d.declined) + go; wire();
+        }; });
+        const gb = document.querySelector('#sheet-body .a3-tue-go'); if (gb) gb.onclick = () => { g.closeSheet(); finish(); };
+      };
+      wire();
+      const iv = setInterval(() => { const el = document.getElementById('sheet'); if (el && el.hidden) finish(); }, 250);
+    });
   }
 
   // ---- the payroll envelope (Tuesday) ----
@@ -144,11 +283,16 @@ export class Act3 {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.025), new THREE.MeshStandardMaterial({ color: 0xe8e0c8, roughness: 0.8 }));
     win.rotation.x = -Math.PI / 2; win.position.set(-0.04, 0.0035, 0.015);
     g.add(env, win); g.visible = false; world.scene.add(g); this.env = g;
+    const salt = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.012, 0.05), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: 1 }));
+    salt.position.set(-4.6, 0.008, -11.25); salt.visible = false; world.scene.add(salt); this.salt = salt;
   }
   interactions(V){
     return [{ id: 'a3-payroll', range: 2.2, cone: 0.6, pos: () => this.env && this.env.visible ? V(this.env.position.x, this.env.position.y + 0.05, this.env.position.z) : null,
       ok: () => ACTS.cur === 3 && this.g.G.phase === 'active' && !!this.st() && !this.st().payroll.decided,
-      label: () => 'Pick up the pay envelope', use: () => this.openPayroll() }];
+      label: () => 'Pick up the pay envelope', use: () => this.openPayroll() },
+      { id: 'a3-salt', range: 2.4, cone: 0.7, pos: () => V(-4.6, 0.4, -11.0),
+      ok: () => ACTS.cur === 3 && this.g.G.phase === 'active' && !!this.st() && this.st().night >= 7 && this.st().saltPackets > 0 && this.g.G.clock >= 5 && !((this.st().nights[this.st().night] || {}).salt),
+      label: () => 'Lay a line of salt across the back door', use: () => this.laySalt() }];
   }
   openPayroll(){
     const d = this.data.payroll, g = this.g;
