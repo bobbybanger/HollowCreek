@@ -2,11 +2,25 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md).
+
+## Act II M3: Main Street + station restroom — Dec 14, 2026, 9:51 AM ET
+
+Saturday daytime now reaches Main Street. A dirt turn-off with a "MAIN ST" signpost on the ridge road leads down to the street (open 7:00 AM–5:30 PM; at 5:30 the town sends you home so the porch-light and supper checks still count).
+
+- **The street:** Sheriff's Office, U.S. Post Office, Pike's Grocery, Miss Dess's, Feed & Seed, Leon's Barber, all with painted signs. Boone's cruiser, a sedan and a pickup are parked at the curb. Andre Whitfield's porch has a radio, and there's a church sign, a bench, lamps and pumpkins.
+- **People:** Sheriff Boone is on his office steps from 8:00 to about 10:00 in a tan uniform, campaign hat and star, with a paper cup of coffee. Then he walks to the cruiser and drives off. Tyler walks up at 9:00 with his question about the man in the suit. After 11:30 Loretta hands over an envelope addressed to you, with a spare name tag inside. June Bug sells salt. Andre talks football and porch folklore.
+- **Talk system:** NPCs and their lines live in `data/town-npcs.json`. Lines can have conditions, two-button choices, items and timed beats. Results are saved in `act2.town`, and saving and reloading on Main Street keeps your place, the time and your flags.
+- **Diner (M4) not built yet:** Miss Dess's door says "later today".
+- **Station restroom:** the back shelf run used to cover the restroom door. It is now two runs with a doorway gap, and the stock is re-laid around the gap. The restroom also got tile, a seat and lid, a paper roll, a towel box and an EMPLOYEES MUST WASH HANDS sign.
+- **Fixes:** "Play Saturday again" can now reach the 3:00 AM lot ending. Talk choices fit landscape phones. The `?perf` counter now counts the whole frame.
+- **Performance (low quality, phone):** Main Street draws about 50–75 calls per frame (budget 150). Parked cars are baked into a few meshes. On low there are no town shadow casters, and weekend shaders are compiled up front, so the first walk into town causes 0 runtime shader compiles.
+- **Tests:** Act I nights 1–5 reach their reports, the WEEKEND card opens Saturday, all three Saturday-night paths reach END OF ACT II PART ONE, and Forget me clears the save. Restroom walk-in and walk-out pass, and talk panels and HUD stay on screen. All of this passed at 1280×800, 390×844 and 844×390, with 0 console errors and 0 404s, on the local release build and on the live site.
+- **Deploy:** `dpl_8QKP261uZA8YtaWEa7Cbrok2udyP` (rollback: `dpl_AaYUk1vhrs1boUaH8eiuJmXBm2TZ`)
 
 ## Act II Part One — Dec 7, 2026
 
-Saturday, October 29, is playable after the Act I cliffhanger. Ridge house (note 7, plate, broom, porch light, record book), ridge road after dark (Plat-Eye in the ditch), and the lot at night (the double, CAM 2, note 9, the rack, **ALREADY IN**). Ends on "END OF ACT II, PART ONE" and a Part Two card. Ledger `act2` is merge-written. `copyAccuracy` comes from Act I habits. Trailer hooks are on `GS3D.cine` (`?trailer` hides the HUD). Not deployed.
+Saturday, October 29, is playable after the Act I cliffhanger. Ridge house (note 7, plate, broom, porch light, record book), ridge road after dark (Plat-Eye in the ditch), and the lot at night (the double, CAM 2, note 9, the rack, **ALREADY IN**). Ends on "END OF ACT II, PART ONE" and a Part Two card. Ledger `act2` is merge-written. `copyAccuracy` comes from Act I habits. Trailer hooks are on `GS3D.cine` (`?trailer` hides the HUD). Deployed as `dpl_AaYUk1vhrs1boUaH8eiuJmXBm2TZ`.
 
 ## Pass 3 — Nov 27, 2026, 12:38 PM ET
 
