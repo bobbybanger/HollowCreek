@@ -413,8 +413,8 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 | M3 | Main Street, Saturday daytime: Boone, Tyler, Loretta's envelope, June Bug's salt, Andre's porch | **Done (Dec 14, 2026)** |
 | M4 | Miss Dess's diner + eating | **Done (Dec 14, 2026)** |
 | M5 | Sunday at Mt. Zion (sanctuary, choir, service) | **Done (Dec 14, 2026)**; H5/H6 approved and shipped in M6 |
-| M6 | Sunday night at the creek | **Done (Dec 14, 2026)**; H8 held for review |
-| M7 | Halloween Monday + THE THIN POINT cliffhanger, END OF ACT II, Act III Coming Soon | **Done (Dec 14, 2026)**; H7 held for review |
+| M6 | Sunday night at the creek | **Done (Dec 14, 2026)**; H8 approved |
+| M7 | Halloween Monday + THE THIN POINT cliffhanger, END OF ACT II, Act III Coming Soon | **Done (Dec 14, 2026)**; H7 approved |
 | M8 | Polish, perf, full QA, CREDITS, docs, ship | **Done (Dec 14, 2026)** |
 
 ### Act II complete
@@ -425,7 +425,7 @@ Act II, "The Weekend Off", is playable end to end. Here is what you can play aft
 - **Sunday, Oct 30:** homecoming service at Mt. Zion with the choir, the covered-dish lawn, and Sunday night on the creek trail at the 1847 foundation (the Open Mouths, the shovel, Miss Bernie with her flashlight).
 - **Halloween Monday, Oct 31:** salt by every candy bowl, Mr. Luke's call about the paycheck, Mrs. Albright's 1969 letter, trunk-or-treat at Mt. Zion, Bernie at 5:15, the bucket, the knock, and **THE THIN POINT** at 11:40 PM: "SHIFTS KEPT — 7. You worked five."
 - **After the end:** END OF ACT II, then the Act III Coming Soon screen with Replay the weekend and Replay Halloween. Continue on the title brings you back to that screen.
-- **Still held for Bobby's review:** the exact text of H7 (the folder, note 12) and H8 (Bernie's creek card). The game shows placeholders until then.
+- **History texts:** H5–H8 are all approved by Bobby (Dec 14, 2026) and shown in the game as written.
 
 **Act III next:** "Below the Line" (Tue Nov 1 – Sat Nov 5, 2005). The full bible is in [`docs/ACT3.md`](docs/ACT3.md). Your save already carries the Act II flags it needs.
 

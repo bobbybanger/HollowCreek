@@ -1629,7 +1629,7 @@
   "Now let the choir carry us out. Then go eat. Tamika made macaroni."
  ],
  "history": {
-  "note": "Slavery-era texts (ACT2 section 7). H5/H6 approved by Bobby Dec 14, 2026. Unreviewed entries show a neutral placeholder in game and are blanked by tools/release.sh.",
+  "note": "Slavery-era texts (ACT2 section 7). H5/H6/H7/H8 approved by Bobby Dec 14, 2026. Any unreviewed entry shows a neutral placeholder in game and is blanked by tools/release.sh.",
   "h5": {
    "reviewed": true,
    "where": "Mt. Zion homecoming program, 'Our History'",
@@ -1641,12 +1641,12 @@
    "text": "My grandmother said they sang going down to the water so the names wouldn't go in by themselves. That's what the other verses are. You don't sing them for company."
   },
   "h7": {
-   "reviewed": false,
+   "reviewed": true,
    "where": "D3, Judith's folder (copied 1853 ledger page)",
    "text": "Ground below the mill road closed to burial by order of the court. The old ground of Pratt's people let lie as it is. No count was made."
   },
   "h8": {
-   "reviewed": false,
+   "reviewed": true,
    "where": "N2, Bernie at the foundation",
    "text": "Granddaddy Silas said the canopy's a porch light. You keep it on so folks know somebody's home. Down there's home for them. Up here's us. The light is the edge."
   }
