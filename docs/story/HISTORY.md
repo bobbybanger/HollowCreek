@@ -58,9 +58,12 @@ After 1968 "the unwritten night-shift expectations grew stricter even though the
 | H6 | Act II, Mother Ruth | "they sang going down to the water so the names wouldn't go in by themselves." | Approved Dec 14 (t158u); shipped |
 | H7 | Act II, Boone's folder, copied 1853 ledger page | "Ground below the mill road closed to burial by order of the court... No count was made." | Approved Dec 14 (t161u: "You're good to okay everything"); shipped |
 | H8 | Act II, Bernie at the foundation | "Granddaddy Silas said the canopy's a porch light... The light is the edge." | Approved Dec 14; shipped |
-| H9 | Act III Wed, Judith's 1853 ledger | Full 1853 entry; "No count was made. No names were taken." | **Not yet reviewed** (exact wording is in [../ACT3-REVIEW.md](../ACT3-REVIEW.md), pending) |
-| H10 | Act III Thu, Mt. Zion's older register (1867) | Peter. Sabra. [names]. "...known to God and not to us." | Not yet reviewed |
-| H11 | Act III Thu, Mother Ruth, the verses | "Cool water, carry Peter..." | Not yet reviewed |
-| H12 | Act III Fri, Bernie at the line | "It counts who stays, what's lit, what's left lying... we say their names, because nobody else would." | Not yet reviewed |
+| H9 | Act III Wed, Judith's 1853 ledger | Full 1853 entry; "No count was made. No names were taken." | Approved Dec 14, 2026, 3:26 PM ET (Bobby: "approved as written"); ships in M3 (wording in [../ACT3-REVIEW.md](../ACT3-REVIEW.md)) |
+| H10 | Act III Thu, Mt. Zion's older register (1867) | Peter. Sabra. Hester. Cato. Dinah. Moses. Rhody. Abram. Phillis. Isaac. Mourning. "...known to God and not to us." (the 11-name list is canon) | Approved Dec 14, 2026, 3:26 PM ET (Bobby: "approved as written"); ships in M4 |
+| H11 | Act III Thu, Mother Ruth, the verses | "Cool water, carry Peter..." | Approved Dec 14, 2026, 3:26 PM ET (Bobby: "approved as written"); ships in M4 |
+| H12 | Act III Fri, Bernie at the line | "It counts who stays, what's lit, what's left lying... we say their names, because nobody else would." | Approved Dec 14, 2026, 3:26 PM ET (Bobby: "approved as written"); ships in M5 |
 
 Full text of every approved and drafted passage is in [ACT1.md](ACT1.md), [ACT2.md](ACT2.md) and [ACT3.md](ACT3.md).
+
+
+**The eleven of 1847 (canon, Dec 14, 2026, 3:26 PM ET):** Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, Mourning. They are named in H10, the first page of Mt. Zion's older register (1867). The rest of the roughly forty stay "known to God and not to us." Pearl Annie Shorter (1968) is on the later pages.
