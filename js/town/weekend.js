@@ -610,7 +610,7 @@ export class Weekend {
     w.plateEaten = true; w.fed = true; this.act().fed[this.day] = true;
     this.house.plate.visible = false;
     if (first) this.game.change('sanity', 6);
-    this.game.toastMsg(first ? 'You eat. It is still warm. +6 Sanity.' : 'You were already full. You eat it anyway, cold, standing up. Bernie will ask.');
+    this.game.toastMsg((this.eatLine && this.eatLine(first)) || (first ? 'You eat. It is still warm. +6 Sanity.' : 'You were already full. You eat it anyway, cold, standing up. Bernie will ask.'));
     this.game.log('You ate. ' + this.dayName + ' is fed.', 'ROUTINE');
     this.save();
   }

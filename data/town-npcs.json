@@ -1279,6 +1279,298 @@
      ]
     }
    ]
+  },
+  {
+   "id": "boone_m",
+   "day": "mon",
+   "name": "Sheriff Boone",
+   "rig": "male-clerk",
+   "h": 1.8,
+   "cardFrom": "town-boone",
+   "prop": "cup",
+   "spot": [
+    -5.9,
+    11
+   ],
+   "yaw": 1.5708,
+   "y": 0.3,
+   "window": [
+    600,
+    720
+   ],
+   "talk": [
+    {
+     "id": "b1",
+     "once": true,
+     "say": [
+      "(Boone is on the step with a paper cup, watching the fog like it owes him money.)",
+      "That folder on the ledge is for whoever reads it. I didn't leave it for you. I didn't not."
+     ],
+     "ask": {
+      "opts": [
+       "Anything worth writing down, Sheriff?",
+       "Happy Halloween."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "I don't write Halloween reports.",
+        "(He drinks his coffee.) I knew one of the seven, you know. On that list. Never mind which. I was twenty-six. Nobody wrote that one down either."
+       ]
+      },
+      {
+       "say": [
+        "Mm. Stay off Pratt Mill Road tonight."
+       ]
+      }
+     ],
+     "log": "Sheriff Boone, on his step: \"I don't write Halloween reports.\""
+    },
+    {
+     "id": "b2",
+     "say": [
+      "I don't write Halloween reports."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tyler_m",
+   "day": "mon",
+   "name": "Tyler",
+   "rig": "male-hoodie",
+   "h": 1.82,
+   "cardFrom": "town-tyler",
+   "spot": [
+    -4.5,
+    9.4
+   ],
+   "face": [
+    -5.9,
+    11
+   ],
+   "window": [
+    630,
+    720
+   ],
+   "talk": [
+    {
+     "id": "t1",
+     "once": true,
+     "say": [
+      "(Low, with his back to his uncle.) I seen him. The man in the suit. Daylight. Outside the post office."
+     ],
+     "variants": [
+      {
+       "req": "copyLow",
+       "say": "He had a name tag on. Gas-N-Go, like yours. Pinned on the wrong side."
+      },
+      {
+       "req": "!copyLow",
+       "say": "He had one of y'all's name tags pinned on his suit. Gas-N-Go. I couldn't read the name. I didn't want to."
+      }
+     ],
+     "then": [],
+     "log": "Tyler saw the man in the suit in daylight, wearing a Gas-N-Go name tag."
+    },
+    {
+     "id": "t2",
+     "say": [
+      "Uncle Ray says go home. I'm going to do something. I don't know what yet."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "otis",
+   "day": "mon",
+   "zone": "church",
+   "name": "Otis Lang",
+   "rig": "male-trucker",
+   "h": 1.72,
+   "spot": [
+    2.6,
+    -9.2
+   ],
+   "face": [
+    0,
+    -12
+   ],
+   "window": [
+    870,
+    1050
+   ],
+   "card": {
+    "m": "man",
+    "h": 1.72,
+    "w": 1.04,
+    "skin": "#3a2216",
+    "hair": "#d8d4cc",
+    "shirt": "#6a4a30",
+    "pants": "#2a2a30",
+    "shoes": "#16120e",
+    "glasses": true
+   },
+   "talk": [
+    {
+     "id": "o1",
+     "once": true,
+     "say": [
+      "Otis Lang. You'd be the clerk.",
+      "Take a handful. Full-size. I don't believe in fun-size; life is fun-size enough.",
+      "(He looks past you at the road, then back.) Kids go home at dark. That's the rule. Not my rule. It's older than me, and I'm old."
+     ],
+     "give": "candy"
+    },
+    {
+     "id": "o2",
+     "say": [
+      "Go on, take another. Then get yourself home before the light goes."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tamika_m",
+   "day": "mon",
+   "zone": "church",
+   "name": "Tamika",
+   "rig": "female-clerk",
+   "h": 1.66,
+   "cardFrom": "town-tamika",
+   "spot": [
+    -2.2,
+    -10.5
+   ],
+   "face": [
+    -2.2,
+    -9.6
+   ],
+   "window": [
+    870,
+    1050
+   ],
+   "talk": [
+    {
+     "id": "m1",
+     "once": true,
+     "say": [
+      "Coffee's hot, cake's from yesterday. Pound cake is better the second day. It's the only thing that is."
+     ],
+     "give": "cake",
+     "variants": [
+      {
+       "req": "triedDig",
+       "say": "(She looks at your hands a second too long.) Bernie says you went down to the creek last night. ...Wash your hands before you eat, baby."
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "say": [
+      "Get on home before dark, now. Porch light."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bernie_h",
+   "day": "mon",
+   "zone": "house",
+   "name": "Miss Bernie",
+   "rig": "female-denim",
+   "bernie": true,
+   "h": 1.62,
+   "spot": [
+    0.55,
+    6.6
+   ],
+   "arrive": [
+    0,
+    14.2
+   ],
+   "face": [
+    0.55,
+    3
+   ],
+   "window": [
+    1035,
+    1140
+   ],
+   "talk": [
+    {
+     "id": "h1",
+     "once": true,
+     "say": [
+      "(Bernie, on your porch, with a foil plate and her purse on her arm.)",
+      "Baked chicken. Don't argue with me."
+     ],
+     "give": "plate-mon"
+    },
+    {
+     "id": "h2",
+     "once": true,
+     "say": [
+      "(She takes your hand, presses a salt packet into it and closes your fingers over it.)",
+      "Stay in tonight, baby. It's a thin one. Put a line at your back door."
+     ],
+     "give": "saltpack"
+    },
+    {
+     "id": "h3",
+     "once": true,
+     "req": "note11",
+     "say": [
+      "(She looks at you the way she looks at the canopy when it flickers.)"
+     ],
+     "ask": {
+      "opts": [
+       "Did you leave me a note last night?",
+       "Yes ma'am."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "(She looks at your hands, not your face.)",
+        "I write my notes in my hand, baby. Not in yours."
+       ]
+      },
+      {
+       "say": [
+        "Good."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "h4",
+     "once": true,
+     "req": "readLetter",
+     "say": [
+      "You read that letter. I can see it on you.",
+      "Every Sunday morning in '68 there was a letter on the counter. Stamped. Addressed to Dayton, in his hand. Somebody had to put them in the box.",
+      "I was fifteen. I put them in the box.",
+      "Thirty-seven years, and I still don't know whose hand I was mailing."
+     ],
+     "log": "Bernie mailed Dennis Albright's letters in 1968. \"I still don't know whose hand I was mailing.\""
+    },
+    {
+     "id": "h5",
+     "once": true,
+     "say": [
+      "When I come back tonight I'll knock. Three, then two. Anything else, you don't open. Not if it calls your name. Not if it sounds like me."
+     ],
+     "log": "Bernie came at 5:15 with a plate and a salt packet. \"Stay in tonight, baby. It's a thin one.\""
+    },
+    {
+     "id": "h6",
+     "say": [
+      "Go on in. Line at the back door. I'll see you in the morning, Lord willing."
+     ]
+    }
+   ]
   }
  ],
  "radios": {
