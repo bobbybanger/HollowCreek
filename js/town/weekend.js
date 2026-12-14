@@ -7,6 +7,8 @@ import { Audio as AU } from '../audio.js';
 import { EV, emit, on } from '../gs2k/events.js';
 import { LAYER, SPOT } from '../config.js';
 import { buildHouse, buildRoad, paintClock } from './zones.js';
+import { buildMainStreet } from './mainstreet.js';
+import { TownNPCs } from './npcs.js';
 import { blankAct2, copyAccuracy, daySky, fmtMinute, choreRoute, tillLine, MIN_PER_SEC, WAIT_MUL } from './schedule.js';
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -56,11 +58,32 @@ export class Weekend {
       item('a2-road', 'house', 'road', 2.6, () => 'The ridge road', () => this.enter('road')),
       item('a2-home', 'road', 'home', 3, () => 'Back to the house', () => this.enter('house')),
       item('a2-lot', 'road', 'lot', 3.2, () => 'The station', () => this.enter('lot')),
+      item('a2-town', 'road', 'town', 2.6, () => 'Main Street', () => this.enter('main')),
+      item('ms-exit', 'main', 'exit', 2.8, () => 'Back up to the ridge road', () => this.enter('road', { from: 'main' })),
+      item('ms-bench', 'main', 'bench', 2.2, () => 'Sit a while', () => this.waitNext()),
+      item('ms-sheriff', 'main', 'sheriffDoor', 2.0, () => "Sheriff's office", () => this.game.toastMsg(this.npcs.live.has('boone') ? 'Locked. Boone does his Saturdays out on the steps.' : 'Locked. A card in the glass: CALL 911 OR WAIT ON THE STEPS.')),
+      item('ms-post', 'main', 'postDoor', 2.0, () => 'Post office', () => this.game.toastMsg(this.npcs.live.has('loretta') ? 'Loretta is right there at the door.' : 'SATURDAY 9 TO 3. The lobby is dark.')),
+      item('ms-grocery', 'main', 'groceryDoor', 2.0, () => "Pike's Grocery", () => this.game.toastMsg(this.npcs.live.has('junebug') ? 'June Bug runs it from the sidewalk on Saturdays. Ask him.' : 'Closed. A sign: BACK 7 A.M.')),
+      item('ms-diner', 'main', 'dinerDoor', 2.0, () => "Miss Dess's", () => this.dinerDoor()),
+      item('ms-feed', 'main', 'feedDoor', 2.0, () => 'Feed & Seed', () => this.game.toastMsg('CLOSED SATURDAY AFTERNOONS. Seed corn is in.')),
+      item('ms-barber', 'main', 'barberDoor', 2.0, () => "Leon's Barber", () => this.game.toastMsg('BACK AT 1. The chair is empty.')),
+      item('ms-church', 'main', 'churchSign', 2.4, () => 'The church sign', () => this.game.sheet('MT. ZION A.M.E.', '<p>HOMECOMING SUNDAY · 11:00</p><p>Covered dish to follow. All welcome.</p>')),
+
       item('a2-note9', 'lot', 'note9', 2.2, () => 'A note on the counter', () => this.readNote(9)),
       { id: 'a2-figure', range: 2.6, cone: 0.45,
         pos: () => this.double && this.zone === 'lot' ? this.double.root.position.clone().setY(1.4) : null,
         ok: () => this.active && !this.busy && this.zone === 'lot' && !!this.double,
         label: () => 'Speak to the clerk', use: () => this.speak() },
+      { id: 'ms-radio-andre', range: 2.6, cone: 0.45, pos: () => this.zone === 'main' && this.main ? this.main.spots.andreRadio.clone() : null,
+        ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking,
+        label: () => this.radioOn ? 'Porch radio (101.3)' : 'Turn up the porch radio', use: () => { this.radioOn = true; this.npcs.radio('andre'); } },
+      { id: 'ms-radio-patrol', range: 2.4, cone: 0.45, pos: () => this.zone === 'main' && this.main && this.main.cars.patrol && this.main.cars.patrol.g.visible && !this.main.cars.patrol.driving ? this.main.spots.patrolRadio.clone() : null,
+        ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking,
+        label: () => 'Car radio', use: () => this.npcs.radio('patrol') },
+      ...['boone', 'tyler', 'loretta', 'junebug', 'andre'].map(id => ({ id: 'ms-npc-' + id, range: 2.4, cone: 0.5,
+        pos: () => { const a = this.zone === 'main' && this.npcs && this.npcs.live.get(id); return a && !a.leaving ? a.root.position.clone().setY(1.45 + (a.baseY || 0)) : null; },
+        ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking && !!this.npcs.pick(this.npcs.def(id) || {}),
+        label: () => 'Talk to ' + this.npcLabel(id), use: () => this.npcs.talk(id) })),
       { id: 'a2-lot-road', range: 3, pos: () => this.zone === 'lot' ? V(4.6, 1.2, 24) : null,
         ok: () => this.active && !this.busy && this.zone === 'lot',
         label: () => 'The ridge road', use: () => this.enter('road') }
@@ -100,9 +123,17 @@ export class Weekend {
     CINE.fixedDt = 1 / 24;
   }
 
+  npcLabel(id){ return ({ boone: 'Sheriff Boone', tyler: 'Tyler', loretta: 'Loretta', junebug: 'June Bug', andre: 'Andre' })[id] || id; }
+  dinerDoor(){
+    // Act II M4 hook: the diner opens in the next build. For now it is full.
+    const m = this.minute;
+    if (m < 7 * 60 || m >= 15 * 60) this.game.toastMsg("Miss Dess's. OPEN 7-3. The chairs are up on the tables.");
+    else this.game.toastMsg('Every stool taken, the glass fogged from the grill. Dess sees you through it and holds up one finger: later today.');
+  }
+
   spot(zone, name){
     if (name === 'note9') return new THREE.Vector3(-3.5, 1.05, 0.2);
-    const z = zone === 'house' ? this.house : zone === 'road' ? this.road : null;
+    const z = zone === 'house' ? this.house : zone === 'road' ? this.road : zone === 'main' ? this.main : null;
     return z && z.spots[name];
   }
 
@@ -111,6 +142,8 @@ export class Weekend {
     this.stationPhys = this.eng.player.phys;
     this.house = buildHouse(this.world);
     this.road = buildRoad(this.world);
+    this.main = buildMainStreet(this.world, this.eng.traffic, { low: (this.eng.settings && this.eng.settings.quality) === 'low' });
+    this.npcs = this.npcs || new TownNPCs(this);
     this.sun = new THREE.DirectionalLight(0xfff2dd, 0);
     this.sun.position.set(28, 46, 14);
     this.sun.userData.act2Keep = true;
@@ -121,6 +154,8 @@ export class Weekend {
   }
 
   async loadBeats(){
+    if (!this.npcs) this.npcs = new TownNPCs(this);
+    await this.npcs.load();
     if (this.beats) return;
     try {
       const r = await fetch('data/story2.json');
@@ -142,12 +177,14 @@ export class Weekend {
       const acc = copyAccuracy(Ledger.habits());
       Ledger.d.act2 = blankAct2(acc, name);
       Ledger.d.act2.sanityStart = prev || startSan;
+      Ledger.d.act2.bossServed = !!this.game.G.bossServed;
       this.game.G.sanity = Ledger.d.act2.sanityStart;
     } else {
       Ledger.d.act2.playerName = Ledger.d.act2.playerName || name;
       this.game.G.sanity = Ledger.d.act2.sanity ?? this.game.G.sanity;
     }
     this.minute = this.w().minute;
+    this.loom = 0; this.ditchT = 0;   // a replayed Saturday must be able to reach the 3:00 lot again
     this.active = true;
     this.game.G.phase = 'weekend';
     this.game.G.paused = false;
@@ -161,6 +198,7 @@ export class Weekend {
     await this.enter(dest, { instant: !!this.eng.testMode, quiet: true, yaw: dest === 'house' ? 0 : undefined });
     this.syncMesh();
     this.applyLook();
+    this.prewarm();
     this.game.hud();
     this.paintHud();
     this.eng.setControl(true);
@@ -192,6 +230,7 @@ export class Weekend {
     if (this.booted){
       this.house.group.visible = false;
       this.road.group.visible = false;
+      if (this.main) this.main.group.visible = false;
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
       if (this.eng.guard) this.eng.guard.phys = this.stationPhys;
@@ -204,6 +243,30 @@ export class Weekend {
     if (this.eng.camOverride && this._ownCam) this.eng.camOverride = null;
   }
 
+  // compile every weekend zone once, under the weekend light set, while the card/fade covers it (no hitch on the first walk into town)
+  prewarm(){
+    const r = this.eng.renderer, cam = this.eng.camera; if (!r || !r.compile) return;
+    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group };
+    const show = (zone) => {
+      for (const k in G) if (G[k]) G[k].visible = k === zone;
+      if (zone === 'lot') this.showStation(true); else this.showStation(false);
+    };
+    const prevRT = r.getRenderTarget(), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+    // each zone has its own visible light set, so each compiles under its own state
+    for (const zone of ['house', 'road', 'main', 'lot']){
+      if (zone !== 'lot' && !G[zone]) continue;
+      show(zone);
+      const temp = [];
+      if (zone === 'main' && this.npcs && this.npcs.data){
+        for (const n of this.npcs.data.npcs || []) if (!this.npcs.live.has(n.id)){ const a = this.npcs.spawn(n, false); if (a) temp.push(n.id); }
+      }
+      // the frame renders through the post chain into a linear, untonemapped target: compile against the same kind of target
+      try { r.setRenderTarget(rt); r.compile(this.world.scene, cam); } catch (e) { console.warn('prewarm', e && e.message); }
+      for (const id of temp) this.npcs.despawn(id);
+    }
+    r.setRenderTarget(prevRT); rt.dispose();
+    show(z);
+  }
   showStation(on){
     const scene = this.world.scene;
     if (!this._vis){
@@ -219,9 +282,16 @@ export class Weekend {
 
   async enter(zone, opt = {}){
     if (this._entering) return;
-    if (!opt.quiet && this.minute < 18 * 60 && (zone === 'road' || zone === 'lot') && this.zone !== zone){
-      if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('The ridge can wait until dark.'); }
+    if (!opt.quiet && this.minute < 18 * 60 && zone === 'lot' && this.zone !== zone){
+      if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('The lot is Dale\'s until dark. You\'re off.'); }
       return;
+    }
+    if (!opt.quiet && zone === 'main' && this.zone !== zone){
+      const h = (this.minute / 60) % 24;
+      if (this.minute >= 17 * 60 + 30 || h < 7){
+        if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('Main Street rolls up at five-thirty. Nobody down there now.'); }
+        return;
+      }
     }
     this._darkTold = false;
     this._entering = true;
@@ -237,18 +307,21 @@ export class Weekend {
     this.clearActors();
     this.boot();
     this.zone = zone;
+    this.radioOn = false;
     const hop = prev && !opt.quiet;
-    if (hop) this.minute += zone === 'lot' ? 8 : 6;
+    if (hop) this.minute += zone === 'lot' ? 8 : (zone === 'main' || prev === 'main') ? 10 : 6;
     if (zone !== 'lot'){
       this.showStation(false);
       this.house.group.visible = zone === 'house';
       this.road.group.visible = zone === 'road';
+      this.main.group.visible = zone === 'main';
       const phys = this.physFor(zone);
       this.eng.player.phys = phys;
       if (this.eng.guard) this.eng.guard.phys = phys;
     } else {
       this.house.group.visible = false;
       this.road.group.visible = false;
+      this.main.group.visible = false;
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
       if (this.eng.guard) this.eng.guard.phys = this.stationPhys;
@@ -256,8 +329,9 @@ export class Weekend {
       this.world.weather = 'clear';
       this.world.lights = { sales: true, canopy: true, sign: true, back: true };
     }
-    const yaw = opt.yaw != null ? opt.yaw : (zone === 'house' ? 0 : zone === 'road' ? Math.PI : 0);
-    const spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
+    let yaw = opt.yaw != null ? opt.yaw : (zone === 'house' ? 0 : zone === 'road' ? Math.PI : zone === 'main' ? Math.PI : 0);
+    let spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : zone === 'main' ? this.main.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
+    if (zone === 'road' && (opt.from === 'main' || prev === 'main')){ spawn = this.road.spots.fromTown; if (opt.yaw == null) yaw = Math.PI / 2; }
     this.place(spawn, yaw);
     const a = this.act();
     if (a){
@@ -268,9 +342,11 @@ export class Weekend {
     if (zone === 'road') this.onRoad(opt);
     if (zone === 'lot') this.onLot(opt);
     if (zone === 'house') this.syncMesh();
+    if (this.npcs){ this.npcs.lastMinute = null; this.npcs.sync(this.minute, true); }
+    if (zone === 'main' && this.npcs) this.npcs.lastMinute = this.minute;
     this.applyLook();
     this.save();
-    if (hop && !opt.quiet) this.game.toastMsg(zone === 'lot' ? 'Eight minutes, down to the lot.' : 'A few minutes along the ridge.');
+    if (hop && !opt.quiet) this.game.toastMsg(zone === 'lot' ? 'Eight minutes, down to the lot.' : zone === 'main' ? 'Ten minutes down the hill into town.' : prev === 'main' ? 'Ten minutes back up the hill.' : 'A few minutes along the ridge.');
   }
 
   onRoad(opt){
@@ -300,7 +376,7 @@ export class Weekend {
   }
 
   physFor(zone){
-    const z = zone === 'house' ? this.house : this.road;
+    const z = zone === 'house' ? this.house : zone === 'main' ? this.main : this.road;
     if (!z.phys){ z.phys = new Physics(z.colliders); z.phys.build(); }
     return z.phys;
   }
@@ -376,11 +452,22 @@ export class Weekend {
       ${row('Salt line', a.routines.saltLine ? 'LAID' : '—')}
       ${row('Fed, Saturday', a.fed.sat ? 'YES' : 'NO')}
       ${row('Notes', a.notes.length ? a.notes.join(', ') : '—')}
+      ${a.town && a.town.envelope ? row('Envelope (post office)', 'one spare name tag. You did not order it.') : ''}
+      ${a.town && a.town.salt ? row('Salt (Pike\'s)', 'one box. Back door, not the front.') : ''}
       ${row('DEBT', a.debt.toFixed(2))}
     </ul><p>How close the week sits: ${near}.</p>`);
   }
   waitNext(){
     const m = this.minute;
+    if (this.zone === 'main'){
+      const next = [540, 600, 690, 780, 900, 1020, 1050].find(t => t > m + 1);
+      if (next == null){ this.game.toastMsg('Six o\'clock. The street is rolling up.'); return; }
+      this.minute = next;
+      this.applyLook();
+      this.game.toastMsg('You sit on the bench a while. ' + fmtMinute(this.minute) + '.');
+      this.save();
+      return;
+    }
     if (m < 17 * 60 + 30) this.minute = 17 * 60 + 30;
     else if (m < 23 * 60) this.minute = 23 * 60;
     else if (m < 23 * 60 + 30) this.minute = 23 * 60 + 30;
@@ -633,6 +720,7 @@ export class Weekend {
   }
   clearActors(){
     const A = this.eng.actors;
+    if (this.npcs) this.npcs.clear();
     if (this.double){ A.remove(this.double); this.double = null; }
     if (this.eye){ A.remove(this.eye); this.eye = null; }
     this.holdCam(false);
@@ -662,7 +750,7 @@ export class Weekend {
 
   update(dt){
     if (!this.active || this.busy || this._entering) return;
-    if (this.game.camsOpen || !document.getElementById('sheet').hidden) { /* time holds in a menu */ }
+    if (this.game.camsOpen || !document.getElementById('sheet').hidden || (this.npcs && this.npcs.talking)) { /* time holds in a menu or a conversation */ }
     else if (!this.act().flags.partOne && this.minute < 1625){
       const mul = this.game.waiting ? WAIT_MUL : 1;
       this.minute += dt * MIN_PER_SEC * mul;
@@ -671,14 +759,18 @@ export class Weekend {
     this.applyLook();
     this.paintHud();
     const p = this.eng.player.pos;
-    if (this.zone === 'house' && p.z > 14.55 && Math.abs(p.x - 120) < 2.2){
-      if (this.minute < 18 * 60){
-        p.z = 14.2; if (this.eng.player.body) this.eng.player.body.z = 14.2;
-        if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('The ridge can wait until dark.'); }
-      } else this.enter('road');
+    if (this.zone === 'house' && p.z > 14.55 && Math.abs(p.x - 120) < 2.2) this.enter('road');
+    else if (this.zone === 'road' && p.x > this.road.townX && p.z > this.road.townZ0 && p.z < this.road.townZ1){
+      const before = this.zone;
+      this.enter('main').then(() => { if (this.zone === before){ p.x = this.road.townX - 0.4; if (this.eng.player.body) this.eng.player.body.x = p.x; } });
     }
-    else if (this.zone === 'road' && p.z < this.road.homeZ) this.enter('house');
-    else if (this.zone === 'road' && p.z > this.road.lotZ) this.enter('lot');
+    else if (this.zone === 'main' && p.z < this.main.exitZ) this.enter('road', { from: 'main' });
+    else if (this.zone === 'main' && this.minute >= 17 * 60 + 30 && !this._entering && !this.busy && !(this.npcs && this.npcs.talking)){
+      this.game.toastMsg('Five-thirty. Main Street pulls its shades. Home, before the porch light is late.');
+      this.enter('road', { from: 'main' });
+    }
+    if (this.zone === 'road' && p.z < this.road.homeZ) this.enter('house');
+    else if (this.zone === 'road' && p.z > this.road.lotZ){ this.enter('lot').then(() => { if (this.zone === 'road'){ p.z = this.road.lotZ - 0.4; if (this.eng.player.body) this.eng.player.body.z = p.z; } }); }
     else if (this.zone === 'lot' && p.z > 26 && Math.abs(p.x) < 16) this.enter('road');
     if (this.zone === 'road' && this.eye && !this.act().flags.followedPlatEye){
       if (p.x < this.road.ditchX + 1.7) this.ditchT += dt; else this.ditchT = Math.max(0, this.ditchT - dt);
@@ -699,6 +791,7 @@ export class Weekend {
         else this.cliff();
       }
     }
+    if (this.npcs) this.npcs.sync(this.minute, false);
     this.saveT += dt;
     if (this.saveT > 6){ this.saveT = 0; this.syncProgress(); this.save(); }
   }
@@ -707,6 +800,7 @@ export class Weekend {
     if (!this.active) return;
     if (this.double && this.zone === 'lot') this.stepDouble(dt);
     if (this.eye && this.zone === 'road') this.stepEye(dt);
+    if (this.npcs && this.zone === 'main') this.npcs.update(dt);
     if (this.locksCam2 && this.double && this.world.cams){
       const cam = this.world.cams.find(c => c.id === 'store');
       if (cam){
@@ -831,7 +925,7 @@ export class Weekend {
     this.world.power = true;
     if (opt.minute != null) this.minute = opt.minute;
     this.zone = null;
-    await this.enter(id === 'ridgehouse' ? 'house' : id === 'ridgeroad' ? 'road' : id === 'lot' ? 'lot' : id, { instant: true, quiet: true });
+    await this.enter(id === 'ridgehouse' ? 'house' : id === 'ridgeroad' ? 'road' : id === 'mainstreet' ? 'main' : id === 'lot' ? 'lot' : id, { instant: true, quiet: true });
     if (opt.fog != null){ this.world.scene.fog.density = opt.fog; this.fogMul = 0; }
     this.applyLook();
     this.eng.show('hud-layer');
@@ -910,6 +1004,10 @@ export class Weekend {
       house: async () => { await this.cineZone('house', { minute: 8 * 60 + 10 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(120, 1.55, 2.55), look: new THREE.Vector3(120, 0.85, 0.95) }; },
       porch: async () => { await this.cineZone('house', { minute: 17 * 60 + 35 }); this.w().porchOn = true; this.syncMesh(); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(119.3, 1.45, 6.15), look: new THREE.Vector3(121.35, 1.35, 4.75) }; },
       bed: () => this.cineRider(),
+      main: async () => { await this.cineZone('main', { minute: 9 * 60 + 5 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(200.6, 1.6, 4.5), look: new THREE.Vector3(198.0, 1.6, 20) }; },
+      boone: async () => { await this.cineZone('main', { minute: 9 * 60 + 5 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(197.1, 1.55, 11.9), look: new THREE.Vector3(194.1, 1.75, 11.0) }; },
+      post: async () => { await this.cineZone('main', { minute: 11 * 60 + 35 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(196.6, 1.55, 23.6), look: new THREE.Vector3(194.25, 1.5, 22.5) }; },
+      andre: async () => { await this.cineZone('main', { minute: 13 * 60 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(205.4, 1.6, 53.0), look: new THREE.Vector3(208.0, 1.5, 54.4) }; },
       road: () => this.cineEye(),
       lot: () => this.cineDouble(),
       cam2: () => this.cineCam2(),

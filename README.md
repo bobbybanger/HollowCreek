@@ -10,7 +10,7 @@ Formerly **GRAVE SHIFT** / **GRAVE SHIFT 3D**. You work the night shift at a roa
 
 It runs in any modern browser. There is no install. Development needs no build step.
 
-This README includes the full documented story, the later-act bibles, and every documented future build note. Act I is playable. Act II Part One (Saturday, October 29) is playable. The rest of Act II and all of Act III are story bibles (expanded Dec 7, 2026), summarized here and written in full under `docs/`. Act IV is only a hook. Build phases 3–5 are still titles except where these bibles fill them in. Where something is only a hook or a title, that is stated plainly.
+This README includes the full documented story, the later-act bibles, and every documented future build note. Act I is playable. Act II Part One (Saturday, October 29) is playable, and since Dec 14, 2026 that Saturday includes Main Street in the daytime (Sheriff Boone in person, Tyler, Loretta, June Bug, Andre). The rest of Act II and all of Act III are story bibles (expanded Dec 7, 2026), summarized here and written in full under `docs/`. Act IV is only a hook. Build phases 3–5 are still titles except where these bibles fill them in. Where something is only a hook or a title, that is stated plainly.
 
 ### Contents
 
@@ -34,7 +34,7 @@ Verbatim source documents also live in this repo:
 
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
 - [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (Part One is in the game; Sunday and Monday are not)
-- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M2 / Part One built; M3 onward not)
+- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M3 built: Part One and Main Street; M4, Miss Dess's diner, is next)
 - [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (not yet built)
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
@@ -54,7 +54,7 @@ Your job is simple on paper: greet the regulars, watch them, talk to them, check
 
 The town has its own rules, the ones nobody wrote down: the broom stays by the door, straws up. The canopy stays on all night. The front door stays unlocked. Eat what Miss Bernie brings before midnight. Something under the low ground is keeping count.
 
-The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I** and **Act II Part One**. Act I is the five night shifts at the station. Part One is Saturday, October 29, at the ridge house, on the ridge road, and back at the lot after dark. Sunday, Halloween, and the rest of town are not built.
+The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I** and **Act II Part One**. Act I is the five night shifts at the station. Part One is Saturday, October 29, at the ridge house, on the ridge road, on Main Street in the daytime, and back at the lot after dark. The diner interior, Sunday, Halloween, and the rest of town are not built.
 
 ---
 
@@ -66,7 +66,7 @@ The locked vision for the game (not all of it is built yet) is a 2005 analog-hor
 4. Decide: hold **SERVE**, **REFUSE**, or **SHERIFF**. A wrong call costs you. A right one keeps the shift going.
 5. Do the clipboard chores, restock shelves from the back room, and follow Miss Bernie's small rules when you can.
 6. Survive until dawn. Night 5 ends on the **SHIFT CHANGE** cliffhanger, an End of Act I card, then a **WEEKEND** card.
-7. Saturday, October 29, starts at 8:10 AM in the ridge house. Eat, leave the broom straws-up, and turn the porch light on by 5:30. After dark: sleep, walk the ridge road, or go down to the lot. Every path ends at the lot. The time clock says **ALREADY IN**. That is the end of Act II, Part One.
+7. Saturday, October 29, starts at 8:10 AM in the ridge house. Eat, leave the broom straws-up, and turn the porch light on by 5:30. Between 7:00 AM and 5:30 PM you can take the dirt turn-off on the ridge road down to Main Street: Sheriff Boone is on his office steps until about 10, his nephew Tyler has a question at 9, Loretta at the post office has an envelope for you after 11:30, June Bug sells salt at Pike's, and Andre keeps the porch radio on. Miss Dess's opens later (next update). After dark: sleep, walk the ridge road, or go down to the lot. Every path ends at the lot. The time clock says **ALREADY IN**. That is the end of Act II, Part One.
 
 Failed runs still have their existing endings (rebranded). Story beats are optional to see; none of them block the loop.
 
@@ -308,7 +308,7 @@ Haint blue is on the canopy underside, the back-door frame, and the restroom doo
 
 ## Act II — "The Weekend Off"
 
-**Status: Act II Part One is playable (Dec 7, 2026). Sunday through Halloween are not.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1 and M2 of that spec: the ridge house on Saturday, the ridge road after 11:30, and the lot at night, ending on the Saturday cliffhanger. Main Street, the diner, Mt. Zion, the creek, and Monday are Part Two.
+**Status: Act II Part One is playable (Dec 7, 2026), with Main Street added on Dec 14, 2026 (milestone M3). Next: M4, Miss Dess's diner. Sunday through Halloween are not built.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1–M3 of that spec: the ridge house on Saturday, the ridge road, Main Street in the daytime (six storefronts, Boone's cruiser, talkable townsfolk with choices, timed beats from 9:00 to 11:30, porch and cruiser radios), and the lot at night, ending on the Saturday cliffhanger. The diner (M4), Mt. Zion, the creek, and Monday come next.
 
 **Dates:** Saturday, October 29 – Monday, October 31, 2005 (the weekend after Act I, through Halloween Monday). Halloween Monday is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. The player stays off the clock; the Second Shift keeps that thin night.
 
@@ -402,6 +402,19 @@ A **town**, when it is built, is described as a small walkable area: station lot
 
 Everything below is taken from the locked plan, the Phase 1 spec, the build-order CUT list, the Act II hooks, the trailer notes, and the progress logs. Items already shipped in later rounds are not repeated as if they were still unbuilt (for example, the day/night clock, HollowLedger, procedural radio beds, Miss Bernie's arc, and the collision guard did ship after the first-week SHOULD/CUT list was written). This section is the remainder, plus documented gaps.
 
+### Act II build progress
+
+| Milestone | What | Status |
+|---|---|---|
+| M1 | Weekend shell + ridge house (Saturday day at home) | Done (Dec 7, 2026) |
+| M2 | Ridge road + the lot at night (the three Saturday-night paths) | Done (Dec 7, 2026) |
+| M3 | Main Street, Saturday daytime: Boone, Tyler, Loretta's envelope, June Bug's salt, Andre's porch | **Done (Dec 14, 2026)** |
+| M4 | Miss Dess's diner + eating | **Next** (the diner door on Main Street says "later today" until then) |
+| M5–M7 | Sunday at Mt. Zion, Sunday night at the creek, Halloween Monday + cliffhanger | Not built |
+| M8 | Polish, perf, full QA, ship | Not built |
+
+Also fixed on Dec 14, 2026: the gas station restroom is reachable again (a shelf run used to cover its door).
+
 ### Next story updates (planned, not built)
 
 - **Act II, "The Weekend Off"** — full bible in [`docs/ACT2.md`](docs/ACT2.md). Sat Oct 29–Mon Oct 31, 2005. Halloween Monday is treated as part of the weekend (no clerk scheduled). Walk the town, days and weekends, more of the Hollow, the Records; all ten hooks kept; cliffhanger on Halloween night.
@@ -423,7 +436,7 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 
 ### Documented gaps and unfinished work in the current game
 
-- **Visible Sheriff Ray Boone.** He is a written story character. In the current build he has no visible actor or body; only his real cruiser with the light bar pulls up. The Act II plan puts him on the office steps in person; the Act III plan gives him a full on-screen arc. A visible Boone model is not in the game yet.
+- **Sheriff Ray Boone on the night shift.** Since Dec 14, 2026 he is visible in person on Main Street on Saturday morning (tan uniform, campaign hat, coffee). During Act I's night shifts he is still only his cruiser and his voice; the Act III plan gives him a full on-screen arc.
 - **P1-7 settings page and phone UI — deploy pending.** The scrollable settings page (sticky CLOSE/BACK, Esc, tap-outside) and the phone UI fixes (WAIT no longer overlapping other belt items, radio ticker under the DVR stamp, hidden chrome on the report, sticky CLOCK IN, wrapping "HUMAN OR MONSTER?") are in this source tree (`d9ec136`, `d9a317a`, `dce7eb8`). No production deploy ID was logged for that round. The last logged live deploy is P1-6 (`dpl_2oeyvNmKguMaqMFL5w54UiKcHPkk`). Live Vercel may still be the P1-6 build.
 - **Phone glitches.** After the P1-6 collision pass, remaining glitches on the phone were called out, and a full Night 1 playthrough on a phone-size screen was started so they could be seen and fixed together with the settings page. That work was stopped before a live update was confirmed. Some phone-size live tests were also not re-run on the final P1-6 build (budget). This README does not invent a list of specific unfixed phone bugs beyond what was already patched in P1-7 source.
 - **Held-back UI extras** from the 2005 art pass, logged as unused or dropped: the loading-2005 screen, UI frames, and the price-card atlas. The title logo PNG was logged as still having a black card background at that time.

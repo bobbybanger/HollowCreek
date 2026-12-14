@@ -363,6 +363,8 @@ function loop(){
   crtUpdate(t, dt);
   glitch = Math.max(0, glitch - dt*1.5);
   const san = G().phase==='idle' ? 100 : G().sanity;
+  // ?perf counts the whole main frame (scene + shadow + post passes), not just the last post pass
+  if(params.has('perf')){ renderer.info.autoReset = false; renderer.info.reset(); }
   if(game.camsOpen){ renderer.setRenderTarget(null); renderer.setClearColor(0x030503); renderer.clear(); drawCamOverlay(t); }
   else fx.render(t, (100-san)/100*0.8 + (G().lingering?0.1:0), glitch + (G().flickerT>0?0.3:0), settings.fx);
   if(params.has('perf')){ const inf = renderer.info.render; world._perf = { fps: eng.fps, calls: inf.calls, tris: inf.triangles };

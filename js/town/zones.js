@@ -171,7 +171,15 @@ export function buildRoad(world){
   }
   // banks so you stay on the strip
   solid(world, g, cols, 0.4, 1.2, 86, dirt, OX - 6.3, 0.5, OZ + 42);
-  solid(world, g, cols, 0.4, 1.2, 86, dirt, OX + 5.2, 0.5, OZ + 42);
+  // east bank, with a gap at the turn-off down into town (z OZ+9..OZ+13.4)
+  solid(world, g, cols, 0.4, 1.2, 10, dirt, OX + 5.2, 0.5, OZ + 4);
+  solid(world, g, cols, 0.4, 1.2, 85 - 13.4, dirt, OX + 5.2, 0.5, OZ + 13.4 + (85 - 13.4) / 2);
+  solid(world, g, cols, 0.3, 1.0, 4.4, dirt, OX + 7.4, 0.5, OZ + 11.2);
+  mesh(world, g, 2.6, 0.04, 4.0, dirt, OX + 6.2, 0.0, OZ + 11.2);
+  // signpost at the turn-off
+  mesh(world, g, 0.1, 2.0, 0.1, bark, OX + 4.75, 1.0, OZ + 13.0);
+  const townSign = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.3), new THREE.MeshStandardMaterial({ map: world.sign('MAIN ST  →', 384, 104, '#efe3c8', '#2b1e12', 'bold 52px Georgia'), roughness: 0.8 }));
+  townSign.position.set(OX + 4.7, 1.75, OZ + 13.0); townSign.rotation.y = -Math.PI / 2; g.add(townSign);
   solid(world, g, cols, 14, 1.2, 0.4, dirt, OX, 0.5, OZ + 86);
   // a gate back toward the house, open in the middle
   solid(world, g, cols, 4, 1.1, 0.2, bark, OX - 3.2, 0.55, OZ + 2);
@@ -183,8 +191,11 @@ export function buildRoad(world){
     spots: {
       spawn: new THREE.Vector3(OX, 0, OZ + 8),
       home: new THREE.Vector3(OX, 1, OZ + 4),
-      lot: new THREE.Vector3(OX, 1, OZ + 78)
+      lot: new THREE.Vector3(OX, 1, OZ + 78),
+      town: new THREE.Vector3(OX + 4.8, 1.1, OZ + 11.2),
+      fromTown: new THREE.Vector3(OX + 4.0, 0, OZ + 11.2)
     },
+    townX: OX + 5.6, townZ0: OZ + 9, townZ1: OZ + 13.4,
     homeZ: OZ + 3.2,
     lotZ: OZ + 76
   };

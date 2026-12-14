@@ -484,3 +484,17 @@ body.sheet-open .receipt{max-height:calc(100dvh - var(--sa-t) - var(--sa-b) - va
     background:linear-gradient(#d7c4a8,#b89a78);
   }
 }
+
+/* Act II M3: two-button talk choices inside the caption box (44 px targets, phone safe) */
+.dlg-choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dlg-choices[hidden]{display:none}
+.dlg-choice{flex:1 1 44%;min-height:44px;padding:8px 10px;font:inherit;font-size:.95em;text-align:left;color:var(--paper,#efe3c8);background:rgba(60,42,24,.95);border:2px solid var(--brown,#8a6a42);border-radius:4px;cursor:pointer;touch-action:manipulation}
+.dlg-choice span{display:inline-block;min-width:1.4em;opacity:.7}
+.dlg-choice:hover,.dlg-choice:focus-visible{background:rgba(110,78,40,.95);outline:none}
+#dialogue.choosing .dlg-more{display:none}
+#dialogue.choosing{pointer-events:auto}
+/* the choice needs the whole caption box (landscape phones cap it at 22dvh otherwise) and no toast on top of it */
+#dialogue.choosing{max-height:none}
+body.touch:not(.panel-open) #dialogue.choosing{max-height:calc(100dvh - var(--sa-t, 0px) - var(--gs-hud-h, 52px) - var(--gs-dvr-block, 0px) - 16px);overflow-y:auto}
+body.town-choosing #toast{visibility:hidden}
+@media (orientation:landscape) and (max-height:500px){ .dlg-choices{flex-wrap:nowrap} .dlg-choice{font-size:.85em;padding:6px 8px} }

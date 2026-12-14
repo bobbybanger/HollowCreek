@@ -251,11 +251,11 @@
       -5.43
     ],
     "grab:BR:N:3": [
-      5.2,
+      4.05,
       -5.43
     ],
     "grab:BR:N:4": [
-      7.2,
+      7.35,
       -5.43
     ],
     "grab:COOL:W:1": [
@@ -1100,7 +1100,7 @@
     "grab:BR:N:3": {
       "kind": "grab",
       "shelfPoint": [
-        5.2,
+        4.05,
         -5.85
       ],
       "shelfHeights": [
@@ -1117,7 +1117,7 @@
     "grab:BR:N:4": {
       "kind": "grab",
       "shelfPoint": [
-        7.2,
+        7.35,
         -5.85
       ],
       "shelfHeights": [

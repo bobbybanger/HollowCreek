@@ -247,6 +247,12 @@ export class Actors {
         const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.125,0.05), new THREE.MeshStandardMaterial({map:t, roughness:0.9, polygonOffset:true, polygonOffsetFactor:-2}));
         patch.position.set(0,0.055,0.104); patch.rotation.x = -0.5; g.add(patch); }
       g.position.y = 0.055; }
+    else if(h.t==='campaign'){ // Act II: Sheriff Boone's campaign hat (flat brim, pinched four-dent crown, leather band)
+      const m = mat(h.col||0x8a6a42, 0.75);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.012,28), m); brim.scale.z = 1.08;
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.112,0.12,4,1), m); crown.position.y = 0.066; crown.rotation.y = Math.PI/4; crown.scale.set(1,1,1.1);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.103,0.108,0.025,18), mat(0x3a2414, 0.5)); band.position.y = 0.02; band.scale.z = 1.1;
+      g.add(brim, crown, band); g.position.y = 0.075; }
     else if(h.t==='hardhat'){ const m = mat(h.col||0xe8c23d, 0.45); const c = new THREE.Mesh(new THREE.SphereGeometry(0.13,18,9,0,Math.PI*2,0,Math.PI/2), m); c.scale.set(1,0.92,1.1);
       const r = new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.165,0.012,20), m); r.scale.z = 1.1; const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.24), m); ridge.position.y = 0.118; g.add(c, r, ridge); g.position.y = 0.05; }
     else if(h.t==='scarf' || h.t==='bonnet'){ const clear = h.t==='bonnet';
@@ -305,6 +311,10 @@ export class Actors {
     if(id.cardigan && !lite){ [-1,1].forEach(sd=>{ const p = flat(0.085, 0.36, null, id.cardigan, sd*0.105, chestY-0.07, front+0.004, 0); p.rotation.y = sd*0.35; }); }
     if(id.patch){ const p = flat(0.06, 0.05, null, id.patch, -0.17*Math.sqrt(w), chestY+0.02, 0.0, 0); p.rotation.y = -Math.PI/2.4; }
     if(id.neckerchief){ const n = new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,3), new THREE.MeshStandardMaterial({color:id.neckerchief, roughness:0.85})); n.rotation.x = Math.PI; n.scale.z = 0.2; n.position.set(0, H-0.28-nk, front+0.01); root.add(n); }
+    if(id.star){ const sh = new THREE.Shape(); for(let i=0;i<10;i++){ const r = i%2 ? 0.012 : 0.026, a = Math.PI/2 + i*Math.PI/5; const x = Math.cos(a)*r, y = Math.sin(a)*r; if(i) sh.lineTo(x,y); else sh.moveTo(x,y); }
+      const st = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({color:0xd8b24a, metalness:0.8, roughness:0.3, polygonOffset:true, polygonOffsetFactor:-2}));
+      st.position.set(0.075, chestY+0.06, front+0.016); st.rotation.x = -0.08; root.add(st); }
+    if(id.apron){ const ap = flat(0.34, 0.5, null, id.apron, 0, chestY-0.22, front+0.03, -0.04); ap.userData.apron = true; }
     if(id.cb){ const mic = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.07,0.03), new THREE.MeshStandardMaterial({color:0x1a1a1a, roughness:0.5})); mic.position.set(-0.09, chestY+0.02, front+0.02); root.add(mic); }
     if(id.program){ const pr = flat(0.07, 0.1, null, 0xf0ece0, -0.08, chestY+0.04, front+0.016, 0); }
     if(id.bundle){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10), new THREE.MeshStandardMaterial({color:id.bundle, roughness:1})); b.scale.set(1.25,0.75,0.8); b.position.set(0.02, chestY-0.18, front+0.1); root.add(b); }
