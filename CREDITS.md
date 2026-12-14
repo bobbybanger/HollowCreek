@@ -1,4 +1,4 @@
-# GRAVE SHIFT 3D: credits and licenses
+# HOLLOW CREEK (formerly GRAVE SHIFT 3D): credits and licenses
 
 Every third-party file in this build is either CC0 (public domain dedication) or CC-BY. No Mixamo or other non-free content is used. Anything not listed here (the building, counter, gondolas, cigarette gantry, pumps, canopy, pole sign, phone booth, rotary wall phone, fluorescent troffers, doors, rain, CRT/VHS shaders, all audio) is procedural code written for this project.
 
@@ -96,3 +96,13 @@ glTF-Transform (MIT), sharp (Apache-2.0), esbuild (MIT), Playwright (Apache-2.0)
 
 - Miss Bernie's voice lines: generated with ElevenLabs (voice "Kelli LaShae"), eleven_v3, on the owner's paid plan.
 - Radio music (WHCR 101.3, WGHC 1170, WSOL 96.9): original procedural WebAudio beds written for this game; all song titles and artists are fictional.
+
+
+## Act II, "The Weekend Off" (Dec 2026)
+
+- **Miss Bernie's voice:** generated with ElevenLabs on the owner's paid plan (voice "Kelli LaShae", model eleven_v3). The files are `assets/audio/bernie-*.mp3`.
+- **Mt. Zion hymn bed** (`assets/audio/mtzion-hymn.mp3`, Sunday service): an original instrumental generated with ElevenLabs Music on the owner's paid plan for this game. It isn't a recording of any real congregation.
+- **Town people** (Bernie, Boone, Tyler, Loretta, June Bug, Andre, Dess and the diner regulars, Mt. Zion's congregation, Otis, Tamika and the rest): the same CC0 Quaternius rigs listed above, with runtime outfits, tints and scale.
+- **The ridge house, the ridge road, Main Street, Miss Dess's diner, Mt. Zion (sanctuary, choir loft, lawn, trunk-or-treat lot), the creek trail and the 1847 foundation, the Open Mouths, the porch bucket, the house phone, the stills and the end screens:** procedural geometry, canvas textures and shaders written for this project. There are no new third-party files.
+- **Story and history text** (notes 7–14, H5–H8, radio lines, Mrs. Albright's letter, the Thin Point): written for this game. The slavery-era history is fictional, but grounded in the real history of the American South. It is written with care: no depictions of violence, and no bodies shown.
+- **Engine:** three.js (MIT), bundled with esbuild (MIT). Hosted on Vercel's free tier.

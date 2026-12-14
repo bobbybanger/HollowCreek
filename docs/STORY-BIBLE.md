@@ -219,7 +219,7 @@ Footer: "COMING SOON" · "Your save and your habits will carry over." · `BACK T
 
 ## HOLLOW CREEK — story bible (Act II)
 
-This is the Act II story bible for Hollow Creek: the weekend, the town, the Second Shift, and the Halloween-night cliffhanger. It expands `docs/ACT2.md` to the grain of `docs/STORY.md`. Decisions in that plan are kept; new detail is listed under "What I added". Not yet built.
+This is the Act II story bible for Hollow Creek: the weekend, the town, the Second Shift, and the Halloween-night cliffhanger. It expands `docs/ACT2.md` to the grain of `docs/STORY.md`. Decisions in that plan are kept; new detail is listed under "What I added". Built and playable: Act II is complete in the game as of Dec 14, 2026 (see "As built" below).
 
 ---
 
@@ -371,6 +371,8 @@ This is what the game now says, beyond the beats above. It does not change any e
 **Monday night.** A porch bucket where an Open Mouth looks up out of the water. Tip it out and the water lands a long time after it should. Note 14 inside the door at 9:00 PM. At 10:45 PM, a knock: three, then three. Bernie's knock is three, then two. Don't answer.
 
 **The Thin Point (11:40 PM).** The radio says your name half a second late. A pale light waits at the edge of the yard, or at the gate if you followed it Saturday. Bernie calls; what she says depends on `ruthPushed` and `arguedFigure`. Then: chunk-chunk from the porch, dead air, and the straws counted. If the Rider got in on Saturday (`riderIn`), the counting is inside the room. Boone's line changes with whether he "looked fine" or "looked off", and with `neverLot`. Variant: you are at the lot, and CAM 2 and CAM 4 show it. The last stills are grayscale: your door; the rack (the card reads IN 12:00 AM TUE, and Albright's slot is empty); the broom, moved. Then the card: **SHIFTS KEPT — 7. You worked five.** Two nights were kept for you, by something that knows how you work when you're tired. END OF ACT II. Act III begins Tuesday, Nov 1.
+
+**Handoff to Act III.** The Thin Point writes an `act3` record into the save: day `tue`, the Act II flags (riderIn, sawFigure, sawRack, arguedFigure, followedPlatEye, ruthPushed, triedDig, lukeCall, readLetter), debt, notes, copy accuracy, whether the cliff found you at the house or the lot, whether Bernie came Monday, and whether you heard the knock. Act III opens on Tuesday, Nov 1. Your card already reads IN 12:00 AM TUE. Albright's slot is empty. Two shifts were kept in your name, and payroll has already cut the check for them. Whether you cash it is the first thing Act III asks.
 
 **Gated history.** H5 and H6 are approved and in the game. H7 (the folder, note 12) and H8 (Bernie's creek card) stay held behind placeholders until Bobby reviews the exact text.
 

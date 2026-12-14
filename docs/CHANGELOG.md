@@ -2,7 +2,15 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
+
+## Act II M8: polish, perf and full QA. Act II is complete — Dec 14, 2026
+
+- **Continue** on the title, after you finish Act II, now opens the Act III Coming Soon screen.
+- The **use prompt** no longer stays on screen during cutscenes and fades.
+- **Every Thin Point variant tested** (the Rider in the room, the arguments, Mother Ruth, the Plat-Eye at the gate, the dig, low copy accuracy, the lot), plus Replay Halloween, Replay the weekend, Continue, and Forget me. 0 errors, 0 missing files.
+- **Perf on phones (low):** every town zone draws 27–89 calls. No new shader compiles after the prewarm.
+- **CREDITS.md** has a new Act II section. The README marks **Act II complete**. The story bible has the canon as built and the Act III handoff.
 
 ## Act II M7: Halloween Monday and THE THIN POINT — Dec 14, 2026
 

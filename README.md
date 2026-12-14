@@ -414,18 +414,32 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 | M4 | Miss Dess's diner + eating | **Done (Dec 14, 2026)** |
 | M5 | Sunday at Mt. Zion (sanctuary, choir, service) | **Done (Dec 14, 2026)**; H5/H6 approved and shipped in M6 |
 | M6 | Sunday night at the creek | **Done (Dec 14, 2026)**; H8 held for review |
-| M7 | Halloween Monday + cliffhanger | Not built |
-| M8 | Polish, perf, full QA, ship | Not built |
+| M7 | Halloween Monday + THE THIN POINT cliffhanger, END OF ACT II, Act III Coming Soon | **Done (Dec 14, 2026)**; H7 held for review |
+| M8 | Polish, perf, full QA, CREDITS, docs, ship | **Done (Dec 14, 2026)** |
+
+### Act II complete
+
+Act II, "The Weekend Off", is playable end to end. Here is what you can play after the five Act I nights:
+
+- **Saturday, Oct 29:** the ridge house, the ridge road, Main Street in the daytime, Miss Dess's diner, and the lot at night (three paths, ALREADY IN).
+- **Sunday, Oct 30:** homecoming service at Mt. Zion with the choir, the covered-dish lawn, and Sunday night on the creek trail at the 1847 foundation (the Open Mouths, the shovel, Miss Bernie with her flashlight).
+- **Halloween Monday, Oct 31:** salt by every candy bowl, Mr. Luke's call about the paycheck, Mrs. Albright's 1969 letter, trunk-or-treat at Mt. Zion, Bernie at 5:15, the bucket, the knock, and **THE THIN POINT** at 11:40 PM: "SHIFTS KEPT — 7. You worked five."
+- **After the end:** END OF ACT II, then the Act III Coming Soon screen with Replay the weekend and Replay Halloween. Continue on the title brings you back to that screen.
+- **Still held for Bobby's review:** the exact text of H7 (the folder, note 12) and H8 (Bernie's creek card). The game shows placeholders until then.
+
+**Act III next:** "Below the Line" (Tue Nov 1 – Sat Nov 5, 2005). The full bible is in [`docs/ACT3.md`](docs/ACT3.md). Your save already carries the Act II flags it needs.
 
 Also fixed on Dec 14, 2026: the gas station restroom is reachable again (a shelf run used to cover its door).
 
 ### Next story updates (planned, not built)
 
-- **Act II, "The Weekend Off"** — full bible in [`docs/ACT2.md`](docs/ACT2.md). Sat Oct 29–Mon Oct 31, 2005. Halloween Monday is treated as part of the weekend (no clerk scheduled). Walk the town, days and weekends, more of the Hollow, the Records; all ten hooks kept; cliffhanger on Halloween night.
+- **Act II, "The Weekend Off"**: built and playable (see "Act II complete" above).
 - **Act III, "Below the Line"** — full bible in [`docs/ACT3.md`](docs/ACT3.md). Required nights Tue–Fri Nov 1–4; the act runs through Sat Nov 5 dawn. Boone on screen; Judith; the quilt and the seventh name; foundation and count payoffs; cliffhanger into Act IV.
 - **Act IV** — not written. Hook only: whether the clerk remains a person in the valley or only a shift.
 
 ### Reserved build features (cut from the first ship week, still documented as future work)
+
+Act II has since shipped several of these: the walkable town (lot, road, Main Street, the diner, the church), the ridge home, daytime play and weekends, the Rider and the Open Mouths in gameplay, and the salt, haint-blue and broom habits. The list is kept as the original record.
 
 - Walkable town / open area: lot, road, short main street; diner and church interiors; 4–5 interactive spots (diner, church steps, payphone, sheriff door, woods trail); simple NPCs; music in the diner and in cars.
 - Player home stub on the ridge (the Act I ending uses a 2D porch card only).
