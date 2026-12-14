@@ -39,6 +39,9 @@ export const Radio = {
     return true;
   },
   levelNow(){ return (this.on ? this.vol * (this.ducked ? 0.35 : 1) : 0); },
+  // move the set (the station counter by default; a porch, a diner back bar, a car dash in Act II)
+  place(x, y, z){ if(!this.ready || !this.pan) return; const k = x + ',' + y + ',' + z; if(this._at === k) return; this._at = k;
+    const p = this.pan, t = AU.ctx.currentTime; if(p.positionX){ p.positionX.setValueAtTime(x, t); p.positionY.setValueAtTime(y, t); p.positionZ.setValueAtTime(z, t); } else p.setPosition(x, y, z); },
   apply(){ if(!this.ready) return; const t = AU.ctx.currentTime; this.out.gain.setTargetAtTime(this.levelNow(), t, 0.15); this.hiss.gain.setTargetAtTime(this.on ? 0.022 + (this.glitchUntil > t ? 0.05 : 0) : 0, t, 0.1); },
   start(idx){ if(!AU.started) return false; if(!this.init()) return false; if(idx !== undefined) this.idx = idx; this.on = true; this.newSong(); this.apply();
     if(!this.timer){ this.nextT = AU.ctx.currentTime + 0.1; this.timer = setInterval(() => this.pump(), 30); } return true; },

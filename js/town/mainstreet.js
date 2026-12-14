@@ -13,7 +13,7 @@ function matKey(m){
   return [m.type, m.name, c(m.color), c(m.emissive), m.emissiveIntensity, m.map ? m.map.uuid : '', m.normalMap ? m.normalMap.uuid : '', m.roughnessMap ? m.roughnessMap.uuid : '',
     m.roughness, m.metalness, m.transparent, m.opacity, m.side, m.alphaTest, !!m.onBeforeCompile && m.onBeforeCompile.toString().length].join('|');
 }
-function bakeCar(C, castShadow){
+export function bakeCar(C, castShadow){
   const g = C.g; g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
   const buckets = new Map(); const drop = [];
@@ -65,7 +65,7 @@ function bakeCar(C, castShadow){
 export const MX = 200;
 const X = (x) => MX + x;
 
-class Merge {
+export class Merge {
   constructor(){ this.parts = []; }
   add(geo, color, x, y, z, ry = 0, rx = 0){
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -84,7 +84,7 @@ class Merge {
 }
 
 // sign atlas: 8 rows of 1024 x 128
-function signAtlas(world, signs){
+export function signAtlas(world, signs){
   const rows = 8, W = 1024, RH = 128;
   const tex = world.canvasTex(W, RH * rows, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, RH * rows);
@@ -101,7 +101,7 @@ function signAtlas(world, signs){
   return { tex, rows, uv: (i) => [0, 1 - (i + 1) / rows, 1, 1 - i / rows] };
 }
 
-function plane(w, h, uv, x, y, z, ry){
+export function plane(w, h, uv, x, y, z, ry){
   const g = new THREE.PlaneGeometry(w, h);
   if (uv){ const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) ? uv[2] : uv[0], a.getY(i) ? uv[3] : uv[1]); }
   g.rotateY(ry || 0); g.translate(x, y, z);

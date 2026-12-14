@@ -1,4 +1,4 @@
-// Act II Part One. Saturday, October 29, 2005: the ridge house, the ridge road, the lot at night.
+// Act II Part One. Saturday, October 29, 2005: the ridge house, the ridge road, Main Street, Miss Dess's diner, the lot at night.
 // Zones swap behind a fade. The station World stays built and is shown only for the lot.
 import * as THREE from 'three';
 import { Physics } from '../collision.js';
@@ -8,6 +8,7 @@ import { EV, emit, on } from '../gs2k/events.js';
 import { LAYER, SPOT } from '../config.js';
 import { buildHouse, buildRoad, paintClock } from './zones.js';
 import { buildMainStreet } from './mainstreet.js';
+import { buildDiner, DX } from './diner.js';
 import { TownNPCs } from './npcs.js';
 import { blankAct2, copyAccuracy, daySky, fmtMinute, choreRoute, tillLine, MIN_PER_SEC, WAIT_MUL } from './schedule.js';
 
@@ -47,7 +48,7 @@ export class Weekend {
     });
     INTER.push(
       item('a2-note', 'house', 'note', 2.2, () => 'Read the note', () => this.readNote(7)),
-      item('a2-plate', 'house', 'plate', 2.2, () => this.w().fed ? 'The plate is empty' : 'Eat', () => this.eat(), () => !this.w().fed),
+      item('a2-plate', 'house', 'plate', 2.2, () => this.w().fed ? 'Eat Bernie\'s plate anyway' : 'Eat', () => this.eat(), () => !this.w().plateEaten),
       item('a2-broom', 'house', 'broom', 2.2, () => this.w().broomUp ? 'Lay the broom down' : 'Stand the broom up, straws up', () => this.toggleBroom()),
       item('a2-light', 'house', 'light', 2.2, () => this.w().porchOn ? 'Porch light is on' : 'Turn the porch light on', () => this.toggleLight()),
       item('a2-book', 'house', 'book', 2.2, () => 'The record book', () => this.book()),
@@ -65,6 +66,14 @@ export class Weekend {
       item('ms-post', 'main', 'postDoor', 2.0, () => 'Post office', () => this.game.toastMsg(this.npcs.live.has('loretta') ? 'Loretta is right there at the door.' : 'SATURDAY 9 TO 3. The lobby is dark.')),
       item('ms-grocery', 'main', 'groceryDoor', 2.0, () => "Pike's Grocery", () => this.game.toastMsg(this.npcs.live.has('junebug') ? 'June Bug runs it from the sidewalk on Saturdays. Ask him.' : 'Closed. A sign: BACK 7 A.M.')),
       item('ms-diner', 'main', 'dinerDoor', 2.0, () => "Miss Dess's", () => this.dinerDoor()),
+      item('dn-exit', 'diner', 'exit', 2.2, () => 'Back out to Main Street', () => this.leaveDiner()),
+      item('dn-booth', 'diner', 'eatBooth', 1.9, () => this.w().dinerFed ? 'Linger over coffee' : 'Sit and eat', () => this.w().dinerFed ? this.waitNext() : this.dinerEat('booth')),
+      item('dn-stool', 'diner', 'eatStool', 1.5, () => 'Take the stool and eat', () => this.dinerEat('stool'), () => !this.w().dinerFed),
+      item('dn-photo', 'diner', 'photo', 2.6, () => 'The photo behind the register', () => this.photo()),
+      item('dn-menu', 'diner', 'menu', 3.2, () => 'The menu board', () => this.game.sheet("MISS DESS'S", '<ul><li><b>Fried fish plate</b> — 4.95</li><li><b>Smothered chops</b> — 5.75</li><li><b>Greens · yams · mac</b> — 1.50</li><li><b>Cornbread</b> — .75</li><li><b>Sweet tea · coffee</b> — .90</li><li><b>Peach cobbler</b> — 1.95</li></ul><p>OPEN 7-3 · THURSDAY THROUGH SUNDAY</p>')),
+      item('dn-radio', 'diner', 'radio', 2.2, () => this.radioOn ? 'Diner radio (96.9)' : 'Turn the diner radio back on', () => { if (!this.radioOn){ this.radioOn = true; } this.npcs.radio('diner'); }),
+      item('dn-juke', 'diner', 'jukebox', 1.8, () => 'Jukebox', () => this.game.toastMsg('OUT OF ORDER. A dime taped to the glass, and somebody\'s initials.')),
+      item('dn-ticket', 'diner', 'ticket', 1.8, () => 'The ticket', () => this.readNote(8), () => !!(this.diner && this.diner.ticket.visible)),
       item('ms-feed', 'main', 'feedDoor', 2.0, () => 'Feed & Seed', () => this.game.toastMsg('CLOSED SATURDAY AFTERNOONS. Seed corn is in.')),
       item('ms-barber', 'main', 'barberDoor', 2.0, () => "Leon's Barber", () => this.game.toastMsg('BACK AT 1. The chair is empty.')),
       item('ms-church', 'main', 'churchSign', 2.4, () => 'The church sign', () => this.game.sheet('MT. ZION A.M.E.', '<p>HOMECOMING SUNDAY · 11:00</p><p>Covered dish to follow. All welcome.</p>')),
@@ -76,13 +85,13 @@ export class Weekend {
         label: () => 'Speak to the clerk', use: () => this.speak() },
       { id: 'ms-radio-andre', range: 2.6, cone: 0.45, pos: () => this.zone === 'main' && this.main ? this.main.spots.andreRadio.clone() : null,
         ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking,
-        label: () => this.radioOn ? 'Porch radio (101.3)' : 'Turn up the porch radio', use: () => { this.radioOn = true; this.npcs.radio('andre'); } },
+        label: () => this.radioOn ? 'Porch radio (101.3)' : 'Turn up the porch radio', use: () => { this.radioOn = true; const r = this.main.spots.andreRadio; this.radioAt = [r.x, r.y, r.z]; this.radioIdx = 0; this.npcs.radio('andre'); } },
       { id: 'ms-radio-patrol', range: 2.4, cone: 0.45, pos: () => this.zone === 'main' && this.main && this.main.cars.patrol && this.main.cars.patrol.g.visible && !this.main.cars.patrol.driving ? this.main.spots.patrolRadio.clone() : null,
         ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking,
         label: () => 'Car radio', use: () => this.npcs.radio('patrol') },
-      ...['boone', 'tyler', 'loretta', 'junebug', 'andre'].map(id => ({ id: 'ms-npc-' + id, range: 2.4, cone: 0.5,
-        pos: () => { const a = this.zone === 'main' && this.npcs && this.npcs.live.get(id); return a && !a.leaving ? a.root.position.clone().setY(1.45 + (a.baseY || 0)) : null; },
-        ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking && !!this.npcs.pick(this.npcs.def(id) || {}),
+      ...[['boone', 'main'], ['tyler', 'main'], ['loretta', 'main'], ['junebug', 'main'], ['andre', 'main'], ['dess', 'diner'], ['earl', 'diner'], ['mabel', 'diner'], ['demarcus', 'diner'], ['diane', 'diner']].map(([id, zn]) => ({ id: (zn === 'main' ? 'ms-npc-' : 'dn-npc-') + id, range: zn === 'diner' ? 1.9 : 2.4, cone: 0.5,
+        pos: () => { const a = this.zone === zn && this.npcs && this.npcs.live.get(id); return a && !a.leaving ? a.root.position.clone().setY((a.seated ? 1.05 : 1.45) + (a.seated ? 0 : (a.baseY || 0))) : null; },
+        ok: () => this.active && !this.busy && this.zone === zn && !this.npcs.talking && !!this.npcs.pick(this.npcs.def(id) || {}),
         label: () => 'Talk to ' + this.npcLabel(id), use: () => this.npcs.talk(id) })),
       { id: 'a2-lot-road', range: 3, pos: () => this.zone === 'lot' ? V(4.6, 1.2, 24) : null,
         ok: () => this.active && !this.busy && this.zone === 'lot',
@@ -123,17 +132,51 @@ export class Weekend {
     CINE.fixedDt = 1 / 24;
   }
 
-  npcLabel(id){ return ({ boone: 'Sheriff Boone', tyler: 'Tyler', loretta: 'Loretta', junebug: 'June Bug', andre: 'Andre' })[id] || id; }
+  npcLabel(id){ return ({ boone: 'Sheriff Boone', tyler: 'Tyler', loretta: 'Loretta', junebug: 'June Bug', andre: 'Andre', dess: 'Miss Dess', earl: 'Earl', mabel: 'Mabel', demarcus: 'DeMarcus', diane: 'Diane' })[id] || id; }
+  dinerOpen(){ const m = this.minute; return m >= 7 * 60 && m < 15 * 60; }   // Thu-Sun 7-3; Saturday is a Thursday-to-Sunday day
   dinerDoor(){
-    // Act II M4 hook: the diner opens in the next build. For now it is full.
-    const m = this.minute;
-    if (m < 7 * 60 || m >= 15 * 60) this.game.toastMsg("Miss Dess's. OPEN 7-3. The chairs are up on the tables.");
-    else this.game.toastMsg('Every stool taken, the glass fogged from the grill. Dess sees you through it and holds up one finger: later today.');
+    if (!this.dinerOpen()){ this.game.toastMsg("Miss Dess's. OPEN 7-3, THURSDAY THROUGH SUNDAY. The chairs are up on the tables."); return; }
+    this.enter('diner');
+  }
+  leaveDiner(){ return this.enter('main', { from: 'diner' }); }
+  photo(){
+    const w = this.w(); const t = this.npcs.town(); t.sawPhoto = true;
+    this.game.sheet('BEHIND THE REGISTER', '<p>A staff photo, gone brown at the edges. 1967 in pencil on the mat.</p><p>An older waitress in a white apron, and beside her a young woman who stands the way Miss Dess stands. The older one\'s face is soft, like the camera moved just for her.</p><p>No names on the back. You checked.</p>');
+    if (!t.photoLogged){ t.photoLogged = true; this.game.log('The 1967 photo behind Miss Dess\'s register: an older waitress beside a young Dess. No names.', 'TOWN'); }
+    this.save();
+  }
+  async dinerEat(where){
+    const w = this.w(); if (w.dinerFed || this.busy) return;
+    if (this.minute >= 14 * 60 + 40){ this.game.say('Miss Dess', 'Grill\'s off, baby. Come back tomorrow. I open at seven.'); return; }
+    let pick = 0;
+    if (this.npcs.live.has('dess')){
+      await this.game.say('Miss Dess', where === 'stool' ? 'Counter\'s fine. What you having?' : 'Window booth. What you having?', { wait: true });
+      pick = await this.npcs.choose(['Fried fish plate', 'Smothered chops']);
+    }
+    const dish = pick ? 'smothered chops, greens and cornbread' : 'the fish plate, mac and greens, a square of cornbread';
+    this.busy = true;
+    try {
+      await this.fade(() => {
+        this.minute += 25;
+        const first = !w.fed;
+        w.dinerFed = true; w.fed = true; this.act().fed.sat = true;
+        if (first) this.game.change('sanity', 6);
+        const sp = where === 'stool' ? this.diner.spots.ticketStool : this.diner.spots.ticketBooth;
+        this.diner.ticket.position.copy(sp); this.diner.ticket.rotation.y = where === 'stool' ? 0 : -0.4; this.diner.ticket.visible = true;
+        w.ticketAt = where;
+        this.applyLook();
+        this.game.toastMsg('You eat ' + dish + '. Sweet tea, refilled twice.' + (first ? ' +6 Sanity.' : ''));
+        this.game.log('You ate at Miss Dess\'s. Saturday is fed.', 'ROUTINE');
+      });
+    } finally { this.busy = false; }
+    this.game.say('Miss Dess', 'Ticket\'s on the table. Don\'t argue with it.');
+    this.save();
   }
 
   spot(zone, name){
     if (name === 'note9') return new THREE.Vector3(-3.5, 1.05, 0.2);
-    const z = zone === 'house' ? this.house : zone === 'road' ? this.road : zone === 'main' ? this.main : null;
+    if (name === 'ticket') return this.diner && this.diner.ticket.visible ? this.diner.ticket.position.clone() : null;
+    const z = zone === 'house' ? this.house : zone === 'road' ? this.road : zone === 'main' ? this.main : zone === 'diner' ? this.diner : null;
     return z && z.spots[name];
   }
 
@@ -143,6 +186,7 @@ export class Weekend {
     this.house = buildHouse(this.world);
     this.road = buildRoad(this.world);
     this.main = buildMainStreet(this.world, this.eng.traffic, { low: (this.eng.settings && this.eng.settings.quality) === 'low' });
+    this.diner = buildDiner(this.world);
     this.npcs = this.npcs || new TownNPCs(this);
     this.sun = new THREE.DirectionalLight(0xfff2dd, 0);
     this.sun.position.set(28, 46, 14);
@@ -184,6 +228,8 @@ export class Weekend {
       this.game.G.sanity = Ledger.d.act2.sanity ?? this.game.G.sanity;
     }
     this.minute = this.w().minute;
+    { const dl = document.getElementById('dialogue'); if (dl && !this.npcs.talking) dl.hidden = true; }   // no Act I radio caption left on screen into Saturday
+    { const w = this.w(); if (w.plateEaten === undefined) w.plateEaten = !!w.fed && !w.dinerFed; }   // M3 saves: fed meant the plate
     this.loom = 0; this.ditchT = 0;   // a replayed Saturday must be able to reach the 3:00 lot again
     this.active = true;
     this.game.G.phase = 'weekend';
@@ -231,6 +277,7 @@ export class Weekend {
       this.house.group.visible = false;
       this.road.group.visible = false;
       if (this.main) this.main.group.visible = false;
+      if (this.diner) this.diner.group.visible = false;
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
       if (this.eng.guard) this.eng.guard.phys = this.stationPhys;
@@ -246,23 +293,39 @@ export class Weekend {
   // compile every weekend zone once, under the weekend light set, while the card/fade covers it (no hitch on the first walk into town)
   prewarm(){
     const r = this.eng.renderer, cam = this.eng.camera; if (!r || !r.compile) return;
-    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group };
+    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group, diner: this.diner && this.diner.group };
     const show = (zone) => {
       for (const k in G) if (G[k]) G[k].visible = k === zone;
       if (zone === 'lot') this.showStation(true); else this.showStation(false);
     };
     const prevRT = r.getRenderTarget(), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
     // each zone has its own visible light set, so each compiles under its own state
-    for (const zone of ['house', 'road', 'main', 'lot']){
-      if (zone !== 'lot' && !G[zone]) continue;
-      show(zone);
+    const minute = this.minute, sun = this.sun ? this.sun.intensity : 0;
+    // lotNight twice: once after the town zones (the road light state) and once after the house (the 3 AM pull to the lot)
+    for (const zone of ['house', 'road', 'main', 'diner', 'lotNight', 'house', 'lotNight']){
+      const zk = zone === 'lotNight' ? 'lot' : zone;
+      if (zk !== 'lot' && !G[zk]) continue;
+      show(zk);
       const temp = [];
-      if (zone === 'main' && this.npcs && this.npcs.data){
-        for (const n of this.npcs.data.npcs || []) if (!this.npcs.live.has(n.id)){ const a = this.npcs.spawn(n, false); if (a) temp.push(n.id); }
+      if ((zk === 'main' || zk === 'diner') && this.npcs && this.npcs.data){
+        for (const n of this.npcs.data.npcs || []) if ((n.zone || 'main') === zk && !this.npcs.live.has(n.id)){ const a = this.npcs.spawn(n, false); if (a) temp.push(n.id); }
+      }
+      // the lot is only ever seen after dark: compile it under the night look with the clerk behind the glass (its own skin/top programs)
+      let dbl = false;
+      if (zone === 'lotNight'){
+        this.minute = 22 * 60; this.applyLook();
+        if (!this.double){ this.spawnDouble(); dbl = !!this.double; }
       }
       // the frame renders through the post chain into a linear, untonemapped target: compile against the same kind of target
+      // compile() skips the shadow pass: draw one tiny frame with the shadow maps forced so caster depth programs (skinned NPCs, the clerk) exist too
+      // three draws the shadow pass with the previous frame's light state, so the first frame in a zone uses the last zone's lights: draw it twice
+      if (r.shadowMap && r.shadowMap.enabled){ try { const nu = r.shadowMap.needsUpdate; for (let i = 0; i < 2; i++){ r.shadowMap.needsUpdate = true; r.setRenderTarget(rt); r.render(this.world.scene, cam); } r.shadowMap.needsUpdate = nu; } catch (e) { /* first frame will build them instead */ } }
       try { r.setRenderTarget(rt); r.compile(this.world.scene, cam); } catch (e) { console.warn('prewarm', e && e.message); }
+      // the lot also feeds the CCTV/DVR chain (forceCrt): render each camera once so its target and post shaders exist before the first night visit
+      if (zone === 'lotNight' && this.eng.fx && this.world.cams) for (const c of this.world.cams){ try { this.eng.fx.renderCam(this.world.scene, c, 0.1); } catch (e) { /* the feed starts cold, no harm */ } }
       for (const id of temp) this.npcs.despawn(id);
+      if (dbl){ this.eng.actors.remove(this.double); this.double = null; }
+      if (zone === 'lotNight'){ this.minute = minute; this.applyLook(); if (this.sun) this.sun.intensity = sun; }
     }
     r.setRenderTarget(prevRT); rt.dispose();
     show(z);
@@ -293,6 +356,7 @@ export class Weekend {
         return;
       }
     }
+    if (!opt.quiet && zone === 'diner' && this.zone !== zone && !this.dinerOpen()){ this.game.toastMsg("Miss Dess's. OPEN 7-3, THURSDAY THROUGH SUNDAY."); return; }
     this._darkTold = false;
     this._entering = true;
     try {
@@ -309,12 +373,15 @@ export class Weekend {
     this.zone = zone;
     this.radioOn = false;
     const hop = prev && !opt.quiet;
-    if (hop) this.minute += zone === 'lot' ? 8 : (zone === 'main' || prev === 'main') ? 10 : 6;
+    const doorHop = zone === 'diner' || prev === 'diner';   // the diner door is a step off the sidewalk
+    this.radioAt = null; this.radioIdx = null;
+    if (hop) this.minute += doorHop ? 1 : zone === 'lot' ? 8 : (zone === 'main' || prev === 'main') ? 10 : 6;
     if (zone !== 'lot'){
       this.showStation(false);
       this.house.group.visible = zone === 'house';
       this.road.group.visible = zone === 'road';
       this.main.group.visible = zone === 'main';
+      this.diner.group.visible = zone === 'diner';
       const phys = this.physFor(zone);
       this.eng.player.phys = phys;
       if (this.eng.guard) this.eng.guard.phys = phys;
@@ -322,6 +389,7 @@ export class Weekend {
       this.house.group.visible = false;
       this.road.group.visible = false;
       this.main.group.visible = false;
+      this.diner.group.visible = false;
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
       if (this.eng.guard) this.eng.guard.phys = this.stationPhys;
@@ -330,7 +398,9 @@ export class Weekend {
       this.world.lights = { sales: true, canopy: true, sign: true, back: true };
     }
     let yaw = opt.yaw != null ? opt.yaw : (zone === 'house' ? 0 : zone === 'road' ? Math.PI : zone === 'main' ? Math.PI : 0);
-    let spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : zone === 'main' ? this.main.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
+    let spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : zone === 'main' ? this.main.spots.spawn : zone === 'diner' ? this.diner.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
+    if (zone === 'diner' && opt.yaw == null) yaw = Math.PI;
+    if (zone === 'main' && (opt.from === 'diner' || prev === 'diner')){ spawn = this.main.spots.dinerDoor; if (opt.yaw == null) yaw = Math.PI / 2; }
     if (zone === 'road' && (opt.from === 'main' || prev === 'main')){ spawn = this.road.spots.fromTown; if (opt.yaw == null) yaw = Math.PI / 2; }
     this.place(spawn, yaw);
     const a = this.act();
@@ -342,13 +412,27 @@ export class Weekend {
     if (zone === 'road') this.onRoad(opt);
     if (zone === 'lot') this.onLot(opt);
     if (zone === 'house') this.syncMesh();
+    if (zone === 'diner') this.onDiner(opt);
     if (this.npcs){ this.npcs.lastMinute = null; this.npcs.sync(this.minute, true); }
     if (zone === 'main' && this.npcs) this.npcs.lastMinute = this.minute;
     this.applyLook();
     this.save();
-    if (hop && !opt.quiet) this.game.toastMsg(zone === 'lot' ? 'Eight minutes, down to the lot.' : zone === 'main' ? 'Ten minutes down the hill into town.' : prev === 'main' ? 'Ten minutes back up the hill.' : 'A few minutes along the ridge.');
+    if (hop && !opt.quiet && zone === 'diner') this.game.toastMsg('The bell over the door. Grease, coffee, a radio low behind the counter.');
+    else if (hop && !opt.quiet && prev === 'diner') this.game.toastMsg('Back out on the sidewalk. ' + fmtMinute(this.minute) + '.');
+    else if (hop && !opt.quiet) this.game.toastMsg(zone === 'lot' ? 'Eight minutes, down to the lot.' : zone === 'main' ? 'Ten minutes down the hill into town.' : prev === 'main' ? 'Ten minutes back up the hill.' : 'A few minutes along the ridge.');
   }
 
+  onDiner(opt){
+    const w = this.w();
+    this.radioOn = true; this.radioAt = [this.diner.spots.radio.x, this.diner.spots.radio.y, this.diner.spots.radio.z]; this.radioIdx = 2;
+    const tk = this.diner.ticket;
+    tk.visible = !!w.ticketAt && !this.act().notes.includes(8);
+    if (tk.visible){ const sp = w.ticketAt === 'stool' ? this.diner.spots.ticketStool : this.diner.spots.ticketBooth; tk.position.copy(sp); tk.rotation.y = w.ticketAt === 'stool' ? 0 : -0.4; }
+    if (!opt.quiet && !(this._said || {}).dess && this.npcs.live.has('dess')){
+      (this._said = this._said || {}).dess = true;
+      setTimeout(() => { if (this.zone === 'diner' && !this.npcs.talking) this.game.say('Miss Dess', 'Come on in, let the heat out. Sit anywhere that\'s empty.'); }, 700 * this.k);
+    }
+  }
   onRoad(opt){
     const w = this.w();
     if (this.minute >= 23 * 60 + 30 && w && !w.roadDebt && !opt.quiet){
@@ -376,7 +460,7 @@ export class Weekend {
   }
 
   physFor(zone){
-    const z = zone === 'house' ? this.house : zone === 'main' ? this.main : this.road;
+    const z = zone === 'house' ? this.house : zone === 'main' ? this.main : zone === 'diner' ? this.diner : this.road;
     if (!z.phys){ z.phys = new Physics(z.colliders); z.phys.build(); }
     return z.phys;
   }
@@ -393,7 +477,7 @@ export class Weekend {
     b.rotation.z = up ? 0 : 1.25; b.position.y = up ? 0 : 0.02;
     this.house.porch.intensity = this.w().porchOn ? 7 : 0;
     this.house.bulbMat.emissiveIntensity = this.w().porchOn ? 2.2 : 0;
-    this.house.plate.visible = !this.w().fed;
+    this.house.plate.visible = !this.w().plateEaten;
     this.house.saltLine.visible = !!this.act().routines.saltLine;
   }
   toggleBroom(){
@@ -414,11 +498,12 @@ export class Weekend {
     this.save();
   }
   eat(){
-    if (this.w().fed) return;
-    this.w().fed = true; this.act().fed.sat = true;
+    const w = this.w(); if (w.plateEaten) return;
+    const first = !w.fed;
+    w.plateEaten = true; w.fed = true; this.act().fed.sat = true;
     this.house.plate.visible = false;
-    this.game.change('sanity', 6);
-    this.game.toastMsg('You eat. It is still warm. +6 Sanity.');
+    if (first) this.game.change('sanity', 6);
+    this.game.toastMsg(first ? 'You eat. It is still warm. +6 Sanity.' : 'You were already full. You eat it anyway, cold, standing up. Bernie will ask.');
     this.game.log('You ate. Saturday is fed.', 'ROUTINE');
     this.save();
   }
@@ -430,15 +515,18 @@ export class Weekend {
   }
   porchRadio(){
     this.radioOn = !this.radioOn;
+    const r = this.house.spots.radio; this.radioAt = r ? [r.x, r.y, r.z] : null; this.radioIdx = 0;
     this.game.say('101.3', this.line('radio815', 'The Hornets won. Under the bed, barely there: still on the clock.'));
     AU.radio();
   }
   readNote(n){
     const text = n === 7
       ? this.line('note7', 'Broom stays straws-up here too. Eat something. Don\'t walk the low road after dark unless you have to. — B.')
+      : n === 8 ? this.line('note8', 'Paid. You look tired, baby. Come by before I close.')
       : this.line('note9', 'SHIFTS KEPT. WEEKEND COVERED.');
+    if (n === 8 && !this.act().notes.includes(8)) this.game.log('Miss Dess\'s ticket: "Paid." In her hand, not yours.', 'NOTE');
     this.found(n);
-    this.game.sheet(n === 7 ? 'NOTE — B.' : 'NOTE', `<p>${esc(text)}</p>`);
+    this.game.sheet(n === 7 ? 'NOTE — B.' : n === 8 ? "TICKET — MISS DESS'S" : 'NOTE', n === 8 ? `<p><i>${esc(text)}</i></p><p class="dim">Green check pad, one line crossed out. No total.</p>` : `<p>${esc(text)}</p>`);
     this.save();
   }
   found(n){ const a = this.act(); if (a && !a.notes.includes(n)) a.notes.push(n); }
@@ -454,11 +542,22 @@ export class Weekend {
       ${row('Notes', a.notes.length ? a.notes.join(', ') : '—')}
       ${a.town && a.town.envelope ? row('Envelope (post office)', 'one spare name tag. You did not order it.') : ''}
       ${a.town && a.town.salt ? row('Salt (Pike\'s)', 'one box. Back door, not the front.') : ''}
+      ${a.weekend && a.weekend.dinerFed ? row('Miss Dess\'s', a.notes.includes(8) ? 'ate. The ticket said Paid.' : 'ate.') : ''}
+      ${a.town && a.town.sawPhoto ? row('The 1967 photo', a.town.askedPhoto ? '"Somebody who used to work here."' : 'no names.') : ''}
       ${row('DEBT', a.debt.toFixed(2))}
     </ul><p>How close the week sits: ${near}.</p>`);
   }
   waitNext(){
     const m = this.minute;
+    if (this.zone === 'diner'){
+      const next = [600, 690, 780, 870].find(t => t > m + 1);
+      if (next == null){ this.game.toastMsg('Miss Dess is wiping the counter around you. Closing time.'); return; }
+      this.minute = next;
+      this.applyLook();
+      this.game.toastMsg('Coffee, refilled without asking. ' + fmtMinute(this.minute) + '.');
+      this.save();
+      return;
+    }
     if (this.zone === 'main'){
       const next = [540, 600, 690, 780, 900, 1020, 1050].find(t => t > m + 1);
       if (next == null){ this.game.toastMsg('Six o\'clock. The street is rolling up.'); return; }
@@ -661,7 +760,10 @@ export class Weekend {
     if (fade){ fade.classList.add('clear'); setTimeout(() => { fade.hidden = true; }, 400); }
     if (!this.eng.testMode) setTimeout(() => { if (!document.getElementById('part2-card').classList.contains('active')) this.showPart2(); }, 5200);
   }
+  // Sunday morning: placeholder card until M5 (Mt. Zion). Saturday is saved; reaching Sunday is recorded.
   showPart2(){
+    const a = this.act();
+    if (a && a.flags && !a.flags.sundayReached){ a.flags.sundayReached = true; Ledger.save(); }
     this.eng.show('part2-card');
   }
 
@@ -765,6 +867,11 @@ export class Weekend {
       this.enter('main').then(() => { if (this.zone === before){ p.x = this.road.townX - 0.4; if (this.eng.player.body) this.eng.player.body.x = p.x; } });
     }
     else if (this.zone === 'main' && p.z < this.main.exitZ) this.enter('road', { from: 'main' });
+    else if (this.zone === 'diner' && p.z < 0.3 && Math.abs(p.x - DX) < 0.75) this.leaveDiner();
+    else if (this.zone === 'diner' && this.minute >= 15 * 60 && !this._entering && !this.busy && !(this.npcs && this.npcs.talking)){
+      this.game.toastMsg('Three o\'clock. Miss Dess flips the sign and holds the door for you. "Check your door."');
+      this.leaveDiner();
+    }
     else if (this.zone === 'main' && this.minute >= 17 * 60 + 30 && !this._entering && !this.busy && !(this.npcs && this.npcs.talking)){
       this.game.toastMsg('Five-thirty. Main Street pulls its shades. Home, before the porch light is late.');
       this.enter('road', { from: 'main' });
@@ -800,7 +907,7 @@ export class Weekend {
     if (!this.active) return;
     if (this.double && this.zone === 'lot') this.stepDouble(dt);
     if (this.eye && this.zone === 'road') this.stepEye(dt);
-    if (this.npcs && this.zone === 'main') this.npcs.update(dt);
+    if (this.npcs && (this.zone === 'main' || this.zone === 'diner')) this.npcs.update(dt);
     if (this.locksCam2 && this.double && this.world.cams){
       const cam = this.world.cams.find(c => c.id === 'store');
       if (cam){
@@ -1008,6 +1115,11 @@ export class Weekend {
       boone: async () => { await this.cineZone('main', { minute: 9 * 60 + 5 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(197.1, 1.55, 11.9), look: new THREE.Vector3(194.1, 1.75, 11.0) }; },
       post: async () => { await this.cineZone('main', { minute: 11 * 60 + 35 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(196.6, 1.55, 23.6), look: new THREE.Vector3(194.25, 1.5, 22.5) }; },
       andre: async () => { await this.cineZone('main', { minute: 13 * 60 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(205.4, 1.6, 53.0), look: new THREE.Vector3(208.0, 1.5, 54.4) }; },
+      diner: async () => { await this.cineZone('diner', { minute: 10 * 60 + 30 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(DX - 0.3, 1.6, 0.7), look: new THREE.Vector3(DX + 0.4, 1.3, 6.5) }; },
+      booth: async () => { await this.cineZone('diner', { minute: 10 * 60 + 30 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(DX + 1.6, 1.45, 3.75), look: new THREE.Vector3(DX + 3.75, 0.9, 3.75) }; },
+      counter: async () => { await this.cineZone('diner', { minute: 10 * 60 + 30 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(DX - 1.9, 1.5, 2.4), look: new THREE.Vector3(DX - 1.9, 1.0, 5.2) }; },
+      diane: async () => { await this.cineZone('diner', { minute: 10 * 60 + 30 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(DX - 1.5, 1.45, 1.6), look: new THREE.Vector3(DX - 3.75, 0.9, 2.0) }; },
+      photo: async () => { await this.cineZone('diner', { minute: 10 * 60 + 30 }); this._ownCam = true; this.eng.camOverride = { pos: new THREE.Vector3(DX + 0.9, 1.7, 4.9), look: new THREE.Vector3(DX + 0.9, 2.45, 7) }; },
       road: () => this.cineEye(),
       lot: () => this.cineDouble(),
       cam2: () => this.cineCam2(),
