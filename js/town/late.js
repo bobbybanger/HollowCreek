@@ -604,7 +604,7 @@ const methods = {
       ov.hidden = false; ov.classList.add('on'); document.body.classList.add('cliff-on');
       this._ownCam = true;
       // 1. 11:40 the radio, and your name, half a second late
-      if (atLot) cam(V(-3.2, 1.6, 1.6), V(-5.65, 1.1, -1.05)); else cam(V(OX + 0.9, 1.55, 3.6), V(OX + 2.15, 0.9, 5.7));
+      if (atLot) cam(V(-3.2, 1.6, 1.6), V(-5.65, 1.1, -1.05)); else cam(V(OX - 0.6, 1.55, 7.0), V(OX + 2.15, 0.85, 5.7));
       AU.radio();
       cap.innerHTML = '<b>1170 WGHC · NIGHT WATCH</b> ...and that\'s your Halloween notices. Last one. If you\'re out on the low road tonight, turn back, <span id="cliff-name" style="opacity:0">' + esc(name) + '.</span>';
       cap.classList.add('on'); await wait(1900);
@@ -656,7 +656,7 @@ const methods = {
       AU.tone(90, 0.12, 'square', 0.18); AU.tone(90, 0.12, 'square', 0.18, 0.22); AU.noise(0.08, 0.25, 600); AU.noise(0.08, 0.25, 600, null, 0.22);
       this.duck(0); try { Radio.glitch('bleed', 4); } catch (e) {}
       cap.innerHTML = '<b>DEAD AIR</b> &nbsp;'; cap.classList.add('on'); await wait(4000); cap.classList.remove('on'); this.unduck(); await wait(300);
-      if (!atLot) cam(V(OX + 0.7, 1.5, 3.4), V(OX + 1.35, 0.6, 4.75));
+      if (!atLot) cam(V(OX + 0.1, 1.45, 6.7), V(OX + 1.35, 0.55, 4.7));
       const ticks = w.broomUp ? 9 : 4;
       for (let i = 0; i < ticks && !skipped; i++){ AU.noise(0.05, 0.22, 1800); await wait(300); }
       await say('', a.flags.riderIn ? 'The sound of straws being counted. Not on the porch this time. In the room with you.' : 'Out on the porch, slow and careful, the sound of straws being counted.' + (w.broomUp ? ' It takes a long time. It is a long count.' : ' It doesn\'t take long.'), 4200);
@@ -686,7 +686,7 @@ const methods = {
       await this.enter('house', { quiet: true, instant: true });
       this.npcs.clear(); this.minute = 24 * 60 + 5; this.applyLook();
       const br = this.house.broom; br.rotation.z = 0.12; br.position.x += 0.12; br.position.y = 0;
-      cam(V(OX + 0.5, 1.3, 3.6), V(OX + 1.35, 0.6, 4.75));
+      cam(V(OX + 0.1, 1.45, 6.7), V(OX + 1.35, 0.55, 4.7));
       await say('', w.broomUp ? 'The broom has been moved. Not knocked over: moved. Set back down a hand\'s width from where you left it, straws up, the way you put a thing back after you\'ve counted it.' : 'The broom you left lying down is standing by the door. Straws up. Somebody counted it, and set it right, and left it for you.', 4800);
       this.cliffCanvas(false);
       const fade = document.getElementById('open-fade'); if (fade){ fade.hidden = false; fade.classList.remove('clear'); }
