@@ -5,6 +5,63 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+
+// Car GLBs arrive as dozens of small meshes. Parked on Main Street they never animate their parts, so bake each car into
+// one mesh per look (material signature). The patrol car still drives off: it moves as a whole group.
+function matKey(m){
+  const c = (v) => v && v.getHexString ? v.getHexString() : '';
+  return [m.type, m.name, c(m.color), c(m.emissive), m.emissiveIntensity, m.map ? m.map.uuid : '', m.normalMap ? m.normalMap.uuid : '', m.roughnessMap ? m.roughnessMap.uuid : '',
+    m.roughness, m.metalness, m.transparent, m.opacity, m.side, m.alphaTest, !!m.onBeforeCompile && m.onBeforeCompile.toString().length].join('|');
+}
+function bakeCar(C, castShadow){
+  const g = C.g; g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const buckets = new Map(); const drop = [];
+  g.traverse(n => {
+    if (!n.isMesh || n.isSkinnedMesh || !n.visible || Array.isArray(n.material) || !n.geometry || !n.geometry.attributes.position) return;
+    let geo = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') geo.deleteAttribute(k);
+    // GLB attributes can be quantized (Int16/Uint16, normalized): rebuild as plain Float32 so every part merges
+    for (const k of Object.keys(geo.attributes)){
+      const at = geo.attributes[k]; if (at.array instanceof Float32Array && !at.isInterleavedBufferAttribute && !at.normalized) continue;
+      const s = at.itemSize, out = new Float32Array(at.count * s);
+      for (let i = 0; i < at.count; i++){ out[i * s] = at.getX(i); if (s > 1) out[i * s + 1] = at.getY(i); if (s > 2) out[i * s + 2] = at.getZ(i); if (s > 3) out[i * s + 3] = at.getW(i); }
+      geo.setAttribute(k, new THREE.BufferAttribute(out, s));
+    }
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    if (geo.attributes.uv.itemSize !== 2 || geo.attributes.normal.itemSize !== 3) return;
+    geo.morphAttributes = {}; geo.clearGroups();
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, n.matrixWorld));
+    const m = n.material;
+    // plain coloured parts (trim, lamps, tyres, rims, interior) collapse into one vertex-coloured mesh per finish
+    const plain = m.isMeshStandardMaterial && !m.map && !m.normalMap && !m.emissiveMap && !m.alphaMap && !m.roughnessMap && !m.metalnessMap && !m.transparent && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile');
+    let k;
+    if (plain){
+      const metal = (m.metalness || 0) > 0.5;
+      k = 'vc|' + (metal ? 'metal' : 'dull');
+      const cnt = geo.attributes.position.count, cols = new Float32Array(cnt * 3), c = m.color || new THREE.Color(1, 1, 1);
+      for (let i = 0; i < cnt; i++){ cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b; }
+      geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      if (!buckets.has(k)) buckets.set(k, { mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: metal ? 0.35 : 0.7, metalness: metal ? 0.7 : 0.05, envMapIntensity: m.envMapIntensity ?? 1 }), geos: [] });
+    } else {
+      k = matKey(m); if (!buckets.has(k)) buckets.set(k, { mat: m, geos: [] });
+    }
+    buckets.get(k).geos.push(geo); drop.push(n);
+  });
+  if (!drop.length) return;
+  for (const n of drop) n.parent && n.parent.remove(n);
+  // empty transform nodes left behind are harmless but keep the tree small
+  for (const ch of [...g.children]) { let has = false; ch.traverse(o => { if (o.isMesh) has = true; }); if (!has) g.remove(ch); }
+  for (const { mat, geos } of buckets.values()){
+    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (!merged){ console.warn('main street: car part merge skipped'); for (const ge of geos) g.add(new THREE.Mesh(ge, mat)); continue; }
+    merged.computeBoundingSphere(); merged.computeBoundingBox();
+    const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = castShadow; mesh.receiveShadow = true; mesh.name = 'car-baked';
+    g.add(mesh);
+  }
+}
+
 export const MX = 200;
 const X = (x) => MX + x;
 
@@ -51,7 +108,7 @@ function plane(w, h, uv, x, y, z, ry){
   return g;
 }
 
-export function buildMainStreet(world, traffic){
+export function buildMainStreet(world, traffic, opt = {}){
   const g = new THREE.Group(); g.name = 'main-street'; g.userData.act2Keep = true;
   const cols = [];
   const M = new Merge();
@@ -217,6 +274,7 @@ export function buildMainStreet(world, traffic){
     if (!traffic || !traffic.models || !traffic.models[name]) return null;
     const C = traffic.build(name, Object.assign({ lights: false, variant: 'clean' }, opts || {}));
     if (!C) return null;
+    bakeCar(C, !opt.low);
     C.g.position.set(x, 0, z); C.g.rotation.y = yaw; g.add(C.g);
     const col = { x0: x - C.hw, x1: x + C.hw, z0: z - C.hd, z1: z + C.hd, car: key };
     cols.push(col); C.col = col; C.home = { x, z, yaw };

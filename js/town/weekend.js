@@ -142,7 +142,7 @@ export class Weekend {
     this.stationPhys = this.eng.player.phys;
     this.house = buildHouse(this.world);
     this.road = buildRoad(this.world);
-    this.main = buildMainStreet(this.world, this.eng.traffic);
+    this.main = buildMainStreet(this.world, this.eng.traffic, { low: (this.eng.settings && this.eng.settings.quality) === 'low' });
     this.npcs = this.npcs || new TownNPCs(this);
     this.sun = new THREE.DirectionalLight(0xfff2dd, 0);
     this.sun.position.set(28, 46, 14);
@@ -197,6 +197,7 @@ export class Weekend {
     await this.enter(dest, { instant: !!this.eng.testMode, quiet: true, yaw: dest === 'house' ? 0 : undefined });
     this.syncMesh();
     this.applyLook();
+    this.prewarm();
     this.game.hud();
     this.paintHud();
     this.eng.setControl(true);
@@ -241,6 +242,30 @@ export class Weekend {
     if (this.eng.camOverride && this._ownCam) this.eng.camOverride = null;
   }
 
+  // compile every weekend zone once, under the weekend light set, while the card/fade covers it (no hitch on the first walk into town)
+  prewarm(){
+    const r = this.eng.renderer, cam = this.eng.camera; if (!r || !r.compile) return;
+    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group };
+    const show = (zone) => {
+      for (const k in G) if (G[k]) G[k].visible = k === zone;
+      if (zone === 'lot') this.showStation(true); else this.showStation(false);
+    };
+    const prevRT = r.getRenderTarget(), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+    // each zone has its own visible light set, so each compiles under its own state
+    for (const zone of ['house', 'road', 'main', 'lot']){
+      if (zone !== 'lot' && !G[zone]) continue;
+      show(zone);
+      const temp = [];
+      if (zone === 'main' && this.npcs && this.npcs.data){
+        for (const n of this.npcs.data.npcs || []) if (!this.npcs.live.has(n.id)){ const a = this.npcs.spawn(n, false); if (a) temp.push(n.id); }
+      }
+      // the frame renders through the post chain into a linear, untonemapped target: compile against the same kind of target
+      try { r.setRenderTarget(rt); r.compile(this.world.scene, cam); } catch (e) { console.warn('prewarm', e && e.message); }
+      for (const id of temp) this.npcs.despawn(id);
+    }
+    r.setRenderTarget(prevRT); rt.dispose();
+    show(z);
+  }
   showStation(on){
     const scene = this.world.scene;
     if (!this._vis){

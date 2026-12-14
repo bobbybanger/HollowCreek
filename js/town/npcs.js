@@ -119,6 +119,8 @@ export class TownNPCs {
     a.model.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
       if (ms.some(m => m && /^(cig|ember|phone|phone_screen|cardboard)$/.test(m.name || '')) || /prop_|cardboard/i.test(o.name || '')) o.visible = false; });
     if (n.prop === 'cup') this.giveCup(a);
+    // low preset: no sun shadow map work for the town (spec §10); the street has no casters either
+    if (this.eng.settings && this.eng.settings.quality === 'low') a.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
     if (walkIn) a.route = this.routeIn(n);
     this.live.set(n.id, a);
     return a;
