@@ -15,4 +15,4 @@ Rollback before deploy: prod was dpl_8QKP261uZA8YtaWEa7Cbrok2udyP. Never use dpl
 ## Next
 - Screenshots: seated pose offsets / clipping. Perf + programs. Regress, save/reload in diner, phone/land UI, trailer.
 - Release, deploy, PR, README/CHANGELOG.
-- Deploy prep: rollback recorded before deploy: prod = dpl_8QKP261uZA8YtaWEa7Cbrok2udyP (commit d701f1d). Release at /workspace/hollowcreek-m4-release, manifest /workspace/hollowcreek-m4-manifest.json
+- DEPLOYED: dpl_Gq4wrFrA2PpRJnKvv4tiPnEqCwqs (prod, aliases verified, live app.js sha1 4cf6bf8b matches release). Rollback: dpl_8QKP261uZA8YtaWEa7Cbrok2udyP (prev prod). Live QA: regress phone, diner eat, lot 0 new programs, 0 errors.

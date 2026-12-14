@@ -4,7 +4,7 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md).
 
-## Act II M4: Miss Dess's diner — Dec 14, 2026, __TIME__ ET
+## Act II M4: Miss Dess's diner — Dec 14, 2026, 11:20 AM ET
 
 Miss Dess's is open. On Saturday between 7:00 AM and 3:00 PM the diner door on Main Street takes you inside (Thursday to Sunday hours; outside them the door says so). At 3:00 Dess flips the sign and walks you out.
 
@@ -16,7 +16,7 @@ Miss Dess's is open. On Saturday between 7:00 AM and 3:00 PM the diner door on M
 - **Fixed:** the first Saturday-night lot visit used to recompile about 9 shaders (the clerk's skin, the badge, CCTV and the shadow pass). Those are now compiled behind the fade at the start of Saturday. Entering the diner, Main Street and the lot compile 0 new programs. A stale Act I radio caption no longer sits on screen at the start of Saturday.
 - **Performance (low, phone-sized):** the diner draws 42–60 calls (budget 150) with all five NPCs.
 - **Tests:** Act I nights 1–5, the WEEKEND card, all three Saturday-night paths, the Sunday card and Forget me pass at 1280×800, 390×844 and 844×390 with 0 console errors and 0 404s, on the dev server and on the local release build. The diner was visited and eaten in on every run. Walk-in by the door, walk-out by the door, closing at 3:00, the closed door, waiting in the diner, save and reload inside the diner, collision around the counter, booths and stools, the order choice and the ticket sheet on phone and landscape, and `?trailer` (no HUD) all pass. The station restroom still opens.
-- **Deploy:** __DEPLOY__
+- **Deploy:** `dpl_Gq4wrFrA2PpRJnKvv4tiPnEqCwqs` (rollback: `dpl_8QKP261uZA8YtaWEa7Cbrok2udyP`)
 
 ## Act II M3: Main Street + station restroom — Dec 14, 2026, 9:51 AM ET
 
