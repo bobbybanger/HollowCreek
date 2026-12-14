@@ -1,6 +1,6 @@
 # HOLLOW CREEK — Act III build spec: "Below the Line"
 
-Status: plan only. Nothing in this file is built. Based on `main` @ `9554e87` (Act II complete and live; H7 and H8 final). Story canon: `docs/ACT3.md` (Tue Nov 1 – Sat Nov 5, 2005) and the Act III part of `docs/STORY-BIBLE.md`. Style follows `docs/ACT2-BUILD-SPEC.md`. Written Dec 14, 2026 (ET).
+Status: **approved plan (Dec 14, 2026, 3:26 PM ET): full act.** M1 is built (see section 11 M1). Based on `main` @ `9554e87` (Act II complete and live; H7 and H8 final). Story canon: `docs/ACT3.md` (Tue Nov 1 – Sat Nov 5, 2005) and the Act III part of `docs/STORY-BIBLE.md`. Style follows `docs/ACT2-BUILD-SPEC.md`. Written Dec 14, 2026 (ET).
 
 **Size unit.** Every milestone has an estimated **weekly-usage % range** (percentage points of the weekly limit, low–high). The low end assumes the Act II patterns carry over cleanly. The high end assumes a screenshot-and-fix loop on new art or on phone perf.
 
@@ -135,7 +135,7 @@ Procedural geometry and canvas textures for both interiors, the 1853 map, the le
 
 Each milestone is independently playable and deployable. Estimates are weekly-usage percentage points.
 
-### M1 — Act III shell and Tuesday, "Clock In Again"   **7–9%**
+### M1 — Act III shell and Tuesday, "Clock In Again"   **7–9%**   — **BUILT Dec 14, 2026** (hidden from players; see `docs/dev-logs/ACT3-M1-PROGRESS.md`). Tuesday day (Dess's cake) is deferred to M2; the payroll envelope moved to the register on Tuesday night. The BEGIN ACT III entry button stays off until the act is ready.
 - **Scope:** `ACTS` table and the generalized shift loop (nights 6–9, "last night of the act", the cross-act "SHIFTS KEPT" count); handoff consumer and `Ledger.d.act3`; Tue–Fri calendar and the day/night loop; debt 0..10; the Act III Coming Soon screen becomes the **entry** into Act III (a "BEGIN ACT III" button); Tuesday day (Dess's cake, the payroll envelope and the cash choice) and Tuesday night (customers, Ray in person, note 15, the 2:15 radio, Echo Trucker, Static Man, Dale); the Tuesday report; copy the QA suites into `tools/qa/`.
 - **Systems:** `game.js`, `hollow.js` (`DAYS`, `day()`), `story.js`, `weekend.js` (day model), `late.js` patterns, new `js/town/act3.js`, `data/story3.json`.
 - **Assets:** none new.
@@ -188,7 +188,15 @@ M1, then M2 trimmed to Quiet Accounting and the Second Shift only, then **M3 and
 
 ---
 
-## 12. Open questions for Bobby
+## 12. Bobby's decisions (approved Dec 14, 2026, 3:26 PM ET)
+1. **H9–H12:** approved as written (`docs/ACT3-REVIEW.md`).
+2. **H10 names:** the 11-name list is canon: Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, Mourning.
+3. **Payroll envelope and cash choice:** approved and built in M1 (Tuesday night, at the register). Cash it: +$96, debt +1, copy accuracy +0.1, flag `checkCashed`. Keep it: debt −0.5. Saved in `Ledger.d.act3.payroll` and the flags for later nights.
+4. **New Bernie voice lines:** yes, 3–4, ElevenLabs, voice Kelli LaShae (`Z5JpFCNFIz8Nhe4KEikq`, eleven_v3), each recorded in the milestone where it plays: M1 `bernie-a3-1` (Tuesday plate, done); M2 Wednesday plate; M5 H12 at the line; M6 dawn ("It's started to include you.").
+5. **Phasing:** the full act. The Lite cut above is kept for reference only.
+6. **Act IV title:** options proposed in the M1 report; Bobby picks later.
+
+### Original open questions (resolved above)
 1. **H9–H12 text** is in `docs/ACT3-REVIEW.md`, pending. H10 contains "[names continue]"; the full list of names needs to be written and approved.
 2. **The payroll envelope and the cash choice** on Tuesday (proposed in §4).
 3. **New voiced lines.** The default is text only except Bernie's existing clips. Would he like 3–4 new Bernie lines (the line, the dawn)? That needs his ElevenLabs plan.
