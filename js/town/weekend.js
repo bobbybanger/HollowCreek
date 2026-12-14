@@ -411,7 +411,7 @@ export class Weekend {
       if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('The lot is Dale\'s until dark. You\'re off.'); }
       return;
     }
-    if (!opt.quiet && zone === 'main' && this.zone !== zone){
+    if (!opt.quiet && zone === 'main' && this.zone !== zone && this.zone !== 'church'){
       const h = (this.minute / 60) % 24;
       if (this.minute >= 17 * 60 + 30 || h < 7){
         if (!this._darkTold){ this._darkTold = true; this.game.toastMsg('Main Street rolls up at five-thirty. Nobody down there now.'); }

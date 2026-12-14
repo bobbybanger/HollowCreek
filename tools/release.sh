@@ -40,6 +40,14 @@ h=h.replace('<script type="module" src="js/main.js"></script>','<script type="mo
 open(out+'/index.html','w').write(h)
 PY
 cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json data/story2.json data/town-npcs.json $OUT/data/
+# gated text (ACT2 section 7): unreviewed H-texts never ship; the game shows a neutral placeholder for them
+python3 - "$OUT/data/town-npcs.json" <<'PY2'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+for k,v in (d.get('history') or {}).items():
+    if isinstance(v,dict) and v.get('reviewed') is not True: v['text']=''
+json.dump(d,open(p,'w'),ensure_ascii=False,separators=(',',':'))
+PY2
 mkdir -p $OUT/assets/fonts; cp assets/fonts/*.woff2 $OUT/assets/fonts/
 cp assets/favicon.svg assets/logo.svg assets/logo-broken.svg assets/logo-emissive.webp assets/noise.png assets/props-*.glb assets/tex-*.glb $OUT/assets/
 mkdir -p $OUT/assets/audio; cp assets/audio/*.mp3 $OUT/assets/audio/
