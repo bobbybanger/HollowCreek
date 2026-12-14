@@ -20,3 +20,4 @@ Branch: cursor/act2-m6-creek (from main 9ac0d71). Brief: owner authorization "fi
 ## QA
 - sn1.js (phone, low): past 18:00 keeps playing; note 11; creek gate 19:00 closed / 20:05 open; Open Mouths fade-in; shovel; Bernie arrival, flashlight, shovel taken, full line sequence; exit; sleep → card. 0 console errors, 0 missing files.
 - perfz.js (phone, low): creek 53 calls; no program growth after prewarm in any zone.
+- Deployed dpl_uFhNpskxzxunMMJGkzGhG1xHUSZ5 (rollback dpl_4ezVnnDC1qtiRneJT8BiA7X5Nn4m); live sha1 verified for index.html, app.js, data/town-npcs.json; sn1.js passes against live.

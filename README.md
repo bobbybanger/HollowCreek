@@ -34,7 +34,7 @@ Verbatim source documents also live in this repo:
 
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
 - [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (Part One is in the game; Sunday and Monday are not)
-- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M5 built: Part One, Main Street, the diner, and Sunday at Mt. Zion with the choir; M6, Sunday night, is next)
+- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M6 built: Part One, Main Street, the diner, Sunday at Mt. Zion with the choir, and Sunday night at the creek; M7, Halloween, is next)
 - [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (not yet built)
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
@@ -54,7 +54,7 @@ Your job is simple on paper: greet the regulars, watch them, talk to them, check
 
 The town has its own rules, the ones nobody wrote down: the broom stays by the door, straws up. The canopy stays on all night. The front door stays unlocked. Eat what Miss Bernie brings before midnight. Something under the low ground is keeping count.
 
-The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I** and **Act II Part One**. Act I is the five night shifts at the station. Part One is Saturday, October 29, at the ridge house, on the ridge road, on Main Street in the daytime, and back at the lot after dark. Sunday (ends on a placeholder card for now), Halloween, and the rest of town are not built.
+The locked vision for the game (not all of it is built yet) is a 2005 analog-horror gas-station night shift that expands into a small, living town. The player keeps the night job (Monday–Friday), lives in town, would move freely during the day, and would have weekends off. In 2005, Halloween Monday (October 31) is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. Under the town sits the Hollow — an older presence intensified by slavery-era labor and unmarked burials on the low ground. Most monsters are born from the Hollow. One remains earth-based and tied to the old graves. The playable game today is **Act I** and **Act II Part One**. Act I is the five night shifts at the station. Part One is Saturday, October 29, at the ridge house, on the ridge road, on Main Street in the daytime, and back at the lot after dark. Sunday (Mt. Zion by day, the creek and the old foundation by night) is built. Halloween Monday is next.
 
 ---
 
@@ -308,7 +308,7 @@ Haint blue is on the canopy underside, the back-door frame, and the restroom doo
 
 ## Act II — "The Weekend Off"
 
-**Status: Act II Part One is playable (Dec 7, 2026), with Main Street (M3), Miss Dess's diner (M4) and Sunday at Mt. Zion (M5: full sanctuary, instanced choir and congregation, the 11:00 service) added on Dec 14, 2026. Next: M6, Sunday night. Sunday day ends on a "Sunday night is the next update" card; Sunday night through Halloween are not built.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1–M4 of that spec: the ridge house on Saturday, the ridge road, Main Street in the daytime (six storefronts, Boone's cruiser, talkable townsfolk with choices, timed beats from 9:00 to 11:30, porch and cruiser radios), Miss Dess's diner (open 7–3: counter, booths, five seated or standing regulars, the 1967 photo, eating, the ticket), and the lot at night, ending on the Saturday cliffhanger. Sunday day (M5) adds Mt. Zion: its sanctuary and choir, the homecoming service, the covered-dish lawn and its people. The creek (Sunday night) and Monday come next.
+**Status: Act II Part One is playable (Dec 7, 2026), with Main Street (M3), Miss Dess's diner (M4) Sunday at Mt. Zion (M5) and Sunday night at the creek (M6) added on Dec 14, 2026. Next: M7, Halloween Monday and the cliffhanger. Sunday night ends on a "Halloween is the next update" card.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1–M4 of that spec: the ridge house on Saturday, the ridge road, Main Street in the daytime (six storefronts, Boone's cruiser, talkable townsfolk with choices, timed beats from 9:00 to 11:30, porch and cruiser radios), Miss Dess's diner (open 7–3: counter, booths, five seated or standing regulars, the 1967 photo, eating, the ticket), and the lot at night, ending on the Saturday cliffhanger. Sunday day (M5) adds Mt. Zion: its sanctuary and choir, the homecoming service, the covered-dish lawn and its people. The creek (Sunday night) and Monday come next.
 
 **Dates:** Saturday, October 29 – Monday, October 31, 2005 (the weekend after Act I, through Halloween Monday). Halloween Monday is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. The player stays off the clock; the Second Shift keeps that thin night.
 
@@ -410,8 +410,8 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 | M2 | Ridge road + the lot at night (the three Saturday-night paths) | Done (Dec 7, 2026) |
 | M3 | Main Street, Saturday daytime: Boone, Tyler, Loretta's envelope, June Bug's salt, Andre's porch | **Done (Dec 14, 2026)** |
 | M4 | Miss Dess's diner + eating | **Done (Dec 14, 2026)** |
-| M5 | Sunday at Mt. Zion (sanctuary, choir, service) | **Done (Dec 14, 2026)**; H5/H6 text held for Bobby's review |
-| M6 | Sunday night at the creek | **Next** |
+| M5 | Sunday at Mt. Zion (sanctuary, choir, service) | **Done (Dec 14, 2026)**; H5/H6 approved and shipped in M6 |
+| M6 | Sunday night at the creek | **Done (Dec 14, 2026)**; H8 held for review |
 | M7 | Halloween Monday + cliffhanger | Not built |
 | M8 | Polish, perf, full QA, ship | Not built |
 
