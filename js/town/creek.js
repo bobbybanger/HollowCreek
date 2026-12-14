@@ -11,11 +11,12 @@ function mouthTex(world, seed){
   return world.canvasTex(128, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     // a wet, partial figure seen in water: shoulders and a head, no face but an open dark mouth, broken by ripple bands
-    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(14,20,22,0.0)'); grd.addColorStop(0.25, 'rgba(14,20,22,0.85)'); grd.addColorStop(1, 'rgba(14,20,22,0.0)');
+    // pale, like a face under water catching what light there is
+    const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(150,170,178,0.0)'); grd.addColorStop(0.22, 'rgba(160,182,190,0.9)'); grd.addColorStop(0.7, 'rgba(120,140,150,0.55)'); grd.addColorStop(1, 'rgba(120,140,150,0.0)');
     g.fillStyle = grd;
     g.beginPath(); g.ellipse(w / 2, h * 0.3, 26 + seed * 3, 34, 0, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.moveTo(w * 0.12, h); g.quadraticCurveTo(w * 0.18, h * 0.5, w / 2, h * 0.46); g.quadraticCurveTo(w * 0.82, h * 0.5, w * 0.88, h); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(0,0,0,0.9)'; g.beginPath(); g.ellipse(w / 2, h * 0.34, 7, 11 + seed * 2, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(4,6,8,0.95)'; g.beginPath(); g.ellipse(w / 2, h * 0.35, 9, 15 + seed * 2, 0, 0, Math.PI * 2); g.fill();
     g.globalCompositeOperation = 'destination-out';
     for (let i = 0; i < 14; i++){ g.fillStyle = 'rgba(0,0,0,' + (0.25 + (i % 3) * 0.15) + ')'; g.fillRect(0, 18 + i * 17 + ((i * 7 + seed) % 5), w, 3 + (i % 2) * 2); }
     g.globalCompositeOperation = 'source-over';
@@ -50,11 +51,11 @@ export function buildCreek(world, opt = {}){
   M.add(new THREE.CylinderGeometry(0.9, 0.95, 0.32, 18), 0x6a6458, X(3.2), 0.16, 2.6);
   cols.push({ x0: X(2.3), x1: X(4.1), z0: 1.7, z1: 3.5 });
   // the creek: a dark strip of water between banks, and three puddles on the trail
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), new THREE.MeshStandardMaterial({ color: 0x081216, roughness: 0.08, metalness: 0.55 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), new THREE.MeshStandardMaterial({ color: 0x1a2a32, emissive: 0x0a141a, emissiveIntensity: 1, roughness: 0.06, metalness: 0.6 }));
   water.rotation.x = -Math.PI / 2; water.position.set(X(0), -0.03, 13.2); g.add(water);
   M.add(new THREE.PlaneGeometry(30, 0.5), 0x2a241c, X(0), 0.0, 11.4, 0, -Math.PI / 2);
   wall(-16, 16, 11.6, 16);   // you stand at the bank; you don't wade
-  const puddleMat = new THREE.MeshStandardMaterial({ color: 0x0c1418, roughness: 0.05, metalness: 0.5 });
+  const puddleMat = new THREE.MeshStandardMaterial({ color: 0x24343c, emissive: 0x0e1a20, emissiveIntensity: 1, roughness: 0.05, metalness: 0.55 });
   const puddles = [[-0.9, -5.5, 0.9], [1.6, -2.6, 0.7], [5.4, 6.6, 1.1]].map(([x, z, r]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), puddleMat); m.rotation.x = -Math.PI / 2; m.position.set(X(x), 0.008, z); g.add(m); return { x: X(x), z, r }; });
   // trees: a dark ring, and a bank you can't climb
   for (let i = 0; i < 22; i++){
@@ -69,7 +70,7 @@ export function buildCreek(world, opt = {}){
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   const merged = M.mesh(mat); merged.receiveShadow = true; g.add(merged);
   // warm ground inside the foundation: a faint ember-brown glow, no light
-  const warm = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.8), new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: 0x3a1c0a, emissiveIntensity: 0.6, roughness: 1 }));
+  const warm = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.8), new THREE.MeshStandardMaterial({ color: 0x1c1610, emissive: 0x2a1408, emissiveIntensity: 0.32, roughness: 1 }));
   warm.rotation.x = -Math.PI / 2; warm.position.set(X(-3), 0.003, 2.5); g.add(warm);
   // the shovel, leaning on the mill stone
   const shovel = new THREE.Group();

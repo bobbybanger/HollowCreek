@@ -209,7 +209,7 @@ const methods = {
     const at = this.eng.testMode ? (this.mouthAt ?? 90) : 90;
     const oP = Math.max(0, Math.min(1, (this.waterT - at) / 6)), oC = Math.max(0, Math.min(1, (this.waterT - at - 12) / 8));
     for (const m of c.mouths){
-      const o = (m.userData.where === 'creek' ? oC : oP) * (0.78 + 0.12 * Math.sin(t * 1.3 + m.position.x));
+      const o = (m.userData.where === 'creek' ? oC : oP) * (0.5 + 0.12 * Math.sin(t * 1.3 + m.position.x));
       m.material.opacity = o; m.visible = o > 0.004;
     }
     // they pull the sound down: duck the mix while they show
