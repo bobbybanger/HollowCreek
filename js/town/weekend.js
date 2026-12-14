@@ -11,6 +11,8 @@ import { buildMainStreet } from './mainstreet.js';
 import { buildDiner, DX } from './diner.js';
 import { TownNPCs } from './npcs.js';
 import { buildChurch, CX } from './church.js';
+import { buildCreek, CRX } from './creek.js';
+import { installLate, MONDAY_LIVE } from './late.js';
 import { Radio } from '../radio.js';
 import { blankAct2, blankSunday, copyAccuracy, daySky, fmtMinute, choreRoute, tillLine, MIN_PER_SEC, WAIT_MUL } from './schedule.js';
 
@@ -37,10 +39,10 @@ export class Weekend {
   }
   get k(){ return this.eng.testMode ? 0.08 : 1; }
   act(){ return Ledger.d.act2; }
-  // Saturday until Part One ends; then Sunday (act2.sunday, same shape) until Sunday's card
-  get day(){ const a = Ledger.d.act2; return a && a.flags && a.flags.partOne && a.sunday ? 'sun' : 'sat'; }
-  w(){ const a = this.act(); return this.day === 'sun' ? a.sunday : a.weekend; }
-  get dayName(){ return this.day === 'sun' ? 'Sunday' : 'Saturday'; }
+  // Saturday until Part One ends; then Sunday (act2.sunday, same shape) through Sunday night; then Halloween Monday (act2.monday)
+  get day(){ const a = Ledger.d.act2; if (!(a && a.flags && a.flags.partOne && a.sunday)) return 'sat'; return a.sunday.done && a.monday ? 'mon' : 'sun'; }
+  w(){ const a = this.act(), d = this.day; return d === 'mon' ? a.monday : d === 'sun' ? a.sunday : a.weekend; }
+  get dayName(){ return ({ sat: 'Saturday', sun: 'Sunday', mon: 'Monday' })[this.day]; }
 
   mount(INTER, V, CINE){
     this.V = V; this.CINE = CINE;
@@ -102,7 +104,8 @@ export class Weekend {
         ok: () => this.active && !this.busy && this.zone === 'main' && !this.npcs.talking,
         label: () => 'Car radio', use: () => this.npcs.radio('patrol') },
       ...[['boone', 'main'], ['tyler', 'main'], ['loretta', 'main'], ['junebug', 'main'], ['andre', 'main'], ['dess', 'diner'], ['earl', 'diner'], ['mabel', 'diner'], ['demarcus', 'diner'], ['diane', 'diner'],
-        ['odom', 'church'], ['odom_s', 'church'], ['alvin', 'church'], ['tamika', 'church'], ['tamika_t', 'church'], ['ruth', 'church'], ['harold', 'church'], ['lashonda', 'church'], ['earl_s', 'church']].map(([id, zn]) => ({ id: (zn === 'main' ? 'ms-npc-' : zn === 'diner' ? 'dn-npc-' : 'mz-npc-') + id, range: zn === 'diner' ? 1.9 : id === 'odom' || id === 'tamika' ? 3.4 : 2.4, cone: 0.5,
+        ['odom', 'church'], ['odom_s', 'church'], ['alvin', 'church'], ['tamika', 'church'], ['tamika_t', 'church'], ['ruth', 'church'], ['harold', 'church'], ['lashonda', 'church'], ['earl_s', 'church'],
+        ['bernie_c', 'creek'], ['boone_m', 'main'], ['tyler_m', 'main'], ['loretta_m', 'main'], ['otis', 'church'], ['tamika_m', 'church'], ['bernie_h', 'house']].map(([id, zn]) => ({ id: ({ main: 'ms-npc-', diner: 'dn-npc-', church: 'mz-npc-', creek: 'cr-npc-', house: 'hs-npc-' })[zn] + id, range: zn === 'diner' ? 1.9 : id === 'odom' || id === 'tamika' ? 3.4 : 2.4, cone: 0.5,
         pos: () => { const a = this.zone === zn && this.npcs && this.npcs.live.get(id); return a && !a.leaving ? a.root.position.clone().setY((a.seated ? 1.05 : 1.45) + (a.seated ? 0 : (a.baseY || 0))) : null; },
         ok: () => this.active && !this.busy && this.zone === zn && !this.npcs.talking && !!this.npcs.pick(this.npcs.def(id) || {}),
         label: () => 'Talk to ' + this.npcLabel(id), use: () => this.npcs.talk(id) })),
@@ -116,6 +119,7 @@ export class Weekend {
       wall.label = () => (me.active && me.zone === 'lot') ? 'Punch your card' : label();
       wall.use = () => (me.active && me.zone === 'lot') ? me.punchClock() : use();
     }
+    this.mountLate(INTER, item);
     this.installCine(CINE);
     on(EV.FORGET, () => { const was = this.active || this.booted; this.stop(); if (was) this.eng.toTitle(); });
     const b1 = document.getElementById('btn-weekend');
@@ -145,8 +149,8 @@ export class Weekend {
     CINE.fixedDt = 1 / 24;
   }
 
-  npcLabel(id){ return ({ boone: 'Sheriff Boone', tyler: 'Tyler', loretta: 'Loretta', junebug: 'June Bug', andre: 'Andre', dess: 'Miss Dess', earl: 'Earl', mabel: 'Mabel', demarcus: 'DeMarcus', diane: 'Diane', odom: 'Rev. Odom', odom_s: 'Rev. Odom', alvin: 'Deacon Alvin', tamika: 'Tamika', tamika_t: 'Tamika', ruth: 'Mother Ruth', harold: 'Brother Harold', lashonda: 'LaShonda', earl_s: 'Earl' })[id] || id; }
-  dinerOpen(){ const m = this.minute; return m >= 7 * 60 && m < 15 * 60; }   // Thu-Sun 7-3; Saturday is a Thursday-to-Sunday day
+  npcLabel(id){ return ({ boone: 'Sheriff Boone', tyler: 'Tyler', loretta: 'Loretta', junebug: 'June Bug', andre: 'Andre', dess: 'Miss Dess', earl: 'Earl', mabel: 'Mabel', demarcus: 'DeMarcus', diane: 'Diane', odom: 'Rev. Odom', odom_s: 'Rev. Odom', alvin: 'Deacon Alvin', tamika: 'Tamika', tamika_t: 'Tamika', ruth: 'Mother Ruth', harold: 'Brother Harold', lashonda: 'LaShonda', earl_s: 'Earl', bernie_c: 'Miss Bernie', bernie_h: 'Miss Bernie', boone_m: 'Sheriff Boone', tyler_m: 'Tyler', loretta_m: 'Loretta', otis: 'Otis Lang', tamika_m: 'Tamika' })[id] || id; }
+  dinerOpen(){ const m = this.minute; return this.day !== 'mon' && m >= 7 * 60 && m < 15 * 60; }   // Thu-Sun 7-3; Saturday is a Thursday-to-Sunday day
   dinerDoor(){
     if (!this.dinerOpen()){ this.game.toastMsg("Miss Dess's. OPEN 7-3, THURSDAY THROUGH SUNDAY. The chairs are up on the tables."); return; }
     this.enter('diner');
@@ -189,8 +193,9 @@ export class Weekend {
   spot(zone, name){
     if (name === 'note9') return new THREE.Vector3(-3.5, 1.05, 0.2);
     if (name === 'ticket') return this.diner && this.diner.ticket.visible ? this.diner.ticket.position.clone() : null;
+    const L = this.lateSpot && this.lateSpot(zone, name); if (L !== undefined) return L;
     if (zone === 'house' && name === 'pie') return this.house && this.house.pie ? this.house.pie.position.clone().setY(0.6) : null;
-    const z = zone === 'house' ? this.house : zone === 'road' ? this.road : zone === 'main' ? this.main : zone === 'diner' ? this.diner : zone === 'church' ? this.church : null;
+    const z = this.zoneObj(zone);
     return z && z.spots[name];
   }
 
@@ -212,6 +217,7 @@ export class Weekend {
       fill.position.y = 0.02; pie.add(tin, fill);
       pie.position.set(120 - 3.4, 0.02, 11.2); pie.visible = false;
       this.house.group.add(pie); this.house.pie = pie; }
+    this.creek = buildCreek(this.world, { low });
     this.hymn = null;
     this.npcs = this.npcs || new TownNPCs(this);
     this.sun = new THREE.DirectionalLight(0xfff2dd, 0);
@@ -220,6 +226,7 @@ export class Weekend {
     this.world.scene.add(this.sun);
     if (this.world.fogBase == null && this.world.scene.fog) this.world.fogBase = this.world.scene.fog.density;
     paintClock(this.house.clockTex, '8:10');
+    this.bootLate();
     this.booted = true;
   }
 
@@ -275,7 +282,8 @@ export class Weekend {
     this.paintHud();
     this.eng.setControl(true);
     if (!this.eng.testMode && !IS_TOUCH()){ try { this.eng.player.lock(); } catch (e) {} }
-    if (this.day === 'sun'){
+    if (this.day === 'mon') this.mondayHello();
+    else if (this.day === 'sun'){
       this.game.toastMsg('Sunday, October 30. Frost on the ridge. Homecoming at Mt. Zion, eleven o\'clock.');
       this.game.log('Sunday. Frost on the ridge. Down in town, Mt. Zion has its doors open for homecoming.', 'WEEKEND');
     } else {
@@ -287,7 +295,11 @@ export class Weekend {
   resume(){
     const a = Ledger.d.act2;
     if (!a || !a.weekend) return false;
-    if (a.flags.partOne){ if (a.sunday && a.sunday.done) return false; return this.startSunday(); }
+    if (a.flags.partOne){
+      if (a.flags.act2Complete) return false;
+      if (a.sunday && a.sunday.done){ if (!MONDAY_LIVE) return false; return this.startMonday(); }
+      return this.startSunday();
+    }
     return this.begin({ fresh: false });
   }
   // Sunday, October 30: the house at 8:10, Mt. Zion homecoming at 11:00, the covered dish after. Ends before dark (M6 is Sunday night).
@@ -307,7 +319,8 @@ export class Weekend {
     this.stop();
     const next = blankSunday(a);
     if (was){ next.debtStart = was.debtStart; next.sanityStart = was.sanityStart; next.notesStart = was.notesStart; a.debt = was.debtStart ?? a.debt; a.notes = (was.notesStart || a.notes).slice(); a.sanity = was.sanityStart ?? a.sanity; }
-    a.flags.ruthPushed = false; a.fed.sun = false;
+    a.flags.ruthPushed = false; a.flags.triedDig = false; a.fed.sun = false; a.fed.mon = false;
+    delete a.monday; a.slept.sun = false;
     a.sunday = next;
     Ledger.save();
     this.game.G.sanity = a.sanity ?? this.game.G.sanity;
@@ -335,6 +348,8 @@ export class Weekend {
       if (this.main) this.main.group.visible = false;
       if (this.diner) this.diner.group.visible = false;
       if (this.church) this.church.group.visible = false;
+      if (this.creek) this.creek.group.visible = false;
+      this.stopLate();
       this.hymnStop();
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
@@ -351,7 +366,7 @@ export class Weekend {
   // compile every weekend zone once, under the weekend light set, while the card/fade covers it (no hitch on the first walk into town)
   prewarm(){
     const r = this.eng.renderer, cam = this.eng.camera; if (!r || !r.compile) return;
-    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group, diner: this.diner && this.diner.group, church: this.church && this.church.group };
+    const z = this.zone, G = { house: this.house && this.house.group, road: this.road && this.road.group, main: this.main && this.main.group, diner: this.diner && this.diner.group, church: this.church && this.church.group, creek: this.creek && this.creek.group };
     const show = (zone) => {
       for (const k in G) if (G[k]) G[k].visible = k === zone;
       if (zone === 'lot') this.showStation(true); else this.showStation(false);
@@ -361,14 +376,17 @@ export class Weekend {
     const minute = this.minute, sun = this.sun ? this.sun.intensity : 0;
     // lotNight twice: once after the town zones (the road light state) and once after the house (the 3 AM pull to the lot)
     // Sunday adds Mt. Zion, compiled with the choir and the congregation showing (their sway material is one fixed program)
-    const order = this.day === 'sun' ? ['house', 'road', 'main', 'diner', 'church', 'main', 'house'] : ['house', 'road', 'main', 'diner', 'lotNight', 'house', 'lotNight'];
+    // Sunday night and Monday add the creek (its flashlight changes the light set) and the night lot
+    const order = this.day === 'mon' ? ['house', 'road', 'main', 'church', 'main', 'lotNight', 'house', 'lotNight']
+      : this.day === 'sun' ? ['house', 'road', 'creek', 'road', 'main', 'diner', 'church', 'main', 'lotNight', 'house', 'lotNight'] : ['house', 'road', 'main', 'diner', 'lotNight', 'house', 'lotNight'];
     for (const zone of order){
       const zk = zone === 'lotNight' ? 'lot' : zone;
       if (zk !== 'lot' && !G[zk]) continue;
       show(zk);
       const temp = [];
       if (zk === 'church' && this.church){ this.church.choir.mesh.visible = true; this.church.cong.mesh.visible = true; }
-      if ((zk === 'main' || zk === 'diner' || zk === 'church') && this.npcs && this.npcs.data){
+      const undo = this.prewarmLate ? this.prewarmLate(zk) : null;
+      if ((zk === 'main' || zk === 'diner' || zk === 'church' || zk === 'creek' || zk === 'house') && this.npcs && this.npcs.data){
         for (const n of this.npcs.data.npcs || []) if ((n.zone || 'main') === zk && !this.npcs.live.has(n.id)){ const a = this.npcs.spawn(n, false); if (a) temp.push(n.id); }
       }
       // the lot is only ever seen after dark: compile it under the night look with the clerk behind the glass (its own skin/top programs)
@@ -385,6 +403,7 @@ export class Weekend {
       // the lot also feeds the CCTV/DVR chain (forceCrt): render each camera once so its target and post shaders exist before the first night visit
       if (zone === 'lotNight' && this.eng.fx && this.world.cams) for (const c of this.world.cams){ try { this.eng.fx.renderCam(this.world.scene, c, 0.1); } catch (e) { /* the feed starts cold, no harm */ } }
       for (const id of temp) this.npcs.despawn(id);
+      if (undo) undo();
       if (zk === 'church' && this.church) this.svcVis();
       if (dbl){ this.eng.actors.remove(this.double); this.double = null; }
       if (zone === 'lotNight'){ this.minute = minute; this.applyLook(); if (this.sun) this.sun.intensity = sun; }
@@ -418,7 +437,11 @@ export class Weekend {
         return;
       }
     }
-    if (!opt.quiet && zone === 'church' && this.zone !== zone){
+    if (!opt.quiet && zone === 'creek' && this.zone !== zone && !this.creekOpen()){ this.game.toastMsg(this.creekNo()); return; }
+    if (!opt.quiet && zone === 'church' && this.zone !== zone && this.day === 'mon'){
+      if (this.minute < 14 * 60 + 30 || this.minute >= 17 * 60 + 30){ this.game.toastMsg(this.minute < 870 ? 'Mt. Zion\'s lot is roped off. A sign: TRUNK-OR-TREAT 3:00.' : 'The church is locked up. Candy wrappers on the grass.'); return; }
+    }
+    else if (!opt.quiet && zone === 'church' && this.zone !== zone){
       if (this.day !== 'sun'){ this.game.toastMsg('Mt. Zion. HOMECOMING SUNDAY · 11:00.'); return; }
       if (this.minute >= 17 * 60 + 30 || this.minute < 8 * 60){ this.game.toastMsg('The church is locked up. The lot is empty.'); return; }
     }
@@ -442,7 +465,8 @@ export class Weekend {
     const doorHop = zone === 'diner' || prev === 'diner';   // the diner door is a step off the sidewalk
     this.radioAt = null; this.radioIdx = null;
     const churchHop = zone === 'church' || prev === 'church';
-    if (hop) this.minute += doorHop ? 1 : churchHop ? 8 : zone === 'lot' ? 8 : (zone === 'main' || prev === 'main') ? 10 : 6;
+    const creekHop = zone === 'creek' || prev === 'creek';
+    if (hop) this.minute += doorHop ? 1 : churchHop ? 8 : creekHop ? 7 : zone === 'lot' ? 8 : (zone === 'main' || prev === 'main') ? 10 : 6;
     if (zone !== 'church') this.hymnStop();
     if (zone !== 'lot'){
       this.showStation(false);
@@ -451,6 +475,7 @@ export class Weekend {
       this.main.group.visible = zone === 'main';
       this.diner.group.visible = zone === 'diner';
       this.church.group.visible = zone === 'church';
+      this.creek.group.visible = zone === 'creek';
       const phys = this.physFor(zone);
       this.eng.player.phys = phys;
       if (this.eng.guard) this.eng.guard.phys = phys;
@@ -460,6 +485,7 @@ export class Weekend {
       this.main.group.visible = false;
       this.diner.group.visible = false;
       this.church.group.visible = false;
+      this.creek.group.visible = false;
       this.showStation(true);
       this.eng.player.phys = this.stationPhys;
       if (this.eng.guard) this.eng.guard.phys = this.stationPhys;
@@ -468,12 +494,13 @@ export class Weekend {
       this.world.lights = { sales: true, canopy: true, sign: true, back: true };
     }
     let yaw = opt.yaw != null ? opt.yaw : (zone === 'house' ? 0 : zone === 'road' ? Math.PI : zone === 'main' ? Math.PI : 0);
-    let spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : zone === 'main' ? this.main.spots.spawn : zone === 'diner' ? this.diner.spots.spawn : zone === 'church' ? this.church.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
+    let spawn = zone === 'house' ? this.house.spots.spawn : zone === 'road' ? this.road.spots.spawn : zone === 'main' ? this.main.spots.spawn : zone === 'diner' ? this.diner.spots.spawn : zone === 'church' ? this.church.spots.spawn : zone === 'creek' ? this.creek.spots.spawn : new THREE.Vector3(4.6, 0, 6.2);
     if (zone === 'church' && opt.yaw == null) yaw = Math.PI;
     if (zone === 'main' && (opt.from === 'church' || prev === 'church')){ const cs = this.main.spots.churchSign; spawn = new THREE.Vector3(cs.x + 1.5, 0, cs.z); if (opt.yaw == null) yaw = Math.PI; }
     if (zone === 'diner' && opt.yaw == null) yaw = Math.PI;
     if (zone === 'main' && (opt.from === 'diner' || prev === 'diner')){ spawn = this.main.spots.dinerDoor; if (opt.yaw == null) yaw = Math.PI / 2; }
     if (zone === 'road' && (opt.from === 'main' || prev === 'main')){ spawn = this.road.spots.fromTown; if (opt.yaw == null) yaw = Math.PI / 2; }
+    if (zone === 'road' && prev === 'creek'){ spawn = this.trailSpot().clone().setY(0); spawn.x += 1.8; if (opt.yaw == null) yaw = Math.PI; }
     this.place(spawn, yaw);
     const a = this.act();
     if (a){
@@ -485,12 +512,15 @@ export class Weekend {
     if (zone === 'house') this.syncMesh();
     if (zone === 'diner') this.onDiner(opt);
     if (zone === 'church') this.onChurch(opt);
+    this.onZoneLate(zone, prev, opt);
     if (this.npcs){ this.npcs.lastMinute = null; this.npcs.sync(this.minute, true); }
     if (zone === 'main' && this.npcs) this.npcs.lastMinute = this.minute;
     this.applyLook();
     this.save();
     if (hop && !opt.quiet && zone === 'diner') this.game.toastMsg('The bell over the door. Grease, coffee, a radio low behind the counter.');
     else if (hop && !opt.quiet && prev === 'diner') this.game.toastMsg('Back out on the sidewalk. ' + fmtMinute(this.minute) + '.');
+    else if (hop && !opt.quiet && (zone === 'creek' || prev === 'creek')) this.game.toastMsg(zone === 'creek' ? 'Down the trail through the trees. The frost gets thicker, then stops.' : 'Back up the trail to the ridge road. ' + fmtMinute(this.minute) + '.');
+    else if (hop && !opt.quiet && zone === 'church' && this.day === 'mon') this.game.toastMsg('Up the hill to Mt. Zion. Trunks open in the lot, folding tables, a coffee urn.');
     else if (hop && !opt.quiet && zone === 'church') this.game.toastMsg(this.minute < 660 ? 'Up the hill to Mt. Zion. Cars on the grass, hats, an organ warming up.' : 'Up the hill to Mt. Zion. ' + fmtMinute(this.minute) + '.');
     else if (hop && !opt.quiet && prev === 'church') this.game.toastMsg('Back down the hill to Main Street. ' + fmtMinute(this.minute) + '.');
     else if (hop && !opt.quiet) this.game.toastMsg(zone === 'lot' ? 'Eight minutes, down to the lot.' : zone === 'main' ? 'Ten minutes down the hill into town.' : prev === 'main' ? 'Ten minutes back up the hill.' : 'A few minutes along the ridge.');
@@ -507,13 +537,15 @@ export class Weekend {
       setTimeout(() => { if (this.zone === 'diner' && !this.npcs.talking) this.game.say('Miss Dess', 'Come on in, let the heat out. Sit anywhere that\'s empty.'); }, 700 * this.k);
     }
   }
+  // the eye in the ditch: Saturday after 11:30; Halloween night from 7:00 (the thin one)
+  eyeFrom(){ return this.day === 'mon' ? 19 * 60 : this.day === 'sat' ? 23 * 60 + 30 : Infinity; }
   onRoad(opt){
     const w = this.w();
-    if (this.minute >= 23 * 60 + 30 && w && !w.roadDebt && !opt.quiet){
+    if (this.minute >= this.eyeFrom() && w && !w.roadDebt && !opt.quiet){
       w.roadDebt = true; this.addDebt(0.5);
       this.game.log('The low road, after dark. The book marks it.', 'DEBT');
     }
-    if (this.minute >= 23 * 60 + 30){
+    if (this.minute >= this.eyeFrom()){
       this.spawnEye();
       if (!opt.quiet && !(this._said || {}).plat){
         (this._said = this._said || {}).plat = true;
@@ -534,7 +566,7 @@ export class Weekend {
   }
 
   physFor(zone){
-    const z = zone === 'house' ? this.house : zone === 'main' ? this.main : zone === 'diner' ? this.diner : zone === 'church' ? this.church : this.road;
+    const z = this.zoneObj(zone) || this.road;
     if (!z.phys){ z.phys = new Physics(z.colliders); z.phys.build(); }
     return z.phys;
   }
@@ -553,6 +585,7 @@ export class Weekend {
     this.house.bulbMat.emissiveIntensity = this.w().porchOn ? 2.2 : 0;
     this.house.plate.visible = !this.w().plateEaten;
     this.house.saltLine.visible = !!this.act().routines.saltLine;
+    this.syncHouseLate();
   }
   toggleBroom(){
     const up = !this.w().broomUp;
@@ -591,10 +624,12 @@ export class Weekend {
     this.radioOn = !this.radioOn;
     const r = this.house.spots.radio; this.radioAt = r ? [r.x, r.y, r.z] : null; this.radioIdx = 0;
     if (this.day === 'sun' && this.minute >= 650 && this.minute < 760 && this.radioOn){ this.radioIdx = 1; this.homecomingRadio(); AU.radio(); return; }
+    if (this.radioOn && this.porchRadioLate()){ AU.radio(); return; }
     this.game.say('101.3', this.line('radio815', 'The Hornets won. Under the bed, barely there: still on the clock.'));
     AU.radio();
   }
   readNote(n){
+    if (n >= 11) return this.readNoteLate(n);
     const text = n === 7
       ? this.line('note7', 'Broom stays straws-up here too. Eat something. Don\'t walk the low road after dark unless you have to. — B.')
       : n === 8 ? this.line('note8', 'Paid. You look tired, baby. Come by before I close.')
@@ -625,6 +660,7 @@ export class Weekend {
       ${a.sunday && a.sunday.town && a.sunday.town.attendedService ? row('Mt. Zion, 11:00', 'sat through the service. The choir sang the verses everyone knows.') : ''}
       ${a.sunday && a.notes.includes(10) ? row('Earl', '"Looking is how you know to go home."') : ''}
       ${a.sunday && a.sunday.town && a.sunday.town.ruthAsked1 ? row('Mother Ruth\'s bag', a.flags.ruthPushed ? 'you pushed. She went inside.' : '"It isn\'t for today."') : ''}
+      ${this.bookLate(row)}
       ${row('DEBT', a.debt.toFixed(2))}
     </ul><p>How close the week sits: ${near}.</p>`);
   }
@@ -648,10 +684,12 @@ export class Weekend {
       this.save();
       return;
     }
-    if (this.day === 'sun' && this.zone === 'house'){
-      const next = [540, 630, 760, 870, 1050].find(t => t > m + 1);
-      if (next == null){ this.game.toastMsg('The light is going. Sleep, or sit with it.'); return; }
-      this.minute = next; this.applyLook(); this.game.toastMsg(fmtMinute(this.minute) + '.'); this.save(); return;
+    if ((this.day === 'sun' || this.day === 'mon') && this.zone === 'house'){
+      const steps = this.day === 'sun' ? [540, 630, 760, 870, 1050, 1080, 1200, 1260, 1350, 1440, 1530]
+        : [540, 600, 720, 870, 1035, 1080, 1140, 1260, 1350, 1410];
+      const next = steps.find(t => t > m + 1);
+      if (next == null){ this.game.toastMsg(this.day === 'sun' ? 'Late. Sleep.' : 'It\'s almost midnight. Stay in.'); return; }
+      this.minute = next; this.judge(); this.applyLook(); this.game.toastMsg(fmtMinute(this.minute) + '.'); this.save(); return;
     }
     if (m < 17 * 60 + 30) this.minute = 17 * 60 + 30;
     else if (m < 23 * 60) this.minute = 23 * 60;
@@ -665,7 +703,11 @@ export class Weekend {
   async sleep(){
     if (this.busy) return;
     if (this.minute < 17 * 60 + 30){ this.game.toastMsg('It is still light.'); return; }
-    if (this.day === 'sun') return this.endSunday();
+    if (this.day === 'sun'){
+      if (this.minute < 21 * 60){ this.game.toastMsg('Not yet. Nine o\'clock, at least. The house still ticks.'); return; }
+      return this.endSunday();
+    }
+    if (this.day === 'mon') return this.sleepMonday();
     this.judge();
     await this.playRider();
   }
@@ -776,7 +818,8 @@ export class Weekend {
   }
 
   async punchClock(){
-    if (this.busy || (this.act() && this.act().flags.partOne)) return;
+    if (this.busy) return;
+    if (this.act() && this.act().flags.partOne){ AU.buzz(); this.game.toastMsg(this.day === 'mon' ? 'The clock takes the card and gives it back: ALREADY IN. There is no living clerk on the schedule tonight. There is a clerk on the schedule.' : 'The clock takes the card and gives it back: ALREADY IN.'); return; }
     this.w().punched = true;
     this.act().flags.sawRack = true;
     this.found(9);
@@ -865,7 +908,8 @@ export class Weekend {
       }
       this.house.pie.visible = m >= 540;
     }
-    if (!w.done && m >= 18 * 60 && !this._entering && !(this.npcs && this.npcs.talking)) this.endSunday();
+    this.sundayNight(dt);
+    if (!w.done && m >= 26 * 60 && !this._entering && !this.busy && !(this.npcs && this.npcs.talking)) this.endSunday({ lost: true });
   }
   svcOn(){ return this.day === 'sun' && ((this.minute >= 640 && this.minute < 755) || !!this._inService); }
   svcVis(){
@@ -977,6 +1021,7 @@ export class Weekend {
   }
   // items handed over in conversation (npcs.give falls through to here)
   giveItem(item){
+    if (this.giveLate && this.giveLate(item)){ this.save(); return; }
     const a = this.act(), w = this.w(), t = this.npcs.town();
     if (item === 'plate'){
       if (t.tamikaPlate) return;
@@ -996,24 +1041,29 @@ export class Weekend {
     }
     this.save();
   }
-  endSunday(){
+  // Sunday ends at bed (from 9:00 PM) or at 2:00 AM wherever you are ("you don't remember walking home")
+  endSunday(opt = {}){
     if (this._ending || this.day !== 'sun') return;
     this._ending = true;
     try {
       const a = this.act(), w = this.w();
       this.hymnStop();
       this.clearActors();
-      this.minute = Math.max(this.minute, 18 * 60 + 30); this.judge(); this.minute = 18 * 60;
-      w.done = true; w.minute = 18 * 60; a.slept.sun = this.zone === 'house';
+      this.minute = Math.max(this.minute, 18 * 60 + 30); this.judge();
+      w.done = true; w.minute = this.minute; w.zone = 'house'; a.slept.sun = !opt.lost && this.zone === 'house';
+      if (opt.lost){ this.game.change('sanity', -5); this.game.log('Sunday night ran past two. You don\'t remember walking home. (−5 Sanity)', 'WEEKEND'); }
       a.sanity = this.game.G.sanity;
       Ledger.save();
+      if (MONDAY_LIVE){ this.active = false; this.busy = false; this._ending = false; this.toMonday(opt); return; }
       this.game.G.phase = 'ending';
       this.active = false; this.busy = false;
       this.eng.setControl(false);
       if (this._ownCam){ this.eng.camOverride = null; this._ownCam = false; }
       document.body.classList.remove('shift');
       const sum = document.getElementById('sun-summary');
-      if (sum) sum.textContent = 'Fed: ' + (a.fed.sun ? 'yes' : 'no') + ' · Porch light: ' + (w.porchOn ? 'on' : 'off') + ' · Debt: ' + a.debt.toFixed(2);
+      if (sum) sum.textContent = 'Fed: ' + (a.fed.sun ? 'yes' : 'no') + ' · Porch light: ' + (w.porchOn ? 'on' : 'off') + ' · Broom: ' + (w.broomUp ? 'up' : 'down') + (a.flags.triedDig ? ' · You picked up the shovel' : '') + ' · Debt: ' + a.debt.toFixed(2);
+      const q = document.getElementById('sun-quote');
+      if (q) q.innerHTML = opt.lost ? 'Two o\'clock. You don\'t remember the walk home, only that the broom was up when you got there. <br>Tomorrow is Halloween.' : 'The house ticks. Down the hill the creek keeps talking to itself. <br>Tomorrow is Halloween.';
       this.eng.show('part2-card');
     } finally { this._ending = false; }
   }
@@ -1104,12 +1154,13 @@ export class Weekend {
   update(dt){
     if (!this.active || this.busy || this._entering) return;
     if (this.game.camsOpen || !document.getElementById('sheet').hidden || (this.npcs && this.npcs.talking)) { /* time holds in a menu or a conversation */ }
-    else if ((this.day === 'sun' ? !this.w().done && this.minute < 18 * 60 : !this.act().flags.partOne) && this.minute < 1625){
+    else if (this.day === 'sun' ? !this.w().done && this.minute < 26 * 60 : this.day === 'mon' ? !this.w().done && this.minute < this.cliffAt() : !this.act().flags.partOne && this.minute < 1625){
       const mul = this.game.waiting ? WAIT_MUL : 1;
       this.minute += dt * MIN_PER_SEC * mul;
     }
     if (this.day === 'sun'){ this.sundayTick(dt); if (!this.active || this.busy) return; }
-    else this.judge();
+    else if (this.day === 'mon'){ this.mondayTick(dt); if (!this.active || this.busy) return; }
+    this.judge();
     this.applyLook();
     this.paintHud();
     const p = this.eng.player.pos;
@@ -1120,6 +1171,7 @@ export class Weekend {
     }
     else if (this.zone === 'main' && p.z < this.main.exitZ) this.enter('road', { from: 'main' });
     else if (this.zone === 'church' && p.z < -16.1 && Math.abs(p.x - CX) < 1.7) this.enter('main', { from: 'church' });
+    else if (this.zone === 'creek' && p.z < -14.1) this.enter('road');
     else if (this.zone === 'church' && this.minute >= 17 * 60 + 30 && !this._entering && !this.busy && !(this.npcs && this.npcs.talking)){
       this.game.toastMsg('Five-thirty. The last foil pans go into the last cars. Home before the porch light is late.');
       this.enter('main', { from: 'church' });
@@ -1164,7 +1216,8 @@ export class Weekend {
     if (!this.active) return;
     if (this.double && this.zone === 'lot') this.stepDouble(dt);
     if (this.eye && this.zone === 'road') this.stepEye(dt);
-    if (this.npcs && (this.zone === 'main' || this.zone === 'diner' || this.zone === 'church')) this.npcs.update(dt);
+    if (this.npcs && (this.zone === 'main' || this.zone === 'diner' || this.zone === 'church' || this.zone === 'creek' || this.zone === 'house')) this.npcs.update(dt);
+    this.lateTick(dt);
     if (this.zone === 'church') this.svcTick(dt);
     if (this.locksCam2 && this.double && this.world.cams){
       const cam = this.world.cams.find(c => c.id === 'store');
@@ -1233,21 +1286,22 @@ export class Weekend {
     const el = document.getElementById('hud-clock');
     if (!el || !this.act()) return;
     el.textContent = fmtMinute(this.minute);
-    el.dataset.day = this.day === 'sun' ? 'SUN' : 'SAT';
+    el.dataset.day = this.day.toUpperCase();
     el.classList.remove('late');
     const mm = ((Math.floor(this.minute) % 1440) + 1440) % 1440;
-    emit(EV.CLOCK, { h: Math.floor(mm / 60), m: mm % 60, s: 0, date: this.day === 'sun' ? '10/30/2005' : '10/29/2005', running: false });
+    emit(EV.CLOCK, { h: Math.floor(mm / 60), m: mm % 60, s: 0, date: ({ sat: '10/29/2005', sun: '10/30/2005', mon: '10/31/2005' })[this.day], running: false });
     const pay = document.getElementById('hud-pay');
     if (pay && pay.childNodes[0]) pay.childNodes[0].nodeValue = this.w().fed ? 'FED' : 'OFF';
   }
   syncProgress(){
     const a = this.act(); if (!a || !a.weekend) return;
     const W = this.w(); if (!W) return;
-    if (!(this.day === 'sun' && W.done)){ W.minute = this.minute; W.zone = this.zone; }
+    if (!(this.day !== 'sat' && W.done)){ W.minute = this.minute; W.zone = this.zone; }
     a.sanity = this.game.G.sanity;
     a.playerName = a.playerName || this.game.PLAYER || '';
   }
   save(){ this.syncProgress(); if (this.act()) Ledger.save(); }
+  zoneObj(zone){ return ({ house: this.house, road: this.road, main: this.main, diner: this.diner, church: this.church, creek: this.creek })[zone] || null; }
 
   fade(fn){
     const f = document.getElementById('open-fade');
@@ -1392,3 +1446,4 @@ export class Weekend {
 }
 
 function IS_TOUCH(){ return document.body.classList.contains('touch'); }
+installLate(Weekend);

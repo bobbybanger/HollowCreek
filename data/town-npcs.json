@@ -442,7 +442,7 @@
    "cardFrom": "n1-c1-earl-hodge",
    "sit": true,
    "pose": "sit_idle",
-   "y": 0.0,
+   "y": 0,
    "spot": [
     3.75,
     3.32
@@ -513,7 +513,7 @@
    },
    "sit": true,
    "pose": "sit_idle",
-   "y": 0.0,
+   "y": 0,
    "spot": [
     3.75,
     4.18
@@ -594,7 +594,7 @@
    "cardFrom": "n1-c2-diane-cole",
    "sit": true,
    "pose": "sit_idle",
-   "y": 0.0,
+   "y": 0,
    "spot": [
     -3.75,
     2.02
@@ -674,7 +674,7 @@
    "leave": {
     "to": [
      1.7,
-     6.0
+     6
     ]
    },
    "talk": [
@@ -727,7 +727,7 @@
    "y": 0.45,
    "face": [
     -0.6,
-    20.0
+    20
    ],
    "pose": "loiter_talk",
    "window": [
@@ -807,7 +807,7 @@
    "leave": {
     "to": [
      0.3,
-     2.0
+     2
     ]
    },
    "talk": [
@@ -839,7 +839,7 @@
    "card": {
     "m": "man",
     "h": 1.72,
-    "w": 1.0,
+    "w": 1,
     "skin": "#24140c",
     "hair": "#d8d6d0",
     "shirt": "#3a3a44",
@@ -863,7 +863,7 @@
    "leave": {
     "to": [
      -0.4,
-     2.0
+     2
     ]
    },
    "talk": [
@@ -934,7 +934,7 @@
    "leave": {
     "to": [
      6.5,
-     2.0
+     2
     ]
    },
    "talk": [
@@ -978,8 +978,8 @@
    ],
    "leave": {
     "to": [
-     4.0,
-     -6.0
+     4,
+     -6
     ]
    },
    "talk": [
@@ -1017,7 +1017,7 @@
    "cardFrom": "n3-c6-ruth-pembroke",
    "sit": true,
    "pose": "sit_idle",
-   "y": 0.0,
+   "y": 0,
    "spot": [
     2.6,
     -1.27
@@ -1139,7 +1139,7 @@
    },
    "sit": true,
    "pose": "sit_idle",
-   "y": 0.0,
+   "y": 0,
    "spot": [
     10.13,
     6.7
@@ -1191,6 +1191,91 @@
      "id": "idle",
      "say": [
       "Looking is how you know to go home."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bernie_c",
+   "day": "sun",
+   "zone": "creek",
+   "name": "Miss Bernie",
+   "rig": "female-denim",
+   "bernie": true,
+   "h": 1.62,
+   "spot": [
+    0.9,
+    -8.4
+   ],
+   "arrive": [
+    0,
+    -14.8
+   ],
+   "face": [
+    0,
+    4
+   ],
+   "window": [
+    1290,
+    1560
+   ],
+   "talk": [
+    {
+     "id": "c0",
+     "req": "triedDig&!shovelTaken",
+     "once": true,
+     "say": [
+      "(The flashlight finds the shovel, then your hands. It stays on your hands.)",
+      "Give me that.",
+      "(She takes it and holds it out away from her body, like it might still be hot.)"
+     ],
+     "set": "shovelTaken",
+     "give": "shovel"
+    },
+    {
+     "id": "c1",
+     "once": true,
+     "say": [
+      "Baby. Come up out of the frost. Come stand by me.",
+      "Those are our people. Don't thank it. Don't dig."
+     ]
+    },
+    {
+     "id": "c2",
+     "once": true,
+     "h": "h8",
+     "say": [
+      "(She looks at the foundation a long time. Whatever she was about to say, she keeps.)",
+      "Some of this I need to say right. Not tonight."
+     ]
+    },
+    {
+     "id": "c3",
+     "once": true,
+     "say": [
+      "I stood that counter in '68 when I was fifteen. Me and Luke. We used our own cards. His sat there IN until Friday.",
+      "Thirty-seven years it sat there. And it went OUT the week you came. I would like to know what it went out to."
+     ],
+     "variants": [
+      {
+       "req": "riderIn",
+       "say": "And you didn't sleep Saturday. Don't tell me you did. You've got the look."
+      }
+     ]
+    },
+    {
+     "id": "c4",
+     "once": true,
+     "say": [
+      "Go on up to the house. Porch light. Broom. I'll stand right here till I see your light come on.",
+      "Don't look back at the water. It isn't rude. They know."
+     ],
+     "log": "Miss Bernie found you at the creek with a flashlight. \"Those are our people. Don't thank it. Don't dig.\""
+    },
+    {
+     "id": "c5",
+     "say": [
+      "Go on, baby. I'm right here."
      ]
     }
    ]
@@ -1258,6 +1343,16 @@
    "reviewed": true,
    "where": "Mother Ruth, only if not ruthPushed, as she leaves",
    "text": "My grandmother said they sang going down to the water so the names wouldn't go in by themselves. That's what the other verses are. You don't sing them for company."
+  },
+  "h7": {
+   "reviewed": false,
+   "where": "D3, Judith's folder (copied 1853 ledger page)",
+   "text": "Ground below the mill road closed to burial by order of the court. The old ground of Pratt's people let lie as it is. No count was made."
+  },
+  "h8": {
+   "reviewed": false,
+   "where": "N2, Bernie at the foundation",
+   "text": "Granddaddy Silas said the canopy's a porch light. You keep it on so folks know somebody's home. Down there's home for them. Up here's us. The light is the edge."
   }
  }
 }
