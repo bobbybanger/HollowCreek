@@ -4,6 +4,14 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
 
+
+## Story archive: the complete story in one folder — Dec 14, 2026
+
+Docs only. Nothing in the game changed.
+
+- New folder [`docs/story/`](story/README.md) (start at its README): one file per act (Act I, Act II, Act III design, Act IV hooks), the Act I customers and events, and cross-cutting files for characters, creatures, locations, items and rules, history (H1–H12), timeline, mysteries and the decisions log.
+- Built acts use the exact in-game text pulled from the code and data; design text is embedded from the existing bibles. Where sources disagree, the as-built version is followed and the conflict is listed in the README.
+
 ## Act III planned: build spec and history review list — Dec 14, 2026
 
 Docs only. Nothing in the game changed.
