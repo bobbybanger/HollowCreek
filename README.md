@@ -1,6 +1,8 @@
 # HOLLOW CREEK
 
 > 📖 **New here? Read the full [Story Bible](docs/STORY-BIBLE.md)**: the lore and Acts I–III in one document.
+>
+> 🗂️ **Complete story archive: [docs/story/](docs/story/README.md)**: every act in full detail (beats, characters, notes, radio lines, customers, branches, endings), plus characters, locations, items and rules, history, timeline, mysteries and the decisions log.
 
 **BOBBYBANGERR PRESENTS** — a free, browser-based first-person horror game.
 
