@@ -26,8 +26,8 @@ function singerGeo(){
   const P = [
     part(robe, 0x6a1622, NONE, 0, 0, 0),
     part(new THREE.SphereGeometry(0.21, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x6a1622, NONE, 0, 1.22, 0, 1.25, 0.6, 0.85),     // shoulders
-    part(new THREE.BoxGeometry(0.09, 0.95, 0.03), 0xd8b24a, NONE, -0.09, 0.95, 0.205, 1, 1, 1, -0.12),                            // gold stole
-    part(new THREE.BoxGeometry(0.09, 0.95, 0.03), 0xd8b24a, NONE, 0.09, 0.95, 0.205, 1, 1, 1, -0.12),
+    part(new THREE.BoxGeometry(0.07, 0.95, 0.03), 0xb89238, NONE, -0.09, 0.95, 0.205, 1, 1, 1, -0.12),                            // gold stole
+    part(new THREE.BoxGeometry(0.07, 0.95, 0.03), 0xb89238, NONE, 0.09, 0.95, 0.205, 1, 1, 1, -0.12),
     part(new THREE.BoxGeometry(0.34, 0.04, 0.12), 0xe8e2d0, NONE, 0, 1.38, 0.1),                                                 // white collar
     part(new THREE.CylinderGeometry(0.055, 0.06, 0.12, 8), 0xffffff, SKIN, 0, 1.47, 0.0),                                        // neck
     part(new THREE.SphereGeometry(0.115, 12, 10), 0xffffff, SKIN, 0, 1.6, 0.01, 0.92, 1.12, 1.0),                                // head

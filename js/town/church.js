@@ -111,7 +111,8 @@ export function buildChurch(world, traffic, opt = {}){
       box(w, 0.07, 0.44, PEW, cx, 0.45, z); box(w, 0.42, 0.42, 0x5a3418, cx, 0.21, z - 0.02);
       box(w, 0.48, 0.05, PEW, cx, 0.74, z - 0.25); box(w, 0.04, 0.09, 0x5a3418, cx, 0.99, z - 0.25);
       box(0.06, 0.98, 0.55, 0x5a3418, cx - s * w / 2, 0.49, z - 0.05); box(0.06, 0.98, 0.55, 0x5a3418, cx + s * w / 2, 0.49, z - 0.05);
-      box(0.6, 0.04, 0.12, 0x1e2a44, cx + 0.6, 0.97, z + 0.35);   // hymnal shelf on the back of the next pew
+      box(w - 0.3, 0.05, 0.08, 0x3a2010, cx, 0.62, z - 0.31);   // hymnal rack on the back of the pew
+      for (let k = 0; k < 4; k++) box(0.14, 0.2, 0.05, 0x1e2a44, cx - 1.4 + k * 0.95, 0.72, z - 0.31);
       cols.push({ x0: X(cx) - w / 2 - 0.04, x1: X(cx) + w / 2 + 0.04, z0: z - 0.3, z1: z + 0.24 });
     });
   }
@@ -152,6 +153,8 @@ export function buildChurch(world, traffic, opt = {}){
   });
   // Mother Ruth's folding chair on the steps (her bag is a separate mesh), the lawn sign, a cedar row, the lot fence
   box(0.44, 0.04, 0.42, 0x8a8a86, 2.6, 0.57, -0.95); box(0.44, 0.44, 0.03, 0x8a8a86, 2.6, 0.82, -0.72);
+  for (const [lx, lz] of [[2.4, -1.14], [2.8, -1.14], [2.4, -0.76], [2.8, -0.76]]) box(0.025, 0.45, 0.025, 0x6a6a66, lx, 0.36, lz);
+  cols.push({ x0: X(2.3), x1: X(2.9), z0: -1.55, z1: -0.68 });
   box(3.8, 1.05, 0.06, 0x2b1e12, -5.0, 1.55, -4.2);
   solid(0.12, 1.3, 0.12, WOOD, -6.8, 0.65, -4.2); solid(0.12, 1.3, 0.12, WOOD, -3.2, 0.65, -4.2);
   for (let i = 0; i < 14; i++){ const x = -17 + (i % 7) * 5.3 + (i > 6 ? 2.6 : 0), z = i > 6 ? 28 : -16.6 + (i % 2); M.add(new THREE.ConeGeometry(1.4, 5.5, 7), 0x23361f, X(x), 2.75, z); }
@@ -165,8 +168,8 @@ export function buildChurch(world, traffic, opt = {}){
   // textured planes: lawn sign, windows (inside and out), hymn board, banner, welcome card
   const tex = atlasTex(world); tex.anisotropy = 4;
   const tg = [];
-  tg.push(plane(3.6, 0.9, UV.sign, X(-5.0), 1.55, -4.22, 0));
-  tg.push(plane(3.6, 0.9, UV.sign, X(-5.0), 1.55, -4.18, Math.PI));
+  tg.push(plane(3.6, 0.9, UV.sign, X(-5.0), 1.55, -4.245, Math.PI));   // faces the lot
+  tg.push(plane(3.6, 0.9, UV.sign, X(-5.0), 1.55, -4.155, 0));
   winZ.forEach(z => [-1, 1].forEach(s => { tg.push(plane(1.1, 2.6, UV.window, X(s * 5.86), 2.55, z, -s * Math.PI / 2)); tg.push(plane(1.1, 2.6, UV.window, X(s * 6.14), 2.55, z, s * Math.PI / 2)); }));
   [-3.5, 3.5].forEach(x => { tg.push(plane(1.0, 2.2, UV.window, X(x), 2.4, -0.14, Math.PI)); tg.push(plane(1.0, 2.2, UV.window, X(x), 2.4, 0.14, 0)); });
   tg.push(plane(0.8, 0.8, UV.hymn, X(-5.84), 2.3, 14.6, Math.PI / 2));
