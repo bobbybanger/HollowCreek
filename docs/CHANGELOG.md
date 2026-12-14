@@ -2,7 +2,21 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md).
+
+## Act II M4: Miss Dess's diner — Dec 14, 2026, __TIME__ ET
+
+Miss Dess's is open. On Saturday between 7:00 AM and 3:00 PM the diner door on Main Street takes you inside (Thursday to Sunday hours; outside them the door says so). At 3:00 Dess flips the sign and walks you out.
+
+- **The room:** a 9×7 m diner with a black-and-white tile floor, a counter with five stools, four booths, a register, a pie case, a menu board, a coffee urn, a radio on the back bar and an out-of-order jukebox. The 1967 staff photo hangs behind the register (an older waitress beside a young Dess, soft faces, no names). It is a canvas texture, and asking Dess about it gets "Somebody who used to work here. Eat your fish."
+- **People:** Miss Dess behind the counter. Earl and Mabel in a booth. DeMarcus Peck on a stool, loud about the Hornets win. Diane Coleman in a booth, off a double at the county hospital. They are seated in a sit pose that sits on the bench or stool without clipping, and they stay put. Lines are texture only; no new lore. Earl repeats "If it looks like you and you aren't, don't argue. Walk out the back."
+- **Eating:** "Sit and eat" at a booth or the stool, choose the fish plate or the smothered chops. It takes about 25 minutes, sets `fed` and gives +6 Sanity (once; Bernie's plate at the house no longer counts twice). Dess leaves a ticket on the table: "Paid. You look tired, baby. Come by before I close." That is note 8. The record book lists the meal and the photo. Skipping food still costs DEBT at 6:00 and keeps the Plat-Eye on the road pressing, as before.
+- **Sunday placeholder:** the end of Saturday goes to a card reading "SUNDAY, OCTOBER 30, 2005", with no spoilers. It says Sunday is the next update and that your Saturday is saved. Mt. Zion (M5) is next.
+- **Music:** original procedural radio beds (no new audio files, nothing to license). The diner radio plays WSOL 96.9 from the back bar, the porch and Andre's radios now sound from the porch instead of the station counter (`Radio.place`).
+- **Fixed:** the first Saturday-night lot visit used to recompile about 9 shaders (the clerk's skin, the badge, CCTV and the shadow pass). Those are now compiled behind the fade at the start of Saturday. Entering the diner, Main Street and the lot compile 0 new programs. A stale Act I radio caption no longer sits on screen at the start of Saturday.
+- **Performance (low, phone-sized):** the diner draws 42–60 calls (budget 150) with all five NPCs.
+- **Tests:** Act I nights 1–5, the WEEKEND card, all three Saturday-night paths, the Sunday card and Forget me pass at 1280×800, 390×844 and 844×390 with 0 console errors and 0 404s, on the dev server and on the local release build. The diner was visited and eaten in on every run. Walk-in by the door, walk-out by the door, closing at 3:00, the closed door, waiting in the diner, save and reload inside the diner, collision around the counter, booths and stools, the order choice and the ticket sheet on phone and landscape, and `?trailer` (no HUD) all pass. The station restroom still opens.
+- **Deploy:** __DEPLOY__
 
 ## Act II M3: Main Street + station restroom — Dec 14, 2026, 9:51 AM ET
 
@@ -11,7 +25,7 @@ Saturday daytime now reaches Main Street. A dirt turn-off with a "MAIN ST" signp
 - **The street:** Sheriff's Office, U.S. Post Office, Pike's Grocery, Miss Dess's, Feed & Seed, Leon's Barber, all with painted signs. Boone's cruiser, a sedan and a pickup are parked at the curb. Andre Whitfield's porch has a radio, and there's a church sign, a bench, lamps and pumpkins.
 - **People:** Sheriff Boone is on his office steps from 8:00 to about 10:00 in a tan uniform, campaign hat and star, with a paper cup of coffee. Then he walks to the cruiser and drives off. Tyler walks up at 9:00 with his question about the man in the suit. After 11:30 Loretta hands over an envelope addressed to you, with a spare name tag inside. June Bug sells salt. Andre talks football and porch folklore.
 - **Talk system:** NPCs and their lines live in `data/town-npcs.json`. Lines can have conditions, two-button choices, items and timed beats. Results are saved in `act2.town`, and saving and reloading on Main Street keeps your place, the time and your flags.
-- **Diner (M4) not built yet:** Miss Dess's door says "later today".
+- **Diner (M4) not built yet:** Miss Dess's door said "later today" (built in M4, above).
 - **Station restroom:** the back shelf run used to cover the restroom door. It is now two runs with a doorway gap, and the stock is re-laid around the gap. The restroom also got tile, a seat and lid, a paper roll, a towel box and an EMPLOYEES MUST WASH HANDS sign.
 - **Fixes:** "Play Saturday again" can now reach the 3:00 AM lot ending. Talk choices fit landscape phones. The `?perf` counter now counts the whole frame.
 - **Performance (low quality, phone):** Main Street draws about 50–75 calls per frame (budget 150). Parked cars are baked into a few meshes. On low there are no town shadow casters, and weekend shaders are compiled up front, so the first walk into town causes 0 runtime shader compiles.
