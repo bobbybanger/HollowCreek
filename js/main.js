@@ -220,12 +220,13 @@ function renderSettings(el){
 }
 settings._loaded = settings.quality;
 applySettings();
-function hasContinue(){ try { return weekendPending() || !!(gs && gs.saves.summary().length); } catch(e){ return weekendPending(); } }
+function act2Done(){ const a = Ledger.d.act2; return !!(a && a.flags && a.flags.act2Complete); }
+function hasContinue(){ try { return weekendPending() || act2Done() || !!(gs && gs.saves.summary().length); } catch(e){ return weekendPending() || act2Done(); } }
 
 /* ---------- title wiring ---------- */
 $('ctrl-hint').textContent = IS_TOUCH ? 'Left stick to walk • drag right side to look • tap USE' : 'WASD walk • mouse look • E use • Z wait • Esc pause';
 $('btn-start').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
-$('btn-continue').onclick = ()=>{ AU.start(); if(weekendPending() && weekend){ weekend.resume(); return; } game.continueGame(); if(!IS_TOUCH) player.lock(); };
+$('btn-continue').onclick = ()=>{ AU.start(); if(weekendPending() && weekend){ weekend.resume(); return; } if(act2Done()){ eng.show('act3-soon'); return; } game.continueGame(); if(!IS_TOUCH) player.lock(); };
 $('btn-soon').onclick = ()=>{ $('btn-soon-again').hidden = true; eng.show('coming-soon'); };
 $('btn-soon-back').onclick = ()=>eng.toTitle();
 $('btn-soon-again').onclick = ()=>{ AU.start(); emit(EV.MENU, { screen: 'newgame' }); };
