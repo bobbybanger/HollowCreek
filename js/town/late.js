@@ -328,7 +328,10 @@ const methods = {
     const mach = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.12), std(0x2a2a2c, 0.5)); mach.position.set(0.2, 0.025, 0.02);
     this.machLed = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff2010, emissiveIntensity: 0 });
     const led = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.012, 0.02), this.machLed); led.position.set(0.25, 0.055, 0.06);
-    ph.add(base, hand, mach, led); ph.position.set(OX - 2.85, 0.92, 0.62); ph.userData.hand = hand; H.group.add(ph); H.phone = ph;
+    base.position.x = -0.08; hand.position.x = -0.08; mach.position.set(0.14, 0.025, 0.0); led.position.set(0.19, 0.055, 0.04);
+    ph.add(base, hand, mach, led); ph.position.set(OX - 2.85, 0.9, 0.8); ph.userData.hand = hand; H.group.add(ph); H.phone = ph;
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.34), std(0x4a3424, 0.85)); stand.position.set(OX - 2.85, 0.45, 0.8); H.group.add(stand);
+    H.colliders.push({ x0: OX - 3.1, x1: OX - 2.6, z0: 0.63, z1: 0.97 });
     // the bucket on the porch: galvanized, rainwater since the fog
     const bucket = new THREE.Group();
     const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 14, 1, true), std(0x8a8e92, 0.45, { metalness: 0.6, side: THREE.DoubleSide })); pail.position.y = 0.15;
@@ -436,7 +439,7 @@ const methods = {
     if (t.bernieMet && !w.note14 && m >= 21 * 60){
       w.note14 = true;
       const p = this.eng.player.pos;
-      if (this.zone !== 'house' || Math.hypot(p.x - (OX + 1.7), p.z - 6) > 5){ this.syncHouseMonday(); if (this.zone === 'house') this.game.toastMsg('Something pale on the porch rail that wasn\'t there before.'); }
+      if (this.zone !== 'house' || Math.hypot(p.x - (OX + 1.7), p.z - 6) > 3){ this.syncHouseMonday(); if (this.zone === 'house') this.game.toastMsg('Something pale on the porch rail that wasn\'t there before.'); }
       else w.note14 = false;
     }
     // 10:45 three knocks, then three more
@@ -623,7 +626,7 @@ const methods = {
       this.minute = 23 * 60 + 58; this.applyLook(); this.paintHud();
       const B = 'MISS BERNIE (ON THE LINE)';
       if (!atLot){
-        cam(V(OX - 1.9, 1.5, 1.9), V(OX - 2.85, 0.95, 0.62));
+        cam(V(OX - 1.7, 1.55, 2.2), V(OX - 2.85, 0.95, 0.8));
         this.phoneRing(); await wait(1300); this.phoneRing(); await wait(1200);
         if (a.flags.ruthPushed){
           await say(B, 'Baby, you home?', 2400);
@@ -659,7 +662,7 @@ const methods = {
       await say('', a.flags.riderIn ? 'The sound of straws being counted. Not on the porch this time. In the room with you.' : 'Out on the porch, slow and careful, the sound of straws being counted.' + (w.broomUp ? ' It takes a long time. It is a long count.' : ' It doesn\'t take long.'), 4200);
       // 5. the second ring: Sheriff Boone
       const BO = 'SHERIFF BOONE (ON THE LINE)';
-      if (!atLot){ cam(V(OX - 1.9, 1.5, 1.9), V(OX - 2.85, 0.95, 0.62)); this.phoneRing(); await wait(1300); }
+      if (!atLot){ cam(V(OX - 1.7, 1.55, 2.2), V(OX - 2.85, 0.95, 0.8)); this.phoneRing(); await wait(1300); }
       else { AU.ring(); await wait(1300); }
       await say(BO, neverLot && !atLot ? 'Route 9. This the night clerk? Good. Good, you\'re there.' : 'This the night clerk?', 2600);
       await say(BO, '...Tyler says he just bought coffee off you at the Route 9. Says you looked ' + (a.copyAccuracy >= 0.5 ? 'fine.' : 'off.'), 3600);

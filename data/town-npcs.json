@@ -1380,7 +1380,11 @@
       "Uncle Ray says go home. I'm going to do something. I don't know what yet."
      ]
     }
-   ]
+   ],
+   "card": {
+    "shirt": "#34404c",
+    "pants": "#2a2a30"
+   }
   },
   {
    "id": "otis",
