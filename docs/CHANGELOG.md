@@ -2,7 +2,21 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md).
+
+## Act II M7: Halloween Monday and THE THIN POINT — Dec 14, 2026
+
+Sunday night now runs into **Halloween Monday, October 31, 2005**, and Act II ends.
+
+- **Monday in town:** the diner is closed. Main Street has a saucer of salt beside every candy bowl. Trunk-or-treat runs in the Mt. Zion lot from 2:30 to 5:30 PM, and the grown-ups stand facing the road.
+- **Three twists:**
+  - **Mrs. Albright's 1969 letter** (in the folder on the sheriff's ledge). Dennis's letters kept coming after he vanished, and the last one said "Got home fine. Broom's up."
+  - **Mr. Luke's noon call:** payroll paid you for two nights nobody scheduled. "Don't cash it."
+  - **Bernie at 5:15:** she mailed those letters when she was fifteen. "I write my notes in my hand, baby. Not in yours."
+- **The house at night:** the porch bucket, note 14, and a knock at 10:45 PM: three, then three.
+- **THE THIN POINT (11:40 PM):** the cliffhanger from the Act II script, with every save-flag variant and a lot variant. It ends on "SHIFTS KEPT — 7. You worked five."
+- **The end screens:** END OF ACT II, then the Act III Coming Soon screen: Back to title, Replay the weekend, Replay Halloween.
+- **QA:** 0 console errors and 0 missing files on desktop, 390x844 and 844x390, on low quality.
 
 ## Act II M6: Sunday night, the creek and the foundation — Dec 14, 2026
 
