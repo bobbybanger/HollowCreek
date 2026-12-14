@@ -95,7 +95,7 @@ export function buildCreek(world, opt = {}){
   world.scene.add(g);
   const V = (x, y, z) => new THREE.Vector3(X(x), y, z);
   return {
-    group: g, colliders: cols, mouths, puddles, shovel, warm, flash,
+    group: g, colliders: cols, mouths, puddles, shovel, warm, flash, mouthTex: mouthTex(world, 2),
     water: { x0: X(-15), x1: X(15), z: 11.6 },
     spots: { spawn: V(0, 0, -13.2), exit: V(0, 1.1, -14.4), shovel: V(2.4, 0.8, 2.1), foundation: V(-3, 0.6, 2.5), creek: V(0, 0.6, 11.2) }
   };

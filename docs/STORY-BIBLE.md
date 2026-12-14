@@ -350,6 +350,30 @@ Footer: "COMING SOON" · "Your save and your habits will carry over." · `BACK T
 **Save:** ledger, debt, notes 7–14, visits, `slept{sat,sun}`, `riderIn`, `sawFigure`, `sawRack`, `arguedFigure`, `followedPlatEye`, `ruthPushed`, `triedDig`, `fed`, `act2Complete`. Act III begins Tue Nov 1, 2005.
 **Build notes (free tools only):** lot, road, short Main Street; ridge-house interior; diner; church steps and simple sanctuary; sheriff stoop and window; post office and grocery counters; woods trail. CC0-rig NPCs; daylight on the existing clock; Rider-at-home, Plat-Eye follow, Open Mouths, weekend Second Shift (reuse Act I clone staging). Boone needs a visible body. Same stack; existing licensed voices only.
 
+### As built: canon added in M6–M7 (Dec 14, 2026)
+
+This is what the game now says, beyond the beats above. It does not change any earlier canon. It adds a second reading to some of it.
+
+**The 1847 foundation (Sunday night).** Pratt gave the land for the church by the water in 1831. The enslaved were made to sit in the back of it, and some were laid down below it. It burned in October 1847 in a dry lightning storm that struck nowhere else, and eleven people died (Lore; H5). The foundation is still there below the ridge road: a doorsill worn hollow by feet, a chimney stump still black inside, and hard frost that stops at a clean edge where the floor used to be. Along the back wall there are eleven bare places the frost won't take: the eleven who died, laid below the church, never marked. The game never shows a body or the violence. The weight is in the frost, the doorsill, and what Bernie says. "Those are our people. Don't thank it. Don't dig." / "Thirty-seven years it sat there. And it went OUT the week you came." / "Don't look back at the water. It isn't rude. They know." Picking up the shovel (`triedDig`) makes the ground breathe out. The Open Mouths in the creek are pale faces with no eyes and open mouths. They take the sound of the night into them and never follow you out.
+
+**Note 11 (Sunday).** "Got home fine. Broom's up." It is in your handwriting, timed 6:02 AM, a time that hasn't come yet. On Sunday it reads like a threat. By Monday it reads like a report.
+
+**Halloween Monday (Oct 31).** A town holiday. The diner is closed and no clerk is scheduled. Main Street has a saucer of salt beside every candy bowl. At trunk-or-treat in the Mt. Zion lot the grown-ups stand facing out, toward the road. Otis: "Kids go home at dark. Older than me." Boone: "I knew one of the seven. I was twenty-six. Nobody wrote that one down either."
+
+**Twist 1, Mrs. Albright's letter (note 13, in the folder on the sheriff's ledge).** Written in 1969. After Dennis Albright went missing in October 1968, his letters kept coming every week until Christmas, in his hand. The last one said "Got home fine. Broom's up." "Dennis never in his life called that place home. And we never kept a broom by any door. … I would like to know who was writing to me." Note 11 is the same sentence. The copy has done this before, and it writes home in the hand of the man it is replacing.
+
+**Twist 2, Mr. Luke's call (noon).** Payroll paid you for Saturday and Sunday nights, 10 to 6, and nobody put you on the schedule. In 1968 Silas Luke kept Albright on the books until Christmas ("you don't stop paying a thing that's still working your hours"). The week they stopped paying him, the letters stopped. "Don't cash it." The Second Shift isn't haunting the station. It is employed there.
+
+**Twist 3, Bernie at 5:15 PM.** At fifteen, Bernie was the one who carried Mrs. Albright's Sunday letters to the post office. "Thirty-seven years, and I still don't know whose hand I was mailing." She tells you plainly what to trust: "I write my notes in my hand, baby. Not in yours." (If you were out, a plate waits on the porch instead.)
+
+**Tyler.** The man in the suit (the Gentleman, the Second Shift's first form) wore a Gas-N-Go name tag. If the copy's accuracy is low, the tag was on the wrong side.
+
+**Monday night.** A porch bucket where an Open Mouth looks up out of the water. Tip it out and the water lands a long time after it should. Note 14 inside the door at 9:00 PM. At 10:45 PM, a knock: three, then three. Bernie's knock is three, then two. Don't answer.
+
+**The Thin Point (11:40 PM).** The radio says your name half a second late. A pale light waits at the edge of the yard, or at the gate if you followed it Saturday. Bernie calls; what she says depends on `ruthPushed` and `arguedFigure`. Then: chunk-chunk from the porch, dead air, and the straws counted. If the Rider got in on Saturday (`riderIn`), the counting is inside the room. Boone's line changes with whether he "looked fine" or "looked off", and with `neverLot`. Variant: you are at the lot, and CAM 2 and CAM 4 show it. The last stills are grayscale: your door; the rack (the card reads IN 12:00 AM TUE, and Albright's slot is empty); the broom, moved. Then the card: **SHIFTS KEPT — 7. You worked five.** Two nights were kept for you, by something that knows how you work when you're tired. END OF ACT II. Act III begins Tuesday, Nov 1.
+
+**Gated history.** H5 and H6 are approved and in the game. H7 (the folder, note 12) and H8 (Bernie's creek card) stay held behind placeholders until Bobby reviews the exact text.
+
 ---
 
 ### What I added (new vs. `docs/ACT2.md`)

@@ -88,7 +88,7 @@ export class Weekend {
       item('mz-sign', 'church', 'sign', 2.6, () => 'The church sign', () => this.game.sheet('MT. ZION A.M.E. CHURCH', '<p>EST. 1867</p><p>REV. SAMUEL ODOM, PASTOR</p><p>HOMECOMING SUNDAY · 11 AM<br>Covered dish to follow. All welcome.</p>')),
       item('mz-program', 'church', 'program', 1.9, () => 'A homecoming program', () => this.program()),
       item('mz-seat', 'church', 'seat', 1.7, () => this.minute < 660 ? 'Take a seat for the service' : 'Slip into the pew', () => this.service(), () => this.minute >= 630 && this.minute < 745 && !this.npcs.town().attendedService),
-      item('mz-tables', 'church', 'tables', 1.8, () => this.npcs.live.has('earl_s') ? 'Sit down across from Earl' : 'Sit at the table a while', () => this.sitTables(), () => this.minute >= 760),
+      item('mz-tables', 'church', 'tables', 1.8, () => this.npcs.live.has('earl_s') ? 'Sit down across from Earl' : 'Sit at the table a while', () => this.sitTables(), () => this.day === 'sun' && this.minute >= 760),
       item('mz-radio', 'church', 'carRadio', 2.4, () => 'Car radio', () => this.churchRadio(), () => !!(this.church && this.church.car)),
       item('a2-pie', 'house', 'pie', 2.4, () => "Andre's pie plate", () => this.game.sheet('PIE PLATE', '<p>Sweet potato, on a tin plate, at the foot of the cedar where the yard stops. One slice gone already. It isn\'t for you.</p><p class="dim">"Grandmama\'s rule." Andre didn\'t explain it, and didn\'t stay.</p>'), () => this.day === 'sun' && !!(this.house && this.house.pie && this.house.pie.visible)),
 
@@ -610,7 +610,7 @@ export class Weekend {
     w.plateEaten = true; w.fed = true; this.act().fed[this.day] = true;
     this.house.plate.visible = false;
     if (first) this.game.change('sanity', 6);
-    this.game.toastMsg(first ? 'You eat. It is still warm. +6 Sanity.' : 'You were already full. You eat it anyway, cold, standing up. Bernie will ask.');
+    this.game.toastMsg((this.eatLine && this.eatLine(first)) || (first ? 'You eat. It is still warm. +6 Sanity.' : 'You were already full. You eat it anyway, cold, standing up. Bernie will ask.'));
     this.game.log('You ate. ' + this.dayName + ' is fed.', 'ROUTINE');
     this.save();
   }
@@ -941,7 +941,7 @@ export class Weekend {
   hymnStop(){ if (this.hymn){ try { this.hymn.pause(); this.hymn.currentTime = 0; } catch (e) {} } }
   onChurch(opt){
     this.svcVis();
-    if (opt.quiet || (this._said || {}).mz) return;
+    if (opt.quiet || (this._said || {}).mz || this.day === 'mon') return;
     (this._said = this._said || {}).mz = true;
     const m = this.minute;
     const text = m < 640 ? 'White clapboard, a steeple, cars nosed onto the grass. Hats. Somebody\'s foil pan going in the side door.'
