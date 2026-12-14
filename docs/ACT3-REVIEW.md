@@ -1,6 +1,6 @@
-# HOLLOW CREEK — Act III: history texts pending Bobby's review
+# HOLLOW CREEK — Act III: history texts (APPROVED Dec 14, 2026)
 
-**Status: PENDING REVIEW. Nothing below is approved. None of it ships until Bobby approves the exact wording.** Until then, each entry is built as `reviewed:false` and the game shows a neutral placeholder (`tools/release.sh` blanks any unreviewed text from the release build). The rule is Act III charter rule 6 in `docs/ACT3.md`: "every §7 text is shown to Bobby before it ships."
+**Status: APPROVED by Bobby, Dec 14, 2026, 3:26 PM ET.** H9–H12 are approved as written and are now final canon. The H10 names below (the 11-name list) are approved and canon. Each passage ships in the milestone where it plays (H9 in M3, H10 and H11 in M4, H12 in M5), marked `reviewed:true`.
 
 Dated Dec 14, 2026. Source: `docs/ACT3.md §7` and `docs/STORY-BIBLE.md` (Act III). The text below is quoted exactly as written there.
 
@@ -21,9 +21,9 @@ Dated Dec 14, 2026. Source: `docs/ACT3.md §7` and `docs/STORY-BIBLE.md` (Act II
 ### H10 — Mt. Zion's older register, first page (1867)
 - **Where:** Act III, **Thursday Nov 3, about 3:00 PM**, the side room at Mt. Zion, opened by Mother Ruth (only if the player did not push her in Act II and the church trusts them). Opens in the note viewer. Later pages add 1968: the seven, with Pearl Annie last.
 - **Wording:**
-> These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. [names continue]. And the ones whose names were known to God and not to us.
+> These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. Hester. Cato. Dinah. Moses. Rhody. Abram. Phillis. Isaac. Mourning. And the ones whose names were known to God and not to us.
 - **Later pages (1968):** the seven names, ending "Shorter, Pearl Annie. October 1968. We keep her here." (note 19, shown in the register).
-- **⚠ NEEDS A DECISION:** the bible has "[names continue]" and does not list the names. The full list has to be written and approved before this can ship. See "Names" below.
+- **Decided Dec 14, 2026 (3:26 PM ET):** the names are the eleven below, approved by Bobby. Canon.
 
 ### H11 — Mother Ruth, the unsung verses of "Cool Water"
 - **Where:** Act III, **Thursday Nov 3**, the same scene. Mother Ruth says it in the side room, only if the register is shown. The hymn bed plays whole; nothing is distorted and nothing appears (charter rule 4).
@@ -59,13 +59,16 @@ The charter only gates §7, but these touch the same history and the same people
 - The names list in H10 (below).
 - The Mt. Zion register's page of "the seven" and the quilt's caption text.
 
-## Names (for H10 and H11): a decision for Bobby
+## Names (for H10 and H11): APPROVED Dec 14, 2026
 
 H10's list continues with real names that the game has to say with care. The bible fixes only three: **Peter**, **Sabra**, and **Pearl Annie Shorter** (1968). The 1853 entry puts about forty in the ground and the eleven of '47 nearest the water, so the register could name the eleven and leave the rest as "known to God and not to us."
 
-Proposed starting list for the eleven of 1847, **a draft only, not canon**: Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, and Mourning (a given name used in the period). Bobby can keep, change or replace any of them, or tell me to use only the three the bible names.
+Proposed starting list for the eleven of 1847, **approved by Bobby on Dec 14, 2026 at 3:26 PM ET, now canon**: Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, and Mourning (a given name used in the period). Bobby chose this list over using only the three names the bible fixes.
 
 ---
+
+## Decisions log
+- **Dec 14, 2026, 3:26 PM ET (Bobby):** H9–H12 approved as written. H10 uses the 11-name list (canon). Payroll envelope and cash choice approved for M1. 3–4 new Bernie voice lines approved (ElevenLabs, same voice as bernie-1 to bernie-11), each recorded in the milestone where it plays. Full act, not Lite. Act IV title: options proposed, not chosen.
 
 ## How this will be handled in the build
 - Each entry is added as `history.h9` … `h12` with `reviewed:false` and ships blank (a neutral placeholder: "an old family record") until approved.

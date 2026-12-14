@@ -1,0 +1,250 @@
+{
+ "schemaVersion": 1,
+ "note": "Act III, 'Below the Line' (Tue Nov 1 - Sat Nov 5, 2005). Night shifts 6-9. M1 builds Tuesday night (6) only; nights 7-9 are calendar stubs. Hidden from players until Act III ships. History texts H9-H12 live here when their milestones are built.",
+ "nights": [
+  {
+   "night": 6,
+   "date": "Tue Nov 1",
+   "weather": "clear",
+   "subtle": true,
+   "actionCostMinutes": 15,
+   "sheriffCallMinutes": 20,
+   "sheriffSlow": false,
+   "callsAllowed": 3,
+   "intro": "Monday was a holiday. Tuesday you clock in anyway. Your card is already in the rack."
+  },
+  {
+   "night": 7,
+   "date": "Wed Nov 2",
+   "weather": "clear",
+   "subtle": true,
+   "actionCostMinutes": 15,
+   "sheriffCallMinutes": 20,
+   "sheriffSlow": false,
+   "callsAllowed": 3,
+   "intro": "(not built yet)"
+  },
+  {
+   "night": 8,
+   "date": "Thu Nov 3",
+   "weather": "rain",
+   "subtle": true,
+   "actionCostMinutes": 15,
+   "sheriffCallMinutes": 20,
+   "sheriffSlow": false,
+   "callsAllowed": 2,
+   "intro": "(not built yet)"
+  },
+  {
+   "night": 9,
+   "date": "Fri Nov 4",
+   "weather": "clear",
+   "subtle": true,
+   "actionCostMinutes": 15,
+   "sheriffCallMinutes": 30,
+   "sheriffSlow": 30,
+   "callsAllowed": 2,
+   "intro": "(not built yet)"
+  }
+ ],
+ "cards": {
+  "a3-n1-c1-corinne-bell": {
+   "m": "woman",
+   "h": 1.64,
+   "skin": "#5a3a28",
+   "hair": "#d8d4cc",
+   "top": "#5a2a3a",
+   "bottom": "#2a2a30",
+   "shoes": "#1a1612",
+   "brows": "#9a948a",
+   "bun": true,
+   "cardigan": "#7a5a6a"
+  },
+  "a3-n1-c4-ray-boone": {
+   "fromTown": "boone"
+  }
+ },
+ "customers": [
+  {
+   "id": "a3-n1-c1-corinne-bell",
+   "order": 1,
+   "arrivalTime": "22:25",
+   "new": true,
+   "name": "Corinne Bell",
+   "archetype": "oldlady",
+   "isMonster": false,
+   "appearance": "A Black woman in her sixties, silver hair in a neat bun, a plum cardigan buttoned to the top, church shoes. She counts exact change out of a coin purse and does not hurry.",
+   "dialogue": {
+    "greeting": "Evening. A book of stamps, and ten on pump two.",
+    "talk": [
+     {
+      "id": "small",
+      "prompt": "Cold one tonight, huh?",
+      "answer": "It'll be colder by Thanksgiving. It always is."
+     },
+     {
+      "id": "where",
+      "prompt": "Where you headed this late?",
+      "answer": "Home. Up past the church. I sing Thursday, so I keep early nights the rest of the week."
+     },
+     {
+      "id": "date",
+      "prompt": "Settle a bet for me. What year is it, and who's president?",
+      "answer": "2005. Tuesday the first. All Saints' Day, if you keep it."
+     }
+    ]
+   },
+   "purchase": {
+    "item": "STAMPS (BOOK) + $10 PUMP 2",
+    "money": "EXACT CHANGE",
+    "sale": 17.4
+   },
+   "tells": [
+    {
+     "id": "a3-n1-c1-corinne-bell-change",
+     "type": "purchase",
+     "redHerring": true,
+     "location": "counter",
+     "requiresProximity": false,
+     "sanityCost": 0,
+     "obvious": "Exact change, counted twice, coins stacked by size. Her car is on CAM 1 at pump two. She is in every frame.",
+     "subtle": "Exact change, counted twice. She's on camera. She's just careful."
+    }
+   ],
+   "cameraCaption": {
+    "obvious": "CAM 2: an older woman counting coins onto the counter, one stack at a time. She's in frame the whole time.",
+    "subtle": "CAM 2: a careful customer. Nothing missing."
+   }
+  },
+  {
+   "from": "n1-c2-diane-cole",
+   "id": "a3-n1-c2-diane-coleman",
+   "order": 2,
+   "arrivalTime": "23:10",
+   "greeting": "Back on nights this week. Coffee, two sugars, and don't tell me how I look."
+  },
+  {
+   "from": "n3-c1-tom-briggs",
+   "id": "a3-n1-c3-tom-briggs",
+   "order": 3,
+   "arrivalTime": "23:55",
+   "greeting": "Evenin'. Back through from Tulsa. Twenty of the jerky, same as last time."
+  },
+  {
+   "id": "a3-n1-c4-ray-boone",
+   "order": 4,
+   "arrivalTime": "00:30",
+   "new": true,
+   "name": "Sheriff Ray Boone",
+   "archetype": "regular",
+   "isMonster": false,
+   "noVehicle": true,
+   "appearance": "Sheriff Ray Boone, sixty-three, tan uniform, campaign hat in his hand, reading glasses in his pocket. He is here in person this time. He looks at the time-card rack longer than a man looks at a rack.",
+   "dialogue": {
+    "greeting": "Evening. Coffee, black. ...Anything worth writing down?",
+    "talk": [
+     {
+      "id": "small",
+      "prompt": "Cold one tonight, huh?",
+      "answer": "Cold enough. Fog's coming up off the creek early."
+     },
+     {
+      "id": "where",
+      "prompt": "Where you headed this late?",
+      "answer": "Pratt Mill Road and back. Same as every night. Don't take the low road without telling me."
+     },
+     {
+      "id": "date",
+      "prompt": "Settle a bet for me. What year is it, and who's president?",
+      "answer": "2005. November. I can tell you the date on your card, too, if you want. I'd rather not."
+     }
+    ]
+   },
+   "purchase": {
+    "item": "COFFEE, BLACK",
+    "money": "$1 BILL",
+    "sale": 0.89
+   },
+   "tells": [
+    {
+     "id": "a3-n1-c4-ray-boone-rack",
+     "type": "behavior",
+     "redHerring": true,
+     "location": "counter",
+     "requiresProximity": false,
+     "sanityCost": 0,
+     "obvious": "He looks at the rack. Albright's slot is empty. Your card reads IN from a time you may not have been standing here. He doesn't write anything down.",
+     "subtle": "He looks at the time cards a long time. He doesn't write anything down."
+    }
+   ],
+   "cameraCaption": {
+    "obvious": "CAM 2: the sheriff at the counter, hat in hand, looking past you at the wall where the time cards hang.",
+    "subtle": "CAM 2: the sheriff, looking at the rack."
+   }
+  },
+  {
+   "from": "n2-c6-hank-loomis",
+   "id": "a3-n1-c5-hank-loomis",
+   "order": 5,
+   "arrivalTime": "03:00"
+  },
+  {
+   "from": "n2-c3-curtis-hall",
+   "id": "a3-n1-c6-curtis-hall",
+   "order": 6,
+   "arrivalTime": "04:40"
+  }
+ ],
+ "beats": [
+  {
+   "n": 6,
+   "at": 5,
+   "kind": "say",
+   "who": "MISS BERNIE",
+   "wait": true,
+   "plate": true,
+   "voice": "bernie-a3-1",
+   "text": "Red rice and smoked sausage. Eat it before midnight, baby. (She holds your eyes a beat too long.) And look at me when I talk to you. I like to know who I'm feeding."
+  },
+  {
+   "n": 6,
+   "at": 255,
+   "kind": "radio",
+   "who": "WHCR 101.3",
+   "text": "…this one goes out to the night clerk at the Route 9 station… (your name comes a half-second late, like somebody had to look it up) …hope it's a quiet one, friend."
+  },
+  {
+   "n": 6,
+   "at": 475,
+   "kind": "say",
+   "who": "DALE",
+   "wait": true,
+   "text": "\"Morning.\" He says it to you. Then his eyes go to the hall, and stay there a second too long."
+  }
+ ],
+ "rack": {
+  "note15": "A blank card in Albright's slot. No name typed on it. Punched IN 10/31/05.",
+  "yourCard": "Your card is already in the rack. It reads IN 10:00 PM. You haven't touched it yet.",
+  "secondShift": "Someone in your uniform steps back from the register into the hall as you come in. On CAM 2 it stays at the register for three more sweeps."
+ },
+ "payroll": {
+  "title": "PAYROLL — LUKE'S GAS-N-GO, ROUTE 9",
+  "sheet": "<p>A brown pay envelope on the counter by the register. Your name is typed in the little window. It's been opened and closed again.</p><p class=\"doc\">SAT 10/29 &nbsp; 10:00 PM – 6:00 AM &nbsp; 8.0<br>SUN 10/30 &nbsp; 10:00 PM – 6:00 AM &nbsp; 8.0<br>GROSS $96.00</p><p class=\"doc\">THANK YOU FOR YOUR CONTINUED SERVICE.</p><p class=\"dim\">Clipped to the stub, in Mr. Luke's pencil: <i>Don't cash it.</i></p><p class=\"dim\">You didn't work Saturday night. You didn't work Sunday night. The hours are right anyway. To the minute.</p>",
+  "gross": 96,
+  "opts": [
+   "Cash it. It has your name on it, and you need the money.",
+   "Put it in the record book and leave it there."
+  ],
+  "cashed": "You sign the back. Your signature comes out neater than you write it. The money is real.",
+  "cashedLog": "You cashed the check for Saturday and Sunday nights. Your signature is on file now, next to the hours. (Debt +1)",
+  "kept": "You put it in the record book, under the page with the broom. The envelope is warm, like somebody has just been holding it.",
+  "keptLog": "You left Saturday and Sunday's pay in the record book, uncashed. (Debt −0.5)",
+  "unopened": "The envelope stays by the register all night. Nobody else touches it.",
+  "reportCashed": "PAYROLL: Sat + Sun nights cashed, $96.00. Your signature is on file.",
+  "reportKept": "PAYROLL: Sat + Sun nights uncashed, in the record book.",
+  "reportOpen": "PAYROLL: an envelope by the register, unopened."
+ },
+ "dawn": {
+  "6": "Dale hangs his coat on the hook and doesn't look at the rack. \"Go on home. Get some sleep. You look like you already did a shift tonight.\""
+ }
+}

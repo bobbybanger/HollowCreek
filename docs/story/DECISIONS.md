@@ -43,6 +43,7 @@ Every story and design decision and every approval from Bobby Heard (the owner a
 | Dec 14 | **t162u / t163u:** "Alright now what's next on the list?" → Act III, "Below the Line"; Malik proposed to write the build plan and send the history passages (H9–H12) this week, start the first milestone if there's room, and go full speed after Friday's reset (Fri Dec 18, 2026, 1:28 AM). "Yes let's do that." | Parent conversation |
 | Dec 14 | **t164u:** "Make sure all of this gets uploaded into GitHub as well." | Parent conversation |
 | Dec 14 | **t165u:** "Also do the same for all of the acts. Everything we've been over the entire story everything down to smallest details need to be in the GitHub and saved." → this folder, docs/story/ | Parent conversation |
+| Dec 14, 3:26 PM ET | **Bobby's Act III decisions:** (1) **H9–H12 approved as written.** (2) **H10 uses the 11-name list, now canon:** Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, Mourning. (3) **Tuesday opens with the payroll envelope and a cash-or-not choice,** built in M1 and tied to debt and flags, with consequences in later nights. (4) **Yes to 3–4 new Bernie voice lines** (ElevenLabs, the same Kelli LaShae voice), each recorded in the milestone where it plays; the first, bernie-a3-1 (Tuesday plate), was recorded in M1. (5) **The full act, not the Lite cut.** (6) **Act IV title: TBD.** Malik proposes options; Bobby picks. | Parent conversation (steering to Act III M1) |
 
 ## Story and design decisions recorded in the docs (from docs)
 

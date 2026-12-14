@@ -12,6 +12,13 @@ Docs only. Nothing in the game changed.
 - New folder [`docs/story/`](story/README.md) (start at its README): one file per act (Act I, Act II, Act III design, Act IV hooks), the Act I customers and events, and cross-cutting files for characters, creatures, locations, items and rules, history (H1–H12), timeline, mysteries and the decisions log.
 - Built acts use the exact in-game text pulled from the code and data; design text is embedded from the existing bibles. Where sources disagree, the as-built version is followed and the conflict is listed in the README.
 
+## Act III M1: shell and Tuesday night (hidden) — Dec 14, 2026
+
+- **Bobby's decisions (3:26 PM ET):** H9–H12 approved as written; the H10 11-name list (Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, Mourning) is canon; payroll cash choice in M1; 3–4 new Bernie voice lines; full act; Act IV title TBD.
+- **Built, not yet playable:** the night loop now runs past night 5 (ACTS table, Tue–Fri calendar), the Act II handoff reader, debt 0..10, Ray Boone in the station, Tuesday night (Nov 1, 2005) with six customers, note 15, the payroll envelope and cash choice, and a new voiced Bernie line (bernie-a3-1).
+- **Perf:** phone draw calls on Tuesday night match Act I Night 1 (counter 227, floor 434, lot 143).
+- Players still see the Act III Coming Soon screen at the end of Act II. Log: [dev-logs/ACT3-M1-PROGRESS.md](dev-logs/ACT3-M1-PROGRESS.md).
+
 ## Act III planned: build spec and history review list — Dec 14, 2026
 
 Docs only. Nothing in the game changed.

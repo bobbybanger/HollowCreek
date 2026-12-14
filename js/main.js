@@ -12,6 +12,7 @@ import { installTrailerHooks } from './trailerhooks.js';
 import { createCollisionGuard } from './collguard.js';
 import { Ledger, applySky, scheduleTick, trafficGap, DOW } from './hollow.js';
 import { Weekend } from './town/weekend.js';
+import { Act3 } from './act3/act3.js';
 import { Game } from './game.js';
 import { Physics, NavGrid } from './collision.js';
 import { Traffic } from './traffic.js';
@@ -443,6 +444,7 @@ function updateViewOffset(dt){
     traffic.setupNight();
     { const story = new Story(eng, game); story.build(world); game.story = story; eng.story = story; INTER.push(...story.interactions(V)); }
     weekend = new Weekend(eng, game); game.weekend = weekend; weekend.mount(INTER, V, CINE);
+    { const act3 = new Act3(eng, game); act3.build(world); game.act3 = act3; INTER.push(...act3.interactions(V)); }   // Act III: hidden until it ships
     // Imani's p2 modules (each one behind its flag); events go out only through gs.p2Emit
     if(P2_ENABLED){ const p2 = new P2Runtime(eng, game, gs, P2); game.p2 = p2; eng.p2 = p2; INTER.push(...p2.interactions(V)); const pl = p2.preload(); if(eng.testMode || !IS_TOUCH) await pl; }
     // title backdrop: from the road, so the pole sign at (12.8, 20.2) and the new 22 m canopy share the frame
@@ -460,7 +462,7 @@ const CINE = { shots:{
   'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
   go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
   to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); }, bernieHide(){ return game.story && game.story.bernieHide(); }, bernieLore(){ return game.story && game.story.bernieLore(); } };
-window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; }, get weekend(){ return game.weekend; },
+window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; }, get act3(){ return game.act3; }, get weekend(){ return game.weekend; },
   skipNight(){ return game.skipNight(); },
   teleport(x,z,yaw=0,pitch=0){ [x,z] = guard.snap(x,z,player.radius||0.3); player.pos.set(x,0,z); if(player.body){ player.body.x=x; player.body.z=z; } player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),

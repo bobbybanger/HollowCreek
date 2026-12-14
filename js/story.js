@@ -129,7 +129,8 @@ export class Story {
         if(b.voice && !this.e.testMode && !AU.muted && !this.noVoice){ try{ vo = new Audio(`assets/audio/${b.voice}.mp3`); vo.volume = 0.9; vo.play().catch(()=>{}); }catch(e){} }
         await g.say(b.who + ' (LANDLINE)', b.text, { wait:true }); if(vo){ try{ vo.pause(); }catch(e){} } g.log(`${b.who} called to check on you.`, 'PHONE'); }
       else { if(b.plate){ this.plateReady = true; this.plateMesh.visible = true; AU.bell(); }
-        g.log(`${b.who} stopped by.`, 'VISIT'); await g.say(b.who, b.text, { wait:true }); }
+        let vo = null; if(b.voice && !this.e.testMode && !AU.muted && !this.noVoice){ try{ vo = new Audio(`assets/audio/${b.voice}.mp3`); vo.volume = 0.9; vo.play().catch(()=>{}); }catch(e){} }
+        g.log(`${b.who} stopped by.`, 'VISIT'); await g.say(b.who, b.text, { wait:true }); if(vo){ try{ vo.pause(); }catch(e){} } }
     }catch(e){ console.warn('story beat', e); }
     this.busy = false;
   }

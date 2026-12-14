@@ -52,10 +52,10 @@ Customers by night (design): **Tue** Ray Boone (in person, coffee), Diane Colema
 
 ## 5. The history texts for Act III (gated; Bobby reviews before ship)
 
-These are **not yet approved or shipped**. Status as of Dec 14, 2026: written in docs/ACT3.md; Bobby will review them (H9–H12) before they ship. They are reproduced here exactly as drafted:
+**Approved by Bobby on Dec 14, 2026 at 3:26 PM ET, as written. Final canon.** H10's names are the 11-name list (canon). Each ships in the milestone where it plays (H9 M3, H10 and H11 M4, H12 M5). The approved text:
 
 - **H9** (Wed, Judith's 1853 ledger, full entry): *"October 1853. Ground below the mill road closed to burial and building by the court after the drownings. Pratt's people lie there as they were laid, about forty in the years of the quarters, and the eleven of '47 nearer the water. No count was made. No names were taken. Line drawn at the old camp height."* Judith: *"My great-grandfather wrote 'no count was made' like it was a good thing."*
-- **H10** (Thu, Mt. Zion's older register, first page, 1867): *"These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. [names continue]. And the ones whose names were known to God and not to us."* Later pages add 1968: the seven, Pearl Annie last, "We keep her here."
+- **H10** (Thu, Mt. Zion's older register, first page, 1867): *"These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. Hester. Cato. Dinah. Moses. Rhody. Abram. Phillis. Isaac. Mourning. And the ones whose names were known to God and not to us."* Later pages add 1968: the seven, Pearl Annie last, "We keep her here."
 - **H11** (Thu, Mother Ruth, the verses): *"We don't sing these for company. Cool water, carry Peter. Cool water, carry Sabra. Cool water, carry Pearl Annie. It goes on. That's all the verses are. Names, so they don't go in by themselves."*
 - **H12** (Fri, Bernie at the line): *"It isn't the paper that counts. It isn't Judith, it isn't Ray, it isn't me. It counts who stays, what's lit, what's left lying. We keep the light on and the hours the same. That's all we ever had. And we say their names, because nobody else would."*
 
@@ -167,9 +167,9 @@ Pieces, in order: T the empty slot and Boone's look; W the requested scratch, th
 | F 9:00 | 101.3 | region playoff, Hornets; ordinary joy |
 | F 2:40 | all three | brief dead-air bed under an intact hymn or soul instrumental; the song returns whole |
 
-### 7. The slavery-era history (gated text; Bobby reviews before ship)
+### 7. The slavery-era history (H9–H12 approved Dec 14, 2026, 3:26 PM ET)
 - **H9 (W, Judith's 1853 ledger, full entry):** "October 1853. Ground below the mill road closed to burial and building by the court after the drownings. Pratt's people lie there as they were laid, about forty in the years of the quarters, and the eleven of '47 nearer the water. No count was made. No names were taken. Line drawn at the old camp height." Judith: "My great-grandfather wrote 'no count was made' like it was a good thing."
-- **H10 (Th, Mt. Zion older register, first page, 1867):** "These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. [names continue]. And the ones whose names were known to God and not to us." Later pages add 1968: the seven, Pearl Annie last, "We keep her here."
+- **H10 (Th, Mt. Zion older register, first page, 1867):** "These are the ones laid by the water before freedom, written down from the memory of those who carried them: Peter. Sabra. Hester. Cato. Dinah. Moses. Rhody. Abram. Phillis. Isaac. Mourning. And the ones whose names were known to God and not to us." Later pages add 1968: the seven, Pearl Annie last, "We keep her here."
 - **H11 (Th, Mother Ruth, the verses):** "We don't sing these for company. Cool water, carry Peter. Cool water, carry Sabra. Cool water, carry Pearl Annie. It goes on. That's all the verses are. Names, so they don't go in by themselves."
 - **H12 (F, Bernie at the line):** "It isn't the paper that counts. It isn't Judith, it isn't Ray, it isn't me. It counts who stays, what's lit, what's left lying. We keep the light on and the hours the same. That's all we ever had. And we say their names, because nobody else would."
 
@@ -229,7 +229,49 @@ This archive does not copy those two files. They belong to the build, and they c
 | M5 | Friday: the foundation at the line, and playoff night (H12) | 7–10% |
 | M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% |
 | M7 | Polish, perf, full QA, docs, ship | 3–4% |
-| | Total | 38–52% (a "Lite" cut is 26–37%) |
+| | Total | 38–52% (Bobby chose the full act, Dec 14; the Lite cut is reference only) |
 
-- **[../ACT3-REVIEW.md](../ACT3-REVIEW.md)** holds the exact wording of H9–H12 and other sensitive passages (notes 16–22 and some lines for Judith, Corinne and Earl), all **pending Bobby's review and gated** (built as reviewed:false, blank in release builds until approved). It flags that H10 has "[names continue]" and that the full names list needs a decision from Bobby. It lists a draft-only, not-canon proposal for the eleven of 1847. It also says the plain in-game wording of "what's under the foundation", the register page of the seven and the quilt caption are not yet written.
-- **Open questions for Bobby** (build spec `12): the H9–H12 and names decision; the payroll envelope and the cash choice on Tuesday; whether to voice 3–4 new Bernie lines (needs his ElevenLabs plan); the Act IV title for the Coming Soon screen; and phasing (full act over two weeks vs. Act III Lite).
+- **[../ACT3-REVIEW.md](../ACT3-REVIEW.md)** holds the exact wording of H9–H12 and other sensitive passages (notes 16–22 and some lines for Judith, Corinne and Earl), **approved by Bobby on Dec 14, 2026 at 3:26 PM ET** (H9–H12 as written; H10's 11-name list is canon). It also says the plain in-game wording of "what's under the foundation", the register page of the seven and the quilt caption are not yet written.
+- **Bobby's decisions (Dec 14, 2026, 3:26 PM ET; build spec section 12):** H9–H12 approved; the H10 11-name list is canon; the payroll envelope and cash choice built in M1; 3–4 new Bernie voice lines (ElevenLabs, same voice), each recorded in its milestone; the full act; Act IV title TBD (Malik proposes options, Bobby picks).
+
+## Act III M1 as built (Dec 14, 2026): Tuesday night, Nov 1, 2005
+
+Built and tested, **not yet reachable by players** (the live game still ends Act II on the Act III Coming Soon screen). Code: js/acts.js, js/act3/act3.js, data/story3.json. Tuesday day (Miss Dess's cake) moves to M2.
+
+**Calendar.** Night 6 = Tue Nov 1 (clear), 7 = Wed Nov 2, 8 = Thu Nov 3 (rain after dark), 9 = Fri Nov 4. SHIFTS KEPT counts across acts (7 before Act III). **Debt** runs 0–10: missed shift +1, broken routine +0.5, digging +2, a kept night −0.25; at 6 the faces lag, at 8 the Second Shift serves.
+
+**Tuesday customers (in order):**
+- Corinne Bell, 22:25 (new): "Evening. A book of stamps, and ten on pump two."
+- Diane Coleman, 23:10 (returning): "Back on nights this week. Coffee, two sugars, and don't tell me how I look."
+- Tom Briggs, 23:55 (returning): "Evenin'. Back through from Tulsa. Twenty of the jerky, same as last time."
+- Sheriff Ray Boone, 00:30 (new): "Evening. Coffee, black. ...Anything worth writing down?"
+- Hank Loomis, 03:00 (returning)
+- Curtis Hall, 04:40 (returning)
+
+**Timed beats:**
+- MISS BERNIE (minute 5) [voiced: bernie-a3-1]: Red rice and smoked sausage. Eat it before midnight, baby. (She holds your eyes a beat too long.) And look at me when I talk to you. I like to know who I'm feeding.
+- WHCR 101.3 (minute 255): …this one goes out to the night clerk at the Route 9 station… (your name comes a half-second late, like somebody had to look it up) …hope it's a quiet one, friend.
+- DALE (minute 475): "Morning." He says it to you. Then his eyes go to the hall, and stay there a second too long.
+
+**The rack:**
+- note15: A blank card in Albright's slot. No name typed on it. Punched IN 10/31/05.
+- yourCard: Your card is already in the rack. It reads IN 10:00 PM. You haven't touched it yet.
+- secondShift: Someone in your uniform steps back from the register into the hall as you come in. On CAM 2 it stays at the register for three more sweeps.
+
+**The payroll envelope and the cash choice** (approved Dec 14, 3:26 PM ET). The envelope waits at the register ("Pick up the pay envelope"). Cash it: +$96, debt +1, copy accuracy +0.1, flag checkCashed. Keep it uncashed: debt −0.5. Saved in the act3 ledger (payroll, flags) for later nights. The exact text:
+- title: PAYROLL — LUKE'S GAS-N-GO, ROUTE 9
+- sheet: <p>A brown pay envelope on the counter by the register. Your name is typed in the little window. It's been opened and closed again.</p><p class="doc">SAT 10/29 &nbsp; 10:00 PM – 6:00 AM &nbsp; 8.0<br>SUN 10/30 &nbsp; 10:00 PM – 6:00 AM &nbsp; 8.0<br>GROSS $96.00</p><p class="doc">THANK YOU FOR YOUR CONTINUED SERVICE.</p><p class="dim">Clipped to the stub, in Mr. Luke's pencil: <i>Don't cash it.</i></p><p class="dim">You didn't work Saturday night. You didn't work Sunday night. The hours are right anyway. To the minute.</p>
+- gross: 96
+- opts 1: Cash it. It has your name on it, and you need the money.
+- opts 2: Put it in the record book and leave it there.
+- cashed: You sign the back. Your signature comes out neater than you write it. The money is real.
+- cashedLog: You cashed the check for Saturday and Sunday nights. Your signature is on file now, next to the hours. (Debt +1)
+- kept: You put it in the record book, under the page with the broom. The envelope is warm, like somebody has just been holding it.
+- keptLog: You left Saturday and Sunday's pay in the record book, uncashed. (Debt −0.5)
+- unopened: The envelope stays by the register all night. Nobody else touches it.
+- reportCashed: PAYROLL: Sat + Sun nights cashed, $96.00. Your signature is on file.
+- reportKept: PAYROLL: Sat + Sun nights uncashed, in the record book.
+- reportOpen: PAYROLL: an envelope by the register, unopened.
+
+**Dawn:**
+- night 6: Dale hangs his coat on the hook and doesn't look at the rack. "Go on home. Get some sleep. You look like you already did a shift tonight."
