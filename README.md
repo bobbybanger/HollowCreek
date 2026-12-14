@@ -34,7 +34,7 @@ Verbatim source documents also live in this repo:
 
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
 - [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (Part One is in the game; Sunday and Monday are not)
-- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M4 built: Part One, Main Street and the diner; M5, Sunday at Mt. Zion, is next)
+- [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M5 built: Part One, Main Street, the diner, and Sunday at Mt. Zion with the choir; M6, Sunday night, is next)
 - [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (not yet built)
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
@@ -308,7 +308,7 @@ Haint blue is on the canopy underside, the back-door frame, and the restroom doo
 
 ## Act II — "The Weekend Off"
 
-**Status: Act II Part One is playable (Dec 7, 2026), with Main Street (M3) and Miss Dess's diner (M4) added on Dec 14, 2026. Next: M5, Sunday at Mt. Zion. Sunday currently ends on a placeholder card; Sunday night through Halloween are not built.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1–M4 of that spec: the ridge house on Saturday, the ridge road, Main Street in the daytime (six storefronts, Boone's cruiser, talkable townsfolk with choices, timed beats from 9:00 to 11:30, porch and cruiser radios), Miss Dess's diner (open 7–3: counter, booths, five seated or standing regulars, the 1967 photo, eating, the ticket), and the lot at night, ending on the Saturday cliffhanger. Mt. Zion, the creek, and Monday come next.
+**Status: Act II Part One is playable (Dec 7, 2026), with Main Street (M3), Miss Dess's diner (M4) and Sunday at Mt. Zion (M5: full sanctuary, instanced choir and congregation, the 11:00 service) added on Dec 14, 2026. Next: M6, Sunday night. Sunday day ends on a "Sunday night is the next update" card; Sunday night through Halloween are not built.** The full weekend script is [`docs/ACT2.md`](docs/ACT2.md). The build notes are [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md). Part One is milestones M1–M4 of that spec: the ridge house on Saturday, the ridge road, Main Street in the daytime (six storefronts, Boone's cruiser, talkable townsfolk with choices, timed beats from 9:00 to 11:30, porch and cruiser radios), Miss Dess's diner (open 7–3: counter, booths, five seated or standing regulars, the 1967 photo, eating, the ticket), and the lot at night, ending on the Saturday cliffhanger. Sunday day (M5) adds Mt. Zion: its sanctuary and choir, the homecoming service, the covered-dish lawn and its people. The creek (Sunday night) and Monday come next.
 
 **Dates:** Saturday, October 29 – Monday, October 31, 2005 (the weekend after Act I, through Halloween Monday). Halloween Monday is treated as part of the weekend: schools and Miss Dess's are closed, and no clerk is scheduled. The player stays off the clock; the Second Shift keeps that thin night.
 
@@ -410,8 +410,9 @@ Everything below is taken from the locked plan, the Phase 1 spec, the build-orde
 | M2 | Ridge road + the lot at night (the three Saturday-night paths) | Done (Dec 7, 2026) |
 | M3 | Main Street, Saturday daytime: Boone, Tyler, Loretta's envelope, June Bug's salt, Andre's porch | **Done (Dec 14, 2026)** |
 | M4 | Miss Dess's diner + eating | **Done (Dec 14, 2026)** |
-| M5 | Sunday at Mt. Zion | **Next** (Sunday is a placeholder card until then) |
-| M6–M7 | Sunday night at the creek, Halloween Monday + cliffhanger | Not built |
+| M5 | Sunday at Mt. Zion (sanctuary, choir, service) | **Done (Dec 14, 2026)**; H5/H6 text held for Bobby's review |
+| M6 | Sunday night at the creek | **Next** |
+| M7 | Halloween Monday + cliffhanger | Not built |
 | M8 | Polish, perf, full QA, ship | Not built |
 
 Also fixed on Dec 14, 2026: the gas station restroom is reachable again (a shelf run used to cover its door).
