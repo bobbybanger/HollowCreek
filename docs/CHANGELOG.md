@@ -4,6 +4,15 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
 
+## Act III planned: build spec and history review list — Dec 14, 2026
+
+Docs only. Nothing in the game changed.
+
+- **[`docs/ACT3-BUILD-SPEC.md`](ACT3-BUILD-SPEC.md):** Act III split into M1–M7, each with scope, systems, assets (free and open-source), phone-perf risks, a test plan and a weekly-usage estimate: **38–52% in total**, with a "Lite" cut at 26–37%. It includes the Act IV "Coming Soon" screen plan and the open questions for Bobby.
+- **[`docs/ACT3-REVIEW.md`](ACT3-REVIEW.md):** the exact text of H9–H12 and the other sensitive Act III passages, **pending Bobby's review**. They stay gated.
+- **STORY-BIBLE status line fixed:** it now says Act II is built and live, and Act III is planned.
+- The README has an Act III progress table.
+
 ## Act II: H7 and H8 approved and final — Dec 14, 2026
 
 - Bobby approved everything pending, so the H7 and H8 history texts are final canon and now show in the game as written.
