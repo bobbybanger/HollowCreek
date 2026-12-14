@@ -924,7 +924,8 @@ export class Weekend {
       await this.fade(() => {
         if (this.minute < 660) this.minute = 660;
         this._inService = true;
-        this.svcVis(); this.applyLook();
+        this.svcVis(); this.applyLook(); this.paintHud();
+        const toast = document.getElementById('toast'); if (toast) toast.hidden = true;
         this._ownCam = true;
         this.eng.camOverride = { pos: V3(c.spots.seatEye), look: V3(c.spots.pulpitLook) };
         this.eng.setControl(false);
@@ -940,7 +941,7 @@ export class Weekend {
         this._inService = false;
         this.eng.camOverride = null; this._ownCam = false;
         const s = c.spots.seat; this.place(new THREE.Vector3(CX + 0.45, 0, s.z), Math.PI);
-        this.svcVis(); this.applyLook();
+        this.svcVis(); this.applyLook(); this.paintHud();
       });
       this.game.toastMsg('Benediction. ' + fmtMinute(this.minute) + '. Everybody out to the lawn. +3 Sanity.');
       this.game.log('You sat through homecoming at Mt. Zion. The choir sang "Cool Water," the verses everyone knows.', 'TOWN');
