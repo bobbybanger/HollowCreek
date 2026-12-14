@@ -13,3 +13,7 @@ Branch: cursor/act2-m5-mtzion (from main 90fad42). Rollback target when shipping
 
 ## Log
 - choir.js written (instanced singers + sitters, sway shader). church.js zone geometry written.
+- Sunday day state, Mt. Zion zone wiring, service, cast, hymn bed (ElevenLabs music, 270 KB), Sunday-night card: done and committed.
+- QA (Dec 14, local server, Chrome swiftshader): 0 errors, 0 404s on desktop, 390x844 and 844x390 (low). Phone low in church: 36-46 draw calls, 70-79k tris (budget 150 / 120k). Desktop high: 50-59 calls, 98-128k tris. No new shader programs entering the church or during the service (only the shared UI sprite program at first draw). Walk tests across pews, loft, tables, Ruth's chair, lot car and lane: no clipping. Act I regress (desk and phone), Saturday paths, diner (dn1-4), uid incl. ?trailer, Forget-me, save/reload on Sunday, Replay Sunday: all pass.
+- Fixed: leaving the church after 5:30 PM was blocked by the Main Street rolls-up gate.
+- Gated: H5/H6 stay reviewed:false; neutral placeholders in game, text stripped from the release data by tools/release.sh.
