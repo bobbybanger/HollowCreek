@@ -123,7 +123,7 @@ function carryHot(){
   return { id:'case', label:()=>`PICK UP ${skuLabel(it, n.sku)}`, use:()=>game.pickCase(n) };
 }
 function pickInteract(){
-  hot = null; if(!active() || !player.enabled && !game.panelOpen) return;
+  hot = null; if(!active() || !player.enabled && !game.panelOpen){ const pr0 = $('prompt'); if(pr0 && !pr0.hidden){ pr0.hidden = true; $('crosshair').classList.remove('hot'); } return; }
   const ch = carryHot();
   if(!(game.carry && ch)){
     camera.getWorldDirection(fwd); let best = 1e9;
