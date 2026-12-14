@@ -275,12 +275,16 @@ export class World {
       this.shelfFaces.push({id:g.id+'W', fixture:g.id, x:x0, nx:-1, nz:0, axis:'z', a0:z0+0.05, a1:z1-0.05, boards:this.shelfBoards, depth:0.38});
       this.shelfFaces.push({id:g.id+'E', fixture:g.id, x:x1, nx:1, nz:0, axis:'z', a0:z0+0.05, a1:z1-0.05, boards:this.shelfBoards, depth:0.38});
     });
-    // back run along the BOH wall (single-sided, faces +z)
-    { const x0 = 0.2, x1 = 8.16, z0 = -6.3, z1 = -5.85, top = 1.85;
-      this.block(S, x0,x1, 0,0.12, z0,z1, baseM, {cast:true}); this.block(S, x0,x1, 0.12,top, z0,z0+0.04, gm, {collide:false});
-      const boards = [0.15,0.55,0.95,1.35,1.7]; boards.forEach(y=>{ this.block(S, x0,x1, y,y+0.025, z0,z1, boardM, {collide:false}); this.block(S,x0,x1,y+0.025,y+0.06,z1,z1+0.005,stripM,{collide:false}); });
-      [x0-0.04, x1].forEach(x=> this.block(S, x,x+0.04, 0,top, z0,z1, gm, {collide:false}));
-      this.shelfFaces.push({id:'BR', fixture:'BR', z:z1, nx:0, nz:1, axis:'x', a0:x0+0.05, a1:x1-0.05, boards, depth:0.4}); }
+    // back run along the BOH wall (single-sided, faces +z), split in two so the restroom door (x 5.0..5.9) stays clear
+    { const x0 = 0.2, x1 = 8.16, z0 = -6.3, z1 = -5.85, top = 1.85, gap = [4.6, 6.3];
+      const boards = [0.15,0.55,0.95,1.35,1.7];
+      [[x0, gap[0]], [gap[1], x1]].forEach(([a, b])=>{
+        this.block(S, a,b, 0,0.12, z0,z1, baseM, {cast:true}); this.block(S, a,b, 0.12,top, z0,z0+0.04, gm, {collide:false});
+        boards.forEach(y=>{ this.block(S, a,b, y,y+0.025, z0,z1, boardM, {collide:false}); this.block(S,a,b,y+0.025,y+0.06,z1,z1+0.005,stripM,{collide:false}); });
+        [a-0.04, b].forEach(x=> this.block(S, x,x+0.04, 0,top, z0,z1, gm, {collide:false}));
+      });
+      this.backRunGap = gap;
+      this.shelfFaces.push({id:'BR', fixture:'BR', z:z1, nx:0, nz:1, axis:'x', a0:x0+0.05, a1:x1-0.05, boards, depth:0.4, gap:[gap[0]-0.06, gap[1]+0.1]}); }
     // procedural 70s boxed goods (filler brand art lives in inventory.js now)
     // ---- wall coolers (x 9.40..10.30, z -5.70..1.10), four doors facing -x ----
     const cx0 = 9.4, cx1 = 10.3, cz0 = -5.7, cz1 = 1.1;
@@ -315,6 +319,16 @@ export class World {
     this.colliders.push({x0:6.25,x1:6.95,z0:-11.35,z1:-10.95});
     this.block(S, 4.75,5.35, 0,0.45, -11.35,-10.75, porcelain); this.block(S, 4.8,5.3,0.45,0.85,-11.38,-11.2,porcelain,{collide:false});
     this.block(S, 5.75,5.8, 0,2.0, -11.3,-9.9, this.flat(0x4a6a5a,0.5,0.3));
+    // restroom dressing (Bobby: the room is reachable now, so it has to read as a 2005 gas-station restroom up close)
+    this.block(S, 4.5,4.515, 0,1.4, -11.3,-8.1, tiles, {collide:false});            // tile wainscot, west wall
+    this.block(S, 7.485,7.5, 0,1.4, -11.3,-8.1, tiles, {collide:false});            // east wall
+    this.block(S, 5.5,7.5, 0,1.4, -8.115,-8.1, tiles, {collide:false});             // door wall, beside the door
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.19,0.05,18), porcelain); seat.scale.set(1,1,1.25); seat.position.set(5.05,0.475,-10.98); S.add(seat);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.02,18), this.flat(0xd8d8cc,0.3,0)); lid.scale.set(1,1,1.2); lid.position.set(5.05,0.51,-10.98); S.add(lid);
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.11,12).rotateZ(Math.PI/2), this.flat(0xf2efe6,0.9)); roll.position.set(5.68,0.72,-10.6); S.add(roll);
+    this.box(S, 0.12,0.36,0.26, this.flat(0xb8b8b0,0.35,0.6), 7.42,1.35,-10.45);    // paper-towel box by the sink
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.16), new THREE.MeshStandardMaterial({map:this.sign('EMPLOYEES MUST WASH HANDS',384,200,'#efe3c8','#2b1e12','bold 21px Arial'), roughness:0.9}));
+    wash.position.set(7.47,1.62,-10.0); wash.rotation.y = -Math.PI/2; S.add(wash);
     // ---- office / safe ----
     const desk = this.pbr('dark_paneled_wood',{color:0x5a3e24});
     this.block(S, 2.2,3.8, 0,0.76, -11.25,-10.5, desk, {cast:true});

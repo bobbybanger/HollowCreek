@@ -58,6 +58,13 @@ export class Inventory {
   faceGeom(face){
     const W = this.w; const f = W.shelfFaces.find(x=>x.id===face);
     if(face==='register-rack'){ const r = W.registerRack; return {axis:'x', z:r.z, nx:0, nz:1, a0:r.x0, a1:r.x1, boards:r.rows.map(y=>y), depth:0.22, rack:true}; }
+    if(f && f.gap && !f._gapMapped){
+      // a face with a doorway in it (the back run): lay stock out on the solid length only, then map across the gap
+      const g0 = f.gap[0], g1 = f.gap[1], gl = g1 - g0, a0 = f.a0;
+      const v = Object.assign({}, f, {a1: f.a1 - gl, _gapMapped: true});
+      v.map = (a)=> a < g0 ? a : a + gl;
+      v.realA0 = a0; return v;
+    }
     return f;
   }
   layoutSku(it){
@@ -76,11 +83,12 @@ export class Inventory {
       const inward = (F.rack ? 0.12 : F.cooler ? 0.16 : 0.2);
       const yaw = F.axis==='z' ? (F.nx > 0 ? Math.PI/2 : -Math.PI/2) : (F.nz > 0 ? 0 : Math.PI);
       const startBoard = boards - usedB >= 2 && !F.rack ? 1 : 0;      // leave the bottom board to big stuff
-      for(let i=0;i<it.shelfMax;i++){ const bi = startBoard + Math.floor(i/perB), j = i % perB; const a = b0 + 0.04 + step*(j+0.5);
+      const mapA = F.map || ((a)=>a);
+      for(let i=0;i<it.shelfMax;i++){ const bi = startBoard + Math.floor(i/perB), j = i % perB; const a = mapA(b0 + 0.04 + step*(j+0.5));
         const y = F.boards[Math.min(boards-1, bi)] + 0.027;
         if(F.axis==='z'){ const x = (F.x ?? 0) - F.nx*inward; push(x, y, a, yaw, sw, dh*Math.min(1,0.6+k*0.4), dd); }
         else { const z = F.z - F.nz*inward; push(a, y, z, yaw, sw, dh*Math.min(1,0.6+k*0.4), dd); } }
-      it.bayMid = b0 + bayLen/2; it.F = F;
+      it.bayMid = mapA(b0 + bayLen/2); it.F = F;
     }
     it.slots = slots;
   }
