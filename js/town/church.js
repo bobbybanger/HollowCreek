@@ -17,9 +17,10 @@ function atlasTex(world){
     // church sign on the lawn
     g.fillStyle = '#f2ede0'; g.fillRect(0, 0, 1024, 256); g.strokeStyle = '#2b1e12'; g.lineWidth = 12; g.strokeRect(6, 6, 1012, 244);
     g.fillStyle = '#2b1e12'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 74px Georgia, serif'; g.fillText('MT. ZION A.M.E. CHURCH', 512, 70);
-    g.font = 'italic 40px Georgia, serif'; g.fillText('Rev. Samuel Odom, Pastor', 512, 136);
-    g.font = 'bold 44px "Courier New", monospace'; g.fillText('HOMECOMING SUNDAY · 11 AM', 512, 200);
+    g.font = 'bold 72px Georgia, serif'; g.fillText('MT. ZION A.M.E. CHURCH', 512, 58);
+    g.font = 'bold 30px Georgia, serif'; g.fillText('EST. 1867', 512, 104);
+    g.font = 'italic 38px Georgia, serif'; g.fillText('Rev. Samuel Odom, Pastor', 512, 150);
+    g.font = 'bold 42px "Courier New", monospace'; g.fillText('HOMECOMING SUNDAY · 11 AM', 512, 206);
     // tall frosted window: amber field, coloured border panes, arched head painted in
     const wx = 0, wy = 256, ww = 256, wh = 512;
     g.fillStyle = '#3a2a1a'; g.fillRect(wx, wy, ww, wh);

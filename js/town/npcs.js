@@ -8,8 +8,10 @@ import { ID } from '../identity.js';
 import { MX } from './mainstreet.js';
 import { DX } from './diner.js';
 import { CX } from './church.js';
+import { CRX } from './creek.js';
+import { BERNIE_ID } from '../bernie.js';
 
-const ORIGIN = { main: MX, diner: DX, church: CX };
+const ORIGIN = { main: MX, diner: DX, church: CX, creek: CRX, house: 120 };
 const zoneOf = (n) => n.zone || 'main';
 
 const hex = (v) => typeof v === 'string' && v[0] === '#' ? parseInt(v.slice(1), 16) : v;
@@ -33,6 +35,7 @@ export class TownNPCs {
     } catch (e) { /* the street still stands without them */ }
     if (!this.data) this.data = { npcs: [], radios: {}, beats: [] };
     for (const n of this.data.npcs){
+      if (n.bernie){ ID['town-' + n.id] = BERNIE_ID; continue; }
       if (n.cardFrom && ID[n.cardFrom]){ ID['town-' + n.id] = Object.assign({}, ID[n.cardFrom], n.card || {}); continue; }
       const card = {};
       for (const [k, v] of Object.entries(n.card || {})) card[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, hex(b)])) : hex(v);
@@ -42,7 +45,8 @@ export class TownNPCs {
   // Saturday's town facts live on act2.town; Sunday keeps its own (act2.sunday.town) so a Sunday replay starts clean
   town(){
     const a = this.wk.act(); if (!a) return blankTown();
-    const host = this.wk.day === 'sun' && a.sunday ? a.sunday : a;
+    const d = this.wk.day;
+    const host = d === 'sun' && a.sunday ? a.sunday : d === 'mon' && a.monday ? a.monday : a;
     if (!host.town) host.town = blankTown();
     for (const [k, v] of Object.entries(blankTown())) if (host.town[k] === undefined) host.town[k] = v;
     return host.town;
@@ -72,7 +76,7 @@ export class TownNPCs {
   }
   ox(n){ return ORIGIN[zoneOf(n)] ?? MX; }
   pos(p, y = 0, n){ return new THREE.Vector3((n ? this.ox(n) : MX) + p[0], y, p[1]); }
-  zphys(n){ const z = zoneOf(n), o = z === 'diner' ? this.wk.diner : z === 'church' ? this.wk.church : this.wk.main; return o && o.phys; }
+  zphys(n){ const o = this.wk.zoneObj ? this.wk.zoneObj(zoneOf(n)) : this.wk.main; return o && o.phys; }
   yawOf(n){
     if (n.face){ const dx = n.face[0] - n.spot[0], dz = n.face[1] - n.spot[1]; return Math.atan2(dx, dz); }
     return n.yaw || 0;
@@ -88,7 +92,7 @@ export class TownNPCs {
       const a = this.live.get(n.id);
       // seated regulars are already in their seats when you come in; nobody pops into a booth. Out on the church grounds a
       // seated arrival (Mother Ruth's chair, Earl at the table) settles in while you're well away from the spot.
-      const far = (k) => this.wk.zone === 'church' && Math.hypot(this.eng.player.pos.x - this.ox(n) - n.spot[0], this.eng.player.pos.z - n.spot[1]) > k;
+      const far = (k) => (this.wk.zone === 'church' || this.wk.zone === 'creek' || this.wk.zone === 'house') && Math.hypot(this.eng.player.pos.x - this.ox(n) - n.spot[0], this.eng.player.pos.z - n.spot[1]) > k;
       if (want && !a && n.sit && !instant && far(8)) this.spawn(n, false);
       else if (want && !a && n.sit && !instant){ /* wait until you look away */ }
       else if (want && !a){

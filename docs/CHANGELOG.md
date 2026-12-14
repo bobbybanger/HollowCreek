@@ -2,7 +2,29 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md).
+
+## Act II M6: Sunday night, the creek and the foundation — Dec 14, 2026
+
+Sunday no longer stops at 6:00 PM. The clock runs on into **Sunday night**. You can sleep from 9:00 PM. At 2:00 AM the day ends wherever you are: "you don't remember walking home", −5 Sanity.
+
+- **Approvals shipped:** the H5 program history page and Mother Ruth's H6 goodbye are now in the game as written, and the Mt. Zion sign reads **EST. 1867**.
+- **The creek trail:** a new zone below the ridge road, open Sunday from 8:00 PM.
+  - The 1847 church foundation sits in hard frost. The frost stops at a clean edge, and the ground inside is warm.
+  - There is a doorsill worn hollow by feet, and a chimney stump still black inside.
+  - Along the back wall are eleven bare places the frost won't take.
+  - The fog moves like breath.
+- **Open Mouths:** stay by the water past 90 seconds and pale faces with open mouths show in the puddles, then in the creek.
+  - The sound of the night drains into them (the mix ducks). −5 Sanity.
+  - They never follow you out.
+  - They are fake reflections (flat alpha planes), with no reflection pass, so phones stay smooth.
+- **The shovel** on the mill stone: picking it up sets `triedDig`. Everything goes silent and the ground breathes out: −15 Sanity, debt +1.
+- **Miss Bernie at 9:30 PM**, with a flashlight: "Those are our people. Don't thank it. Don't dig." She takes the shovel and tells her 1968 card piece. H8 stays held for review.
+- **Note 11** inside your door, from 6:00 PM: "Got home fine. Broom's up." It is in your handwriting, and it is timed 6:02 AM, a time that hasn't come yet.
+- **The porch radio:** at 9:00 PM the 1170 gospel hour has a hum under it, and the song comes back whole.
+- **The station:** Sunday night has its own line through the glass, and CAM 4 shows the low ground rising and settling. The time clock answers ALREADY IN.
+- **End card:** Sunday night ends on a "HALLOWEEN IS THE NEXT UPDATE" card.
+- **Performance:** on low, phone-sized, the creek draws 53 calls. No zone compiles new shaders after the prewarm.
 
 ## Act II M5: Sunday at Mt. Zion, with the full sanctuary and the choir — Dec 14, 2026
 
