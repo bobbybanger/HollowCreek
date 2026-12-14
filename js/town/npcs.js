@@ -250,15 +250,15 @@ export class TownNPCs {
   choose(opts){
     const box = document.getElementById('dlg-choices'), dlg = document.getElementById('dialogue');
     if (!box || !opts || !opts.length) return Promise.resolve(0);
-    if (this.eng.testMode && window.__townPick != null){ const i = window.__townPick; return Promise.resolve(i); }
+    if (this.eng.testMode && window.__townPick != null){ const p = window.__townPick; const i = Array.isArray(p) ? (p.length ? p.shift() : null) : p; if (i != null) return Promise.resolve(Math.max(0, Math.min(opts.length - 1, i | 0))); }
     return new Promise(res => {
       clearTimeout(this.game.dlgHide);
-      dlg.hidden = false; dlg.classList.add('choosing');
+      dlg.hidden = false; dlg.classList.add('choosing'); document.body.classList.add('town-choosing');
       box.innerHTML = opts.map((o, i) => '<button type="button" class="btn dlg-choice" data-i="' + i + '"><span>' + (i + 1) + '</span> ' + esc(o) + '</button>').join('');
       box.hidden = false;
       this.eng.setControl(false, true);
       const done = (i) => {
-        box.hidden = true; box.innerHTML = ''; dlg.classList.remove('choosing'); dlg.hidden = true;
+        box.hidden = true; box.innerHTML = ''; dlg.classList.remove('choosing'); dlg.hidden = true; document.body.classList.remove('town-choosing');
         removeEventListener('keydown', key, true);
         this.eng.setControl(true);
         res(i);

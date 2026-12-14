@@ -184,6 +184,7 @@ export class Weekend {
       this.game.G.sanity = Ledger.d.act2.sanity ?? this.game.G.sanity;
     }
     this.minute = this.w().minute;
+    this.loom = 0; this.ditchT = 0;   // a replayed Saturday must be able to reach the 3:00 lot again
     this.active = true;
     this.game.G.phase = 'weekend';
     this.game.G.paused = false;
