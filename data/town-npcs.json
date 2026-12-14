@@ -1,386 +1,683 @@
 {
-  "schema": 1,
-  "note": "Act II M3 townsfolk for Main Street, Saturday Oct 29 2005. Coordinates are metres from the Main Street origin (x = 200). Minutes count from Saturday 00:00. Lines are captions (no new voice). 'after'/'before' gate by minute, 'req' by a town or act2 flag ('!' negates), 'once' plays a line one time, 'set' marks a flag, 'give' hands the player an item.",
-  "npcs": [
+ "schema": 1,
+ "note": "Act II M3 townsfolk for Main Street, Saturday Oct 29 2005. Coordinates are metres from the Main Street origin (x = 200). Minutes count from Saturday 00:00. Lines are captions (no new voice). 'after'/'before' gate by minute, 'req' by a town or act2 flag ('!' negates), 'once' plays a line one time, 'set' marks a flag, 'give' hands the player an item.",
+ "npcs": [
+  {
+   "id": "boone",
+   "name": "SHERIFF BOONE",
+   "rig": "male-clerk",
+   "h": 1.8,
+   "card": {
+    "m": "man",
+    "h": 1.8,
+    "w": 1.12,
+    "skin": "#d8a888",
+    "hair": "#b8b4ac",
+    "shirt": "#b89a68",
+    "pants": "#4a3a28",
+    "shoes": "#1a1612",
+    "hat": {
+     "t": "campaign",
+     "col": "#8a6a42"
+    },
+    "patch": "#6a4a22",
+    "star": true,
+    "glasses": true
+   },
+   "spot": [
+    -5.9,
+    11
+   ],
+   "y": 0.3,
+   "yaw": 1.5708,
+   "window": [
+    480,
+    600
+   ],
+   "prop": "cup",
+   "leave": {
+    "kind": "car",
+    "car": "patrol",
+    "door": [
+     -3.55,
+     12.2
+    ]
+   },
+   "talk": [
     {
-      "id": "boone",
-      "name": "SHERIFF BOONE",
-      "rig": "male-clerk",
-      "h": 1.8,
-      "card": {
-        "m": "man",
-        "h": 1.8,
-        "w": 1.12,
-        "skin": "#d8a888",
-        "hair": "#b8b4ac",
-        "shirt": "#b89a68",
-        "pants": "#4a3a28",
-        "shoes": "#1a1612",
-        "hat": {
-          "t": "campaign",
-          "col": "#8a6a42"
-        },
-        "patch": "#6a4a22",
-        "star": true,
-        "glasses": true
-      },
-      "spot": [
-        -5.9,
-        11
-      ],
-      "y": 0.3,
-      "yaw": 1.5708,
-      "window": [
-        480,
-        600
-      ],
-      "prop": "cup",
-      "leave": {
-        "kind": "car",
-        "car": "patrol",
-        "door": [
-          -3.55,
-          12.2
-        ]
-      },
-      "talk": [
-        {
-          "id": "early",
-          "before": 540,
-          "once": true,
-          "say": [
-            "Morning.",
-            "He blows across a paper cup and looks past you, down the street. \"Little early for the county.\""
-          ]
-        },
-        {
-          "id": "d1",
-          "after": 540,
-          "once": true,
-          "say": [
-            "You're the Route 9 clerk. Anything worth writing down?"
-          ],
-          "ask": {
-            "opts": [
-              "Nothing worth writing.",
-              "Something came by the lot."
-            ]
-          },
-          "then": [
-            "Didn't think so."
-          ],
-          "variants": [
-            {
-              "req": "bossServed",
-              "say": "Heard you let somebody sit down Friday."
-            }
-          ],
-          "set": "metBoone"
-        },
-        {
-          "id": "rep",
-          "say": [
-            "Go on and sleep. It's Saturday."
-          ]
-        }
-      ]
+     "id": "early",
+     "before": 540,
+     "once": true,
+     "say": [
+      "Morning.",
+      "He blows across a paper cup and looks past you, down the street. \"Little early for the county.\""
+     ]
     },
     {
-      "id": "tyler",
-      "name": "DEPUTY TYLER BOONE",
-      "rig": "male-hoodie",
-      "h": 1.82,
-      "card": {
-        "m": "man",
-        "h": 1.82,
-        "w": 0.94,
-        "skin": "#e0b498",
-        "hair": "#5a4230",
-        "shirt": "#c8b082",
-        "pants": "#3a3426",
-        "shoes": "#1a1612",
-        "patch": "#6a4a22",
-        "star": true
-      },
-      "spot": [
-        -4.5,
-        9.4
-      ],
-      "face": [
-        -5.9,
-        11
-      ],
-      "window": [
-        540,
-        600
-      ],
-      "arrive": [
-        -4.6,
-        44
-      ],
-      "leave": {
-        "kind": "walk",
-        "to": [
-          -4.6,
-          47
-        ]
-      },
-      "talk": [
-        {
-          "id": "d1",
-          "once": true,
-          "say": [
-            "Tyler waits until his uncle looks away. Low: \"Man in a suit come by your place? Not the station. Your place.\""
-          ],
-          "ask": {
-            "opts": [
-              "No.",
-              "Not that I saw."
-            ]
-          },
-          "then": [
-            "Okay. Okay. If he does—",
-            "He glances at the sheriff. \"Never mind.\""
-          ],
-          "set": "tylerAsked"
-        },
-        {
-          "id": "rep",
-          "say": [
-            "Tyler keeps looking up the street, toward the post office."
-          ]
-        }
+     "id": "d1",
+     "after": 540,
+     "once": true,
+     "say": [
+      "You're the Route 9 clerk. Anything worth writing down?"
+     ],
+     "ask": {
+      "opts": [
+       "Nothing worth writing.",
+       "Something came by the lot."
       ]
+     },
+     "then": [
+      "Didn't think so."
+     ],
+     "variants": [
+      {
+       "req": "bossServed",
+       "say": "Heard you let somebody sit down Friday."
+      }
+     ],
+     "set": "metBoone"
     },
     {
-      "id": "loretta",
-      "name": "LORETTA GAINES",
-      "rig": "female-clerk",
-      "h": 1.66,
-      "card": {
-        "m": "woman",
-        "h": 1.66,
-        "skin": "#6e4630",
-        "hair": "#16100c",
-        "top": "#7a96b8",
-        "bottom": "#2a3448",
-        "shoes": "#1a1612",
-        "glasses": true,
-        "badge": "USPS"
-      },
-      "spot": [
-        -5.75,
-        22.5
-      ],
-      "yaw": 1.5708,
-      "window": [
-        540,
-        900
-      ],
-      "arrive": [
-        -6.25,
-        22.5
-      ],
-      "leave": {
-        "kind": "walk",
-        "to": [
-          -6.3,
-          22.5
-        ]
-      },
-      "talk": [
-        {
-          "id": "early",
-          "before": 690,
-          "req": "!envelope",
-          "say": [
-            "Mail truck's late on Saturdays. Come back about half past eleven. I might have something for the station."
-          ]
-        },
-        {
-          "id": "env",
-          "after": 690,
-          "req": "!envelope",
-          "once": true,
-          "say": [
-            "Hold on. This one's addressed to the station, but it says your name.",
-            "She holds out a small envelope. \"Came Friday.\""
-          ],
-          "give": "envelope",
-          "set": "envelope"
-        },
-        {
-          "id": "rep",
-          "say": [
-            "Tell Miss Bernie I said hey."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "junebug",
-      "name": "JUNE BUG PIKE",
-      "rig": "male-trucker",
-      "h": 1.76,
-      "card": {
-        "m": "man",
-        "h": 1.76,
-        "w": 1.18,
-        "skin": "#5a3a28",
-        "hair": "#3a3430",
-        "shirt": "#e8e4da",
-        "pants": "#3a3a3a",
-        "shoes": "#2a2018",
-        "hat": {
-          "t": "cap",
-          "col": "#2f6a44",
-          "text": "PIKE'S",
-          "clean": true
-        }
-      },
-      "spot": [
-        -4.9,
-        34
-      ],
-      "yaw": 1.9,
-      "window": [
-        480,
-        1080
-      ],
-      "leave": {
-        "kind": "walk",
-        "to": [
-          -6,
-          35
-        ]
-      },
-      "talk": [
-        {
-          "id": "salt",
-          "req": "!salt",
-          "say": [
-            "Salt? Box is thirty-nine cents. Halloween's Monday, you know."
-          ],
-          "ask": {
-            "opts": [
-              "Buy the salt.",
-              "Not today."
-            ]
-          },
-          "pick": [
-            {
-              "say": [
-                "He bags it before you finish asking. \"Back door. Not the front. Folks get that wrong.\""
-              ],
-              "give": "salt",
-              "set": "salt"
-            },
-            {
-              "say": [
-                "Suit yourself. Monday comes either way."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "rep",
-          "say": [
-            "Halloween's Monday."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "andre",
-      "name": "ANDRE WHITFIELD",
-      "rig": "male-hoodie",
-      "h": 1.84,
-      "card": {
-        "m": "man",
-        "h": 1.84,
-        "w": 1.06,
-        "skin": "#4a3022",
-        "hair": "#120c08",
-        "beard": "stubble",
-        "beardCol": "#120c08",
-        "shirt": "#8a2a24",
-        "pants": "#3a4a6a",
-        "shoes": "#e8e4da"
-      },
-      "spot": [
-        8.1,
-        53
-      ],
-      "y": 0.18,
-      "yaw": -1.5708,
-      "window": [
-        480,
-        1020
-      ],
-      "leave": {
-        "kind": "walk",
-        "to": [
-          9,
-          52
-        ]
-      },
-      "talk": [
-        {
-          "id": "d1",
-          "once": true,
-          "say": [
-            "Big game Friday? Hornets won. Whole town was there but you.",
-            "He turns the porch radio down a notch."
-          ],
-          "set": "metAndre"
-        },
-        {
-          "id": "tyler",
-          "req": "tylerAsked",
-          "once": true,
-          "say": [
-            "Tyler on you about a man in a suit? Don't let him. That's porch talk. Old men and the radio."
-          ]
-        },
-        {
-          "id": "rep",
-          "say": [
-            "Off duty. Ask me Monday."
-          ]
-        }
-      ]
+     "id": "rep",
+     "say": [
+      "Go on and sleep. It's Saturday."
+     ]
     }
-  ],
-  "radios": {
-    "andre": {
-      "label": "101.3 BIG REG",
-      "text": "Hornets twenty-one, Eagles fourteen, and that's your Friday. Trick-or-treat on Main is Monday, four to six. Porch lights on if you're giving."
-    },
-    "patrol": {
-      "label": "COUNTY DISPATCH",
-      "text": "County, nothing on Route 9. ... Nothing on the night shift, either. Ten-four."
-    }
+   ]
   },
-  "beats": [
+  {
+   "id": "tyler",
+   "name": "DEPUTY TYLER BOONE",
+   "rig": "male-hoodie",
+   "h": 1.82,
+   "card": {
+    "m": "man",
+    "h": 1.82,
+    "w": 0.94,
+    "skin": "#e0b498",
+    "hair": "#5a4230",
+    "shirt": "#c8b082",
+    "pants": "#3a3426",
+    "shoes": "#1a1612",
+    "patch": "#6a4a22",
+    "star": true
+   },
+   "spot": [
+    -4.5,
+    9.4
+   ],
+   "face": [
+    -5.9,
+    11
+   ],
+   "window": [
+    540,
+    600
+   ],
+   "arrive": [
+    -4.6,
+    44
+   ],
+   "leave": {
+    "kind": "walk",
+    "to": [
+     -4.6,
+     47
+    ]
+   },
+   "talk": [
     {
-      "id": "tyler",
-      "time": 540,
-      "text": "A deputy comes up the sidewalk to the sheriff's steps."
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Tyler waits until his uncle looks away. Low: \"Man in a suit come by your place? Not the station. Your place.\""
+     ],
+     "ask": {
+      "opts": [
+       "No.",
+       "Not that I saw."
+      ]
+     },
+     "then": [
+      "Okay. Okay. If he does—",
+      "He glances at the sheriff. \"Never mind.\""
+     ],
+     "set": "tylerAsked"
     },
     {
-      "id": "boone",
-      "time": 600,
-      "text": "Ten. Boone drops his cup in the can and gets in the cruiser."
-    },
-    {
-      "id": "dess",
-      "time": 600,
-      "text": "Across the street, Miss Dess's fills up for the late breakfast."
-    },
-    {
-      "id": "mail",
-      "time": 690,
-      "text": "Half past eleven. The mail truck pulls away from the post office."
+     "id": "rep",
+     "say": [
+      "Tyler keeps looking up the street, toward the post office."
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "loretta",
+   "name": "LORETTA GAINES",
+   "rig": "female-clerk",
+   "h": 1.66,
+   "card": {
+    "m": "woman",
+    "h": 1.66,
+    "skin": "#6e4630",
+    "hair": "#16100c",
+    "top": "#7a96b8",
+    "bottom": "#2a3448",
+    "shoes": "#1a1612",
+    "glasses": true,
+    "badge": "USPS"
+   },
+   "spot": [
+    -5.75,
+    22.5
+   ],
+   "yaw": 1.5708,
+   "window": [
+    540,
+    900
+   ],
+   "arrive": [
+    -6.25,
+    22.5
+   ],
+   "leave": {
+    "kind": "walk",
+    "to": [
+     -6.3,
+     22.5
+    ]
+   },
+   "talk": [
+    {
+     "id": "early",
+     "before": 690,
+     "req": "!envelope",
+     "say": [
+      "Mail truck's late on Saturdays. Come back about half past eleven. I might have something for the station."
+     ]
+    },
+    {
+     "id": "env",
+     "after": 690,
+     "req": "!envelope",
+     "once": true,
+     "say": [
+      "Hold on. This one's addressed to the station, but it says your name.",
+      "She holds out a small envelope. \"Came Friday.\""
+     ],
+     "give": "envelope",
+     "set": "envelope"
+    },
+    {
+     "id": "rep",
+     "say": [
+      "Tell Miss Bernie I said hey."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "junebug",
+   "name": "JUNE BUG PIKE",
+   "rig": "male-trucker",
+   "h": 1.76,
+   "card": {
+    "m": "man",
+    "h": 1.76,
+    "w": 1.18,
+    "skin": "#5a3a28",
+    "hair": "#3a3430",
+    "shirt": "#e8e4da",
+    "pants": "#3a3a3a",
+    "shoes": "#2a2018",
+    "hat": {
+     "t": "cap",
+     "col": "#2f6a44",
+     "text": "PIKE'S",
+     "clean": true
+    }
+   },
+   "spot": [
+    -4.9,
+    34
+   ],
+   "yaw": 1.9,
+   "window": [
+    480,
+    1080
+   ],
+   "leave": {
+    "kind": "walk",
+    "to": [
+     -6,
+     35
+    ]
+   },
+   "talk": [
+    {
+     "id": "salt",
+     "req": "!salt",
+     "say": [
+      "Salt? Box is thirty-nine cents. Halloween's Monday, you know."
+     ],
+     "ask": {
+      "opts": [
+       "Buy the salt.",
+       "Not today."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "He bags it before you finish asking. \"Back door. Not the front. Folks get that wrong.\""
+       ],
+       "give": "salt",
+       "set": "salt"
+      },
+      {
+       "say": [
+        "Suit yourself. Monday comes either way."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rep",
+     "say": [
+      "Halloween's Monday."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "andre",
+   "name": "ANDRE WHITFIELD",
+   "rig": "male-hoodie",
+   "h": 1.84,
+   "card": {
+    "m": "man",
+    "h": 1.84,
+    "w": 1.06,
+    "skin": "#4a3022",
+    "hair": "#120c08",
+    "beard": "stubble",
+    "beardCol": "#120c08",
+    "shirt": "#8a2a24",
+    "pants": "#3a4a6a",
+    "shoes": "#e8e4da"
+   },
+   "spot": [
+    8.1,
+    53
+   ],
+   "y": 0.18,
+   "yaw": -1.5708,
+   "window": [
+    480,
+    1020
+   ],
+   "leave": {
+    "kind": "walk",
+    "to": [
+     9,
+     52
+    ]
+   },
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Big game Friday? Hornets won. Whole town was there but you.",
+      "He turns the porch radio down a notch."
+     ],
+     "set": "metAndre"
+    },
+    {
+     "id": "tyler",
+     "req": "tylerAsked",
+     "once": true,
+     "say": [
+      "Tyler on you about a man in a suit? Don't let him. That's porch talk. Old men and the radio."
+     ]
+    },
+    {
+     "id": "rep",
+     "say": [
+      "Off duty. Ask me Monday."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dess",
+   "zone": "diner",
+   "name": "Miss Dess",
+   "rig": "female-clerk",
+   "h": 1.62,
+   "card": {
+    "m": "woman",
+    "h": 1.62,
+    "skin": "#5e3a28",
+    "hair": "#c8c4bc",
+    "top": "#2f8a86",
+    "bottom": "#2a2a30",
+    "shoes": "#1a1612",
+    "glasses": true,
+    "badge": "DESS"
+   },
+   "spot": [
+    -0.6,
+    6.2
+   ],
+   "yaw": 3.14159,
+   "window": [
+    420,
+    900
+   ],
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "You eating? Sit. There's a booth by the window.",
+      "And check your door when you get home. I mean that."
+     ]
+    },
+    {
+     "id": "who",
+     "once": true,
+     "req": "sawPhoto",
+     "ask": {
+      "opts": [
+       "Who's in the picture behind the register?",
+       "Nothing. Just looking."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "Somebody who used to work here.",
+        "Eat your fish."
+       ],
+       "set": "askedPhoto"
+      },
+      {
+       "say": [
+        "Mm-hm. Looking's free. Fish is four ninety-five."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "closing",
+     "after": 870,
+     "say": [
+      "Kitchen closes at three, baby. Last call on cobbler."
+     ]
+    },
+    {
+     "id": "fed",
+     "req": "dinerFed",
+     "say": [
+      "You look better with something in you. Go on home before dark."
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Coffee's on. Holler if you need me."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "earl",
+   "zone": "diner",
+   "name": "Earl",
+   "rig": "male-trucker",
+   "h": 1.74,
+   "cardFrom": "n1-c1-earl-hodge",
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.0,
+   "spot": [
+    3.75,
+    3.32
+   ],
+   "yaw": 0,
+   "window": [
+    600,
+    900
+   ],
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Route 9. You the one that kept the week.",
+      "I worked a counter out that way. Long time ago.",
+      "If it looks like you and you aren't, don't argue. Walk out the back."
+     ],
+     "log": "Earl, at the diner: \"If it looks like you and you aren't, don't argue. Walk out the back.\""
+    },
+    {
+     "id": "more",
+     "once": true,
+     "ask": {
+      "opts": [
+       "Who else worked out there?",
+       "Out the back?"
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "People. Good people.",
+        "Not in here. Not over a plate."
+       ]
+      },
+      {
+       "say": [
+        "Back door. Not the front.",
+        "Front door's for customers."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "If it looks like you and you aren't, don't argue. Walk out the back."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mabel",
+   "zone": "diner",
+   "name": "Mabel",
+   "rig": "female-denim",
+   "h": 1.6,
+   "card": {
+    "m": "woman",
+    "h": 1.6,
+    "skin": "#6a4430",
+    "hair": "#9a968e",
+    "top": "#8a5a7a",
+    "bottom": "#3a3040",
+    "shoes": "#2a2018",
+    "glasses": true
+   },
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.0,
+   "spot": [
+    3.75,
+    4.18
+   ],
+   "yaw": 3.14159,
+   "window": [
+    600,
+    900
+   ],
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Don't mind him. He tells that to the mailman.",
+      "You're the station. Bernie talks about you. Eat something."
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "He'll be on our porch after church tomorrow, if you want more of it.",
+      "I'd rather you just ate."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "demarcus",
+   "zone": "diner",
+   "name": "DeMarcus Peck",
+   "rig": "male-hoodie",
+   "h": 1.8,
+   "cardFrom": "n2-c2-jimmy-peck",
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.24,
+   "spot": [
+    -1.9,
+    4.92
+   ],
+   "yaw": 0,
+   "window": [
+    540,
+    780
+   ],
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Twenty-one, fourteen! You hear it? Fourth quarter, sweep left, gone.",
+      "That's my cousin. I'm telling everybody till Monday."
+     ]
+    },
+    {
+     "id": "coffee",
+     "once": true,
+     "say": [
+      "You work that station? Out on 9?",
+      "Man. Y'all still got the burnt coffee or the real burnt coffee?"
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Hornets twenty-one. Say it with me."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diane",
+   "zone": "diner",
+   "name": "Diane Coleman",
+   "rig": "female-clerk",
+   "h": 1.66,
+   "cardFrom": "n1-c2-diane-cole",
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.0,
+   "spot": [
+    -3.75,
+    2.02
+   ],
+   "yaw": 3.14159,
+   "window": [
+    450,
+    840
+   ],
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Sixteen hours at the county. Don't talk to me till this coffee's gone.",
+      "...You're the Route 9 one. You look how I feel."
+     ]
+    },
+    {
+     "id": "night",
+     "once": true,
+     "ask": {
+      "opts": [
+       "Long night?",
+       "I'll let you eat."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "Nobody died. That's a good night.",
+        "Go home and sleep, baby. Night people sleep in the daytime or not at all."
+       ]
+      },
+      {
+       "say": [
+        "Bless you."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Eat. Then sleep. That's nurse's orders."
+     ]
+    }
+   ]
+  }
+ ],
+ "radios": {
+  "andre": {
+   "label": "101.3 BIG REG",
+   "text": "Hornets twenty-one, Eagles fourteen, and that's your Friday. Trick-or-treat on Main is Monday, four to six. Porch lights on if you're giving."
+  },
+  "patrol": {
+   "label": "COUNTY DISPATCH",
+   "text": "County, nothing on Route 9. ... Nothing on the night shift, either. Ten-four."
+  },
+  "diner": {
+   "label": "96.9 WSOL",
+   "text": "Mr. Cleo, Saturday lunch hour on Soul 96.9. Quiet storm comes later tonight. Right now, something easy for the counter."
+  }
+ },
+ "beats": [
+  {
+   "id": "tyler",
+   "time": 540,
+   "text": "A deputy comes up the sidewalk to the sheriff's steps."
+  },
+  {
+   "id": "boone",
+   "time": 600,
+   "text": "Ten. Boone drops his cup in the can and gets in the cruiser."
+  },
+  {
+   "id": "dess",
+   "time": 600,
+   "text": "Across the street, Miss Dess's fills up for the late breakfast."
+  },
+  {
+   "id": "mail",
+   "time": 690,
+   "text": "Half past eleven. The mail truck pulls away from the post office."
+  }
+ ]
 }

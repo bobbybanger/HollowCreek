@@ -1,10 +1,15 @@
-// Act II M3: named townsfolk on Main Street. Data: data/town-npcs.json.
+// Act II M3/M4: named townsfolk on Main Street and in Miss Dess's diner (n.zone, default 'main'). Seated NPCs (n.sit) hold a
+// sit_idle pose on a bench or stool, have no body and do not turn. Data: data/town-npcs.json.
 // Each NPC is a CC0 chars2k rig dressed by an identity card, present during its window (minutes from Saturday 00:00),
 // standing on its spot. Arrivals and departures walk a short straight polyline that stays clear of the street props.
 // Talk = USE: caption lines (tap to advance), at most one two-button choice, flags into Ledger.d.act2.town.
 import * as THREE from 'three';
 import { ID } from '../identity.js';
 import { MX } from './mainstreet.js';
+import { DX } from './diner.js';
+
+const ORIGIN = { main: MX, diner: DX };
+const zoneOf = (n) => n.zone || 'main';
 
 const hex = (v) => typeof v === 'string' && v[0] === '#' ? parseInt(v.slice(1), 16) : v;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +32,7 @@ export class TownNPCs {
     } catch (e) { /* the street still stands without them */ }
     if (!this.data) this.data = { npcs: [], radios: {}, beats: [] };
     for (const n of this.data.npcs){
+      if (n.cardFrom && ID[n.cardFrom]){ ID['town-' + n.id] = Object.assign({}, ID[n.cardFrom], n.card || {}); continue; }
       const card = {};
       for (const [k, v] of Object.entries(n.card || {})) card[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, hex(b)])) : hex(v);
       ID['town-' + n.id] = card;
@@ -47,7 +53,9 @@ export class TownNPCs {
   }
   def(id){ return this.data && this.data.npcs.find(n => n.id === id); }
   present(n, m){ return m >= n.window[0] && m < n.window[1]; }
-  pos(p, y = 0){ return new THREE.Vector3(MX + p[0], y, p[1]); }
+  ox(n){ return ORIGIN[zoneOf(n)] ?? MX; }
+  pos(p, y = 0, n){ return new THREE.Vector3((n ? this.ox(n) : MX) + p[0], y, p[1]); }
+  zphys(n){ const z = zoneOf(n), o = z === 'diner' ? this.wk.diner : this.wk.main; return o && o.phys; }
   yawOf(n){
     if (n.face){ const dx = n.face[0] - n.spot[0], dz = n.face[1] - n.spot[1]; return Math.atan2(dx, dz); }
     return n.yaw || 0;
@@ -58,13 +66,16 @@ export class TownNPCs {
     if (!this.data) return;
     const inMain = this.wk.zone === 'main' && this.wk.active;
     for (const n of this.data.npcs){
-      const want = inMain && this.present(n, minute);
+      const here = this.wk.active && this.wk.zone === zoneOf(n);
+      const want = here && this.present(n, minute);
       const a = this.live.get(n.id);
-      if (want && !a){
+      if (want && !a && n.sit && !instant){ /* seated regulars are already in their seats when you come in; nobody pops into a booth */ }
+      else if (want && !a){
         const walkIn = !instant && n.arrive && this.lastMinute != null && this.lastMinute < n.window[0];
         this.spawn(n, walkIn);
       } else if (!want && a && !a.leaving){
-        if (!inMain || instant) this.despawn(n.id);
+        if (!here || instant) this.despawn(n.id);
+        else if (n.sit){ /* a seated regular finishes their plate: they are gone the next time you come in */ }
         else this.leave(n, a);
       }
     }
@@ -109,9 +120,10 @@ export class TownNPCs {
     a.noClip = true; a.root.userData.act2Keep = true; a.path = []; a.legs = null;
     // the circle body belongs to the zone, not the station
     if (A.phys && a.body) A.phys.remove(a.body);
-    const zp = this.wk.physFor('main'); if (a.body) zp.add(a.body);
-    a.town = n; a.homeYaw = this.yawOf(n); a.baseY = n.y || 0;
-    const start = walkIn ? this.pos(n.arrive) : this.pos(n.spot, a.baseY);
+    if (n.sit){ a.body = null; }
+    else { const zp = this.wk.physFor(zoneOf(n)); if (a.body) zp.add(a.body); }
+    a.town = n; a.homeYaw = this.yawOf(n); a.baseY = n.y || 0; a.seated = !!n.sit;
+    const start = walkIn ? this.pos(n.arrive, 0, n) : this.pos(n.spot, a.baseY, n);
     a.root.position.copy(start); a.root.position.y = walkIn ? 0 : a.baseY;
     a.faceYaw = a.homeYaw; a.root.rotation.y = a.homeYaw;
     if (a.body){ a.body.x = start.x; a.body.z = start.z; }
@@ -119,6 +131,7 @@ export class TownNPCs {
     a.model.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
       if (ms.some(m => m && /^(cig|ember|phone|phone_screen|cardboard)$/.test(m.name || '')) || /prop_|cardboard/i.test(o.name || '')) o.visible = false; });
     if (n.prop === 'cup') this.giveCup(a);
+    if (n.pose && A.play(a, n.pose)){ a.pw = 1; if (a.poseAct) a.poseAct.weight = 1; if (a.walk) a.walk.weight = 0; if (a.idle) a.idle.weight = 0; if (a.poseAct && n.poseT != null) a.poseAct.time = n.poseT; }
     // low preset: no sun shadow map work for the town (spec §10); the street has no casters either
     if (this.eng.settings && this.eng.settings.quality === 'low') a.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
     if (walkIn) a.route = this.routeIn(n);
@@ -146,7 +159,7 @@ export class TownNPCs {
   }
   despawn(id){
     const a = this.live.get(id); if (!a) return;
-    const zp = this.wk.main && this.wk.main.phys; if (zp && a.body) zp.remove(a.body);
+    const zp = this.zphys(a.town || {}); if (zp && a.body) zp.remove(a.body);
     this.eng.actors.remove(a);
     this.live.delete(id);
   }
@@ -178,8 +191,10 @@ export class TownNPCs {
     const p = this.eng.player.pos;
     for (const a of this.live.values()){
       let moving = false;
+      if (a.seated){ a.root.position.y = a.baseY; a.root.rotation.y = a.homeYaw; continue; }
+      const OX = this.ox(a.town);
       if (a.route && a.route.length){
-        const t = a.route[0]; const gx = MX + t[0], gz = t[1];
+        const t = a.route[0]; const gx = OX + t[0], gz = t[1];
         const P = a.root.position, dx = gx - P.x, dz = gz - P.z, d = Math.hypot(dx, dz);
         const blocked = Math.hypot(p.x - P.x, p.z - P.z) < 0.62 && ((p.x - P.x) * dx + (p.z - P.z) * dz) > 0;
         if (d < 0.08){ a.route.shift(); if (!a.route.length){ if (a.onDone){ const f = a.onDone; a.onDone = null; f(); continue; } a.faceYaw = a.homeYaw; } }
@@ -189,7 +204,7 @@ export class TownNPCs {
           a.faceYaw = Math.atan2(dx, dz); moving = true;
         }
         // stepping down off a stoop / porch
-        const onSpot = Math.hypot(P.x - (MX + a.town.spot[0]), P.z - a.town.spot[1]) < 0.3;
+        const onSpot = Math.hypot(P.x - (OX + a.town.spot[0]), P.z - a.town.spot[1]) < 0.3;
         a.root.position.y = onSpot ? a.baseY : Math.max(0, a.root.position.y - dt * 0.8);
       } else if (this.talking === a){
         a.faceYaw = Math.atan2(p.x - a.root.position.x, p.z - a.root.position.z);
@@ -240,6 +255,7 @@ export class TownNPCs {
       if (line.set) t[line.set] = true;
       if (line.give) this.give(line.give);
       if (line.once) t.seen[n.id + ':' + line.id] = true;
+      if (line.log) this.game.log(line.log, 'TOWN');
       if (n.id === 'boone' && line.id === 'd1') this.game.log('Boone asked if anything was worth writing down. He didn\'t write anything.', 'TOWN');
     } finally {
       this.talking = false;

@@ -275,7 +275,11 @@ function radioTick(){
   try{
     const ph = G().phase, live = ph==='active' && !G().paused;
     const porch = ph==='weekend' && game.weekend && game.weekend.radioOn && !G().paused;
-    if((live || porch) && AU.started && !Radio.on && !Radio.userOff) Radio.start(Radio.idx||0);
+    // Act II: the weekend picks the set (porch / diner / car) and its station; the shift keeps the counter set
+    const wk = porch ? game.weekend : null, at = (wk && wk.radioAt) || [-5.65, 1.1, -1.05];
+    if(Radio.ready) Radio.place(at[0], at[1], at[2]);
+    if(wk && wk.radioIdx != null && Radio.on && Radio.idx !== wk.radioIdx) Radio.start(wk.radioIdx);
+    if((live || porch) && AU.started && !Radio.on && !Radio.userOff){ Radio.start(wk && wk.radioIdx != null ? wk.radioIdx : (Radio.idx||0)); if(Radio.ready) Radio.place(at[0], at[1], at[2]); }
     else if(!live && !porch && Radio.on) Radio.stop();
     if(Radio.on){ const d = game.dlg; Radio.duck(!!(d && (d.timer || d.wait)) || !!(game.cur && game.cur.state==='counter')); Radio.mute(AU.muted); }
   }catch(e){}
