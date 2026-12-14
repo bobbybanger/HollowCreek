@@ -8,7 +8,7 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 Docs only. Nothing in the game changed.
 
-- **[`docs/ACT3-BUILD-SPEC.md`](ACT3-BUILD-SPEC.md):** Act III split into M1–M7, each with scope, systems, assets (free and open-source), phone-perf risks, a test plan and a weekly-usage estimate: **38–52% in total**, with a "Lite" cut at 24–32%. It includes the Act IV "Coming Soon" screen plan and the open questions for Bobby.
+- **[`docs/ACT3-BUILD-SPEC.md`](ACT3-BUILD-SPEC.md):** Act III split into M1–M7, each with scope, systems, assets (free and open-source), phone-perf risks, a test plan and a weekly-usage estimate: **38–52% in total**, with a "Lite" cut at 26–37%. It includes the Act IV "Coming Soon" screen plan and the open questions for Bobby.
 - **[`docs/ACT3-REVIEW.md`](ACT3-REVIEW.md):** the exact text of H9–H12 and the other sensitive Act III passages, **pending Bobby's review**. They stay gated.
 - **STORY-BIBLE status line fixed:** it now says Act II is built and live, and Act III is planned.
 - The README has an Act III progress table.

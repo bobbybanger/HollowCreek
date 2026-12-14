@@ -446,7 +446,7 @@ Planned on Dec 14, 2026. Nothing is built yet. Estimates are percentage points o
 | M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |
 | M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% | Planned |
 | M7 | Polish, perf, full QA, docs, ship | 3–4% | Planned |
-| | **Total** | **38–52%** | A "Lite" cut is 24–32% |
+| | **Total** | **38–52%** | A "Lite" cut is 26–37% |
 
 H9–H12 are pending Bobby's review and stay gated until approved.
 

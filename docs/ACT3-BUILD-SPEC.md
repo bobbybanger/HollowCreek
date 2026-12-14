@@ -183,8 +183,8 @@ Each milestone also ships itself (release, rollback record, deploy, live verific
 
 **What fits where.** Usage was 37.5% when this was written, and the stop line is 70%, so about 32 points are available this week. The weekly limit resets Fri Dec 18 at 1:28 AM ET. Suggested phasing: **this week, M1 + M2 (13–17%)**, leaving the rest for after the reset. The whole act fits in about two weekly windows.
 
-### Cut line ("Act III Lite", if usage is tight): about 24–32%
-M1, then M2 trimmed to Quiet Accounting and the Second Shift only, then **M3 and M4 as readable-record scenes without new interiors** (the map, the register and the quilt open as sheets from a Main Street or church door), then M5 (the set piece must stay) and M6, M7. Drop order if cutting further: Corinne's scene detail, the Friday dead-air bed, the Toll Man, the playoff radio.
+### Cut line ("Act III Lite", if usage is tight): about 26–37%
+M1, then M2 trimmed to Quiet Accounting and the Second Shift only, then **M3 and M4 merged into one short records pass without new interiors** (about 4–6%: the map, the register and the quilt open as sheets from a Main Street or church door), then M5 (the set piece must stay) and M6, M7. Drop order if cutting further: Corinne's scene detail, the Friday dead-air bed, the Toll Man, the playoff radio.
 
 ---
 
@@ -193,4 +193,4 @@ M1, then M2 trimmed to Quiet Accounting and the Second Shift only, then **M3 and
 2. **The payroll envelope and the cash choice** on Tuesday (proposed in §4).
 3. **New voiced lines.** The default is text only except Bernie's existing clips. Would he like 3–4 new Bernie lines (the line, the dawn)? That needs his ElevenLabs plan.
 4. **Act IV title** for the Coming Soon screen ("title TBD" in the bible).
-5. **Phasing:** the full act (38–52%) over two weeks, or Act III Lite (24–32%).
+5. **Phasing:** the full act (38–52%) over two weeks, or Act III Lite (26–37%).
