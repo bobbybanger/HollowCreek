@@ -2,7 +2,7 @@
 
 Everything about the world and story of HOLLOW CREEK in one place, in reading order. Created by Bobby Heard (Bobbybangerr).
 
-**Status:** Act I is written and playable. Acts II and III are full story bibles (expanded Dec 7, 2026) that aren't built yet. Act IV isn't written.
+**Status (Dec 14, 2026):** Act I is written and playable. Act II is built and live: Saturday, Sunday and Halloween Monday, ending on the Thin Point and an Act III Coming Soon screen. Act III is a full story bible and is planned, not built; its build plan is [`ACT3-BUILD-SPEC.md`](ACT3-BUILD-SPEC.md) and its history texts awaiting review are in [`ACT3-REVIEW.md`](ACT3-REVIEW.md). Act IV isn't written.
 
 ## Contents
 1. [The World and Lore](#part-1-the-world-and-lore)

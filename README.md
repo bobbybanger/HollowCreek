@@ -35,7 +35,9 @@ Verbatim source documents also live in this repo:
 - [`docs/STORY.md`](docs/STORY.md) — full Act I bible
 - [`docs/ACT2.md`](docs/ACT2.md) — full Act II bible (all of it is in the game: Saturday, Sunday and Halloween Monday)
 - [`docs/ACT2-BUILD-SPEC.md`](docs/ACT2-BUILD-SPEC.md) — Act II build plan (M1–M7 built: Part One, Main Street, the diner, Sunday at Mt. Zion with the choir, Sunday night at the creek, and Halloween Monday with the Thin Point cliffhanger)
-- [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (not yet built)
+- [`docs/ACT3.md`](docs/ACT3.md) — full Act III bible (planned, not yet built)
+- [`docs/ACT3-BUILD-SPEC.md`](docs/ACT3-BUILD-SPEC.md) — Act III build plan (M1–M7, with usage estimates)
+- [`docs/ACT3-REVIEW.md`](docs/ACT3-REVIEW.md) — Act III history texts H9–H12, pending Bobby's review
 - [`docs/LORE.md`](docs/LORE.md) — locked lore (source of truth)
 - [`docs/LOCKED-PLAN.md`](docs/LOCKED-PLAN.md) — locked vision, pillars, and phased build
 - [`docs/PHASE1-SPEC.md`](docs/PHASE1-SPEC.md) — Phase 1 (+ early Phase 2) build spec
@@ -427,9 +429,26 @@ Act II, "The Weekend Off", is playable end to end. Here is what you can play aft
 - **After the end:** END OF ACT II, then the Act III Coming Soon screen with Replay the weekend and Replay Halloween. Continue on the title brings you back to that screen.
 - **History texts:** H5–H8 are all approved by Bobby (Dec 14, 2026) and shown in the game as written.
 
-**Act III next:** "Below the Line" (Tue Nov 1 – Sat Nov 5, 2005). The full bible is in [`docs/ACT3.md`](docs/ACT3.md). Your save already carries the Act II flags it needs.
+**Act III next:** "Below the Line" (Tue Nov 1 – Sat Nov 5, 2005). The full bible is in [`docs/ACT3.md`](docs/ACT3.md). The build plan is in [`docs/ACT3-BUILD-SPEC.md`](docs/ACT3-BUILD-SPEC.md), and the history texts waiting on review are in [`docs/ACT3-REVIEW.md`](docs/ACT3-REVIEW.md). Your save already carries the Act II flags it needs.
 
 Also fixed on Dec 14, 2026: the gas station restroom is reachable again (a shelf run used to cover its door).
+
+### Act III build progress
+
+Planned on Dec 14, 2026. Nothing is built yet. Estimates are percentage points of the weekly usage limit (see [`docs/ACT3-BUILD-SPEC.md`](docs/ACT3-BUILD-SPEC.md)).
+
+| Milestone | What | Est. usage | Status |
+|---|---|---|---|
+| M1 | Act III shell and Tuesday, "Clock In Again" (generalized shift loop, handoff, Tue–Fri calendar) | 7–9% | Planned |
+| M2 | Station systems (Quiet Accounting, Second Shift on the floor, habit bonuses) and Wednesday night | 6–8% | Planned |
+| M3 | Wednesday day: records room, Judith, the 1853 map (H9) | 6–8% | Planned |
+| M4 | Thursday day: the register and quilt, Corinne (H10, H11) | 6–8% | Planned |
+| M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |
+| M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% | Planned |
+| M7 | Polish, perf, full QA, docs, ship | 3–4% | Planned |
+| | **Total** | **38–52%** | A "Lite" cut is 24–32% |
+
+H9–H12 are pending Bobby's review and stay gated until approved.
 
 ### Next story updates (planned, not built)
 
