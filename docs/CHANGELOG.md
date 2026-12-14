@@ -12,6 +12,14 @@ Docs only. Nothing in the game changed.
 - New folder [`docs/story/`](story/README.md) (start at its README): one file per act (Act I, Act II, Act III design, Act IV hooks), the Act I customers and events, and cross-cutting files for characters, creatures, locations, items and rules, history (H1–H12), timeline, mysteries and the decisions log.
 - Built acts use the exact in-game text pulled from the code and data; design text is embedded from the existing bibles. Where sources disagree, the as-built version is followed and the conflict is listed in the README.
 
+## Act III M3: walkable Act III days, the records room, Judith and H9 (hidden) — Dec 14, 2026
+
+- **Built, not yet playable:** the walkable Act III daytime town (Tuesday and Wednesday), reusing the Act II town engine. Tuesday daytime with Miss Dess's cake is now walkable too.
+- **Wednesday records room:** a new interior reached from the sheriff's door on Main Street. Judith Boone Tate and Ray are there. Readable: the 1853 map, the 1968 county form (NO ACTION) and the letters box (NO REPLY), which add notes 16–18. Judith will not show the county ledger until Ray says "Show them". Then the approved H9 ledger text is shown with Judith's line: "My great-grandfather wrote 'no count was made' like it was a good thing."
+- **Fixes:** the top-bar date behind the Tuesday daytime screen; long daytime captions no longer clip (they scroll, and on touch a tap pages through them); the zone toast no longer covers the description box or the USE prompt on touch screens.
+- **The DVR overlay** ("CAM 01 … REGISTER / REC") stays in the town scenes. It is the game's approved DVR/camcorder look (Dec 4 decision) and already appears in every Act II town scene.
+- Log: [dev-logs/ACT3-M3-PROGRESS.md](dev-logs/ACT3-M3-PROGRESS.md).
+
 ## Act III M2: station systems, Wednesday night, Tuesday daytime (hidden) — Dec 14, 2026
 
 - **Act IV title approved (4:02 PM ET): What Stays Put.** It goes on the Act IV Coming Soon screen in M6.

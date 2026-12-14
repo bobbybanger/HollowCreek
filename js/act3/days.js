@@ -20,6 +20,22 @@ export function blankDay(day, s){
     fedJudged: true, porchJudged: true, dayJudged: true, done: false, cake: null, seen: {} };
 }
 
+// long captions on touch: page down on tap instead of clipping (the touch caption box ignores pointer events, so it can't scroll by hand)
+function pageCaptions(){
+  if (P.__a3page) return; P.__a3page = true;
+  const box = document.getElementById('dialogue'); if (!box) return;
+  const mark = () => { if (!document.body.classList.contains('a3-day')) return; const more = box.scrollHeight > box.clientHeight + 4 && box.scrollTop + box.clientHeight < box.scrollHeight - 4; box.classList.toggle('a3-paged', more && !box.hidden); };
+  new MutationObserver(() => { box.scrollTop = 0; setTimeout(mark, 30); setTimeout(mark, 400); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  box.addEventListener('scroll', mark);
+  document.addEventListener('pointerdown', (e) => {
+    if (!document.body.classList.contains('a3-day') || box.hidden) return;
+    if (box.scrollHeight <= box.clientHeight + 4) return;
+    const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    e.stopPropagation(); e.preventDefault();
+    if (box.scrollTop + box.clientHeight < box.scrollHeight - 4) box.scrollTop += box.clientHeight * 0.8; else box.scrollTop = 0;
+    mark();
+  }, true);
+}
 export function installDays(A3C){
   if (P.__a3days) return; P.__a3days = true;
   const day0 = Object.getOwnPropertyDescriptor(P, 'day'), w0 = P.w, name0 = Object.getOwnPropertyDescriptor(P, 'dayName');
@@ -115,11 +131,12 @@ export function installDays(A3C){
     const d = A3C.data.days || {};
     this.game.toastMsg(day === 'tue' ? d.helloTue : d.helloWed);
     this.game.log(day === 'tue' ? d.logTue : d.logWed, 'DAY');
+    document.body.classList.add('a3-day'); pageCaptions();
     this.save();
   };
   P.endA3Day = function(){
     const W = this.w(); if (W) W.done = true;
-    this.stop(); this.a3day = null; Ledger.save();
+    this.stop(); this.a3day = null; document.body.classList.remove('a3-day'); Ledger.save();
   };
 }
 export { RX };

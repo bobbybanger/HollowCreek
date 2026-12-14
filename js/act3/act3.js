@@ -278,8 +278,8 @@ export class Act3 {
           await this.talk('SHERIFF RAY BOONE', r.rayShow, [r.rayNext]);
           s.flags.h9Shown = true; if (wk.records) wk.records.ledger.visible = true;
           await this.talk('JUDITH BOONE TATE', r.judithShows, [r.readIt]);
-          this.readLedger();
-        } else this.readLedger();
+          this.readLedger(); break;   // leave the ledger on screen; the loop would reopen Ray's menu over it
+        } else { this.readLedger(); break; }
       } else if (i === 1){ await this.talk('SHERIFF RAY BOONE', r.rayFamily, [r.rayNext]); }
       else break;
     }
