@@ -87,10 +87,10 @@ export function buildChurch(world, traffic, opt = {}){
   // gable triangles front and back (white)
   [0, 22].forEach(z => { const tri = new THREE.BufferGeometry(); const v = new Float32Array([X(-6.1), H, z, X(6.1), H, z, X(0), H + 3.0, z]); tri.setAttribute('position', new THREE.BufferAttribute(v, 3)); tri.computeVertexNormals(); const t2 = tri.clone(); t2.index = null; const pos = t2.attributes.position.array; [pos[3], pos[4], pos[5], pos[6], pos[7], pos[8]] = [pos[6], pos[7], pos[8], pos[3], pos[4], pos[5]]; t2.computeVertexNormals(); M.add(tri, WHITE, 0, 0, z === 0 ? -0.13 : 0.13); M.add(t2, WHITE, 0, 0, z === 0 ? -0.13 : 0.13); });
   // steeple over the door: tower, louvred belfry, pyramid roof, cross
-  box(2.8, 4.2, 2.8, WHITE, 0, H + 2.1, 1.0); box(2.9, 0.15, 2.9, TRIM, 0, H + 4.25, 1.0);
-  for (let i = -1; i <= 1; i += 2){ box(1.4, 1.2, 0.05, 0x2a2a2a, 0, H + 3.2, 1.0 + i * 1.42); box(0.05, 1.2, 1.4, 0x2a2a2a, i * 1.42, H + 3.2, 1.0); }
-  M.add(new THREE.ConeGeometry(2.1, 3.2, 4), ROOF, X(0), H + 5.9, 1.0, Math.PI / 4);
-  box(0.12, 1.1, 0.12, GOLD, 0, H + 8.0, 1.0); box(0.6, 0.12, 0.12, GOLD, 0, H + 8.2, 1.0);
+  box(2.8, 4.2, 2.8, WHITE, 0, H + 2.1, 1.6); box(2.9, 0.15, 2.9, TRIM, 0, H + 4.25, 1.6);
+  for (let i = -1; i <= 1; i += 2){ box(1.4, 1.2, 0.05, 0x2a2a2a, 0, H + 3.2, 1.6 + i * 1.42); box(0.05, 1.2, 1.4, 0x2a2a2a, i * 1.42, H + 3.2, 1.6); }
+  M.add(new THREE.ConeGeometry(2.1, 3.2, 4), ROOF, X(0), H + 5.9, 1.6, Math.PI / 4);
+  box(0.12, 1.1, 0.12, GOLD, 0, H + 8.0, 1.6); box(0.6, 0.12, 0.12, GOLD, 0, H + 8.2, 1.6);
   // front steps (low, walkable), rails, door frame, both front doors swung open
   box(4.0, 0.08, 1.9, 0xb8b4ac, 0, 0.04, -0.95); box(3.2, 0.14, 1.1, 0xc4c0b8, 0, 0.07, -0.45);
   [-1.9, 1.9].forEach(x => { box(0.05, 0.9, 0.05, 0x2a2a2a, x, 0.5, -1.7); box(0.05, 0.05, 1.8, 0x2a2a2a, x, 0.95, -0.85); cols.push({ x0: X(x) - 0.05, x1: X(x) + 0.05, z0: -1.9, z1: 0 }); });
@@ -152,8 +152,8 @@ export function buildChurch(world, traffic, opt = {}){
     [-1, 1].forEach(s => [-0.7, 0.7].forEach(dz => { box(0.42, 0.04, 0.4, 0x8a8a86, TX + s * 0.85, 0.45, z + dz); box(0.42, 0.42, 0.03, 0x8a8a86, TX + s * 1.05, 0.68, z + dz); }));
   });
   // Mother Ruth's folding chair on the steps (her bag is a separate mesh), the lawn sign, a cedar row, the lot fence
-  box(0.44, 0.04, 0.42, 0x8a8a86, 2.6, 0.57, -0.95); box(0.44, 0.44, 0.03, 0x8a8a86, 2.6, 0.82, -0.72);
-  for (const [lx, lz] of [[2.4, -1.14], [2.8, -1.14], [2.4, -0.76], [2.8, -0.76]]) box(0.025, 0.45, 0.025, 0x6a6a66, lx, 0.36, lz);
+  box(0.44, 0.04, 0.42, 0x8a8a86, 2.6, 0.45, -0.95); box(0.44, 0.44, 0.03, 0x8a8a86, 2.6, 0.7, -0.72);
+  for (const [lx, lz] of [[2.4, -1.14], [2.8, -1.14], [2.4, -0.76], [2.8, -0.76]]) box(0.025, 0.45, 0.025, 0x6a6a66, lx, 0.225, lz);
   cols.push({ x0: X(2.3), x1: X(2.9), z0: -1.55, z1: -0.68 });
   box(3.8, 1.05, 0.06, 0x2b1e12, -5.0, 1.55, -4.2);
   solid(0.12, 1.3, 0.12, WOOD, -6.8, 0.65, -4.2); solid(0.12, 1.3, 0.12, WOOD, -3.2, 0.65, -4.2);
@@ -180,7 +180,7 @@ export function buildChurch(world, traffic, opt = {}){
   const tmesh = new THREE.Mesh(mergeGeometries(tg, false), tmat); tmesh.matrixAutoUpdate = false; g.add(tmesh);
   // Ruth's bag: the older register, in a cloth bag at her feet (shown only while she sits)
   const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.16), new THREE.MeshStandardMaterial({ color: 0x5a4a6a, roughness: 0.95 }));
-  bag.position.set(X(2.95), 0.28, -1.22); bag.visible = false; bag.name = 'ruth-bag'; g.add(bag);
+  bag.position.set(X(2.98), 0.14, -1.25); bag.visible = false; bag.name = 'ruth-bag'; g.add(bag);
 
   // one parked car in the lot (the 1170 homecoming remote is on its radio)
   let car = null;
