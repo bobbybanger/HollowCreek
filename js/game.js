@@ -215,7 +215,8 @@ export class Game {
     this.e.show('report-screen');
     $('btn-next').onclick = ()=>{ AU.click();
       if(this.checkFail()) return;
-      if(last && ACTS.cur === 3 && this.act3) return this.act3.endBuilt();
+      if(ACTS.cur === 3 && this.act3 && G.night === 6) return this.act3.next();
+      if(last && ACTS.cur === 3 && this.act3) return this.act3.next();
       if(last){ const kind = G.served>=1 ? 'tainted' : (G.totalMistakes===0 && G.completeNights>=5 ? 'perfect' : 'survived'); return this.mode==='story' ? this.act1End(kind) : this.ending(kind); }
       this.startNight(G.night+1); };
     if(this.gs && ACTS.cur !== 3) this.gs.endNight({ meters: { sanity:G.sanity, rep:G.rep, trust:G.trust } });
@@ -686,7 +687,7 @@ export class Game {
   tickerHide(){ clearTimeout(this.dlgHide); this.dlgHide = setTimeout(()=>{ const el = $('dialogue'); if(!this.dlg.wait && !this.panelOpen && el.classList.contains('ticker')){ el.hidden = true; el.classList.remove('ticker','expanded'); } }, 6000); }
   tapDialogue(){ const d = this.dlg; if(d.typing) return this.finishTyping();
     if(d.waiting){ d.waiting = false; d.wait = false; $('dialogue').classList.remove('waiting'); if(!this.panelOpen) $('dialogue').hidden = true; const r = d.res; d.res = null; this.e.setControl(true); r && r(); return true; } return false; }
-  hudClock(){ $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').dataset.day = DOW(this.G.night||1); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
+  hudClock(){ if(this.G.phase === 'weekend' && this.weekend && this.weekend.a3day){ this.weekend.paintHud(); return; } $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').dataset.day = DOW(this.G.night||1); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
   hud(){
     const G = this.G; this.hudClock();
     $('hud-pay').childNodes[0].nodeValue = '$'+G.pay.toFixed(2);

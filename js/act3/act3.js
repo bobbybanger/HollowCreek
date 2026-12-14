@@ -7,6 +7,8 @@ import { Ledger } from '../hollow.js';
 import { ACTS, ACT3_DAYS } from '../acts.js';
 import { BEATS } from '../story.js';
 import { ID } from '../identity.js';
+import { installDays } from './days.js';
+import { RX } from './records.js';
 
 const hex = (v) => typeof v === 'string' && v[0] === '#' ? parseInt(v.slice(1), 16) : v;
 const card = (c) => { const o = {}; for (const [k, v] of Object.entries(c || {})) o[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, hex(b)])) : hex(v); return o; };
@@ -54,8 +56,8 @@ export class Act3 {
   found(n){ const s = this.st(); if (s && !s.notes.includes(n)){ s.notes.push(n); Ledger.save(); } }
 
   // ---- entering Act III (test mode only until the act ships) ----
-  async beginTest(o = {}){ if (!this.eng.testMode) return false; return this.begin({ test: true, handoff: o.handoff, keep: o.keep, night: o.night, debt: o.debt, day: !!o.day }); }
-  async begin({ test = false, handoff = null, keep = false, night = null, debt = null, day = !test } = {}){
+  async beginTest(o = {}){ if (!this.eng.testMode) return false; return this.begin({ test: true, handoff: o.handoff, keep: o.keep, night: o.night, debt: o.debt, day: !!o.day, m2day: !!o.m2day }); }
+  async begin({ test = false, handoff = null, keep = false, night = null, debt = null, day = !test, m2day = false } = {}){
     const data = await this.load();
     let h = this.readHandoff();
     if (!h){ if (!test) return false; h = this.testHandoff(handoff || {}); } else if (handoff) h = Object.assign(h, handoff, { flags: Object.assign({}, h.flags, handoff.flags || {}) });
@@ -70,7 +72,8 @@ export class Act3 {
     g.mode = 'story';
     if (h.sanity != null) G.sanity = h.sanity;
     Object.assign(G, { served: 0, totalMistakes: G.totalMistakes || 0, completeNights: G.completeNights || 0, sleepless: false });
-    if (day && (this.st().night || 6) === 6 && !this.st().tuesday) await this.tuesdayDay();
+    if (day && m2day && (this.st().night || 6) === 6 && !this.st().tuesday) await this.tuesdayDay();   // the M2 sheet, kept for regression
+    if (day && !m2day){ const n0 = this.st().night || 6; if ((n0 === 6 && !(this.st().days && this.st().days.tue && this.st().days.tue.done)) || (n0 === 7 && !(this.st().days && this.st().days.wed && this.st().days.wed.done))){ installDays(this); await this.g.weekend.beginA3Day(n0 === 6 ? 'tue' : 'wed'); return true; } }
     document.body.classList.add('shift');
     await g.startNight(this.st().night || 6);
     return true;
@@ -149,6 +152,140 @@ export class Act3 {
   }
   shiftsKept(n){ const s = this.st(); return ACTS.act3.shiftsBefore + Object.keys((s && s.nights) || {}).length; }
   dawnLine(n){ return (this.data && this.data.dawn && this.data.dawn[n]) || null; }
+  // after the report: Tuesday night -> Wednesday daytime -> Wednesday night -> Coming Soon
+  async next(){
+    const s = this.st(), g = this.g; if (!s) return this.endBuilt();
+    if (s.night === 6 && ACTS.lastNight && true){
+      s.night = 7; if (!s.days) s.days = {}; Ledger.save();
+      g.closeAll(); installDays(this); await g.weekend.beginA3Day('wed'); return;
+    }
+    return this.endBuilt();
+  }
+  // ---- walkable days ----
+  D(){ return (this.data && this.data.days) || {}; }
+  R(){ return (this.data && this.data.records) || {}; }
+  dayState(wk){ return wk.w(); }
+  a3Zone(wk, zone, opt){
+    const s = this.st() || { flags: {} };
+    const W = wk.w(), d = this.D(), seen = W.seen = W.seen || {};
+    if (zone === 'house' && !seen.house){ seen.house = true; if (wk.a3day === 'tue'){ wk.game.say('THE RIDGE HOUSE', W.moved ? d.broomMoved : d.broomKept); } }
+    if (zone === 'road' && !seen.road){ seen.road = true; wk.game.say('THE RIDGE ROAD', wk.a3day === 'tue' ? d.roadTue : d.roadWed); }
+    if (zone === 'main' && !seen.main){ seen.main = true; wk.game.say('MAIN STREET', wk.a3day === 'tue' ? d.mainTue : d.mainWed); }
+    if (zone === 'records' && wk.records) wk.records.ledger.visible = !!s.flags.h9Shown;
+    if (zone === 'records' && !seen.records){ seen.records = true; wk.game.say('THE RECORDS ROOM', this.R().enter); }
+    this.syncPeople(wk);
+    Ledger.save();
+  }
+  spawnPerson(wk, key, def){
+    const A = wk.eng.actors; if (!A.base2k || !A.base2k[def.rig]) return null;
+    if (!ID['a3-' + key]) ID['a3-' + key] = def.card;
+    const a = A.spawn({ id: 'a3-' + key, archetype: 'regular', isMonster: false, name: def.name, tells: [], _rig: def.rig }, new Set());
+    a.noClip = true; a.root.userData.act2Keep = true;
+    if (A.phys && a.body) A.phys.remove(a.body);
+    a.root.position.set(def.x, 0, def.z); a.faceYaw = def.yaw; a.root.rotation.y = def.yaw;
+    try { A.play(a, 'idle'); } catch (e) {}
+    wk.a3people = wk.a3people || {}; wk.a3people[key] = a; return a;
+  }
+  townCard(id, fallback){
+    const t = this.g.weekend && this.g.weekend.npcs && this.g.weekend.npcs.data;
+    const n = t && (t.npcs || []).find(x => x.id === id); return n ? Object.assign({}, n.card) : fallback;
+  }
+  syncPeople(wk){
+    if (!wk.a3day) return;
+    const P0 = wk.a3people = wk.a3people || {}, W = wk.w(), s = this.st();
+    const drop = (k) => { if (P0[k]){ try { wk.eng.actors.remove(P0[k]); } catch (e) {} P0[k] = null; } };
+    for (const k of Object.keys(P0)) drop(k);
+    const hx = 120;
+    if (wk.a3day === 'tue' && wk.zone === 'house' && wk.minute >= 13 * 60 && !(W.cake)){
+      this.spawnPerson(wk, 'dess', { rig: 'female-clerk', name: 'Miss Dess', card: this.townCard('dess', {}), x: hx + 0.2, z: 3.6, yaw: Math.PI });
+    }
+    if (wk.a3day === 'wed' && wk.zone === 'records'){
+      this.spawnPerson(wk, 'judith', { rig: 'female-clerk', name: 'Judith Boone Tate', card: this.J(), x: RX + 0.1, z: 4.35, yaw: Math.PI });
+      if (!s.flags.rayNoShow) this.spawnPerson(wk, 'ray', { rig: 'male-clerk', name: 'Sheriff Ray Boone', card: this.townCard('boone', {}), x: RX + 2.0, z: 3.2, yaw: -Math.PI / 2 });
+    }
+  }
+  J(){ return this._jc || (this._jc = { m: 'woman', h: 1.6, skin: 0x6a4630, hair: 0xb8b4ac, top: 0x3a3a4a, bottom: 0x2a2a30, shoes: 0x1a1612, brows: 0x8a867e, bun: true, cardigan: 0x4a4a5a }); }
+  dayTick(wk, dt){
+    if (!wk.a3day || wk.busy) return;
+    const W = wk.w(); if (!W) return;
+    if (wk.a3day === 'tue' && !W.dessCame && wk.minute >= 13 * 60){
+      W.dessCame = true; this.syncPeople(wk);
+      wk.game.toastMsg(this.D().dessArrives); Ledger.save();
+    }
+    if (wk.a3day === 'tue' && W.cake && wk.a3people && wk.a3people.dess && !W.dessLeft && wk.minute >= (W.cakeAt || 0) + 25){ W.dessLeft = true; try { wk.eng.actors.remove(wk.a3people.dess); } catch (e) {} wk.a3people.dess = null; }
+  }
+  async endDay(wk){
+    if (wk._a3ending) return; wk._a3ending = true;
+    const day = wk.a3day, s = this.st(), g = this.g, W = wk.w();
+    if (day === 'tue' && W && !W.cake){ W.cake = 'missed'; g.log(this.D().cakeMissed, 'TUESDAY'); }
+    s.sanity = g.G.sanity;
+    wk.endA3Day(); wk._a3ending = false;
+    document.body.classList.add('shift');
+    await g.startNight(day === 'tue' ? 6 : 7);
+  }
+  // conversations as sheets with choices
+  talk(title, html, opts){
+    const g = this.g;
+    return new Promise(res => {
+      const btns = '<p class="a3-choices">' + opts.map((o, i) => '<button type="button" class="btn a3-opt" data-i="' + i + '">' + o + '</button>').join('') + '</p>';
+      g.sheet(title, html + btns);
+      document.querySelectorAll('#sheet-body .a3-opt').forEach(b => { b.onclick = () => { g.closeSheet(); res(+b.dataset.i); }; });
+    });
+  }
+  async talkDess(){
+    const wk = this.g.weekend, W = wk.w(), d = this.D(), s = this.st(); if (!W || W.cake) return;
+    const i = await this.talk('MISS DESS', d.dess, d.cakeOpts);
+    const ate = i === 0; W.cake = ate ? 'ate' : 'declined'; W.cakeAt = wk.minute; W.fed = ate; s.flags.dessCake = W.cake;
+    this.g.change('sanity', ate ? 4 : -2); if (ate) (s.fed = s.fed || {}).tue = true;
+    this.g.sheet('MISS DESS', ate ? d.ate : d.declined); this.g.log(ate ? d.ateLog : d.declinedLog, 'TUESDAY');
+    Ledger.save();
+  }
+  readMap(){ const r = this.R(); this.found(16); this.g.sheet(r.mapTitle, r.map + r.note16); this.g.log('NOTE 16 — ' + r.note16log, 'NOTE'); }
+  readForm(){ const r = this.R(); this.found(17); this.g.sheet(r.formTitle, r.form + r.note17); this.g.log('NOTE 17 — ' + r.note17log, 'NOTE'); }
+  readLetters(){ const r = this.R(); this.found(18); this.g.sheet(r.lettersTitle, r.letters + r.note18); this.g.log('NOTE 18 — ' + r.note18log, 'NOTE'); }
+  readLedger(){
+    const r = this.R(), s = this.st(); if (!s.flags.h9Shown) return;
+    const text = r.h9.reviewed === false ? r.h9.placeholder : r.h9.text;
+    this.g.sheet(r.h9Title, '<p class="doc">' + text + '</p><p>' + r.judithH9 + '</p>');
+  }
+  async talkJudith(){
+    const r = this.R(), s = this.st(), wk = this.g.weekend, W = wk.w();
+    if (!W.judithMet){
+      W.judithMet = true;
+      await this.talk('JUDITH BOONE TATE', r.judithIntro, [r.judithNext]);
+      this.readMap();
+    }
+    const opts = [r.askScratch, r.askLedger, r.leave];
+    for (;;){
+      const i = await this.talk('JUDITH BOONE TATE', W.judithAsked ? r.judithAgain : r.judithScratch, opts);
+      if (i === 0){ W.judithAsked = true; this.readForm(); }
+      else if (i === 1){
+        if (s.flags.h9Shown) this.readLedger();
+        else { await this.talk('JUDITH BOONE TATE', r.judithRefuses, [r.leave]); }
+      } else break;
+    }
+    Ledger.save();
+  }
+  async talkRayRecords(){
+    const r = this.R(), s = this.st(), wk = this.g.weekend, W = wk.w();
+    if (!W.rayMet){ W.rayMet = true; await this.talk('SHERIFF RAY BOONE', r.rayIntro, [r.rayNext]); }
+    const opts = [r.askShow, r.askFamily, r.leave];
+    for (;;){
+      const i = await this.talk('SHERIFF RAY BOONE', s.flags.rayShowed ? r.rayAfter : r.rayScene, opts);
+      if (i === 0){
+        if (!s.flags.rayShowed){
+          s.flags.rayShowed = true;
+          await this.talk('SHERIFF RAY BOONE', r.rayShow, [r.rayNext]);
+          s.flags.h9Shown = true; if (wk.records) wk.records.ledger.visible = true;
+          await this.talk('JUDITH BOONE TATE', r.judithShows, [r.readIt]);
+          this.readLedger();
+        } else this.readLedger();
+      } else if (i === 1){ await this.talk('SHERIFF RAY BOONE', r.rayFamily, [r.rayNext]); }
+      else break;
+    }
+    Ledger.save();
+  }
+
   endBuilt(){
     const g = this.g; g.G.phase = 'idle'; g.closeAll(); this.eng.setControl(false); document.body.classList.remove('shift');
     ACTS.cur = 1; Ledger.save(); this.eng.show('act3-soon');
@@ -276,6 +413,27 @@ export class Act3 {
     });
   }
 
+
+  dayInteractions(V){
+    const wk = () => this.g.weekend;
+    const on = (day, zone) => { const w = wk(); return !!w && w.active && !w.busy && w.a3day === day && (!zone || w.zone === zone); };
+    const person = (k) => () => { const w = wk(), a = w && w.a3people && w.a3people[k]; return a ? V(a.root.position.x, 1.3, a.root.position.z) : null; };
+    const rec = (k) => () => { const w = wk(); return w && w.records ? w.records.spots[k] : null; };
+    const item = (id, range, pos, ok, label, use) => ({ id, range, cone: 0.5, pos, ok, label: () => label, use });
+    return [
+      item('a3-dess', 2.6, person('dess'), () => on('tue', 'house') && !!(wk().a3people && wk().a3people.dess) && !wk().w().cake, 'Talk to Miss Dess', () => this.talkDess()),
+      item('a3-records-door', 2.2, () => { const w = wk(); return w && w.main ? w.main.spots.sheriffDoor : null; }, () => on('wed', 'main'), 'The records room, behind the sheriff\'s office', () => wk().enter('records')),
+      item('a3-sheriff-door', 2.0, () => { const w = wk(); return w && w.main ? w.main.spots.sheriffDoor : null; }, () => on('tue', 'main'), 'Sheriff\'s office', () => this.g.toastMsg(this.D().sheriffTue)),
+      item('a3-rec-exit', 2.2, rec('exit'), () => on(wk() && wk().a3day, 'records'), 'Back out to Main Street', () => wk().enter('main', { from: 'records' })),
+      item('a3-map', 2.6, rec('map'), () => on('wed', 'records'), 'The 1853 map', () => this.readMap()),
+      item('a3-form', 2.4, rec('form'), () => on('wed', 'records'), 'The 1968 incident report', () => this.readForm()),
+      item('a3-letters', 2.4, rec('letters'), () => on('wed', 'records'), 'The box of letters', () => this.readLetters()),
+      item('a3-ledger', 2.6, rec('ledger'), () => on('wed', 'records') && !!(wk().records && wk().records.ledger.visible), 'The 1853 ledger', () => this.readLedger()),
+      item('a3-judith', 3.2, person('judith'), () => on('wed', 'records') && !!(wk().a3people && wk().a3people.judith), 'Talk to Judith Boone Tate', () => this.talkJudith()),
+      item('a3-ray-rec', 3.0, person('ray'), () => on('wed', 'records') && !!(wk().a3people && wk().a3people.ray), 'Talk to Sheriff Boone', () => this.talkRayRecords())
+    ];
+  }
+
   // ---- the payroll envelope (Tuesday) ----
   build(world){
     const g = new THREE.Group(); g.name = 'a3-payroll'; g.position.set(-3.55, 1.005, 0.25); g.rotation.y = 0.35;
@@ -292,7 +450,8 @@ export class Act3 {
       label: () => 'Pick up the pay envelope', use: () => this.openPayroll() },
       { id: 'a3-salt', range: 2.4, cone: 0.7, pos: () => V(-4.6, 0.4, -11.0),
       ok: () => ACTS.cur === 3 && this.g.G.phase === 'active' && !!this.st() && this.st().night >= 7 && this.st().saltPackets > 0 && this.g.G.clock >= 5 && !((this.st().nights[this.st().night] || {}).salt),
-      label: () => 'Lay a line of salt across the back door', use: () => this.laySalt() }];
+      label: () => 'Lay a line of salt across the back door', use: () => this.laySalt() },
+      ...this.dayInteractions(V)];
   }
   openPayroll(){
     const d = this.data.payroll, g = this.g;
