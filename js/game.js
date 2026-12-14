@@ -8,6 +8,7 @@ import { attachLifeToQueue, resolveSpot, ptsFromIds, ARCH_OCC, occupationOf } fr
 // npc-life loiter kinds -> assets-p2 clips (props shown per clip)
 const LOITER_CLIP = { smoking:'smoke', phoneCall:'phone', lotAmbience:'loiter_lean' };
 import { newSeed, seedAll, hashStr } from './rng.js';
+import { ACTS } from './acts.js';
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r=>setTimeout(r, ms));
@@ -164,7 +165,7 @@ export class Game {
     G.clock = 0; G.calls = G.cfg.callsAllowed; G.results = []; G.nightPay = 0; G.mistakes = 0; G.cur = null; G.lingering = false; G.flickerT = 0; G.humSilence = 0;
     G.startMeters = {sanity:G.sanity, rep:G.rep, trust:G.trust}; G.bossDone = !G.queue.some(c=>c.boss); G.overtime = 0; G.unattended = 0;
     if(G.sleepless){ this.change('sanity', -5); this.log('You barely slept. Something followed you home. (-5 Sanity)', 'SHIFT'); G.sleepless = false; }
-    if(this.gs) this.gs.startNight(n, { meters: G.startMeters, state: this.snapshot(), resumed });
+    if(this.gs && ACTS.cur !== 3) this.gs.startNight(n, { meters: G.startMeters, state: this.snapshot(), resumed });   // Act III saves to Ledger.d.act3, not the Act I run
     const W = this.e.world; W.power = true; W.weather = G.cfg.weather; W._skyKey = null; G._schedFired = null; this.e.actors.clearPrints(); this.e.resetPlayer();
     [...this.e.actors.list].forEach(a=>this.e.actors.remove(a)); if(this.e.traffic) this.e.traffic.setupNight(); else [...this.e.actors.cars].forEach(c=>this.e.actors.removeCar(c));
     if(this.e.inv) this.e.inv.startNight(n); this.dropCarry(true);
@@ -172,9 +173,10 @@ export class Game {
     const b = $('night-banner');
     b.innerHTML = `NIGHT ${n}<small>${G.cfg.date}, ${this.year()} &bull; ${G.cfg.weather==='rain'?'Heavy rain':'Clear and cold'}</small><small>${G.cfg.intro}</small><small class="tapcue">tap or press E to clock in</small>`;
     b.classList.add('show'); G.phase = 'intro';
-    this.syncClock(); this.emitChores(n);
+    this.syncClock(); this.emitChores(ACTS.choreNight(n));
     this.log(`NIGHT ${n} begins. ${G.cfg.intro}`, 'SHIFT');
     if(this.story && this.mode==='story') this.story.startNight(n);
+    if(ACTS.cur === 3 && this.act3) this.act3.startNight(n);
     // Hollow Creek: Miss Bernie's opening cutscene (fresh Night 1 of a Story run), before the clock-in banner and before control
     if(this.story && this.mode==='story' && n === 1 && !resumed && !this.noCutscene){ b.classList.remove('show'); await this.story.openingCutscene(); b.classList.add('show'); }
     await Promise.race([sleep(this.e.testMode ? 300 : 6000), new Promise(r=>{ b.onclick = r; this._bannerRes = r; })]);
@@ -195,7 +197,9 @@ export class Game {
     const rows = G.results.map(r=>`<tr><td>${r.name}<br><small>${r.tells.join('; ')||'no tells found'}</small>${r.monster?hn(r.name):''}</td><td>${r.monster?'<b class="bad">MONSTER</b>':'HUMAN'}</td>
       <td>${{serve:'Served',refuse:'Refused',call:'Sheriff',none:'—',left:'Walked out'}[r.dec]}</td><td class="${r.correct?'ok':'bad'}">${r.correct?'✔':'✖'}</td></tr>`).join('');
     const dm = k => { const d = Math.round(G[k]-G.startMeters[k]); return (d>=0?'+':'')+d; };
-    const last = G.night >= 5;
+    const last = ACTS.lastNight(G.night);
+    const a3html = (ACTS.cur === 3 && this.act3) ? this.act3.endNight(G.night) : '';
+    const kept = (ACTS.cur === 3 && this.act3) ? `SHIFTS KEPT: ${this.act3.shiftsKept()}` : `SHIFTS KEPT: ${Math.min(5, Ledger.d.shiftsKept||G.night)}/5`;
     const evs = G.events.map(e=>`<li>${e.type.toUpperCase()}: ${e.state==='done'?'<span class="ok">checked</span>':'<span class="bad">ignored</span>'}</li>`).join('');
     $('report').innerHTML = `<div class="hc-logo report-logo-hc"><span class="hc-hollow">HOLLOW</span><span class="hc-creek">CREEK</span></div><h2>END OF SHIFT REPORT: NIGHT ${G.night}</h2>
       <p>${G.cfg.date}, ${this.year()} &bull; Route 9 Gas-N-Go &bull; Attendant: ${this.PLAYER}</p>
@@ -203,17 +207,18 @@ export class Game {
       ${unserved.length?`<p class="bad">${unserved.length} customer(s) never got dealt with. (-${8*unserved.length} Rep)</p>`:''}
       <div class="stat-grid"><span>◉ Sanity: ${Math.round(G.sanity)} (${dm('sanity')})</span><span>$ Rep: ${Math.round(G.rep)} (${dm('rep')})</span>
       <span>★ Sheriff trust: ${Math.round(G.trust)} (${dm('trust')})</span><span>Monsters served (total): ${G.served}/3</span>
-      <span>Wages: $${wage.toFixed(2)}</span><span>Earned tonight: $${G.nightPay.toFixed(2)}</span><span>SHIFTS KEPT: ${Math.min(5, Ledger.d.shiftsKept||G.night)}/5</span>${choreRep ? choreRep.html : ''}</div>
-      <p><b>Away from the counter:</b></p><ul>${evs}</ul>${this.p2 ? this.p2.reportHtml() : ''}
+      <span>Wages: $${wage.toFixed(2)}</span><span>Earned tonight: $${G.nightPay.toFixed(2)}</span><span>${kept}</span>${choreRep ? choreRep.html : ''}</div>
+      ${a3html}<p><b>Away from the counter:</b></p><ul>${evs}</ul>${this.p2 ? this.p2.reportHtml() : ''}
       ${G.results.some(r=>!r.correct)?'':'<p class="ok">A clean night. Mgmt. is pleased.</p>'}
       ${G.sleepless?'<p class="bad">You let something in tonight. You won\'t sleep well.</p>':''}
       <button class="btn big" id="btn-next">${last?(this.mode==='story'?'CONTINUE':'SEE THE MORNING'):'NEXT NIGHT'}</button>`;
     this.e.show('report-screen');
     $('btn-next').onclick = ()=>{ AU.click();
       if(this.checkFail()) return;
+      if(last && ACTS.cur === 3 && this.act3) return this.act3.endBuilt();
       if(last){ const kind = G.served>=1 ? 'tainted' : (G.totalMistakes===0 && G.completeNights>=5 ? 'perfect' : 'survived'); return this.mode==='story' ? this.act1End(kind) : this.ending(kind); }
       this.startNight(G.night+1); };
-    if(this.gs) this.gs.endNight({ meters: { sanity:G.sanity, rep:G.rep, trust:G.trust } });
+    if(this.gs && ACTS.cur !== 3) this.gs.endNight({ meters: { sanity:G.sanity, rep:G.rep, trust:G.trust } });
   }
   checkFailPeek(){ const G = this.G; return G.sanity<=0 || G.served>=3 || G.rep<=0; }
   checkFail(){ const G = this.G;
@@ -356,7 +361,9 @@ export class Game {
   spend(min){ if(!min) return; this.advance(min); this.toastMsg(`⏱ ${min} minutes pass.`); }
   async timeUp(){
     const G = this.G; if(G.phase!=='active') return; G.phase = 'resolving'; G.clock = SHIFT; this.closeAll();
-    if(this.mode==='story' && G.night>=5 && this.story && !this.checkFailPeek()){ G.phase = 'resolving'; await this.story.shiftChange(); }
+    const a3dawn = ACTS.cur === 3 && this.act3 ? this.act3.dawnLine(G.night) : null;
+    if(a3dawn) await this.say('6:00 AM', a3dawn, {wait:true});
+    else if(this.mode==='story' && G.night>=5 && ACTS.cur !== 3 && this.story && !this.checkFailPeek()){ G.phase = 'resolving'; await this.story.shiftChange(); }
     else await this.say('6:00 AM', 'Dale, the day man, comes in shaking off the weather. "Go home, you look like death."', {wait:true});
     this.endNight();
   }

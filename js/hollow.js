@@ -1,6 +1,7 @@
 // HOLLOW CREEK: the shift calendar (Mon Oct 24 - Fri Oct 28, 2005), the sky/time-of-day curve, and the HollowLedger
 // (habits the shift quietly notices: where you hide, who you refuse, what you eat, what you leave undone). Act II reads the ledger.
 import { EV, on } from './gs2k/events.js';
+import { ACTS, ACT3_DAYS } from './acts.js';
 
 export const DAYS = [
   null,
@@ -10,7 +11,7 @@ export const DAYS = [
   { n:4, dow:'THU', name:'Thursday',  date:'Oct 27', gap:0.90, fog:1.25, moon:0.56, station:0, note:'Payday. Lottery line and paper checks.' },
   { n:5, dow:'FRI', name:'Friday',    date:'Oct 28', gap:0.70, fog:1.12, moon:0.54, station:0, note:'Friday-night football lets out. Horns on Route 9.' }
 ];
-export const day = n => DAYS[Math.max(1, Math.min(5, n | 0))];
+export const day = n => (ACTS.cur === 3 && ACT3_DAYS[n | 0]) ? ACT3_DAYS[n | 0] : DAYS[Math.max(1, Math.min(5, n | 0))];
 // weekday events (minutes after 22:00). Light touches: a log line, a toast, and extra traffic. Nothing here changes who is a monster.
 export const SCHEDULE = [
   null,
@@ -45,6 +46,7 @@ export function applySky(world, renderer, clock, night){
 }
 // weekday ambient beats; called every frame from the main loop while the shift is live
 export function scheduleTick(G, fire){
+  if(ACTS.cur === 3) return;   // the Act I weekday beats belong to Oct 24-28
   const list = SCHEDULE[Math.max(1, Math.min(5, G.night | 0))] || []; if(!G._schedFired || G._schedNight !== G.night){ G._schedFired = new Set(); G._schedNight = G.night; }
   list.forEach((e, i) => { if(G.clock >= e.at && !G._schedFired.has(i)){ G._schedFired.add(i); try{ fire(e); }catch(err){ console.warn('schedule', err); } } });
 }
@@ -70,6 +72,7 @@ export const Ledger = {
     const d = this.d;
     const patch = { shiftsKept: d.shiftsKept || 0, totals: d.totals || {}, spots: d.spots || {}, nights: d.nights || {}, seenAt: d.seenAt || {} };
     if(d.act2) patch.act2 = d.act2;
+    if(d.act3) patch.act3 = d.act3;
     mergeHollow(patch);
   },
   // note('refused'), note('hide', 'cooler'), note('plateEaten')
