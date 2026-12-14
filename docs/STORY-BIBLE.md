@@ -374,7 +374,7 @@ This is what the game now says, beyond the beats above. It does not change any e
 
 **Handoff to Act III.** The Thin Point writes an `act3` record into the save: day `tue`, the Act II flags (riderIn, sawFigure, sawRack, arguedFigure, followedPlatEye, ruthPushed, triedDig, lukeCall, readLetter), debt, notes, copy accuracy, whether the cliff found you at the house or the lot, whether Bernie came Monday, and whether you heard the knock. Act III opens on Tuesday, Nov 1. Your card already reads IN 12:00 AM TUE. Albright's slot is empty. Two shifts were kept in your name, and payroll has already cut the check for them. Whether you cash it is the first thing Act III asks.
 
-**Gated history.** H5 and H6 are approved and in the game. H7 (the folder, note 12) and H8 (Bernie's creek card) stay held behind placeholders until Bobby reviews the exact text.
+**Gated history.** H5 and H6 are approved and in the game. H7 (the folder, note 12) and H8 (Bernie's creek card) were approved by Bobby on Dec 14, 2026 and are now final canon, shown in the game as written above.
 
 ---
 

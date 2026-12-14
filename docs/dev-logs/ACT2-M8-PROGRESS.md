@@ -26,3 +26,7 @@ Branch `cursor/act2-m8-polish`. Times America/New_York. Dec 14, 2026.
 ## Notes
 - README.md is in the deploy file list but Vercel serves a 404 for it. Vercel skips README files in static deploys. The game never requests it.
 - H7 and H8 remain `reviewed:false`.
+
+## Follow-up (Dec 14, 2:59 PM)
+- M8 was merged (PR #10) but not deployed, because the app.js upload's approval card expired. Bobby then authorized the deploy.
+- H7 and H8 set reviewed:true (approved by Bobby). Their text is unchanged and is now final canon.

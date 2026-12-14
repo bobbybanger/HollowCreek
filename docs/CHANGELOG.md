@@ -4,6 +4,13 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
 
+## Act II: H7 and H8 approved and final — Dec 14, 2026
+
+- Bobby approved everything pending, so the H7 and H8 history texts are final canon and now show in the game as written.
+- **H7** (Judith's copied 1853 ledger page, in the sheriff's folder on Monday): "Ground below the mill road closed to burial by order of the court. The old ground of Pratt's people let lie as it is. No count was made." The pencil note in the margin still reads "See 1853."
+- **H8** (Bernie at the foundation, Sunday night): "Granddaddy Silas said the canopy's a porch light. You keep it on so folks know somebody's home. Down there's home for them. Up here's us. The light is the edge."
+- **This release also ships M8**, which was merged but not yet deployed: Continue after the end of Act II opens the Act III screen, and the stale use prompt is hidden during cutscenes.
+
 ## Act II M8: polish, perf and full QA. Act II is complete — Dec 14, 2026
 
 - **Continue** on the title, after you finish Act II, now opens the Act III Coming Soon screen.
@@ -41,7 +48,7 @@ Sunday no longer stops at 6:00 PM. The clock runs on into **Sunday night**. You 
   - They never follow you out.
   - They are fake reflections (flat alpha planes), with no reflection pass, so phones stay smooth.
 - **The shovel** on the mill stone: picking it up sets `triedDig`. Everything goes silent and the ground breathes out: −15 Sanity, debt +1.
-- **Miss Bernie at 9:30 PM**, with a flashlight: "Those are our people. Don't thank it. Don't dig." She takes the shovel and tells her 1968 card piece. H8 stays held for review.
+- **Miss Bernie at 9:30 PM**, with a flashlight: "Those are our people. Don't thank it. Don't dig." She takes the shovel and tells her 1968 card piece. H8 was held for review then and was approved on Dec 14, 2026.
 - **Note 11** inside your door, from 6:00 PM: "Got home fine. Broom's up." It is in your handwriting, and it is timed 6:02 AM, a time that hasn't come yet.
 - **The porch radio:** at 9:00 PM the 1170 gospel hour has a hum under it, and the song comes back whole.
 - **The station:** Sunday night has its own line through the glass, and CAM 4 shows the low ground rising and settling. The time clock answers ALREADY IN.

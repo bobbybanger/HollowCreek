@@ -1,6 +1,6 @@
 // HOLLOW CREEK: Act I story layer. Beats woven into the 5 nights (visits, calls, radio interruptions), the plate, the broom,
 // the office wall (time clock + corkboard notes), and the Night 5 cliffhanger ("SHIFT CHANGE"). Source of truth: /workspace/hollow-creek/*.md
-// Charter: no jump-scares with the enslaved dead, no slurs, church/gospel never distorted; history texts are neutral placeholders until reviewed.
+// Charter: no jump-scares with the enslaved dead, no slurs, church/gospel never distorted; history texts are neutral placeholders until reviewed (Act II H5-H8 approved Dec 14, 2026).
 import { Ledger, mergeHollow } from './hollow.js';
 import * as THREE from 'three';
 import { SPOT } from './config.js';
