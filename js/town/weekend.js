@@ -83,7 +83,7 @@ export class Weekend {
       item('ms-barber', 'main', 'barberDoor', 2.0, () => "Leon's Barber", () => this.game.toastMsg('BACK AT 1. The chair is empty.')),
       item('ms-church', 'main', 'churchSign', 2.4, () => this.day === 'sun' ? 'Walk up the hill to Mt. Zion' : 'The church sign', () => this.day === 'sun' ? this.enter('church') : this.game.sheet('MT. ZION A.M.E.', '<p>HOMECOMING SUNDAY · 11:00</p><p>Covered dish to follow. All welcome.</p>')),
       item('mz-exit', 'church', 'exit', 2.8, () => 'Back down the hill to Main Street', () => this.enter('main', { from: 'church' })),
-      item('mz-sign', 'church', 'sign', 2.6, () => 'The church sign', () => this.game.sheet('MT. ZION A.M.E. CHURCH', '<p>REV. SAMUEL ODOM, PASTOR</p><p>HOMECOMING SUNDAY · 11 AM<br>Covered dish to follow. All welcome.</p>')),
+      item('mz-sign', 'church', 'sign', 2.6, () => 'The church sign', () => this.game.sheet('MT. ZION A.M.E. CHURCH', '<p>EST. 1867</p><p>REV. SAMUEL ODOM, PASTOR</p><p>HOMECOMING SUNDAY · 11 AM<br>Covered dish to follow. All welcome.</p>')),
       item('mz-program', 'church', 'program', 1.9, () => 'A homecoming program', () => this.program()),
       item('mz-seat', 'church', 'seat', 1.7, () => this.minute < 660 ? 'Take a seat for the service' : 'Slip into the pew', () => this.service(), () => this.minute >= 630 && this.minute < 745 && !this.npcs.town().attendedService),
       item('mz-tables', 'church', 'tables', 1.8, () => this.npcs.live.has('earl_s') ? 'Sit down across from Earl' : 'Sit at the table a while', () => this.sitTables(), () => this.minute >= 760),

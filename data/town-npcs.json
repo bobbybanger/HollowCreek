@@ -1248,14 +1248,14 @@
   "Now let the choir carry us out. Then go eat. Tamika made macaroni."
  ],
  "history": {
-  "note": "Gated slavery-era texts (ACT2 §7). reviewed:false until Bobby reviews; the game shows a neutral placeholder until then.",
+  "note": "Slavery-era texts (ACT2 section 7). H5/H6 approved by Bobby Dec 14, 2026. Unreviewed entries show a neutral placeholder in game and are blanked by tools/release.sh.",
   "h5": {
-   "reviewed": false,
+   "reviewed": true,
    "where": "Mt. Zion homecoming program, 'Our History'",
    "text": "Mt. Zion was gathered in 1867 by freedpeople on the ridge. Before that our people were made to sit in the back of the church by the water, and some were laid down below it. When that church burned in October 1847, nobody built by the water again. We came up the hill. We did not forget the way down."
   },
   "h6": {
-   "reviewed": false,
+   "reviewed": true,
    "where": "Mother Ruth, only if not ruthPushed, as she leaves",
    "text": "My grandmother said they sang going down to the water so the names wouldn't go in by themselves. That's what the other verses are. You don't sing them for company."
   }
