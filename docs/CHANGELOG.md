@@ -2,7 +2,20 @@
 
 Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the working progress logs. Times are America/New_York. Live site: https://grave-shift-3d.vercel.app
 
-Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md).
+Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md).
+
+## Act II M5: Sunday at Mt. Zion, with the full sanctuary and the choir — Dec 14, 2026
+
+Saturday's end card now continues into **Sunday, October 30, 2005**. You wake at the ridge house at 8:10 with frost on the ridge, and the day plays to 6:00 PM.
+
+- **Mt. Zion A.M.E.:** from Main Street the church sign now offers the walk up the hill. The zone has a gravel lot, a white clapboard church with a steeple, steps and Mother Ruth's folding chair, a vestibule with the program table and inner doors ajar, and covered-dish tables on the east lawn.
+- **The sanctuary:** ten rows of pews each side of a red aisle runner, hymnals in the racks, tall frosted windows, a pulpit, communion table and altar rail, an organ and a piano, and a raised choir loft with a red curtain. All procedural boxes and one canvas atlas. Pews, tables and rails are colliders (walk test: no clipping).
+- **The choir:** 14 robed singers in two rows, one instanced draw call, swaying and turning with the hymn's own clock. Tamika directs in front, animated. About 54 seated worshippers are a second instanced draw call (hats, no hats). On the low quality setting the pew congregation is cut and the choir stays. No lights added; no shader recompiles on entering the church (prewarmed).
+- **The 11:00 service:** "Sit for the service" at the aisle pew puts you in the pew; Rev. Odom's welcome plays as captions and the choir sings "Cool Water", only the verses everyone knows. A wordless organ-and-choir hymn bed (ElevenLabs music, mono 48 kbps mp3, 45 s loop, 270 KB) plays in the church and carries through the doors. +3 Sanity.
+- **People:** Brother Harold at the door, Rev. Odom (on the steps after), Deacon Alvin ("Did you get some of Tamika's macaroni?"), Tamika (her plate sets Sunday fed, +6 Sanity), LaShonda ("Baby's better"), Mother Ruth on her chair with the bag (ask, ask again, push a third time: `ruthPushed`, she goes inside), and Earl at a covered-dish table, who will not give the seventh name but gives note 10.
+- **Also:** Andre's pie plate at the tree line at 9:00 ("Grandmama's rule."), the 1170 homecoming radio (with the signal-drop variant at debt 2 or more), the homecoming program and new record-book rows.
+- **Gated text:** the two slavery-era history texts (H5 program page, H6 Ruth's goodbye) are in the data as `reviewed:false`. The game shows a neutral placeholder and the release build strips their text until Bobby approves them.
+- **Sunday night:** after Sunday day the game goes to a no-spoiler "SUNDAY NIGHT IS THE NEXT UPDATE" card and saves. Continue resumes Sunday; Replay Sunday restarts it.
 
 ## Act II M4: Miss Dess's diner — Dec 14, 2026, 11:20 AM ET
 

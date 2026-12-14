@@ -430,7 +430,8 @@
       "Coffee's on. Holler if you need me."
      ]
     }
-   ]
+   ],
+   "day": "both"
   },
   {
    "id": "earl",
@@ -642,6 +643,557 @@
      ]
     }
    ]
+  },
+  {
+   "id": "harold",
+   "day": "sun",
+   "zone": "church",
+   "name": "Brother Harold",
+   "rig": "male-clerk",
+   "h": 1.75,
+   "cardFrom": "n2-c4-fr-donnelly",
+   "card": {
+    "collar": "none",
+    "shirt": 2762272,
+    "pants": 2762272,
+    "tie": 6954534,
+    "skin": 3809814
+   },
+   "spot": [
+    1.7,
+    1.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "window": [
+    600,
+    780
+   ],
+   "leave": {
+    "to": [
+     1.7,
+     6.0
+    ]
+   },
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Morning. Morning. Program's on the table, take one.",
+      "You're the one up on the ridge. Welcome to Mt. Zion. Sit anywhere there's room, and if there isn't, somebody will make some."
+     ],
+     "log": "Brother Harold, at the door of Mt. Zion: \"Sit anywhere there's room.\""
+    },
+    {
+     "id": "idle",
+     "before": 660,
+     "say": [
+      "Eleven o'clock. Tamika starts on time and Reverend never ends on time."
+     ]
+    },
+    {
+     "id": "idle2",
+     "after": 660,
+     "say": [
+      "Go on in, baby. They're singing."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tamika",
+   "day": "sun",
+   "zone": "church",
+   "name": "Tamika",
+   "rig": "female-clerk",
+   "h": 1.66,
+   "card": {
+    "m": "woman",
+    "h": 1.66,
+    "skin": "#3a2014",
+    "hair": "#1a120c",
+    "top": "#20264a",
+    "bottom": "#20264a",
+    "shoes": "#1a1612",
+    "glasses": false
+   },
+   "spot": [
+    -2.75,
+    18.15
+   ],
+   "y": 0.45,
+   "face": [
+    -0.6,
+    20.0
+   ],
+   "pose": "loiter_talk",
+   "window": [
+    640,
+    755
+   ],
+   "talk": [
+    {
+     "id": "busy",
+     "say": [
+      "(Tamika has both hands up and does not look round.)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odom",
+   "day": "sun",
+   "zone": "church",
+   "name": "Rev. Odom",
+   "rig": "male-clerk",
+   "h": 1.78,
+   "card": {
+    "m": "man",
+    "h": 1.78,
+    "w": 1.06,
+    "skin": "#2a1810",
+    "hair": "#bcb8b0",
+    "shirt": "#16161a",
+    "pants": "#16161a",
+    "shoes": "#0e0e0e",
+    "tie": "#6a1420",
+    "glasses": true
+   },
+   "spot": [
+    0,
+    17.3
+   ],
+   "y": 0.45,
+   "face": [
+    0,
+    10
+   ],
+   "window": [
+    650,
+    755
+   ],
+   "talk": [
+    {
+     "id": "pulpit",
+     "say": [
+      "(Reverend Odom is in the pulpit. He finds you with his eyes and nods once.)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odom_s",
+   "day": "sun",
+   "zone": "church",
+   "name": "Rev. Odom",
+   "rig": "male-clerk",
+   "h": 1.78,
+   "cardFrom": "town-odom",
+   "spot": [
+    1.2,
+    -2.5
+   ],
+   "face": [
+    0,
+    -10
+   ],
+   "window": [
+    760,
+    810
+   ],
+   "leave": {
+    "to": [
+     0.3,
+     2.0
+    ]
+   },
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "There you are. I saw you. I always see the new ones.",
+      "Samuel Odom. Homecoming is for whoever comes home, and this morning that was you, too.",
+      "Go eat. Tamika will be hurt if you don't."
+     ],
+     "log": "Rev. Odom, on the steps: \"Homecoming is for whoever comes home.\""
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Keep your door, and keep your people. That's the whole sermon, if you missed it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alvin",
+   "day": "sun",
+   "zone": "church",
+   "name": "Deacon Alvin",
+   "rig": "male-trucker",
+   "h": 1.72,
+   "card": {
+    "m": "man",
+    "h": 1.72,
+    "w": 1.0,
+    "skin": "#24140c",
+    "hair": "#d8d6d0",
+    "shirt": "#3a3a44",
+    "pants": "#3a3a44",
+    "shoes": "#121010",
+    "tie": "#2a3a6a",
+    "glasses": true
+   },
+   "spot": [
+    -2.4,
+    -2.7
+   ],
+   "face": [
+    0,
+    -10
+   ],
+   "window": [
+    760,
+    840
+   ],
+   "leave": {
+    "to": [
+     -0.4,
+     2.0
+    ]
+   },
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "Alvin Mayfield. Deacon here since before Tamika was born, and she's my grandbaby, so that's a while.",
+      "You're Bernie's new one, out at the station."
+     ],
+     "ask": {
+      "opts": [
+       "What's the canopy for, out there?",
+       "Good to meet you, Deacon."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "(He looks at the tables a long second.)",
+        "Did you get some of Tamika's macaroni? Go on, before it's gone."
+       ],
+       "set": "askedCanopy"
+      },
+      {
+       "say": [
+        "Mm-hm. Eat something. That's an order from the deacon board."
+       ]
+      }
+     ],
+     "log": "Deacon Alvin, asked about the canopy: \"Did you get some of Tamika's macaroni?\""
+    },
+    {
+     "id": "again",
+     "req": "askedCanopy",
+     "say": [
+      "Macaroni's on the first table. Greens are on the second. That's all I know about anything today."
+     ]
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Macaroni's on the first table. Get some before the Atlanta cousins find it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tamika_t",
+   "day": "sun",
+   "zone": "church",
+   "name": "Tamika",
+   "rig": "female-clerk",
+   "h": 1.66,
+   "cardFrom": "town-tamika",
+   "spot": [
+    10.7,
+    3.2
+   ],
+   "face": [
+    0,
+    3.2
+   ],
+   "window": [
+    760,
+    930
+   ],
+   "leave": {
+    "to": [
+     6.5,
+     2.0
+    ]
+   },
+   "talk": [
+    {
+     "id": "plate",
+     "once": true,
+     "say": [
+      "You were at the back. I saw you. You didn't sing, but you didn't leave either, so that counts.",
+      "Here. Macaroni, greens, pound cake. Don't argue. Bring the plate back whenever."
+     ],
+     "give": "plate",
+     "log": "Tamika fixed a plate: macaroni, greens, pound cake. \"Don't argue.\""
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Grandaddy Alvin will tell you he made the greens. He didn't."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lashonda",
+   "day": "sun",
+   "zone": "church",
+   "name": "LaShonda",
+   "rig": "female-denim",
+   "h": 1.64,
+   "cardFrom": "n2-c1-linda-voss",
+   "spot": [
+    7.9,
+    6.6
+   ],
+   "face": [
+    9.6,
+    6.6
+   ],
+   "window": [
+    760,
+    870
+   ],
+   "leave": {
+    "to": [
+     4.0,
+     -6.0
+    ]
+   },
+   "talk": [
+    {
+     "id": "d1",
+     "once": true,
+     "say": [
+      "LaShonda. LaShonda Tillman. I came by the station that Tuesday? With the medicine?",
+      "Baby's better. Fever broke Wednesday. My mama's got her today so I could come eat.",
+      "Thank you. I don't think I said it."
+     ],
+     "log": "LaShonda, at the tables: \"Baby's better.\""
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Baby's better. That's all I wanted to tell you."
+     ]
+    }
+   ],
+   "card": {
+    "skin": 3809814,
+    "top": 2775690,
+    "bottom": 2775690,
+    "patB": 15261896
+   }
+  },
+  {
+   "id": "ruth",
+   "day": "sun",
+   "zone": "church",
+   "name": "Mother Ruth",
+   "rig": "female-clerk",
+   "h": 1.54,
+   "cardFrom": "n3-c6-ruth-pembroke",
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.0,
+   "spot": [
+    2.6,
+    -1.27
+   ],
+   "yaw": 3.14159,
+   "window": [
+    790,
+    880
+   ],
+   "hideIf": "ruthPushed",
+   "talk": [
+    {
+     "id": "bye",
+     "after": 840,
+     "req": "!ruthPushed",
+     "once": true,
+     "h": "h6",
+     "say": [
+      "Go on home before the light goes, baby. Porch light on. I'll see you again."
+     ],
+     "log": "Mother Ruth, as the tables thinned: \"Go on home before the light goes.\""
+    },
+    {
+     "id": "r1",
+     "req": "!ruthAsked1",
+     "say": [
+      "You're the one up on the ridge. Sit if you want. The chair's mine; the step is the Lord's."
+     ],
+     "ask": {
+      "opts": [
+       "What's in the bag, Mother?",
+       "Nice to meet you, Mother Ruth."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "(Her hand goes flat on the bag.)",
+        "It isn't for today."
+       ],
+       "set": "ruthAsked1"
+      },
+      {
+       "say": [
+        "Mm-hm. You eat yet? Go see Tamika."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "req": "ruthAsked1&!ruthAsked2",
+     "say": [
+      "(She is watching the tables.)"
+     ],
+     "ask": {
+      "opts": [
+       "The bag. Please, Mother.",
+       "All right. Not today."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "(She draws the bag closed with both hands and sets it behind her heels.)",
+        "I said it isn't for today."
+       ],
+       "set": "ruthAsked2"
+      },
+      {
+       "say": [
+        "Good. Some things keep."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "r3",
+     "req": "ruthAsked2&!ruthPushed",
+     "say": [
+      "(The bag is closed. Her hands are on her knees.)"
+     ],
+     "ask": {
+      "opts": [
+       "I need to see what's in it.",
+       "Leave it."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "Then you'll need to want it a long time."
+       ],
+       "set": "flags.ruthPushed",
+       "give": "leave-ruth"
+      },
+      {
+       "say": [
+        "That's a good child. Some things keep."
+       ]
+      }
+     ]
+    }
+   ],
+   "card": {
+    "skin": 3810328
+   }
+  },
+  {
+   "id": "earl_s",
+   "day": "sun",
+   "zone": "church",
+   "name": "Earl",
+   "rig": "male-trucker",
+   "h": 1.74,
+   "cardFrom": "n1-c1-earl-hodge",
+   "card": {
+    "hat": null
+   },
+   "sit": true,
+   "pose": "sit_idle",
+   "y": 0.0,
+   "spot": [
+    10.13,
+    6.7
+   ],
+   "yaw": -1.5708,
+   "window": [
+    870,
+    960
+   ],
+   "talk": [
+    {
+     "id": "wait",
+     "req": "!satTables",
+     "say": [
+      "(Earl has a plate and an empty chair across from him. He looks at the chair, then at you.)"
+     ]
+    },
+    {
+     "id": "n10",
+     "req": "satTables",
+     "once": true,
+     "say": [
+      "Tamika don't skimp. Eat.",
+      "That old card wasn't anybody's timesheet. We had our own. His just never went out. Friday it did, and I don't like what that means."
+     ],
+     "ask": {
+      "opts": [
+       "Who was the seventh name?",
+       "I'll let it be."
+      ]
+     },
+     "pick": [
+      {
+       "say": [
+        "Some names you don't say on a Sunday afternoon to somebody new.",
+        "Ask me when you've been here a winter."
+       ]
+      },
+      {
+       "say": [
+        "That's the first smart thing you've said to me."
+       ]
+      }
+     ],
+     "give": "note10",
+     "log": "Earl, at the covered-dish table: he would not give the seventh name. He gave you a note."
+    },
+    {
+     "id": "idle",
+     "say": [
+      "Looking is how you know to go home."
+     ]
+    }
+   ]
   }
  ],
  "radios": {
@@ -656,6 +1208,14 @@
   "diner": {
    "label": "96.9 WSOL",
    "text": "Mr. Cleo, Saturday lunch hour on Soul 96.9. Quiet storm comes later tonight. Right now, something easy for the counter."
+  },
+  "homecoming": {
+   "label": "1170 WGHC",
+   "text": "WGHC 1170, live from Mt. Zion A.M.E., homecoming Sunday. Here's Sister Tamika and the Mt. Zion Choir with \"Cool Water.\""
+  },
+  "homecomingDrop": {
+   "label": "1170 WGHC",
+   "text": "WGHC 1170, live from Mt. Zion... (the signal goes under, a long hiss) ...and when it comes back, the hymn is still the hymn."
   }
  },
  "beats": [
@@ -679,5 +1239,25 @@
    "time": 690,
    "text": "Half past eleven. The mail truck pulls away from the post office."
   }
- ]
+ ],
+ "sermon": [
+  "Good morning, Mt. Zion. Welcome home.",
+  "Some of you drove up from Atlanta. Some of you came from Detroit. And some of you just walked down off the ridge.",
+  "Homecoming is about who comes back, and who keeps the door for the ones who can't.",
+  "Keep your lamps trimmed. Keep your doors. And keep each other.",
+  "Now let the choir carry us out. Then go eat. Tamika made macaroni."
+ ],
+ "history": {
+  "note": "Gated slavery-era texts (ACT2 §7). reviewed:false until Bobby reviews; the game shows a neutral placeholder until then.",
+  "h5": {
+   "reviewed": false,
+   "where": "Mt. Zion homecoming program, 'Our History'",
+   "text": "Mt. Zion was gathered in 1867 by freedpeople on the ridge. Before that our people were made to sit in the back of the church by the water, and some were laid down below it. When that church burned in October 1847, nobody built by the water again. We came up the hill. We did not forget the way down."
+  },
+  "h6": {
+   "reviewed": false,
+   "where": "Mother Ruth, only if not ruthPushed, as she leaves",
+   "text": "My grandmother said they sang going down to the water so the names wouldn't go in by themselves. That's what the other verses are. You don't sing them for company."
+  }
+ }
 }

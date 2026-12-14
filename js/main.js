@@ -79,7 +79,8 @@ const V = (x,y,z)=>new THREE.Vector3(x,y,z);
 const G = ()=>game.G;
 const active = ()=>{ const p = G().phase; return p==='active' || p==='weekend'; };
 let weekend = null;
-function weekendPending(){ const a = Ledger.d.act2; return !!(a && a.weekend && a.flags && !a.flags.partOne); }
+// Saturday in progress, or Saturday done and Sunday day not finished yet (M5)
+function weekendPending(){ const a = Ledger.d.act2; return !!(a && a.weekend && a.flags && (!a.flags.partOne || !(a.sunday && a.sunday.done))); }
 const curAt = ()=>{ const c = G().cur; return c && c.state==='counter' ? c : null; };
 const INTER = [
   { id:'customer', pos:()=>{ const c = G().cur; return c && c.actor && c.state!=='arriving' ? c.actor.root.position.clone().setY(1.45) : null; }, range:3.2,

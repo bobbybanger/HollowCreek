@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { ID } from '../identity.js';
 import { MX } from './mainstreet.js';
 import { DX } from './diner.js';
+import { CX } from './church.js';
 
-const ORIGIN = { main: MX, diner: DX };
+const ORIGIN = { main: MX, diner: DX, church: CX };
 const zoneOf = (n) => n.zone || 'main';
 
 const hex = (v) => typeof v === 'string' && v[0] === '#' ? parseInt(v.slice(1), 16) : v;
@@ -38,24 +39,40 @@ export class TownNPCs {
       ID['town-' + n.id] = card;
     }
   }
+  // Saturday's town facts live on act2.town; Sunday keeps its own (act2.sunday.town) so a Sunday replay starts clean
   town(){
     const a = this.wk.act(); if (!a) return blankTown();
-    if (!a.town) a.town = blankTown();
-    for (const [k, v] of Object.entries(blankTown())) if (a.town[k] === undefined) a.town[k] = v;
-    return a.town;
+    const host = this.wk.day === 'sun' && a.sunday ? a.sunday : a;
+    if (!host.town) host.town = blankTown();
+    for (const [k, v] of Object.entries(blankTown())) if (host.town[k] === undefined) host.town[k] = v;
+    return host.town;
+  }
+  setF(k){
+    if (!k) return;
+    const a = this.wk.act();
+    if (k.startsWith('flags.')){ if (a && a.flags) a.flags[k.slice(6)] = true; }
+    else this.town()[k] = true;
   }
   flag(name){
     if (!name) return true;
+    if (name.includes('&')) return name.split('&').every(p => this.flag(p.trim()));
     const neg = name[0] === '!'; const k = neg ? name.slice(1) : name;
     const a = this.wk.act() || {}; const t = this.town();
-    const v = !!(t[k] || (a.flags && a.flags[k]) || a[k]);
+    const sat = a.town || {};
+    const v = !!(t[k] || sat[k] || (a.flags && a.flags[k]) || a[k]);
     return neg ? !v : v;
   }
   def(id){ return this.data && this.data.npcs.find(n => n.id === id); }
-  present(n, m){ return m >= n.window[0] && m < n.window[1]; }
+  // n.day: 'sat' (default), 'sun' or 'both'; n.hideIf: a flag that sends them home for good
+  present(n, m){
+    const d = n.day || 'sat';
+    if (d !== 'both' && d !== this.wk.day) return false;
+    if (n.hideIf && this.flag(n.hideIf)) return false;
+    return m >= n.window[0] && m < n.window[1];
+  }
   ox(n){ return ORIGIN[zoneOf(n)] ?? MX; }
   pos(p, y = 0, n){ return new THREE.Vector3((n ? this.ox(n) : MX) + p[0], y, p[1]); }
-  zphys(n){ const z = zoneOf(n), o = z === 'diner' ? this.wk.diner : this.wk.main; return o && o.phys; }
+  zphys(n){ const z = zoneOf(n), o = z === 'diner' ? this.wk.diner : z === 'church' ? this.wk.church : this.wk.main; return o && o.phys; }
   yawOf(n){
     if (n.face){ const dx = n.face[0] - n.spot[0], dz = n.face[1] - n.spot[1]; return Math.atan2(dx, dz); }
     return n.yaw || 0;
@@ -69,24 +86,29 @@ export class TownNPCs {
       const here = this.wk.active && this.wk.zone === zoneOf(n);
       const want = here && this.present(n, minute);
       const a = this.live.get(n.id);
-      if (want && !a && n.sit && !instant){ /* seated regulars are already in their seats when you come in; nobody pops into a booth */ }
+      // seated regulars are already in their seats when you come in; nobody pops into a booth. Out on the church grounds a
+      // seated arrival (Mother Ruth's chair, Earl at the table) settles in while you're well away from the spot.
+      const far = (k) => this.wk.zone === 'church' && Math.hypot(this.eng.player.pos.x - this.ox(n) - n.spot[0], this.eng.player.pos.z - n.spot[1]) > k;
+      if (want && !a && n.sit && !instant && far(8)) this.spawn(n, false);
+      else if (want && !a && n.sit && !instant){ /* wait until you look away */ }
       else if (want && !a){
         const walkIn = !instant && n.arrive && this.lastMinute != null && this.lastMinute < n.window[0];
         this.spawn(n, walkIn);
       } else if (!want && a && !a.leaving){
         if (!here || instant) this.despawn(n.id);
+        else if (n.sit && far(9)) this.despawn(n.id);
         else if (n.sit){ /* a seated regular finishes their plate: they are gone the next time you come in */ }
         else this.leave(n, a);
       }
     }
     this.syncCars(minute, instant);
-    if (inMain) this.beats(minute, instant);
+    if (inMain && this.wk.day === 'sat') this.beats(minute, instant);
     this.lastMinute = minute;
   }
   syncCars(minute, instant){
     const ms = this.wk.main; if (!ms) return;
     const C = ms.cars.patrol; if (!C) return;
-    const here = minute < 600;
+    const here = minute < 600 && this.wk.day === 'sat';
     if (here && !C.driving){ this.parkPatrol(true); }
     else if (!here && !C.driving && C.g.visible && (instant || this.wk.zone !== 'main')) this.parkPatrol(false);
   }
@@ -240,19 +262,20 @@ export class TownNPCs {
     const t = this.town();
     this.talking = a;
     try {
-      for (const s of line.say || []) await this.say(n.name, s);
+      const hx = line.h && this.wk.hist ? this.wk.hist(line.h) : null;
+      for (const s of (hx ? [hx] : line.say) || []) await this.say(n.name, s);
       let picked = -1;
       if (line.ask) picked = await this.choose(line.ask.opts);
       if (line.pick && picked >= 0){
         const P = line.pick[picked] || {};
         for (const s of P.say || []) await this.say(n.name, s);
-        if (P.set) t[P.set] = true;
+        if (P.set) this.setF(P.set);
         if (P.give) this.give(P.give);
       } else {
         for (const s of line.then || []) await this.say(n.name, s);
       }
       for (const v of line.variants || []) if (this.flag(v.req)) await this.say(n.name, v.say);
-      if (line.set) t[line.set] = true;
+      if (line.set) this.setF(line.set);
       if (line.give) this.give(line.give);
       if (line.once) t.seen[n.id + ':' + line.id] = true;
       if (line.log) this.game.log(line.log, 'TOWN');
@@ -297,7 +320,7 @@ export class TownNPCs {
       t.salt = true;
       this.game.toastMsg('A round box of table salt. 39¢.');
       this.game.log('June Bug sold you salt. "Back door. Not the front."', 'TOWN');
-    }
+    } else if (this.wk.giveItem) this.wk.giveItem(item);
   }
   radio(id){
     const r = this.data && this.data.radios && this.data.radios[id]; if (!r) return;

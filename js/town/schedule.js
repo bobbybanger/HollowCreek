@@ -51,6 +51,16 @@ export function blankAct2(acc, name){
   };
 }
 
+// Sunday, October 30 (M5): same shape as the Saturday block so the zone code reads either through Weekend.w()
+export function blankSunday(act){
+  const broom = act && act.routines ? act.routines.broomByDoor !== false : true;
+  return {
+    minute: 8 * 60 + 10, zone: 'house', broomUp: broom, porchOn: false, fed: false, plateEaten: true, dinerFed: false,
+    porchJudged: false, fedJudged: false, dayJudged: false, roadDebt: true, punched: true, riderDone: true,
+    pieSet: false, done: false, town: null
+  };
+}
+
 function pack(o){ return o; }
 
 export function daySky(minute){

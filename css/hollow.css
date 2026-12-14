@@ -498,3 +498,14 @@ body.sheet-open .receipt{max-height:calc(100dvh - var(--sa-t) - var(--sa-b) - va
 body.touch:not(.panel-open) #dialogue.choosing{max-height:calc(100dvh - var(--sa-t, 0px) - var(--gs-hud-h, 52px) - var(--gs-dvr-block, 0px) - 16px);overflow-y:auto}
 body.town-choosing #toast{visibility:hidden}
 @media (orientation:landscape) and (max-height:500px){ .dlg-choices{flex-wrap:nowrap} .dlg-choice{font-size:.85em;padding:6px 8px} }
+/* M5: the Sunday-night card fits a landscape phone without scrolling */
+@media (max-height:480px){
+  #part2-card .hc-credit,#part2-card .soon-credit{display:none}
+  #part2-card .hc-logo{transform:scale(.62);transform-origin:center top;margin-bottom:-46px}
+  #part2-card .soon-act{margin:.2em 0}
+  #part2-card .soon-quote{font-size:13px;line-height:1.35;margin:.2em 0;max-width:680px}
+  #part2-card .soon-quote br{display:none}
+  #part2-card .soon-foot{margin:.25em 0}
+  #part2-card .soon-menu{display:flex;flex-direction:row;gap:10px;margin-top:6px;width:auto}
+  #part2-card .soon-menu .btn{font-size:16px;padding:8px 18px;white-space:nowrap;min-width:0;width:auto}
+}
