@@ -185,7 +185,7 @@ Triggered at 6:00 AM Saturday in a Story run alive and employed. **~90 s**, skip
 *Variants:* `tylerLoose` → Tyler's cruiser is parked below the line at dawn, door open, radio on. `ruthPushed` → no register page in the save; Bernie's line ends "and nobody wrote her down for you." Boone wrote → note 20 braver text in the save.
 
 ### 9. COMING SOON / NEXT UPDATE screen (draft; Act IV is not written)
-**BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV** (title TBD)
+**BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV: WHAT STAYS PUT** (title approved by Bobby, Dec 14, 2026, 4:02 PM ET)
 > The count has room for one more.
 - **YOUR NAME** — Somebody else is answering to it.
 - **DAYLIGHT** — Can you still walk the town as yourself?
@@ -232,7 +232,7 @@ This archive does not copy those two files. They belong to the build, and they c
 | | Total | 38–52% (Bobby chose the full act, Dec 14; the Lite cut is reference only) |
 
 - **[../ACT3-REVIEW.md](../ACT3-REVIEW.md)** holds the exact wording of H9–H12 and other sensitive passages (notes 16–22 and some lines for Judith, Corinne and Earl), **approved by Bobby on Dec 14, 2026 at 3:26 PM ET** (H9–H12 as written; H10's 11-name list is canon). It also says the plain in-game wording of "what's under the foundation", the register page of the seven and the quilt caption are not yet written.
-- **Bobby's decisions (Dec 14, 2026, 3:26 PM ET; build spec section 12):** H9–H12 approved; the H10 11-name list is canon; the payroll envelope and cash choice built in M1; 3–4 new Bernie voice lines (ElevenLabs, same voice), each recorded in its milestone; the full act; Act IV title TBD (Malik proposes options, Bobby picks).
+- **Bobby's decisions (Dec 14, 2026, 3:26 PM ET; build spec section 12):** H9–H12 approved; the H10 11-name list is canon; the payroll envelope and cash choice built in M1; 3–4 new Bernie voice lines (ElevenLabs, same voice), each recorded in its milestone; the full act; Act IV title approved at 4:02 PM ET: **WHAT STAYS PUT**.
 
 ## Act III M1 as built (Dec 14, 2026): Tuesday night, Nov 1, 2005
 
@@ -275,3 +275,77 @@ Built and tested, **not yet reachable by players** (the live game still ends Act
 
 **Dawn:**
 - night 6: Dale hangs his coat on the hook and doesn't look at the rack. "Go on home. Get some sleep. You look like you already did a shift tonight."
+
+## Act III M2 as built (Dec 14, 2026): Tuesday daytime and Wednesday night, Nov 2, 2005
+
+Built and tested, **still not reachable by players**. Code: js/act3/act3.js (M2 systems), data/story3.json (tuesday, Wednesday customers and beats, wed texts). Wednesday daytime (the records room, "See 1853", H9) is M3.
+
+### Tuesday daytime, 1:00 PM, the ridge house (Miss Dess's cake)
+
+A day scene before Tuesday night. The broom has moved if the Rider got in during Act II or debt is 3 or more. Eat the cake: +4 Sanity, fed. Say you already ate: −2 Sanity. Saved as the dessCake flag.
+
+- town: The town the day after Halloween. Candy wrappers in the gutters all the way up the ridge road, a smashed pumpkin at the foot of the Pikes' mailbox, and on every porch rail you pass, a saucer of salt nobody has emptied yet.
+- broomMoved: The broom isn't where you left it. It's on the other side of the door, straws up, leaning just so, like somebody stood it there carefully. You live alone.
+- broomKept: The broom is by the door where you left it, straws up.
+- dess: At one o'clock Miss Dess's Buick pulls into the yard. The diner's dark on Tuesdays, so she brings the diner to you: half a caramel cake under foil, still in the pan."You eating? You look like you slept in your shoes." She sets the pan on your counter and doesn't sit. She's looking at the calendar on your wall, the free one from the station, at today's square. Somebody has already written 10 PM in it."That your handwriting, baby?"
+- choices: Eat a slice with her. Tell her it's yours. / Tell her you already ate.
+- ate: She cuts you a slice the size of her hand and watches you eat every bite of it. "There," she says. "Now you're somebody who ate today."On her way out she touches the doorframe once, the way church people touch the end of a pew. (+4 Sanity)
+- declined: "Mm-hm." She leaves the cake anyway.At the door she stops. "Mama had a girl at the counter who used to say that. I already ate, Miss Dess. Worked nights." She doesn't say what happened to the girl. The Buick backs out slow. (−2 Sanity)
+
+### Wednesday night systems
+
+- **Quiet Accounting:** at 1:20 AM a chore you didn't do is checked off "in your pen" (no pay). The report's register tape is one sale short and still balances. The Toll Man's ticket is already paid.
+- **The Toll Man (1:30 AM):** take his ticket (debt +0.5, copy accuracy +0.05, flag tollPaid) or leave it (copy accuracy −0.05, no complaint).
+- **The Second Shift:** if you argued with the figure in Act II it stands at the end of the back hall in your uniform for the first 40 minutes. At **debt 8 or more** it stands beside you at the register and, after 1:00 AM, serves the next customer before you can, even a monster.
+- **Habit bonuses:** Bernie's plate brings a salt packet. Lay it across the back door and the Plat-Eye stops at the sill and comes around the front (+2 Sanity). Refuse the Plat-Eye and don't follow: after 45 minutes the waiting ends (+3 Sanity); step out under the canopy and she is closer (−8 Sanity). The broom falls at 11:35 PM; straws up at dawn delays the Rider by one hour (riderDelay), down costs debt +0.5. Haint blue lands with Thursday (M4).
+- **Tyler (2:00 AM):** talk him down (tylerStopped) or shrug (tylerLoose, debt +0.5). Refusing to serve him also leaves him loose.
+
+**Wednesday customers (in order):**
+- LaShonda Tillman, 22:20: "Milk and diapers again. She's teething. ...You were on last night too? I drove by at four and saw you through the glass. You were standing real still."
+- Terrance Flynn, 23:30: "Two cherry slushies. My cousin dared me to run the low road with the lights off. I didn't. ...Is it true y'all got a card on the clock that nobody works?"
+- Brother Harold Oates, 00:50: "Candles, if you have them. And a coffee. Revival's tomorrow night at Mt. Zion. Mother Ruth asked for more candles than usual. She says we'll be reading names."
+- The Toll Man, 01:30: "Your ticket's already paid. Tonight, too."
+- Deputy Tyler Boone, 02:00: "Coffee. ...Y'all sell shovels? Not the little ones. A real one."
+- Vivian Lyle, 03:00: "Hey, hon. Key to the ladies', then a coffee to go. Dess is short a girl, you know that? She's been short one since '68."
+
+**Timed beats:**
+- MISS BERNIE (minute 5) [voiced: bernie-a3-2]: Oxtails tonight, baby, with rice and gravy. There's a packet of salt folded in the foil. Back door, one line, end to end. (She taps the clipboard without looking at it.) And if that thing starts telling you what you already did, don't you argue with it. Just don't sign under it.
+- broom (minute 95): The broom by the front door has fallen over. Straws down. There's no wind tonight.
+- 1170 WGHC (minute 160): …Night Watch on 1170, a few notices. Mt. Zion A.M.E. holds revival tomorrow evening, all welcome, bring a covered dish. And the Shorter family thanks you for your prayers in this difficult (paper rustling) …I'm sorry, folks. That's an old card. That card is from October of 1968. I don't know how it got in tonight's stack. (a long pause) …Let's have some music.
+- DALE (minute 475): "Morning." He looks at the rack before he looks at you. Then he looks at the clipboard. "You do all that?" He doesn't wait for an answer.
+
+**All Wednesday text:**
+- intro: Wednesday. The clipboard is already on the counter.
+- ssHall: Someone in your uniform stands at the end of the back hall, facing the store. When you look straight at it, it steps through the hall door. On CAM 2 it stays three more sweeps.
+- ssBeside: There are two clerks behind the counter tonight. The other one stands a half-step to your left, and when you breathe, it breathes a half-second later.
+- ssServe: Before you can open your mouth, the clerk beside you rings them up. Your hands didn't move. The drawer is warm.
+- qaChore: CLIPBOARD: “{chore}” is checked off. The check mark is in your pen, in your hand. You didn't make it. (No pay.)
+- ticket: TICKET: the register tape shows {n} sales. You rang up {m}. One line is missing, and the drawer still balances to the penny.
+- tollServe: You take the ticket. It's warm, like it came out of somebody's pocket. The drawer opens by itself and closes on nothing. "Settled," he says, and goes out into the dry cold. There's no car.
+- tollRefuse: "It's paid either way," he says, kindly, and leaves the ticket on the counter. When you look again it's a blank register ticket with tonight's date.
+- tollServeLog: The Toll Man's ticket is in the drawer. Tonight is paid for. You don't know by whom. (Debt +0.5)
+- tollRefuseLog: You didn't take the Toll Man's ticket. A blank one sits by the register with tonight's date.
+- reportTollPaid: QUIET ACCOUNTING: tonight was paid in advance.
+- reportTollLeft: QUIET ACCOUNTING: one blank ticket, dated tonight.
+- saltLaid: You pour one line, end to end, across the back door sill. Under these lights it looks whiter than salt should.
+- saltStops: On CAM 3 a woman in a waitress dress comes up the back walk first. She stops at the sill. She looks down at the salt for a long time. Then she walks all the way around the building to the front door. (+2 Sanity)
+- platWait: She doesn't drive off. Past the canopy, at the very edge of the light, she stands and waits for you to come out after her.
+- platGone: You didn't go out. When you look again, the edge of the light is empty. The waiting is over. (+3 Sanity)
+- followed: You stepped out under the canopy. She is closer than she was. Much closer, and her coffee is still steaming. You get back inside without remembering the door. (−8 Sanity)
+- broomKept: The broom stood straws up at dawn. Whatever counts the beds will come an hour later than it meant to. (Rider delayed +1 hour)
+- broomDown: The broom was still down at dawn. (Debt +0.5)
+- reportBroom: BROOM: straws up at dawn.
+- reportBroomDown: BROOM: down at dawn.
+- reportSalt: BACK DOOR: one line of salt, unbroken.
+- reportNoSalt: BACK DOOR: no salt. The packet is still in the foil.
+- tyler.title: TYLER
+- tyler.sheet: Tyler stands with his coffee going cold, looking past you down the hall. The clay on his boots is the red kind, from below the mill road."Somebody ought to dig it up and settle it," he says. "Uncle Ray won't. Aunt Judith says see 1853, like that's an answer. It's a year." His hands won't stay still on the counter.
+- tyler.opts: Talk him down. Tell him what Bernie told you: don't dig. / Shrug. It isn't your county.
+- tyler.stopped: You tell him. Don't dig. Don't thank it. He laughs once, the wrong way, and then he doesn't. "Bernie said that to me when I was nine," he says. He doesn't buy the shovel.
+- tyler.loose: "Yeah," he says. "Nobody's county." He stands in the lot a long time, looking down the road toward the low ground, before the cruiser pulls out the wrong way.
+- tyler.stoppedLog: You talked Tyler down. He left without the shovel. (tylerStopped)
+- tyler.looseLog: You let Tyler go. His cruiser turned toward the low road. (tylerLoose, Debt +0.5)
+- tyler.refusedLog: You wouldn't serve Tyler. He went out without a word, toward the low road. (tylerLoose)
+- tyler.reportStopped: TYLER: talked down. No shovel.
+- tyler.reportLoose: TYLER: last seen turning toward the low road.
+- dawn (night 7): Dale hangs up his coat and doesn't look at the rack this time, which is worse. "Go on home," he says. "Get some sleep. Thursday's the revival. They'll want everybody there that can stand."

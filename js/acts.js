@@ -9,7 +9,7 @@ export const ACT3_DAYS = Object.freeze({
 });
 export const ACTS = {
   cur: 1,
-  act3: { nights:[6,7,8,9], built:[6], shiftsBefore:7 },   // Act II ended on "SHIFTS KEPT — 7. You worked five."
+  act3: { nights:[6,7,8,9], built:[6,7], shiftsBefore:7 },   // Act II ended on "SHIFTS KEPT — 7. You worked five."
   isAct3(){ return this.cur === 3; },
   act3Night(n){ return this.cur === 3 && !!ACT3_DAYS[n]; },
   lastNight(n){ return this.cur === 3 ? n >= Math.max(...this.act3.built) : n >= 5; },

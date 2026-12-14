@@ -1,0 +1,16 @@
+const L = require('./lib'), K = require('./wk');
+const VP = process.env.VP || 'phone';
+(async()=>{ const b = await L.launch(); const {page, errs, miss} = await L.open(b, VP, '?test&q=low'); await L.clockIn(page);
+  await K.toWeekend(page, 500);
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.act().flags.partOne = true; W.stop(); await W.startSunday(); GS3D.game.say = (w,t,o)=>{ (window.__said=window.__said||[]).push(w+': '+t); return Promise.resolve(); }; });
+  console.log('hist', await page.evaluate(()=>({h7:GS3D.weekend.hist('h7'), h8:GS3D.weekend.hist('h8')})));
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.minute=1290; await W.enter('road',{instant:true,quiet:true}); await W.enter('creek',{instant:true}); });
+  await K.wsim(page, 1);
+  console.log('creek', await page.evaluate(()=>({z:GS3D.weekend.zone, live:[...GS3D.weekend.npcs.live.keys()].join('/')})));
+  await page.evaluate(async ()=>{ window.__said=[]; window.__townPick=[0,0,0,0]; const N=GS3D.weekend.npcs; for (let i=0;i<4;i++){ await N.talk('bernie_c'); } });
+  console.log('bernie', await page.evaluate(()=>(window.__said||[]).map(s=>s.slice(0,140)).join('\n  ')));
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.minute=1150; await W.enter('house',{instant:true,quiet:true}); W.minute=1265; await W.sleep(); });
+  await page.waitForFunction(()=>GS3D.weekend.active && GS3D.weekend.day==='mon', null, {timeout:60000});
+  await page.evaluate(async ()=>{ const W=GS3D.weekend; W.minute=620; await W.enter('road',{instant:true,quiet:true}); await W.enter('main',{instant:true}); W.readFolder(); });
+  console.log('folder', await page.evaluate(()=>document.getElementById('sheet-body').innerText.slice(0,400)));
+  console.log('errs', errs.length, errs.slice(0,5).join(' | '), 'miss', miss.length, miss.slice(0,3).join(' | ')); await b.close(); })();

@@ -101,7 +101,7 @@ Debt +1 missed shift, +0.5 per broken routine, +2 digging, −0.25 per kept nigh
 ## 7. "Coming Soon / Act IV" screen plan
 Act IV is not written, so the screen is a teaser with no spoilers, built exactly like `#act3-soon`:
 - New `#act3-end` ("END OF ACT III", CONTINUE) and `#act4-soon` in `index.html`, wired in `bootLate`-style code, hidden by the HUD-hiding rules, and fit-tested at 390x844, 844x390 (compact two-column layout under 480 px tall, scrollable) and 1280x800.
-- Text from ACT3 §9: **BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV (title TBD)**, "The count has room for one more.", with three cards: **YOUR NAME** (somebody else is answering to it), **DAYLIGHT** (can you still walk the town as yourself?), **THE GROUND** (what was never supposed to be moved stays put). Footer as Act I §9.
+- Text from ACT3 §9: **BOBBYBANGERR PRESENTS / HOLLOW CREEK / ACT IV: WHAT STAYS PUT** (title approved by Bobby, Dec 14, 2026, 4:02 PM ET), "The count has room for one more.", with three cards: **YOUR NAME** (somebody else is answering to it), **DAYLIGHT** (can you still walk the town as yourself?), **THE GROUND** (what was never supposed to be moved stays put). Footer as Act I §9.
 - Buttons: BACK TO TITLE, REPLAY ACT III, REPLAY THE WEEKEND, REPLAY HALLOWEEN.
 - `Continue` on the title opens `#act4-soon` once `act3Complete` (the same fix M8 made for Act II). The Act III Coming Soon screen is shown only between Act II and Act III.
 - `Ledger.d.act3.act4` handoff: debt, copyAccuracy, flags, which of the eight Act IV hooks are live (the blank eighth line, Tyler below the line, Boone's page, Pearl Annie's name kept or lost, and so on).
@@ -143,7 +143,7 @@ Each milestone is independently playable and deployable. Estimates are weekly-us
 - **Test plan:** Act I full regression; Tuesday day and night on desk, phone, land; save, reload, Continue; the handoff flag matrix (riderIn, arguedFigure, and so on) feeding the right Tuesday variants.
 - **Biggest risk:** touching the Act I loop. Mitigation: every change is gated by the act, and Act I tests run before every commit.
 
-### M2 — Station systems and Wednesday night   **6–8%**
+### M2 — Station systems and Wednesday night   **6–8%**   — **BUILT Dec 14, 2026** (hidden from players; see `docs/dev-logs/ACT3-M2-PROGRESS.md`). Also built in M2: Tuesday daytime (Miss Dess's cake) as a day scene before Tuesday night, the Wednesday Bernie voice line `bernie-a3-2`, and the QA suites in `tools/qa/`. The walkable Act III day model comes with M3. Haint blue's bonus (slower Open Mouths reflections) lands with the Thursday rain night (M4), where the Open Mouths appear.
 - **Scope:** Quiet Accounting modifiers; the Second Shift on the floor (debt ≥ 8); habit bonuses (salt line, refusal, broom); the Toll Man; Wednesday night customers and beats; Tyler 2:00 AM (`tylerStopped` / `tylerLoose`); the station perf pass if P1 is over budget.
 - **Assets:** one new archetype entry reusing a rig; a few SFX.
 - **Phone-perf risk:** extra actors in the station (P1).
@@ -192,9 +192,9 @@ M1, then M2 trimmed to Quiet Accounting and the Second Shift only, then **M3 and
 1. **H9–H12:** approved as written (`docs/ACT3-REVIEW.md`).
 2. **H10 names:** the 11-name list is canon: Peter, Sabra, Hester, Cato, Dinah, Moses, Rhody, Abram, Phillis, Isaac, Mourning.
 3. **Payroll envelope and cash choice:** approved and built in M1 (Tuesday night, at the register). Cash it: +$96, debt +1, copy accuracy +0.1, flag `checkCashed`. Keep it: debt −0.5. Saved in `Ledger.d.act3.payroll` and the flags for later nights.
-4. **New Bernie voice lines:** yes, 3–4, ElevenLabs, voice Kelli LaShae (`Z5JpFCNFIz8Nhe4KEikq`, eleven_v3), each recorded in the milestone where it plays: M1 `bernie-a3-1` (Tuesday plate, done); M2 Wednesday plate; M5 H12 at the line; M6 dawn ("It's started to include you.").
+4. **New Bernie voice lines:** yes, 3–4, ElevenLabs, voice Kelli LaShae (`Z5JpFCNFIz8Nhe4KEikq`, eleven_v3), each recorded in the milestone where it plays: M1 `bernie-a3-1` (Tuesday plate, done); M2 `bernie-a3-2` (Wednesday plate, done); M5 H12 at the line; M6 dawn ("It's started to include you.").
 5. **Phasing:** the full act. The Lite cut above is kept for reference only.
-6. **Act IV title:** options proposed in the M1 report; Bobby picks later.
+6. **Act IV title: WHAT STAYS PUT** (approved Dec 14, 2026, 4:02 PM ET, from five options in the M1 report). It goes on the Act IV Coming Soon screen in M6. The live Act III Coming Soon screen is not changed.
 
 ### Original open questions (resolved above)
 1. **H9–H12 text** is in `docs/ACT3-REVIEW.md`, pending. H10 contains "[names continue]"; the full list of names needs to be written and approved.

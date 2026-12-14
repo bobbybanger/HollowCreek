@@ -1,6 +1,6 @@
 # Act IV — hooks only (not written)
 
-**Status:** Act IV has **no bible, no title and no beat sheet**. This file collects every hook the written acts leave for it, and the constraints that already bind it, so whoever writes it starts from the record. Nothing below is decided canon beyond what Acts I–III already state. Titles, dates and endings for Act IV are open.
+**Status:** Act IV has **no bible and no beat sheet yet**. Its **title is approved: WHAT STAYS PUT** (Bobby, Dec 14, 2026, 4:02 PM ET). This file collects every hook the written acts leave for it, and the constraints that already bind it, so whoever writes it starts from the record. Nothing below is decided canon beyond what Acts I–III already state. Dates and endings for Act IV are open.
 
 ## 1. Where Act III leaves the story (design)
 
@@ -23,7 +23,7 @@ Carried from the lore (docs/LORE.md, the creature list) and not yet paid off: th
 
 ## 3. The Act IV Coming Soon draft (docs/ACT3.md `9; draft only)
 
-> **BOBBYBANGERR PRESENTS — HOLLOW CREEK — ACT IV** (title TBD)
+> **BOBBYBANGERR PRESENTS — HOLLOW CREEK — ACT IV: WHAT STAYS PUT** (title approved by Bobby, Dec 14, 2026, 4:02 PM ET)
 > *The count has room for one more.*
 > **YOUR NAME** — Somebody else is answering to it. · **DAYLIGHT** — Can you still walk the town as yourself? · **THE GROUND** — What was never supposed to be moved stays put.
 > Footer as Act I `9. No spoilers.
@@ -40,3 +40,11 @@ Carried from the lore (docs/LORE.md, the creature list) and not yet paid off: th
 ## 5. Open questions Act IV could answer (compiled; see [MYSTERIES.md](MYSTERIES.md))
 
 Where Albright is; what "found wrong" meant for the seven; whether the Second Shift wears Albright's habits under the player's face; what the blank eighth line is for; whether Pearl Annie's name stays in the county book; what Dale sees; who answers to the player's name; whether the three family lines can keep the margin without the clerk; what happens to the station (the "bright margin") if the count includes the clerk.
+
+## Title: WHAT STAYS PUT (approved Dec 14, 2026, 4:02 PM ET)
+
+Bobby picked **What Stays Put** from five options Malik proposed in the Act III M1 report. It is the approved Act IV title and goes on the Act IV Coming Soon screen when Act III M6 builds it. The live Act III Coming Soon screen is unchanged.
+
+Why it fits the record: Act III's Coming Soon card THE GROUND reads "What was never supposed to be moved stays put," and the open hooks ask whether anyone tries to move what was never supposed to be moved, where Dennis Albright is buried, and whether the player stays a person in the valley or only a shift. Bernie's rule since Act I is the same: don't dig.
+
+The other four options (not chosen, kept for the record): *The Eighth Line* (the blank line after the seven in the register), *Somebody Else's Name* (the Hollow wearing your shape and signature), *Daylight Hours* (can you still walk the town as yourself?), *The Count Has Room* (the count beginning to include you).

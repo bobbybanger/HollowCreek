@@ -309,6 +309,7 @@ export class Game {
     if(this.waiting && G.cur && !walkIn){ this.setWait(false); }
     this.walkFast = walkIn && this.waiting ? 6 : 1;
     if(G.phase==='active' && !walkIn) this.advance(dt*RATE*fast);
+    if(ACTS.cur === 3 && this.act3) this.act3.tick(dt);
     if(G.flickerT > 0) G.flickerT -= dt; if(G.humSilence > 0) G.humSilence -= dt;
     // the customer at the counter notices if you're away
     const c = G.cur, area = this.e.player.area;
@@ -371,6 +372,7 @@ export class Game {
   /* ================= customers ================= */
   arrive(c){
     const G = this.G, A = this.e.actors; G.cur = c; c.state = 'arriving'; if(this.dlgEng()) this.dlgEng().arrive(c);
+    if(ACTS.cur === 3 && this.act3) this.act3.onArrive(c);
     if(c.isMonster || Math.random()<0.2){ G.humSilence = 25; }
     const a = c.actor = A.spawn(c, c.kinds);
     a.root.visible = false;
@@ -580,6 +582,7 @@ export class Game {
       // Imani fix: check trust before charging the call or the time
       if(G.trust < minTrust){ this.closeAll(); this.log('The sheriff refused to come out.', 'SHERIFF'); await this.say('DISPATCH', `"Sheriff Boone says he's done driving out for you tonight." Click. You're on your own with this one.`, {wait:true}); return; }
     }
+    if(ACTS.cur === 3 && this.act3 && await this.act3.preDecide(c, dec)) return;
     if(dec==='call' && this.p2 && this.p2.interceptCall(c)) return;   // echo-trucker answers for dispatch
     G.phase = 'resolving'; this.closeAll(); let correct, text, outcome; c.result = dec; Ledger.note({serve:'served',refuse:'refused',call:'sheriff'}[dec] || dec, c.isMonster ? 'monster' : 'human');
     if(dec==='serve'){
@@ -609,6 +612,7 @@ export class Game {
     c.resolved = true;
     if(this.dlgEng()) this.dlgEng().recordDecision(c, dec, { correct });
     G.results.push({name:c.name, monster:c.isMonster, dec, correct, tells:this.tellNames(c), outcome});
+    if(ACTS.cur === 3 && this.act3) this.act3.onDecide(c, dec);
     if(c.boss) G.bossDone = true;
     this.hud();
     await this.say(dec==='call' ? 'SHERIFF' : '—', text, {wait:true});
