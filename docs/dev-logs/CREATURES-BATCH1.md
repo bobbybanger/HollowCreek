@@ -8,7 +8,7 @@ Spec: docs/handoff/ (PERFORMANCE, CHARACTER-FIXES, MECHANICS-POLISH, CREATURES).
 |---|---|---|---|
 | Dec 14, 7:30 PM | (recorded) M3 records-room production | dpl_5gkxXnjkWKZuBw1id3xgzMT7VYGc | dpl_HgYzNxFQ7UNJ9JA1yJ1JL5W4yqpD |
 | Dec 14, 8:25 PM | Phases 1–3 (perf, character fixes, polish, Georgia fix) — first ship; the phase-1-only deploy at 7:35 PM did not happen (an upload approval card expired), so phases 1–3 shipped together | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ | dpl_5gkxXnjkWKZuBw1id3xgzMT7VYGc |
-| Dec 14, DEPLOY_P4_TIME | Phase 4 (creatures batch 1) | DEPLOY_P4 | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ |
+| pending | Phase 4 (creatures batch 1): built and fully tested (release manifest /workspace/hc-cb1-manifest-p4.json on the box); the production deploy did not run because the upload approval card for app.js expired (Dec 14, ~8:50 PM ET). Needs Bobby's OK, then: upload app.js, data/creatures.json, data/tells.json, deploy, verify sha1. | — | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ |
 Never use dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ. Live verification: sha1 of every release file vs live (163/164 match; README.md is not served by Vercel at the site root — it 404s on the old deploy's alias too and the game never requests it).
 
 ## Phase 1 — Performance (PERFORMANCE.md)
@@ -114,4 +114,4 @@ No new binary assets. Generated at runtime: beard bump + stubble stipple canvase
 New: js/perf/merge.js, js/input.js, js/creatures/{plan,reveal,index}.js, data/creatures.json, data/tells.json, tools/qa/{heads,creatures,run-matrix.sh,meshstat,calldiag,beardshot,wk}.js. Changed: js/main.js, js/game.js, js/actors.js, js/town/npcs.js, js/trailerhooks.js, css/hollow.css, tools/release.sh. See docs/handoff/CODE-MAP.md.
 
 ## Usage
-65.1% at start (7:00 PM) → USAGE_END at the end. Phase costs (approx.): perf + Georgia ~2%, character fixes ~2%, polish ~1%, creatures ~3%, docs/ship ~1%.
+65.1% at start (7:00 PM) → 73.8% at the end. Phase costs (approx.): perf + Georgia ~2%, character fixes ~2%, polish ~1%, creatures ~3%, docs/ship ~1%.

@@ -8,7 +8,7 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 ## Creatures batch 1 + performance + polish + character fixes — Dec 14, 2026
 
-Live at https://grave-shift-3d.vercel.app (Act III parts still hidden). Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).
+Performance, character and feel changes are live at https://grave-shift-3d.vercel.app (deploy dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ). The creature system is built and tested but its production deploy is waiting for Bobby's approval. Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).
 
 - **Performance:** static station meshes merged at load (floor view 433 → 376 draw calls, counter 225 → 203 on phone low), pixel ratio capped at 2, dynamic resolution for players, first-launch quality check, richer ?perf HUD with a frame-time graph, fewer per-frame allocations.
 - **Characters:** heads can no longer spin or tilt (absolute head pose every frame), humans glance and look away like people, hats and beards follow the head exactly, beards fit the jaw and use the hair material, stubble no longer flickers, town NPCs turn at a human speed and blend between walking and standing.
