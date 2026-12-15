@@ -13,6 +13,10 @@ const L = require('./lib'); const WK = require('./wk'); const VP = process.env.V
   await L.clockIn(page);
   if(!await until(()=>GS3D.music.main && GS3D.music.main.id === 'night')) bad('night bed did not start'); console.log('night', JSON.stringify(await st()));
   if(!await until(()=>GS3D.radio.on && GS3D.radio.fileState === 'ok')) bad('radio file did not play: ' + await page.evaluate(()=>GS3D.radio.on + '/' + GS3D.radio.fileState));
+  // the dark theme bleeding in on WGHC (forced): file plays, then is freed on stop
+  await page.evaluate(()=>{ const rr = Math.random; window.__rr = rr; Math.random = ()=>0.1; GS3D.radio.start(1); Math.random = rr; });
+  if(!await until(()=>GS3D.radio.themeOn && GS3D.radio.fileState === 'ok')) bad('radio theme did not play'); console.log('radio theme', await page.evaluate(()=>GS3D.radio.nowPlaying()));
+  await page.evaluate(()=>{ GS3D.radio.start(0); }); await until(()=>GS3D.radio.fileState === 'ok'); if(await page.evaluate(()=>!!GS3D.music.bufs.radio_theme)) bad('radio theme buffer not freed');
   // tension: a noticed creature at the counter brings the layer in; clearing it lets it go
   await page.evaluate(()=>{ const g = GS3D.game; g.G.phase = 'active'; g.G.cur = { state:'counter', creature:{ state:'noticed' } }; });
   if(!await until(()=>GS3D.music.tense, null, 15000)) bad('tension layer did not start'); console.log('tense', JSON.stringify(await st()));

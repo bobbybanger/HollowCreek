@@ -5,7 +5,8 @@
 import { Audio as AU } from './audio.js';
 const BASE = 'assets/audio/music/';
 export const TRACKS = {
-  title:'hc-title.mp3', night:'hc-night-counter.mp3', tense:'hc-night-tense.mp3', town:'hc-town-day.mp3', records:'hc-records.mp3', ending:'hc-ending.mp3',
+  title:(typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) ? 'hc-theme-dark-radio.mp3' : 'hc-theme-dark.mp3', radio_theme:'hc-theme-dark-radio.mp3',  // the dark theme: stereo on desktop, mono on phones (decoded size)
+  night:'hc-night-counter.mp3', tense:'hc-night-tense.mp3', town:'hc-town-day.mp3', records:'hc-records.mp3', ending:'hc-ending.mp3',
   radio_WHCR:'hc-radio-whcr.mp3', radio_WGHC:'hc-radio-wghc.mp3', radio_WSOL:'hc-radio-wsol.mp3'
 };
 // per-cue loudness trim on top of the file's own LUFS target (night beds sit under dialogue; the town bed is the liveliest)
