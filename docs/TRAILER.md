@@ -52,3 +52,8 @@ The delivered v5 cut is **89 seconds**, landscape and vertical, with a new poste
 | `fixedDt` | `1/24`. |
 
 `GS3D.weekend.pose('house' \| 'porch' \| 'bed' \| 'road' \| 'lot' \| 'cam2' \| 'rack')` frames the same beats for a still. The shot list and the voice manifest for the v6 cut are `trailer/SHOTLIST.md` and `trailer/VO-LINES.md`.
+
+
+## Trailer v2 (Dec 15, 2026 ET)
+
+A from-scratch full-game trailer (75.6 s): see [docs/trailer/v2/README.md](trailer/v2/README.md), SCRIPT.md and SHOTLIST.md.

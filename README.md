@@ -47,7 +47,7 @@ Verbatim source documents also live in this repo:
 - [`docs/PHASE1-SPEC.md`](docs/PHASE1-SPEC.md) — Phase 1 (+ early Phase 2) build spec
 - [`docs/BUILD-ORDER.md`](docs/BUILD-ORDER.md) — MUST / SHOULD / CUT list for the first ship week
 - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — dated upgrades and deploy IDs
-- [`docs/TRAILER.md`](docs/TRAILER.md) — trailer versions
+- [`docs/TRAILER.md`](docs/TRAILER.md) — trailer versions (v2: [docs/trailer/v2](docs/trailer/v2/README.md), Dec 15)
 - [`docs/dev-logs/`](docs/dev-logs/) — raw working logs
 
 ---
