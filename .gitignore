@@ -18,3 +18,4 @@ release/
 # OS
 .DS_Store
 Thumbs.db
+tools/qa/node_modules

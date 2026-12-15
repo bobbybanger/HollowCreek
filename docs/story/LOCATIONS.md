@@ -4,7 +4,7 @@ Every place in Hollow Creek, in the order the story visits them. "Built" means i
 
 ## The valley and the elevation line
 
-**Hollow Creek** sits in a shallow, poorly drained bowl cut by a slow creek that has shifted course several times. Soil is black and heavy in the low places, thin and pale on the two low ridges. Fog from September through November; sound dies quickly in the bowl. Seasonal human use for at least 1,800 years; camps and fire sites stop at a **consistent elevation** ("the old camp height"); below it only scattered, water-worn remains. This is **"the line"**: the 1853 court line and Judith's map margin ("Below the line: no building. No digging. See 1853."). The eastern **ridge** held the white households; the lower ground nearest the creek held the **quarters**, work yards and first graves of the enslaved. Two low ridges: the town is mostly on the safer ridge. See [HISTORY.md](HISTORY.md). State: Lore says rural **Georgia**; some in-game strings say Kentucky (see [README](README.md#known-conflicts-between-sources)).
+**Hollow Creek** sits in a shallow, poorly drained bowl cut by a slow creek that has shifted course several times. Soil is black and heavy in the low places, thin and pale on the two low ridges. Fog from September through November; sound dies quickly in the bowl. Seasonal human use for at least 1,800 years; camps and fire sites stop at a **consistent elevation** ("the old camp height"); below it only scattered, water-worn remains. This is **"the line"**: the 1853 court line and Judith's map margin ("Below the line: no building. No digging. See 1853."). The eastern **ridge** held the white households; the lower ground nearest the creek held the **quarters**, work yards and first graves of the enslaved. Two low ridges: the town is mostly on the safer ridge. See [HISTORY.md](HISTORY.md). State: Lore says rural **Georgia**; some in-game strings say Georgia (see [README](README.md#known-conflicts-between-sources)).
 
 ## The station — Route 9 Gas-N-Go (built; Act I, and the lot at night in Act II)
 
@@ -50,4 +50,4 @@ Judith's county records room (an annex behind the sheriff's office, Wed 1:00 PM)
 
 ## Elsewhere (named, not visited)
 
-**Dayton, Ohio** (the Albrights); the **county seat** (ER, hospital; Diane's shifts; where Mr. Luke is treated); **Atlanta and Detroit** (where homecoming visitors drive up from); **Augusta** (a preacher on 1170); **Lexington** (Walter Hale's "sales convention" — see the Kentucky conflict).
+**Dayton, Ohio** (the Albrights); the **county seat** (ER, hospital; Diane's shifts; where Mr. Luke is treated); **Atlanta and Detroit** (where homecoming visitors drive up from); **Augusta** (a preacher on 1170); **Macon** (Walter Hale's "sales convention"; was Lexington, KY before the Dec 14, 2026 Georgia fix).

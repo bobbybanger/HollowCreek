@@ -16,3 +16,8 @@ All times America/New_York (ET). Branch: cursor/act3-m3-records.
   - Zone toast: on touch it sat over the description box (phone) or the USE prompt (landscape). It now sits at the bottom of the screen during Act III days.
   - DVR overlay: kept. It is the approved DVR/camcorder look and is present in Act II town scenes too.
 - **Perf (phone low, draw calls):** Wednesday day house 28, main 16, records 26. Tuesday day house 40 (with Dess), road 50, main 15. Act II Sunday baseline: house 29, main 15, road 37, church 47.
+
+
+## Production deploy (recorded Dec 14, 2026, 7:30 PM ET)
+- M3 records-room production deploy: **dpl_5gkxXnjkWKZuBw1id3xgzMT7VYGc** (hollowcreek-fd8ddln4c-sanctuary2.vercel.app). Its rollback is the M2 deploy dpl_HgYzNxFQ7UNJ9JA1yJ1JL5W4yqpD.
+- It is also the recorded rollback for Creatures batch 1 phase 1 (docs/dev-logs/CREATURES-BATCH1.md).

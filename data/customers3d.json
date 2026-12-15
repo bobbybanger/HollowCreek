@@ -36,7 +36,7 @@
     }
   },
   "meta": {
-    "setting": "Route 9 Gas-N-Go, Hollow Creek, Kentucky",
+    "setting": "Route 9 Gas-N-Go, Hollow Creek, Georgia",
     "year": 2005,
     "playerName": null,
     "shiftStart": "22:00",
@@ -202,7 +202,7 @@
       "archetype": "salesman-from-1952",
       "appearance": "Thin, ageless white man in a wool charcoal suit, skinny black tie, and a felt fedora. Not a wrinkle. Not a raindrop on him, though it is pouring. Pale polite smile, catalog-model posture, cedar on the clothes and river mud underneath. Hands very clean.",
       "dialogue": {
-        "greeting": "Good evening. Got a map of Kentucky? And Juicy Fruit, if you still carry it.",
+        "greeting": "Good evening. Got a map of Georgia? And Juicy Fruit, if you still carry it.",
         "talk": [
           {
             "id": "small",
@@ -212,7 +212,7 @@
           {
             "id": "where",
             "prompt": "Where you headed this late?",
-            "answer": "Lexington. A sales convention. Vacuums. God help me."
+            "answer": "Macon. A sales convention. Vacuums. God help me."
           },
           {
             "id": "date",
@@ -222,7 +222,7 @@
         ]
       },
       "purchase": {
-        "item": "MAP OF KENTUCKY + GUM",
+        "item": "MAP OF GEORGIA + GUM",
         "money": "$10 BILL, SERIES 1950",
         "sale": 3.49
       },
@@ -1565,7 +1565,7 @@
       "archetype": "suit",
       "appearance": "A tired-looking salesman in a wide collar off a decades-old catalog and a brown plaid jacket that almost belongs on this night. Almost. The smile is a sales smile. He sets a coin down like it should be enough, and has been enough, for a very long time.",
       "dialogue": {
-        "greeting": "Map of Kentucky, if you've got one. And Juicy Fruit. I can pay from this.",
+        "greeting": "Map of Georgia, if you've got one. And Juicy Fruit. I can pay from this.",
         "talk": [
           {
             "id": "small",
@@ -1575,7 +1575,7 @@
           {
             "id": "where",
             "prompt": "Where you headed this late?",
-            "answer": "Lexington, if the rain lets me. Sales. Always sales."
+            "answer": "Macon, if the rain lets me. Sales. Always sales."
           },
           {
             "id": "date",
@@ -1585,7 +1585,7 @@
         ]
       },
       "purchase": {
-        "item": "MAP OF KENTUCKY + GUM",
+        "item": "MAP OF GEORGIA + GUM",
         "money": "HALF-DIME, 1802",
         "sale": 3.49
       },
@@ -1608,7 +1608,7 @@
           "requiresProximity": true,
           "sanityCost": 2,
           "obvious": "The heater's busted and your breath clouds the glass. His doesn't, even as he waits for change on a coin that shouldn't spend. He isn't breathing.",
-          "subtle": "Your breath fogs the cold air. You don't see his, even when he talks about Lexington. The air over the little coin stays clear."
+          "subtle": "Your breath fogs the cold air. You don't see his, even when he talks about Macon. The air over the little coin stays clear."
         }
       ],
       "cameraCaption": {
@@ -1871,7 +1871,7 @@
       "type": "back-room",
       "triggerTime": "00:45",
       "timeCostMinutes": 12,
-      "description": "From the stockroom you hear Walter Hale's exact Night 1 greeting -- \"Got a map of Kentucky? And Juicy Fruit, if you still carry it.\" -- in Hale's voice. The man at the counter, if any, is not him yet. A 1952 catalog page is already waiting on the beer-cooler floor.",
+      "description": "From the stockroom you hear Walter Hale's exact Night 1 greeting -- \"Got a map of Georgia? And Juicy Fruit, if you still carry it.\" -- in Hale's voice. The man at the counter, if any, is not him yet. A 1952 catalog page is already waiting on the beer-cooler floor.",
       "clue": {
         "customerId": "n4-c5-ellis-calhoun",
         "text": "Hale is in the building before Calhoun arrives, or Calhoun is already here without a face you have seen."

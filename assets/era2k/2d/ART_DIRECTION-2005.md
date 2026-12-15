@@ -2,7 +2,7 @@
 
 Replaces the *date and look* lines of round-1 `ART_DIRECTION.md` (untouched). Everything else in that doc (readability rules, colourblind-safe decision panel, "no gore on children", tells) still applies.
 
-- **Mood:** Harlan County, **October 2005**. The fear is fluorescent, bureaucratic, and slightly wrong — now seen through a cheap **4-channel DVR** (teal-grey, 8x8 macroblocks, burned-in timestamp) instead of VHS. No scanlines, no phosphor bloom, no tracking bar.
+- **Mood:** Hollow Creek, Georgia, **October 2005**. The fear is fluorescent, bureaucratic, and slightly wrong — now seen through a cheap **4-channel DVR** (teal-grey, 8x8 macroblocks, burned-in timestamp) instead of VHS. No scanlines, no phosphor bloom, no tracking bar.
 - **Light:** cool CFL `#c8c4a8` inside, sodium `#c8641f` on the lot, monitor glow `#4b6e8a`. Tokens: `../palette-2000s.css`.
 - **Type:** Barlow Condensed (signage, notices, price cards), IBM Plex Mono / Share Tech Mono (OSD, LCD). Monoton is retired (the 70s neon sign). Logo: `../logo/logo-2005.svg`.
 - **Props that date the room:** flip phones, a lottery terminal, a CRT security monitor with a DVR, DVD rentals, energy drinks, ATM surcharge, "prepay after 10 PM", a clerk who can't open the safe.
