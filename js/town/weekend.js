@@ -59,7 +59,7 @@ export class Weekend {
       item('a2-broom', 'house', 'broom', 2.2, () => this.w().broomUp ? 'Lay the broom down' : 'Stand the broom up, straws up', () => this.toggleBroom()),
       item('a2-light', 'house', 'light', 2.2, () => this.w().porchOn ? 'Porch light is on' : 'Turn the porch light on', () => this.toggleLight()),
       item('a2-book', 'house', 'book', 2.2, () => 'The record book', () => this.book()),
-      item('a2-salt', 'house', 'salt', 2.2, () => 'Salt', () => this.laySalt(), () => !this.act().routines.saltLine),
+      item('a2-salt', 'house', 'salt', 2.2, () => 'Salt', () => this.laySalt(), () => !(this.act() && this.act().routines && this.act().routines.saltLine)),
       item('a2-radio', 'house', 'radio', 2.2, () => 'Porch radio', () => this.porchRadio()),
       item('a2-bed', 'house', 'bed', 2.4, () => 'Sleep', () => this.sleep()),
       item('a2-wait', 'house', 'wait', 2.6, () => 'Wait', () => this.waitNext()),
@@ -69,7 +69,7 @@ export class Weekend {
       item('a2-town', 'road', 'town', 2.6, () => 'Main Street', () => this.enter('main')),
       item('ms-exit', 'main', 'exit', 2.8, () => 'Back up to the ridge road', () => this.enter('road', { from: 'main' })),
       item('ms-bench', 'main', 'bench', 2.2, () => 'Sit a while', () => this.waitNext()),
-      item('ms-sheriff', 'main', 'sheriffDoor', 2.0, () => "Sheriff's office", () => this.game.toastMsg(this.npcs.live.has('boone') ? 'Locked. Boone does his Saturdays out on the steps.' : 'Locked. A card in the glass: CALL 911 OR WAIT ON THE STEPS.')),
+      item('ms-sheriff', 'main', 'sheriffDoor', 2.0, () => "Sheriff's office", () => { if (this.a3day) return; this.game.toastMsg(this.npcs.live.has('boone') ? 'Locked. Boone does his Saturdays out on the steps.' : 'Locked. A card in the glass: CALL 911 OR WAIT ON THE STEPS.'); }, () => !this.a3day),
       item('ms-post', 'main', 'postDoor', 2.0, () => 'Post office', () => this.game.toastMsg(this.npcs.live.has('loretta') ? 'Loretta is right there at the door.' : 'SATURDAY 9 TO 3. The lobby is dark.')),
       item('ms-grocery', 'main', 'groceryDoor', 2.0, () => "Pike's Grocery", () => this.game.toastMsg(this.npcs.live.has('junebug') ? 'June Bug runs it from the sidewalk on Saturdays. Ask him.' : 'Closed. A sign: BACK 7 A.M.')),
       item('ms-diner', 'main', 'dinerDoor', 2.0, () => "Miss Dess's", () => this.dinerDoor()),
@@ -584,13 +584,13 @@ export class Weekend {
     this.house.porch.intensity = this.w().porchOn ? 7 : 0;
     this.house.bulbMat.emissiveIntensity = this.w().porchOn ? 2.2 : 0;
     this.house.plate.visible = !this.w().plateEaten;
-    this.house.saltLine.visible = !!this.act().routines.saltLine;
+    this.house.saltLine.visible = !!(this.act() && this.act().routines && this.act().routines.saltLine);
     this.syncHouseLate();
   }
   toggleBroom(){
     const up = !this.w().broomUp;
     this.w().broomUp = up;
-    this.act().routines.broomByDoor = up;
+    if (this.act() && this.act().routines) this.act().routines.broomByDoor = up;
     this.syncMesh();
     this.game.toastMsg(up ? 'Straws up, by the door.' : 'You laid it down.');
     this.save();
@@ -598,7 +598,7 @@ export class Weekend {
   toggleLight(){
     const on = !this.w().porchOn;
     this.w().porchOn = on;
-    this.act().routines.porchLight = on;
+    if (this.act() && this.act().routines) this.act().routines.porchLight = on;
     this.syncMesh();
     const h = (this.minute / 60) % 24;
     this.game.toastMsg(on ? (h >= 17.4 && h < 18.6 ? 'On by 5:30. The ridge can see the house.' : 'The porch light is on.') : 'You switched it off.');
@@ -1154,7 +1154,7 @@ export class Weekend {
   update(dt){
     if (!this.active || this.busy || this._entering) return;
     if (this.game.camsOpen || !document.getElementById('sheet').hidden || (this.npcs && this.npcs.talking)) { /* time holds in a menu or a conversation */ }
-    else if (this.day === 'sun' ? !this.w().done && this.minute < 26 * 60 : this.day === 'mon' ? !this.w().done && this.minute < this.cliffAt() : !this.act().flags.partOne && this.minute < 1625){
+    else if (this.day === 'sun' ? !this.w().done && this.minute < 26 * 60 : this.day === 'mon' ? !this.w().done && this.minute < this.cliffAt() : !(this.act() && this.act().flags.partOne) && this.minute < (this.a3day ? 1290 : 1625)){
       const mul = this.game.waiting ? WAIT_MUL : 1;
       this.minute += dt * MIN_PER_SEC * mul;
     }
@@ -1197,7 +1197,7 @@ export class Weekend {
         this.save();
       }
     }
-    const late = this.minute >= 27 * 60 && !this.w().punched && !this.act().flags.partOne;
+    const late = !this.a3day && this.minute >= 27 * 60 && !this.w().punched && !(this.act() && this.act().flags.partOne);
     if (late){
       this.loom += dt;
       const need = this.eng.testMode ? 0.45 : (this.zone === 'lot' ? 14 : 5);

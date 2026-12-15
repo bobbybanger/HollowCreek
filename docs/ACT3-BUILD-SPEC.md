@@ -149,7 +149,7 @@ Each milestone is independently playable and deployable. Estimates are weekly-us
 - **Phone-perf risk:** extra actors in the station (P1).
 - **Test plan:** debt thresholds forced via a debug setter; each modifier visible once; habit bonus on and off; perf deltas against the M1 baseline.
 
-### M3 — Wednesday day: the records room, "See 1853"   **6–8%**
+### M3 — Wednesday day: the records room, "See 1853"   **6–8%**   — **BUILT Dec 14, 2026** (hidden from players; see docs/dev-logs/ACT3-M3-PROGRESS.md). Tuesday daytime is now walkable too.
 - **Scope:** records-room interior; Judith (first appearance); the 1853 map with the elevation line; the 1968 form and Mrs. Albright's letters; the Ray and Judith scene and "Show them."; H9 (gated); notes 16–18; the zone's gating and prewarm.
 - **Assets:** canvas map, ledger and letter textures; a CC0 rig for Judith.
 - **Phone-perf risk:** low (one small interior). NPC dressing quality (pose and clipping sweep).

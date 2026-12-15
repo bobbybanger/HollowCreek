@@ -443,7 +443,7 @@ Planned on Dec 14, 2026. Bobby chose the full act. M1 and M2 are built but not y
 |---|---|---|---|
 | M1 | Act III shell and Tuesday, "Clock In Again" (generalized shift loop, handoff, Tue–Fri calendar, payroll choice) | 7–9% | **Done (Dec 14, 2026; hidden from players)** |
 | M2 | Station systems (Quiet Accounting, Second Shift on the floor, habit bonuses, the Toll Man), Wednesday night, Tuesday daytime | 6–8% | **Done (Dec 14, 2026; hidden from players)** |
-| M3 | Wednesday day: records room, Judith, the 1853 map (H9) | 6–8% | Planned |
+| M3 | Wednesday day: records room, Judith, the 1853 map (H9); walkable Act III days | 6–8% | **Done (Dec 14, 2026; hidden from players)** |
 | M4 | Thursday day: the register and quilt, Corinne (H10, H11) | 6–8% | Planned |
 | M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |
 | M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% | Planned |

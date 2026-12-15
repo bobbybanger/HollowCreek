@@ -321,7 +321,7 @@ function crtUpdate(t, dt){
   { const G0 = G(); fx.dvrGlitch = Math.max(0, (60 - (G0.sanity ?? 100)) / 120);
     const ds = game.dvrDate ? game.dvrDate() : '10/24/2005', mm = /^(\d+)\/(\d+)\/(\d+)/.exec(ds) || [0,10,24,2005];
     const mins = (G0.clock || 0); fx.dvrTime = new Date(+mm[3], +mm[1]-1, +mm[2], 22, 0, 0); fx.dvrTime.setMinutes(fx.dvrTime.getMinutes() + mins); fx.dvrTime.setSeconds(Math.floor((t*7) % 60));
-    if(G0.phase === 'weekend' && game.weekend){ const when = new Date(2005, 9, 29, 0, 0, 0); when.setMinutes(game.weekend.minute || 0); fx.dvrTime = when;
+    if(G0.phase === 'weekend' && game.weekend){ const a3d = game.weekend.a3day; const when = a3d ? new Date(2005, 10, a3d === 'wed' ? 2 : 1, 0, 0, 0) : new Date(2005, 9, 29, 0, 0, 0); when.setMinutes(game.weekend.minute || 0); fx.dvrTime = when;
       if(game.weekend.locksCam2) fx.dvrGlitch = Math.max(fx.dvrGlitch, (game.weekend.act() && game.weekend.act().debt >= 6) ? 0.85 : 0.62); } }
   const forceCrt = !!(game.weekend && game.weekend.forceCrt);
   const period = game.camsOpen ? 1/15 : (forceCrt ? 0.45 : 1/8);

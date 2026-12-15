@@ -523,3 +523,18 @@ body.town-choosing #toast{visibility:hidden}
   #act3-soon .soon-menu{display:flex;flex-direction:row;gap:10px;margin-top:6px;width:auto}
   #act3-soon .soon-menu .btn{font-size:15px;padding:8px 14px;white-space:nowrap;min-width:0;width:auto}
 }
+
+/* Act III M3: daytime town captions. Long descriptions scroll instead of clipping (touch dialogue has pointer-events:none,
+   so Act III pages long captions on tap), and the zone toast moves to the bottom so it never covers the USE prompt. */
+body.a3-day #dialogue{overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.a3-day.touch:not(.panel-open) #dialogue{max-height:34dvh}
+@media (orientation:landscape) and (max-height:500px){
+  body.a3-day.touch:not(.panel-open) #dialogue{max-height:46dvh}
+  body.a3-day.touch:not(.panel-open) #toast{top:auto;bottom:calc(var(--sa-b, 0px) + 10px);z-index:7}
+}
+body.a3-day #dialogue.a3-paged::after{content:'▼ TAP';position:absolute;right:8px;bottom:2px;font-size:11px;color:var(--amber,#e0a040)}
+body.a3-day #dialogue{position:absolute}
+/* Portrait touch: the zone toast was placed under the DVR block, where it covered the top-anchored description box. */
+@media (orientation:portrait){
+  body.a3-day.touch:not(.panel-open) #toast{top:auto;bottom:calc(var(--sa-b, 0px) + 10px);z-index:7}
+}

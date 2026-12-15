@@ -349,3 +349,12 @@ A day scene before Tuesday night. The broom has moved if the Rider got in during
 - tyler.reportStopped: TYLER: talked down. No shovel.
 - tyler.reportLoose: TYLER: last seen turning toward the low road.
 - dawn (night 7): Dale hangs up his coat and doesn't look at the rack this time, which is worse. "Go on home," he says. "Get some sleep. Thursday's the revival. They'll want everybody there that can stand."
+
+## M3 as built (Dec 14, 2026, hidden from players)
+
+- **Walkable Act III days.** Tuesday (Nov 1, from 11:40 AM) and Wednesday (Nov 2, from 10:30 AM) use the Act II town: the ridge house, the ridge road, Main Street, and the new records room. Miss Dess brings the caramel cake to the house on Tuesday from 1:00 PM (eat +4 Sanity, decline −2). The day ends at 9:30 PM and the night shift starts. The station lot is closed during the day ("Not yet. Your shift starts at ten tonight.").
+- **The records room (Wednesday).** County clerk's room off Main Street, reached through the sheriff's door. Olive and cream walls, steel cabinets to the ceiling, a reading table. Judith Boone Tate stands behind the table; Ray is by the window, hat in his hands.
+- **Documents.** The 1853 map (the red line, "store, 1958" above it, "old foundation" below; margin: "Below the line: no building. No digging. See 1853."), the 1968 county form (seven lines, the seventh scratched out, NO ACTION), and the letters box (1968–1974, NO REPLY). Each adds a note (16–18).
+- **The gate.** Judith will not show the county ledger on her own. Only after Ray says "Show them" does she bring it out. The approved H9 text is shown, followed by Judith: "My great-grandfather wrote 'no count was made' like it was a good thing." If Ray does not come, the ledger stays closed.
+- **Tone.** The burial ground history is presented plainly, through the county's own papers, without spectacle.
+
