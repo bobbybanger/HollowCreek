@@ -6,6 +6,10 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Trailer v2: a brand-new full-game trailer — Dec 15, 2026
+
+New script, new footage and a new edit (75.6 s, 16:9 1080p and 9:16). Shows the Act I night counter, four Act I creatures (Skipping Record, Static Man, Drowned Hitcher, One in the Glass), the Act II town and station lot (Barefoot Pilgrim, distant), a short Act III mood tease, the three radio stations and the ElevenLabs score, with Miss Bernie narration (Kelli LaShae). Tooling and notes only: [trailer/v2](trailer/v2/README.md); videos are not committed. No game code changed, no deploy.
+
 ## Controls pass: two-finger touch, mouse + keys, stuck-after-choice fix — Dec 14, 2026
 
 Live at https://grave-shift-3d.vercel.app (deploy dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5; rollback dpl_6JqRPcwRgAvJR1263c515ytvdtta).
