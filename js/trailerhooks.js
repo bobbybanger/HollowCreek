@@ -18,7 +18,7 @@ export function installTrailerHooks(GS3D){
     for(const h of list.values()){ const a = h.actor; if(!a || !a.root.parent) continue;
       if(h.chasing && GS3D.player){ h.chaseT -= dt; if(h.chaseT <= 0){ h.chaseT = 0.6; const p = GS3D.player.pos; A.walkTo(a, [[p.x, p.z]], () => {}); } }
       if(h.frozen){ a.path = []; a.legs = []; a.root.rotation.y = h.yaw; a.faceYaw = h.yaw;
-        if(h.sway){ a.root.rotation.z = Math.sin(t * 0.7 + h.ph) * 0.035; if(a.head){ a.head.rotation.z += Math.sin(t * 0.45 + h.ph) * 0.18 + h.tilt; a.head.rotation.x += 0.08; } } } }
+        if(h.sway){ a.root.rotation.z = Math.sin(t * 0.7 + h.ph) * 0.035; if(a.head){ a.head.rotation.z += Math.sin(t * 0.45 + h.ph) * 0.18 + h.tilt; a.head.rotation.x += 0.08; if(a._lastQ) a._lastQ.copy(a.head.quaternion); } /* absolute: Actors restores the pose next frame, no accumulation */ } } }
   };
   const spawn = (type, pos = [0, 12], opts = {}) => {
     if(!MONSTER_GLBS.includes(type)) throw new Error('unknown monster type ' + type + ' (use ' + MONSTER_GLBS.join(', ') + ')');

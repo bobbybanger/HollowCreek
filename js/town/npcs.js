@@ -225,7 +225,8 @@ export class TownNPCs {
         const blocked = Math.hypot(p.x - P.x, p.z - P.z) < 0.62 && ((p.x - P.x) * dx + (p.z - P.z) * dz) > 0;
         if (d < 0.08){ a.route.shift(); if (!a.route.length){ if (a.onDone){ const f = a.onDone; a.onDone = null; f(); continue; } a.faceYaw = a.homeYaw; } }
         else if (!blocked){
-          const step = Math.min(d, 1.25 * dt);
+          const last = a.route.length === 1, sp = last ? Math.max(0.45, Math.min(1.25, d / 0.6 * 1.25)) : 1.25; // ease into the last waypoint
+          const step = Math.min(d, sp * dt); a._sp = sp;
           P.x += dx / d * step; P.z += dz / d * step;
           a.faceYaw = Math.atan2(dx, dz); moving = true;
         }
@@ -236,12 +237,13 @@ export class TownNPCs {
         a.faceYaw = Math.atan2(p.x - a.root.position.x, p.z - a.root.position.z);
         a.root.position.y = a.baseY;
       } else { a.faceYaw = a.homeYaw; a.root.position.y = a.baseY; }
-      // ease the turn
-      let dy = (a.faceYaw - a.root.rotation.y) % (Math.PI * 2);
-      if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2;
-      a.root.rotation.y += dy * Math.min(1, dt * 6);
+      // turn with a capped angular speed (CHARACTER-FIXES §3): 4 rad/s walking, 2.5 rad/s standing; yaw kept in -PI..PI
+      const dy = wrapPi(a.faceYaw - a.root.rotation.y), cap = (moving ? 4.0 : 2.5) * dt;
+      a.root.rotation.y = wrapPi(a.root.rotation.y + Math.sign(dy) * Math.min(Math.abs(dy), Math.abs(dy) * Math.min(1, dt * 6) + 0.0001, cap));
       if (a.body){ a.body.x = a.root.position.x; a.body.z = a.root.position.z; }
-      if (a.walk && a.idle){ a.walk.weight = moving ? 1 : 0; a.idle.weight = moving ? 0 : 1; a.mv = moving ? 1 : 0; a.vel = moving ? 1.2 : 0; }
+      if (a.walk && a.idle){ const k = 1 - Math.exp(-dt / 0.07); a.mv = (a.mv || 0) + ((moving ? 1 : 0) - (a.mv || 0)) * k; // ~0.2 s crossfade
+        a.walk.weight = a.mv; a.idle.weight = 1 - a.mv; a.vel = moving ? (a._sp || 1.25) : 0;
+        if (a.clipSpeed) a.walk.timeScale = Math.max(0.6, Math.min(1.6, (a._sp || 1.25) / a.clipSpeed)); }
     }
     // Boone's cruiser pulls out and goes north, out of sight past the trees
     const C = this.wk.main && this.wk.main.cars.patrol;
@@ -331,3 +333,4 @@ export class TownNPCs {
     this.game.say(r.label, r.text, { radio: true });
   }
 }
+function wrapPi(x){ x = (x + Math.PI) % (Math.PI * 2); if (x < 0) x += Math.PI * 2; return x - Math.PI; }

@@ -112,7 +112,9 @@ export class Actors {
     const acc = new THREE.Group(); root.add(acc);
     const headY = H - 0.12;
     if(monId){ /* the monster rig brings its own hat, veil, badge */ }
-    else if(id && !id.bernie){ this.dressHead(acc, id, cust, model, v2k); const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; acc.scale.set(hs*(id.w||1)**0.6, hs, hs*(id.w||1)**0.35); }
+    else if(id && !id.bernie){ const hs = model!=='woman' ? Math.pow(H/1.76, 0.8) : 1; const sx = hs*(id.w||1)**0.6, sz = hs*(id.w||1)**0.35;
+      if(id.beard && head) acc.userData.fit = headFit(root, body, head, sx, hs, sz);
+      this.dressHead(acc, id, cust, model, v2k); acc.scale.set(sx, hs, sz); }
     else this.legacyHead(acc, look, tellKinds);
     // the trucker rig wears a cap; drop it when the identity card brings its own hat or mask
     if(v2k && acc.userData && (acc.userData.hat || acc.userData.mask)) body.traverse(n=>{ if(/^prop_cap/.test(n.name)) n.visible = false; });
@@ -272,11 +274,13 @@ export class Actors {
     if(id.hat && id.hat.t!=='straw') this.hat(acc, id.hat);
     if(id.mask) this.mask(acc, id.mask);
     const hairMat = new THREE.MeshStandardMaterial({color: new THREE.Color(id.hair||0x2a2018), roughness: id.wet||id.plastered ? 0.3 : 0.8});
-    if(id.beard){ const full = id.beard==='full';
-      const bm = new THREE.MeshStandardMaterial({color: new THREE.Color(id.beardCol||id.hair), roughness: 0.95, transparent: !full, opacity: full?1:0.55});
-      const bd = new THREE.Mesh(new THREE.SphereGeometry(full?0.112:0.108, 18, 10, Math.PI*0.5-1.25, 2.5, Math.PI*0.5, Math.PI*0.36), bm);
-      bd.scale.set(1, full?1.15:1.0, full?1.12:1.04); bd.position.set(0, full?-0.035:-0.03, 0.005); acc.add(bd);
-      if(full){ const mus = new THREE.Mesh(new THREE.CapsuleGeometry(0.012,0.055,3,6), bm); mus.rotation.z = Math.PI/2; mus.position.set(0,-0.06,0.108); acc.add(mus); } }
+    if(id.beard){ const full = id.beard==='full' && !lite; // CHARACTER-FIXES §1: fitted shell, hair material, stubble as an alpha-tested decal
+      const f = acc.userData.fit || FIT_DEFAULT; const col = new THREE.Color(id.beardCol||id.hair||0x2a2018);
+      let bm;
+      if(full){ bm = hairMat.color.equals(col) ? hairMat : hairMat.clone(); bm.color.copy(col); bm.roughness = 0.92; bm.bumpMap = beardBump(); bm.bumpScale = 0.6; }
+      else { bm = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color(id.skin||0x6a4a38), 0.35), roughness: 0.95, map: stubbleTex(), alphaTest: 0.5, transparent: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
+      const bd = new THREE.Mesh(beardGeo(full), bm); bd.scale.set(f.rx + (full?0.008:0.003), f.ry + (full?0.008:0.003), f.rz + (full?0.01:0.003)); bd.position.set(f.cx, f.cy, f.cz);
+      bd.userData.beard = true; acc.add(bd); }
     if(!lite && (id.longHair || id.plastered || id.ponytail || id.bun)){
       if(id.longHair || id.plastered){ const lh = new THREE.Mesh(new THREE.SphereGeometry(0.118,16,10,Math.PI*0.5+0.9, Math.PI*2-1.8, 0.15, Math.PI*0.75), hairMat); lh.scale.set(1.02, id.plastered?1.35:1.2, 1.02); lh.position.y = id.plastered?-0.05:-0.03; acc.add(lh); }
       if(id.bun){ const b = new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8), hairMat); b.position.set(0,0.04,-0.115); acc.add(b); }
@@ -446,24 +450,32 @@ export class Actors {
       // head: humans glance, monsters with stare tells lock onto the player
       a.root.updateMatrixWorld(true);
       if(a.head){
-        if(!a.headAnimated) a.head.quaternion.copy(a.headBase);
-        const stare = a.kinds.has('noBlink') || a.kinds.has('stare') || a.cust.boss;
+        // CHARACTER-FIXES §2: absolute head pose every frame (never +=), yaw about world-up expressed in the head's parent space
+        const hq = a.head.quaternion; if(!a._headPose){ a._headPose = new THREE.Quaternion(); a._lastQ = new THREE.Quaternion(); a._gazeT = 1 + Math.random()*3; a._gazeOn = Math.random() < 0.5; }
+        if(!a.headAnimated) hq.copy(a.headBase); else if(a._hadQ && hq.equals(a._lastQ)) hq.copy(a._headPose); // the mixer did not write the head this frame: undo last frame's yaw
+        a._headPose.copy(hq);
+        const monster = !!(a.cust.isMonster || a.creatureRevealed);
+        const stare = (monster && (a.kinds.has('noBlink') || a.kinds.has('stare'))) || a.cust.boss;
         const near = a.root.position.distanceTo(camPos) < 6;
-        // glance toward the player when near; ease back to neutral otherwise (no snap when the glance condition flips)
-        let want = 0, rate = 3;
-        if(near && (stare || (!moving && Math.sin(ctx.t*0.4 + a.root.id) > -0.3))){
-          const hp0 = a.head.getWorldPosition(tmp); const wv = new THREE.Vector3().subVectors(camPos, hp0);
-          const localYaw = Math.atan2(wv.x, wv.z) - a.root.rotation.y; const clamp = stare ? 1.4 : 0.6;
-          want = Math.max(-clamp, Math.min(clamp, wrap(localYaw))); rate = stare ? 10 : 3;
+        // humans: look 1.5-4 s, look away 2-6 s (gaze breaks); monsters with stare tells lock on
+        a._gazeT -= dt; if(a._gazeT <= 0){ a._gazeOn = !a._gazeOn; a._gazeT = a._gazeOn ? 1.5 + Math.random()*2.5 : 2 + Math.random()*4; }
+        let want = 0, rate = 4;
+        if(near && (stare || (!moving && a._gazeOn))){
+          const hp0 = a.head.getWorldPosition(tmp); _wv.subVectors(camPos, hp0);
+          const localYaw = Math.atan2(_wv.x, _wv.z) - a.root.rotation.y; const clamp = stare ? 1.4 : 0.6;
+          want = Math.max(-clamp, Math.min(clamp, wrap(localYaw))); rate = stare ? 10 : 4;
         }
-        a.headYaw = lerp(a.headYaw||0, want, 1 - Math.exp(-dt*rate));
-        if(Math.abs(a.headYaw) > 0.0005) a.head.rotateOnWorldAxis(new THREE.Vector3(0,1,0), a.headYaw);
-        // accessories follow the head bone
-        a.head.updateMatrixWorld(true); const hp = a.head.getWorldPosition(new THREE.Vector3());
-        a.acc.position.copy(hp).sub(a.root.position).applyAxisAngle(new THREE.Vector3(0,1,0), -a.root.rotation.y); a.acc.position.y += 0.08;
-        a.acc.rotation.y = (a.headYaw||0) * (a.kinds.has('noBlink')?1:0.8);
+        const prevYaw = a.headYaw||0; let ny = lerp(prevYaw, want, 1 - Math.exp(-dt*rate));
+        if(!stare){ const cap = 2.5*dt; ny = prevYaw + Math.max(-cap, Math.min(cap, ny - prevYaw)); ny = Math.max(-0.6, Math.min(0.6, ny)); }
+        a.headYaw = ny;
+        if(a.head.parent){ a.head.parent.getWorldQuaternion(_pq).invert(); _up.set(0,1,0).applyQuaternion(_pq).normalize(); _yq.setFromAxisAngle(_up, a.headYaw); hq.copy(_yq).multiply(a._headPose); }
+        a._lastQ.copy(hq); a._hadQ = true;
+        // accessories follow the head bone exactly (no 0.8 factor)
+        a.head.updateMatrixWorld(true); const hp = a.head.getWorldPosition(_hp);
+        a.acc.position.copy(hp).sub(a.root.position).applyAxisAngle(_Y, -a.root.rotation.y); a.acc.position.y += 0.08;
+        a.acc.rotation.y = a.headYaw;
         // breath puffs when it's cold and they're near the counter
-        if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.8+Math.random(); const yawB = a.root.rotation.y + (a.headYaw||0); const f = new THREE.Vector3(0,a.p2?0.07:0.02,a.p2?0.14:0.12).applyAxisAngle(new THREE.Vector3(0,1,0), yawB); const dir = new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0), yawB); this.breath(hp.clone().add(f), dir); } }
+        if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.8+Math.random(); const yawB = a.root.rotation.y + (a.headYaw||0); const f = _bf.set(0,a.p2?0.07:0.02,a.p2?0.14:0.12).applyAxisAngle(_Y, yawB); const dir = new THREE.Vector3(0,0,1).applyAxisAngle(_Y, yawB); this.breath(hp.clone().add(f), dir); } }
       }
       // lagging / wrong shadow twin
       if(a.shadowTwin){ a.lag.lerp(a.root.position, Math.min(1, dt*1.2)); a.shadowTwin.position.copy(a.lag); a.shadowTwin.rotation.y = a.root.rotation.y + Math.sin(ctx.t*0.7)*0.4; }
@@ -482,3 +494,42 @@ export class Actors {
 const lerp = (a,b,t)=>a+(b-a)*t;
 const wrap = (x)=>{ while(x>Math.PI) x-=Math.PI*2; while(x<-Math.PI) x+=Math.PI*2; return x; };
 const lerpAngle = (a,b,t)=> a + wrap(b-a)*t;
+
+// ---- character fixes helpers (CHARACTER-FIXES.md §1/§2); module scratch objects: no per-frame allocation ----
+const _wv = new THREE.Vector3(), _pq = new THREE.Quaternion(), _up = new THREE.Vector3(), _yq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _Y = new THREE.Vector3(0,1,0), _bf = new THREE.Vector3();
+const FIT_DEFAULT = { rx: 0.085, ry: 0.11, rz: 0.1, cx: 0, cy: -0.02, cz: 0.0 };
+// Measure the head (vertices skinned mostly to the Head bone) in accessory space: centre + half extents.
+// acc sits at the head bone + 0.08 m (root-local), scaled by (sx, sy, sz) after dressing; values are returned in that scaled space.
+function headFit(root, body, head, sx, sy, sz){
+  try{
+    root.updateMatrixWorld(true); const hw = head.getWorldPosition(new THREE.Vector3()); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const hl = hw.clone().applyMatrix4(inv); hl.y += 0.08;
+    const min = new THREE.Vector3(1e9,1e9,1e9), max = new THREE.Vector3(-1e9,-1e9,-1e9), v = new THREE.Vector3(); let n = 0;
+    body.traverse(m=>{ if(!m.isSkinnedMesh) return; const bi = m.skeleton.bones.indexOf(head); if(bi < 0) return; const g = m.geometry, P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; if(!SI) return;
+      for(let i = 0; i < P.count; i++){ let w = 0; for(let k = 0; k < 4; k++) if(SI.getComponent(i,k) === bi) w += SW.getComponent(i,k); if(w < 0.6) continue;
+        v.fromBufferAttribute(P, i); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv).sub(hl); min.min(v); max.max(v); n++; } });
+    if(n < 30) return FIT_DEFAULT;
+    const c = min.clone().add(max).multiplyScalar(0.5), e = max.clone().sub(min).multiplyScalar(0.5);
+    const f = { cx: c.x/sx, cy: c.y/sy, cz: c.z/sz, rx: e.x/sx, ry: e.y/sy, rz: e.z/sz };
+    if(!(f.rx > 0.04 && f.rx < 0.2 && f.ry > 0.05 && f.ry < 0.25 && f.rz > 0.05 && f.rz < 0.25)) return FIT_DEFAULT;
+    return f;
+  }catch(e){ return FIT_DEFAULT; }
+}
+// unit-sphere shell over the lower front of the head (cheek line to under the chin); edges sink 6% into the face so no rim shows
+const _beardGeo = {};
+function beardGeo(full){
+  const k = full ? 'f' : 's'; if(_beardGeo[k]) return _beardGeo[k];
+  const phi0 = Math.PI*0.5 - 1.2, phiL = 2.4, th0 = Math.PI*(full ? 0.56 : 0.6), thL = Math.PI*(full ? 0.4 : 0.32);
+  const g = new THREE.SphereGeometry(1, 22, 12, phi0, phiL, th0, thL); const P = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3();
+  for(let i = 0; i < P.count; i++){ v.fromBufferAttribute(P, i); const u = uv.getX(i), t = uv.getY(i);
+    const edge = Math.min(u, 1-u, 1-t) ; const sink = edge < 0.12 ? (1 - edge/0.12) * 0.06 : 0; // soft edges: cheek sides and the top (lip/cheek line)
+    v.multiplyScalar(1 - sink); if(full && t < 0.25) v.y -= (0.25 - t) * 0.12; P.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return (_beardGeo[k] = g);
+}
+let _stub = null, _bump = null;
+function stippleCanvas(n, density, soft){ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.clearRect(0,0,128,128);
+  let s = 1234567; const rnd = ()=>((s = (s*16807) % 2147483647) / 2147483647);
+  for(let i = 0; i < n; i++){ const x = rnd()*128, y = rnd()*128; const ex = Math.min(x, 128-x, 128-y)/128; if(soft && rnd() > Math.min(1, ex*6)) continue; g.fillStyle = soft ? '#fff' : (rnd() < 0.5 ? '#000' : '#888'); g.fillRect(x, y, density, density); }
+  return c; }
+function stubbleTex(){ if(_stub) return _stub; const t = new THREE.CanvasTexture(stippleCanvas(2600, 1.6, true)); t.colorSpace = THREE.SRGBColorSpace; return (_stub = t); }
+function beardBump(){ if(_bump) return _bump; const c = stippleCanvas(5000, 1, false); const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#ccc'; g.fillRect(0,0,128,128); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return (_bump = t); }
