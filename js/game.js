@@ -673,7 +673,13 @@ export class Game {
   say(speaker, text, opts={}){
     if (this._autoSay) return Promise.resolve();
     return new Promise(res=>{
-      const d = this.dlg; clearInterval(d.timer); if(d.res && !d.wait){ const r = d.res; d.res = null; r(); }
+      const d = this.dlg; clearInterval(d.timer);
+      // CONTROLS.md stuck-after-choice fix: a passing line (radio, bark) used to overwrite a line the player still had to tap
+      // (or the town choice box). The waiting conversation never resolved and the controls it had switched off never came back.
+      // Now a passing line never takes the box from a blocking one; it shows as a toast instead.
+      const blocking = (d.wait && d.res) || $('dialogue').classList.contains('choosing');
+      if(blocking && !opts.wait){ this.toastMsg(speaker + ': ' + (text.length > 90 ? text.slice(0, 88) + '…' : text)); res(); return; }
+      if(d.res){ const r = d.res; d.res = null; if(d.waiting){ d.waiting = false; this.e.setControl(true); } r(); }
       $('dialogue').hidden = false; $('dlg-speaker').textContent = speaker; $('dlg-speaker').className = 'dlg-speaker'+(opts.radio?' radio':'');
       $('dialogue').classList.remove('ticker','expanded'); d.radio = !!opts.radio && !opts.wait;
       d.full = text; d.n = 0; d.typing = true; d.waiting = false; d.wait = !!opts.wait; d.res = res; $('dialogue').classList.remove('waiting');
@@ -682,7 +688,7 @@ export class Game {
       // typewriter runs in the main loop (typeTick): pauses with the game, no setInterval drift (PERFORMANCE §4, MECHANICS §2)
       d.cps = opts.radio ? 70 : (TEXT_SPEEDS[(this.e.settings && this.e.settings.textSpeed) || 'fast'] || 120); d.acc = 0; d.el = el;
       if(d.cps === Infinity){ this.finishTyping(); return; }
-      clearTimeout(this.dlgHide); if(!opts.wait && !(d.radio && IS_TOUCH)) this.dlgHide = setTimeout(()=>{ if(!this.dlg.wait && !this.panelOpen) $('dialogue').hidden = true; }, 9000 + text.length*25);
+      clearTimeout(this.dlgHide); if(!opts.wait && !(d.radio && IS_TOUCH)) this.dlgHide = setTimeout(()=>{ if(!this.dlg.wait && !this.panelOpen && !$('dialogue').classList.contains('choosing')) $('dialogue').hidden = true; }, 9000 + text.length*25);
     });
   }
   typeTick(dt){ const d = this.dlg; if(!d || !d.typing || !d.el || this.G.paused) return; d.acc += dt * d.cps; const n = Math.min(d.full.length, Math.floor(d.acc)); if(n !== d.n){ d.n = n; d.el.textContent = d.full.slice(0, n); } if(d.n >= d.full.length) this.finishTyping(); }

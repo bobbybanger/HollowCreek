@@ -278,3 +278,9 @@ body:has(#weekend-card.active) .dvr,
 body:has(#part1-card.active) .dvr,
 body:has(#part2-card.active) .dvr,
 body.cams-open .dvr{visibility:hidden!important}
+/* CONTROLS.md: the night banner fades out with opacity only; its text lines used to keep catching touches in the middle
+   of the screen after it faded, eating look drags. Clickable only while shown (tap to clock in). */
+#night-banner.show,#night-banner.show *{pointer-events:auto}
+#night-banner:not(.show),#night-banner:not(.show) *{pointer-events:none!important}
+/* multi-touch surfaces: no browser pan/zoom/selection on the stick, look area or play surface */
+#touch,#stick,#look-zone,#gl{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "note": "Creature types (CREATURES.md). Names are PROPOSED pending Bobby's approval; designId = the handoff's design label. status batch1 = implemented in Creatures batch 1; designed = spec only (docs/handoff/CREATURES.md). The Hollow makes every one of them; none is a dead person.",
+ "note": "Creature types (CREATURES.md). Names are APPROVED canon (Bobby, Dec 14, 2026); designId = the handoff's design label. status batch1 = implemented in Creatures batch 1; designed = spec only (docs/handoff/CREATURES.md). The Hollow makes every one of them; none is a dead person.",
  "kit": {
   "stretch": "K1",
   "face": "K2",
