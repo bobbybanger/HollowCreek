@@ -96,6 +96,7 @@ glTF-Transform (MIT), sharp (Apache-2.0), esbuild (MIT), Playwright (Apache-2.0)
 
 - Miss Bernie's voice lines: generated with ElevenLabs (voice "Kelli LaShae"), eleven_v3, on the owner's paid plan.
 - Radio music (WHCR 101.3, WGHC 1170, WSOL 96.9): since Dec 14, 2026 each station plays an original instrumental generated with ElevenLabs Music (`assets/audio/music/hc-radio-*.mp3`); the old procedural WebAudio beds remain as a fallback. All song titles and artists are fictional.
+- **The dark Hollow Creek theme** (Dec 15, 2026; `assets/audio/music/hc-theme-dark.mp3`, `hc-theme-dark-radio.mp3`): an original theme with a few whispered, wordless and half-sung lines generated with ElevenLabs Music (eleven_music_v2_5) on the owner's Starter plan; the file is normalized and faded with ffmpeg. It replaces the title track.
 - **The score** (Dec 14, 2026; `assets/audio/music/hc-title`, `hc-night-counter`, `hc-night-tense`, `hc-town-day`, `hc-records`, `hc-ending`, plus the three radio tracks): nine original instrumentals (the records-room piece is wordless humming) generated with ElevenLabs Music (model eleven_music_v2_5) on the owner's Starter plan, then loop-crossfaded and loudness-normalized with ffmpeg (free software). No real artists, songs, lyrics or samples are referenced. Prompts: docs/handoff/MUSIC.md.
 
 

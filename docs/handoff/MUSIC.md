@@ -5,7 +5,8 @@ Added Dec 14, 2026 on branch `cursor/music-score`. Bobby asked for "better music
 ## What plays where
 | Cue id | File (assets/audio/music/) | Length | Loop | Plays when |
 |---|---|---|---|---|
-| title | hc-title.mp3 | 57 s | yes | Title screen (starts on the first tap/key: mobile autoplay unlock) |
+| title | hc-theme-dark.mp3 (stereo, desktop) / hc-theme-dark-radio.mp3 (mono, phones) | 140 s | yes | **The dark Hollow Creek theme** on the title screen and menus, incl. the Act III Coming Soon screen (starts on the first tap/key: mobile autoplay unlock). Replaced hc-title.mp3 (removed from the repo; master still on the box) |
+| radio_theme | hc-theme-dark-radio.mp3 | 140 s | yes | About 1 tune in 4 on WGHC 1170 or WSOL 96.9 the theme bleeds in as "Hollow Creek (no station ID)"; the buffer is freed when the station changes |
 | night | hc-night-counter.mp3 (mono, 80 kbps) | 86 s | yes | Every shift at the counter (Acts I and III), intros, night report, resolving; Act II after 7 PM |
 | tense | hc-night-tense.mp3 (mono, 80 kbps) | 56 s | yes | Tension layer over night/town beds (see below) |
 | town | hc-town-day.mp3 | 88 s | yes | Act II town by day (all zones except the church) |
@@ -78,3 +79,7 @@ Prompt: Cinematic Southern Gothic horror ending cue: a solo slide guitar plays a
 - Nothing has been auditioned in-game by a human yet beyond Bobby listening to the raw tracks; mix levels (Music.vol, per-cue g in CUE) are starting values.
 - No separate MUSIC volume setting yet (add a row to renderSettings and call `Music.setVolume`).
 - Church scenes, the Act III Thursday/Friday set pieces and Act IV have no dedicated cues; add ids to TRACKS/CUE and a branch in `Music.scene()`.
+
+
+## The dark theme (Dec 15, 2026)
+Bobby asked for a theme song that is twisted and dark rather than the happy trailer song, and makes Hollow Creek instantly recognizable. One ElevenLabs Music take (eleven_music_v2_5, 140 s, 1,050 credits). Prompt: a slow twisted lullaby built on one simple four-note descending minor hook, first on detuned slide guitar and an out-of-tune upright piano, then repeating and warping (tape wobble, pitch drift, dissonance) with a warped wordless gospel-choir hum, creaking porch, cicadas, low drone and AM static; whispered half-sung lines ("Hollow Creek, Hollow Creek / Leave the porch light on"); minor key about 58 bpm; clean ending on one lone slide-guitar note. Canon check: no mention of the dead or the Haint, no sacred or Native names. The happy v3 trailer song is not in the game. Since a model decides the exact notes, listen and note the actual hook here if a later pass wants to reprise it in other cues. File choice: phones get the mono file because a 140 s stereo buffer decodes to about 49 MB (mono about 24 MB).

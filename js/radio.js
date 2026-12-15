@@ -51,7 +51,10 @@ export const Radio = {
   stop(){ this.on = false; this.apply(); this.stopFile(); if(this.timer){ clearInterval(this.timer); this.timer = null; } },
   // ---- file playback (the score's three radio tracks) ----
   loadFile(){
-    const id = this.station().id, key = 'radio_' + id; this.stopFile(); this.fileState = 'loading'; this.fileFor = id;
+    const id = this.station().id; this.stopFile(); this.fileState = 'loading'; this.fileFor = id;
+    // the dark Hollow Creek theme sometimes bleeds in on WGHC or WSOL (about 1 tune in 4); the title and the unlisted-artist line mark it as no real station's song
+    const theme = (id === 'WGHC' || id === 'WSOL') && Math.random() < 0.25; this.themeOn = theme; const key = theme ? 'radio_theme' : 'radio_' + id;
+    if(theme && this.song){ this.song = Object.assign({}, this.song, { title:'Hollow Creek', artist:'no station ID' }); }
     Music.load(key).then(buf => {
       if(!this.on || this.station().id !== id || this.fileFor !== id) return;
       if(!buf){ this.fileState = 'fail'; this.nextT = AU.ctx.currentTime + 0.05; return; }
@@ -59,7 +62,7 @@ export const Radio = {
       s.connect(g); g.connect(this.bus); s.start(0, Math.random() * buf.duration); this.fileSrc = { s, g }; this.fileState = 'ok';
     });
   },
-  stopFile(){ const f = this.fileSrc; this.fileSrc = null; this.fileState = null; this.fileFor = null; if(!f) return; try{ const t = AU.ctx.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setValueAtTime(f.g.gain.value, t); f.g.gain.linearRampToValueAtTime(0.0001, t + 0.15); f.s.stop(t + 0.2); f.s.onended = () => { try{ f.g.disconnect(); }catch(e){} }; }catch(e){} },
+  stopFile(){ if(this.themeOn){ this.themeOn = false; try{ delete Music.bufs.radio_theme; }catch(e){} } const f = this.fileSrc; this.fileSrc = null; this.fileState = null; this.fileFor = null; if(!f) return; try{ const t = AU.ctx.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setValueAtTime(f.g.gain.value, t); f.g.gain.linearRampToValueAtTime(0.0001, t + 0.15); f.s.stop(t + 0.2); f.s.onended = () => { try{ f.g.disconnect(); }catch(e){} }; }catch(e){} },
   duck(d){ if(this.ducked !== d){ this.ducked = d; this.apply(); } },
   mute(m){ this._muted = m; if(this.ready) this.out.gain.setTargetAtTime(m ? 0 : this.levelNow(), AU.ctx.currentTime, 0.1); },
   station(){ return STATIONS[this.idx]; },
