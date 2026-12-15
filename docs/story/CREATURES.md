@@ -51,3 +51,7 @@ Each has threat 1–5, a range of nights, tells, behaviours, counters and, since
 | night-manager | The Night Manager | 5 | 5–5 | second-shift | The Second Shift. It wants your place on the clock. | Generalises The Gentleman (n5-c6). The N5 boss. The boss failsafe at 05:59 applies. |
 
 All 13 monster customers of Act I are instances of these archetypes; see [ACT1-CUSTOMERS-AND-EVENTS.md](ACT1-CUSTOMERS-AND-EVENTS.md).
+
+## Proposed creature roster (Dec 14, 2026) — proposed canon, pending Bobby's approval
+
+A 27-type creature bible for the next phase is in [docs/handoff/CREATURES.md](../handoff/CREATURES.md). **None of it is canon until Bobby approves it.** It keeps every creature above and maps the 17 archetypes onto new types: The Mimic, The Double (the Second Shift), The Mirror, The Hollow Smile, The Counter, The Ledger, The Toll (canon instance: the Toll Man), The Visitor, The Echo, The Repeater, The Haint, The Slipped Skin (replaces the working name "Skinwalker", which belongs to Diné tradition; rooted instead in the Lowcountry skin-shedding hag tale the Rider already uses), The Still, The Familiar, The Late, The Whisper, The Cold, The Wrong Angle, The Shadow, The Name, The Child, The Camera Blind, The Memory, The Night Walker, The Open Mouth, The Sweet Tooth, The Lurker. Rules carried over: the enslaved dead are never monsters, no creature in Mt. Zion, the Foundation That Breathes is not a roster creature.
