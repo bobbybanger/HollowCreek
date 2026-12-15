@@ -28,3 +28,11 @@ Weekly usage went from about 75% to 83.1% over the task (shared with other work 
 
 ## Not done / ideas
 Per-cue gains and Music.vol are untuned (nobody has heard them in-game yet); no MUSIC settings slider; no cue for the church, Act III Thursday/Friday or Act IV.
+
+## Dark theme (Dec 15, 2026)
+Branch cursor/dark-theme · requested by Bobby (pt198u); ship approved Dec 15, 1:36 PM ET.
+- One ElevenLabs Music take (eleven_music_v2_5, 140 s, 1,050 credits). Title/menu theme + WGHC/WSOL radio bleed-in (1 in 4). hc-title.mp3 removed. Details in handoff/MUSIC.md.
+- Deploy: dpl_KTVqSYHrME6YmYmJdxUJ1GMMyq4d (Dec 15, about 1:40 PM ET); rollback dpl_9t44gvDuCHS9YCTK8XyU5vTtYUfP. An earlier attempt at about 12:20 PM stopped because the Vercel upload approval card expired (nothing deployed). Never use dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ.
+- Live check: 13 of 13 key files (app.js, index.html, app.css, all music) match the local release by sha1; both theme files 200; old hc-title.mp3 404 (no longer referenced). tools/qa/music.js on the live URL: phone 390x844 and desktop, 0 errors, 0 missing files.
+- Local QA before deploy: run-matrix (regress desk/phone/land, mn1, a3t, a3w, a3m3, heads, creatures, uid), controls and music: 0 errors / 0 missing. fm.js passes alone (flaky only under parallel load, also on unmodified main).
+- Usage: about 98% at the end (started this job at 95.9%).

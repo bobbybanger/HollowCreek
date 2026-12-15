@@ -23,6 +23,14 @@ Live at https://grave-shift-3d.vercel.app (deploy dpl_7F4BPQP7gjRpSv7v8jhiQjW4Hz
 - **Stuck after choosing:** a radio line or bark arriving while a line waited for your tap used to swallow that line and leave the controls off; now it shows as a toast. Taps on choices work while a thumb rests on the screen. The faded night banner no longer eats touches. Safety net returns control if a closed menu ever leaves it off.
 - Creature names note in data/creatures.json now says approved canon. New QA: tools/qa/controls.js. Details: dev-logs/CONTROLS-MULTITOUCH.md.
 
+## The dark Hollow Creek theme — Dec 15, 2026
+
+Live at https://grave-shift-3d.vercel.app (deploy dpl_KTVqSYHrME6YmYmJdxUJ1GMMyq4d; rollback dpl_9t44gvDuCHS9YCTK8XyU5vTtYUfP). Details: [handoff/MUSIC.md](handoff/MUSIC.md), [dev-logs/SCORE.md](dev-logs/SCORE.md).
+
+- **A new theme song, twisted and dark:** one slow, detuned slide-guitar lullaby hook that repeats and warps, with a warped wordless choir hum, a creaking porch, cicadas, a low drone, and two whispered half-sung lines ("Hollow Creek, Hollow Creek / Leave the porch light on"). It is the title and menu music (mono on phones, stereo on desktop) and replaces the old title track.
+- **Radio:** about one tune in four on WGHC 1170 and WSOL 96.9, the theme bleeds in as "Hollow Creek (no station ID)".
+- The happy trailer song is not in the game.
+
 ## The score: new music for Hollow Creek — Dec 14, 2026
 
 Live at https://grave-shift-3d.vercel.app (deploy dpl_9t44gvDuCHS9YCTK8XyU5vTtYUfP; rollback dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5). Details: [handoff/MUSIC.md](handoff/MUSIC.md), [dev-logs/SCORE.md](dev-logs/SCORE.md).
