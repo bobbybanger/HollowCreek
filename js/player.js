@@ -1,4 +1,4 @@
-// First-person controller: WASD + pointer lock (desktop), left joystick + right drag look (touch). AABB collision.
+// First-person controller: WASD + pointer lock / drag look (desktop), multi-touch stick + look by pointerId (touch). AABB collision.
 import * as THREE from 'three';
 import { IS_TOUCH } from './config.js';
 
@@ -7,31 +7,81 @@ export class Player {
     this.cam = camera; this.dom = dom; this.col = colliders; this.set = settings;
     this.pos = new THREE.Vector3(-5.2, 0, -1.05); this.yaw = 0; this.pitch = -0.08; this.eye = 1.62; this.radius = 0.26;
     this.keys = {}; this.move = new THREE.Vector2(); this.enabled = false; this.locked = false; this.bob = 0; this.speed = 2.1;
-    this.touchMove = null; this.touchLook = null; this.stepDist = 0; this.onStep = null;
+    this.stepDist = 0; this.onStep = null;
     this.bind();
   }
+  // Input (CONTROLS.md): every finger is tracked by its own pointerId, so one finger can walk while another looks.
+  // Left: virtual stick (the #stick ring, or any touch on the left 45% of the canvas floats a stick there).
+  // Right: drag to look (#look-zone or the right side of the canvas); a quick tap = use.
+  // Desktop: mouse look with pointer lock (click), drag-to-look fallback when lock is unavailable; WASD/arrows walk at the same time.
+  // Nothing sticks: pointerup / pointercancel / lostpointercapture end a finger; blur and visibilitychange release everything.
   bind(){
-    addEventListener('keydown', e=>{ this.keys[e.code] = true; });
+    const typing = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+    addEventListener('keydown', e=>{ if(!typing(e)) this.keys[e.code] = true; });
     addEventListener('keyup', e=>{ this.keys[e.code] = false; });
-    addEventListener('blur', ()=>{ this.keys = {}; });
+    addEventListener('blur', ()=>this.releaseAll());
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden) this.releaseAll(); });
+    addEventListener('pagehide', ()=>this.releaseAll());
     document.addEventListener('pointerlockchange', ()=>{ this.locked = document.pointerLockElement === this.dom; this.onLockChange && this.onLockChange(this.locked); });
+    document.addEventListener('pointerlockerror', ()=>{ this.lockFailed = true; this.onLockChange && this.onLockChange(false); });
     document.addEventListener('mousemove', e=>{ if(!this.locked || !this.enabled) return; this.look(e.movementX, e.movementY, 0.0022); });
-    // touch: fixed stick on the left, drag anywhere in the look zone to look; quick tap = use what's under the crosshair
-    const stick = document.getElementById('stick'), knob = document.getElementById('stick-knob'), zone = document.getElementById('look-zone');
-    stick.addEventListener('touchstart', e=>{ const t = e.changedTouches[0]; const r = stick.getBoundingClientRect(); this.touchMove = {id:t.identifier, x0:r.left+r.width/2, y0:r.top+r.height/2}; this.moveTouch(t, knob); e.preventDefault(); }, {passive:false});
-    stick.addEventListener('touchmove', e=>{ for(const t of e.changedTouches) if(this.touchMove && t.identifier===this.touchMove.id) this.moveTouch(t, knob); e.preventDefault(); }, {passive:false});
-    const endStick = e=>{ for(const t of e.changedTouches) if(this.touchMove && t.identifier===this.touchMove.id){ this.touchMove = null; this.move.set(0,0); knob.style.transform=''; } };
-    stick.addEventListener('touchend', endStick); stick.addEventListener('touchcancel', endStick);
-    const lookStart = e=>{ if(!this.enabled) return; const t = e.changedTouches[0]; if(!this.touchLook) this.touchLook = {id:t.identifier, x:t.clientX, y:t.clientY, x0:t.clientX, y0:t.clientY, t0:performance.now()}; e.preventDefault(); };
-    const lookMove = e=>{ for(const t of e.changedTouches) if(this.touchLook && t.identifier===this.touchLook.id){ this.look(t.clientX-this.touchLook.x, t.clientY-this.touchLook.y, 0.0055); this.touchLook.x=t.clientX; this.touchLook.y=t.clientY; } e.preventDefault(); };
-    const lookEnd = e=>{ for(const t of e.changedTouches) if(this.touchLook && t.identifier===this.touchLook.id){ const tl = this.touchLook; this.touchLook = null;
-        if(Math.hypot(t.clientX-tl.x0, t.clientY-tl.y0) < 10 && performance.now()-tl.t0 < 300) this.onTap && this.onTap(); } };
-    [zone, this.dom].forEach(el=>{ el.addEventListener('touchstart', lookStart, {passive:false}); el.addEventListener('touchmove', lookMove, {passive:false}); el.addEventListener('touchend', lookEnd); el.addEventListener('touchcancel', lookEnd); });
+    this.ptr = new Map(); this.stickId = null; this.lookId = null; this.lookAcc = [0, 0];
+    const stick = document.getElementById('stick'), knob = this.knob = document.getElementById('stick-knob'), zone = document.getElementById('look-zone');
+    const capture = (el, id) => { try { el.setPointerCapture(id); } catch(_){} };
+    const down = (e, el, role) => {
+      if(this.ptr.has(e.pointerId) || (role === 'auto' && e.target !== el)) return;   // bubbled from a child: that child owns it
+      if(e.pointerType === 'mouse'){
+        // desktop drag-to-look fallback (no pointer lock available or it was refused)
+        if(role === 'stick' || e.button !== 0 || this.locked || !(this.lockFailed || !this.dom.requestPointerLock)) return;
+        role = 'look';
+      }
+      if(role === 'auto') role = e.clientX < innerWidth * 0.45 ? 'stick' : 'look';
+      if(role === 'stick'){
+        if(this.stickId != null) role = 'look';   // a second left finger looks instead of stealing the stick
+        else { const r = stick.getBoundingClientRect(); const fixed = el === stick && r.width > 0;
+          const p = { id: e.pointerId, role, el, x0: fixed ? r.left + r.width/2 : e.clientX, y0: fixed ? r.top + r.height/2 : e.clientY };
+          this.ptr.set(e.pointerId, p); this.stickId = e.pointerId; capture(el, e.pointerId); this.moveTouch(e); e.preventDefault(); return; }
+      }
+      if(this.lookId != null) return;              // a third finger is ignored; never swaps roles
+      this.ptr.set(e.pointerId, { id: e.pointerId, role: 'look', el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), mouse: e.pointerType === 'mouse' });
+      this.lookId = e.pointerId; capture(el, e.pointerId); if(e.pointerType !== 'mouse') e.preventDefault();
+    };
+    const move = e => { const p = this.ptr.get(e.pointerId); if(!p || e.currentTarget !== p.el) return;
+      if(p.role === 'stick') this.moveTouch(e);
+      else { const cx = e.clientX, cy = e.clientY;
+        if(this.enabled){ this.lookAcc[0] += cx - p.x; this.lookAcc[1] += cy - p.y; }
+        p.x = cx; p.y = cy; }
+      if(e.pointerType !== 'mouse') e.preventDefault(); };
+    const up = e => { const p = this.ptr.get(e.pointerId); if(!p || e.currentTarget !== p.el) return; this.release(p.id);
+      if(p.role === 'look' && e.type === 'pointerup' && !p.mouse && this.enabled && Math.hypot(e.clientX-p.x0, e.clientY-p.y0) < 10 && performance.now()-p.t0 < 300) this.onTap && this.onTap(); };
+    const wire = (el, role) => { if(!el) return;
+      el.addEventListener('pointerdown', e=>down(e, el, role));
+      el.addEventListener('pointermove', move);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t=>el.addEventListener(t, up));
+      el.addEventListener('touchstart', e=>{ if(e.cancelable) e.preventDefault(); }, {passive:false});   // no scroll / zoom / double-tap zoom
+      el.addEventListener('touchmove', e=>{ if(e.cancelable) e.preventDefault(); }, {passive:false});
+      el.addEventListener('contextmenu', e=>e.preventDefault()); };
+    // #touch covers the play area on phones (above the canvas), so it is the left-side floating stick / right-side look surface
+    wire(stick, 'stick'); wire(zone, 'look'); wire(document.getElementById('touch'), 'auto'); wire(this.dom, IS_TOUCH ? 'auto' : 'look');
+    document.addEventListener('gesturestart', e=>e.preventDefault());   // iOS pinch zoom
   }
-  moveTouch(t, knob){ let dx = t.clientX-this.touchMove.x0, dy = t.clientY-this.touchMove.y0; const l = Math.hypot(dx,dy), m = 50; if(l>m){ dx*=m/l; dy*=m/l; }
-    this.move.set(dx/m, -dy/m); knob.style.transform = `translate(${dx}px,${dy}px)`; }
+  release(id){ const p = this.ptr.get(id); if(!p) return; this.ptr.delete(id);
+    try { if(p.el.hasPointerCapture && p.el.hasPointerCapture(id)) p.el.releasePointerCapture(id); } catch(_){}
+    if(id === this.stickId){ this.stickId = null; this.move.set(0, 0); if(this.knob) this.knob.style.transform = ''; }
+    if(id === this.lookId){ this.lookId = null; } }
+  releaseAll(){ this.keys = {}; for(const id of [...this.ptr.keys()]) this.release(id); this.move.set(0, 0); this.lookAcc[0] = this.lookAcc[1] = 0; this.runLatch = false; }
+  get touchMove(){ return this.stickId != null ? this.ptr.get(this.stickId) : null; }
+  get touchLook(){ return this.lookId != null ? this.ptr.get(this.lookId) : null; }
+  moveTouch(t){ const p = this.ptr.get(this.stickId); if(!p) return; let dx = t.clientX-p.x0, dy = t.clientY-p.y0; const l = Math.hypot(dx,dy), m = 50; if(l>m){ dx*=m/l; dy*=m/l; }
+    // small dead zone so a resting thumb doesn't drift
+    const k = l < 6 ? 0 : 1; this.move.set(k*dx/m, -k*dy/m); if(this.knob) this.knob.style.transform = 'translate('+dx+'px,'+dy+'px)'; }
+  // smooth touch look: fingers accumulate pixels; update() applies most of them each frame (no jitter from uneven touch rates)
+  applyLook(dt){ const a = this.lookAcc; if(!a[0] && !a[1]) return; if(!this.enabled){ a[0] = a[1] = 0; return; }
+    const f = Math.min(1, 1 - Math.exp(-dt * 28)); const dx = a[0]*f, dy = a[1]*f; a[0] -= dx; a[1] -= dy;
+    if(Math.abs(a[0]) < 0.01) a[0] = 0; if(Math.abs(a[1]) < 0.01) a[1] = 0;
+    this.look(dx, dy, IS_TOUCH ? 0.0048 : 0.0035); }
   look(dx, dy, k){ const s = (this.set.sens||1)*k; this.yaw -= dx*s; this.pitch -= dy*s*(this.set.invertY?-1:1); this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch)); }
-  lock(){ if(!IS_TOUCH && this.dom.requestPointerLock){ try{ const p = this.dom.requestPointerLock(); if(p && p.catch) p.catch(()=>{}); }catch(e){} } }
+  lock(){ if(!IS_TOUCH && this.dom.requestPointerLock && !this.lockFailed){ try{ const p = this.dom.requestPointerLock(); if(p && p.catch) p.catch(()=>{ this.lockFailed = true; this.onLockChange && this.onLockChange(false); }); }catch(e){ this.lockFailed = true; } } }
   unlock(){ if(document.pointerLockElement) document.exitPointerLock(); }
   collide(nx, nz){
     const r = this.radius;
@@ -46,6 +96,7 @@ export class Player {
     return [nx, nz];
   }
   update(dt){
+    this.applyLook(dt);
     let fx = 0, fz = 0;
     if(this.enabled){
       const k = this.keys;

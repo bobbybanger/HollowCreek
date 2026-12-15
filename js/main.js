@@ -69,7 +69,7 @@ fx.setSize(innerWidth, innerHeight);
 
 const eng = { settings, world, actors, player, renderer, camera, fx, testMode: params.has('test'), counterPos: new THREE.Vector3(SPOT.clerk[0],0,SPOT.clerk[1]), monitorPos: new THREE.Vector3(-9.0,0,-1.8),
   show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); },
-  setControl(on, modal){ player.enabled = on && !modal; if(!on || modal){ player.unlock(); } updateTouchUI(); },
+  setControl(on, modal){ player.enabled = on && !modal; this._ctlModal = !player.enabled && !!modal; this._ctlT = 0; if(!on || modal){ player.unlock(); } updateTouchUI(); },
   resetPlayer(){ player.pos.set(SPOT.playerStart[0],0,SPOT.playerStart[1]); player.yaw = Math.PI; player.pitch = -0.12; if(player.body){ player.body.x=player.pos.x; player.body.z=player.pos.z; } },
   toTitle(){ game.G.phase = 'idle'; game.closeAll(); this.setControl(false); this.show('title'); document.body.classList.remove('shift'); $('btn-continue').hidden = !hasContinue(); },
   sting(){ if(!settings.fx) return; glitch = 1.0; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); this.shake(); },
@@ -173,6 +173,20 @@ function holdPointerUp(){ const was = ptrHeld; ptrHeld = false; if(holding) hold
 
 /* ---------- input ---------- */
 player.onTap = ()=>use();
+// CONTROLS.md: with one thumb resting on the stick or look area, phones don't turn a second finger's tap into a click,
+// so choice buttons, sheet options and HUD buttons ignored the tap and the game looked stuck. While another finger is down,
+// a clean tap on a button (down + up on it, < 14 px travel) clicks it directly; the browser's own click, if it comes, is dropped.
+{ const live = new Set(), taps = new Map();
+  const btnOf = t => t && t.closest ? t.closest('button:not(.hold):not([disabled]), [role=button]') : null;
+  document.addEventListener('pointerdown', e=>{ if(e.pointerType !== 'touch') return; live.add(e.pointerId); const b = btnOf(e.target);
+    if(b) taps.set(e.pointerId, { b, x: e.clientX, y: e.clientY, multi: live.size > 1 }); }, true);
+  const end = e=>{ if(e.pointerType !== 'touch') return; const others = live.size > 1; live.delete(e.pointerId); const d = taps.get(e.pointerId); taps.delete(e.pointerId);
+    if(!d || e.type !== 'pointerup' || !(others || d.multi)) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14 && hit && d.b.contains(hit) && d.b.isConnected){ d.b._synth = performance.now(); d.b.click(); } };
+  ['pointerup', 'pointercancel'].forEach(t=>document.addEventListener(t, end, true));
+  document.addEventListener('click', e=>{ const b = btnOf(e.target); if(b && b._synth && e.isTrusted && performance.now() - b._synth < 600){ e.stopImmediatePropagation(); e.preventDefault(); b._synth = 0; } }, true);
+  addEventListener('blur', ()=>{ live.clear(); taps.clear(); }); }
 player.onStep = (p)=>AU.step(p, p.z > 3.05);
 player.onLockChange = (l)=>{ $('clicklock').hidden = l || IS_TOUCH || !active() || !player.enabled; };
 canvas.addEventListener('click', ()=>{ AU.start(); if(IS_TOUCH) return; if(!player.locked && active() && player.enabled){ player.lock(); return; } if(player.locked) use(); });
@@ -361,13 +375,21 @@ function autoQTick(){ if(!AUTOQ.on || !$('title') || !$('title').classList.conta
   let q = settings.quality; if(s.p50 > 28) q = 'low'; else if(s.p50 < 12 && !IS_TOUCH && settings.quality === 'med') q = 'high';
   settings.autoQ = { p50: Math.round(s.p50), from: settings.quality, to: q }; settings.quality = q; saveSettings(settings); }
 const guard = createCollisionGuard(eng); eng.guard = guard; actors.guard = guard;
+// CONTROLS.md safety net: if a modal (dialogue line, choice box, sheet, panel, phone...) switched control off and has since
+// closed without switching it back on, give control back after 0.4 s. Cutscenes switch control off as non-modal and are never touched.
+function modalOpen(){ const b = document.body.classList, g = game, d = g.dlg || {}, dl = $('dialogue');
+  return G().paused || !$('pause').hidden || !$('settings-modal').hidden || !$('sheet').hidden || g.panelOpen || g.camsOpen || d.waiting || d.typing && d.wait
+    || (!dl.hidden && (dl.classList.contains('choosing') || dl.classList.contains('waiting'))) || ['sheet-open','screen-open','phone-open','cams-open','panel-open','town-choosing','cliff-on','choosing'].some(c=>b.contains(c))
+    || !!(g.weekend && g.weekend.busy) || !$('phone').hidden; }
+function ctlWatch(dt){ if(player.enabled || !eng._ctlModal || !active()) { eng._ctlT = 0; return; }
+  if(modalOpen()){ eng._ctlT = 0; return; } eng._ctlT = (eng._ctlT||0) + dt; if(eng._ctlT > 0.4){ eng.setControl(true); eng.ctlRescues = (eng.ctlRescues||0) + 1; } }
 function loop(){
   requestAnimationFrame(loop);
   const dt = window.__cineDt || Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
   fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
   { const now = performance.now(); FT[ftI] = Math.min(250, now - ftLast); ftLast = now; ftI = (ftI + 1) % 120; if(ftN < 120) ftN++; dynTick(dt); autoQTick(); }
   if(G().paused){ return; }
-  player.update(dt); guard.player();
+  ctlWatch(dt); player.update(dt); guard.player();
   if(game.weekend) game.weekend.cineTick();
   if(eng.camOverride){ camera.position.copy(eng.camOverride.pos); camera.lookAt(eng.camOverride.look); }
   if(game.story) game.story.update(dt, t);
@@ -501,7 +523,7 @@ window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, 
   teleport(x,z,yaw=0,pitch=0){ [x,z] = guard.snap(x,z,player.radius||0.3); player.pos.set(x,0,z); if(player.body){ player.body.x=x; player.body.z=z; } player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps
-  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); guard.player(); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1); if(eng.creatures) eng.creatures.tick(0.1); guard.actors();
+  sim(sec){ for(let t=0; t<sec; t+=0.1){ ctlWatch(0.1); player.update(0.1); guard.player(); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1); if(eng.creatures) eng.creatures.tick(0.1); guard.actors();
     if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

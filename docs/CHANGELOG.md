@@ -6,6 +6,15 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Controls pass: two-finger touch, mouse + keys, stuck-after-choice fix — Dec 14, 2026
+
+Live at https://grave-shift-3d.vercel.app (deploy dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5; rollback dpl_6JqRPcwRgAvJR1263c515ytvdtta).
+
+- **Phones:** one finger walks (left stick, or anywhere on the left side) while another looks (right side), at the same time, tracked per finger; lifting either one never swaps or steals; smoother look; nothing sticks after a cancelled touch, app switch or blur.
+- **Desktop:** mouse look (pointer lock, drag-to-look fallback) and WASD/arrows together; held keys clear on blur.
+- **Stuck after choosing:** a radio line or bark arriving while a line waited for your tap used to swallow that line and leave the controls off; now it shows as a toast. Taps on choices work while a thumb rests on the screen. The faded night banner no longer eats touches. Safety net returns control if a closed menu ever leaves it off.
+- Creature names note in data/creatures.json now says approved canon. New QA: tools/qa/controls.js. Details: dev-logs/CONTROLS-MULTITOUCH.md.
+
 ## Creatures batch 1 + performance + polish + character fixes — Dec 14, 2026
 
 Performance, character and feel changes are live at https://grave-shift-3d.vercel.app (deploy dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ). The creature system is live too (deploy dpl_6JqRPcwRgAvJR1263c515ytvdtta, Dec 14, 2026); rollback dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ. Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).

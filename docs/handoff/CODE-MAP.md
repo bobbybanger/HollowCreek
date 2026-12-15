@@ -22,7 +22,7 @@ Source of truth: the repo at commit bf9f820 (branch cursor/act3-m3-records; main
 **Boot and loop**
 - `main.js` (474 lines): reads URL params (`?test` → `eng.testMode`, `?q=low|med|high`, `?perf`, `?p2=`), creates renderer (pixel ratio from preset), World, Actors, Player, FX, Game; keyboard/touch input (keydown handler ~175), hold buttons, settings UI (`renderSettings`), title/Continue (`hasContinue`, `act2Done`, `weekendPending`), the main `loop()` (~344) with fps accumulation and the `?perf` HUD (~377), CCTV monitor refresh (~315, `crtUpdate`), radio/sky ticks.
 - `config.js`: `PRESETS` (quality tiers), `LAYER`, `IS_TOUCH`, `defaultPreset()`, settings load/save (`gs3d_settings`), `SPOT` (station anchors), `CAMERAS`, `NAV_BOUNDS`.
-- `player.js`: first-person movement/look. `collision.js`, `collguard.js`: collision grid. `fx.js`: post FX, DVR post per camera. `audio.js`, `radio.js` (procedural radio + stations), `bernie.js` (Bernie voice clips).
+- `player.js`: first-person movement/look. Input (Controls pass, Dec 14 2026): every touch is tracked by pointerId in `player.ptr` (`stickId`, `lookId`); #stick = fixed stick, #look-zone = look, #touch / canvas = left 45% floating stick, right side look; a second left finger looks instead of stealing; a third finger is ignored. pointerup/pointercancel/lostpointercapture end a finger; `releaseAll()` on blur/visibilitychange/pagehide. Touch look is accumulated and smoothed in `applyLook(dt)`. Desktop: pointer lock on click, drag-to-look fallback when lock is refused (`lockFailed`), WASD/arrows at the same time. `collision.js`, `collguard.js`: collision grid. `fx.js`: post FX, DVR post per camera. `audio.js`, `radio.js` (procedural radio + stations), `bernie.js` (Bernie voice clips).
 
 **Station (Act I night shift, reused by Act III nights)**
 - `game.js` (896): `class Game` — night start/end, customers, serve/refuse/sheriff, panels (observe/talk/items), dialogue typing (`say`, `finishTyping`, `tapDialogue` ~676–690), sheets (`sheet`, `closeSheet`), log, toasts, hold-button helper (~892), `fmtClock` (shift clock from 22:00).
@@ -93,3 +93,14 @@ QA: see TESTING.md.
 | tools/qa/heads.js, creatures.js, run-matrix.sh | new suites and the 3-lane matrix runner |
 | tools/qa/meshstat.js, calldiag.js, beardshot.js, wk.js | dev helpers (mesh stats, draw-call breakdown, beard close-ups, weekend helpers) |
 Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/auto quality; creatures load + tick in loop and GS3D.sim; InputBuffer flush), game.js (typeTick, costLabels, prepareNight in startNight, onDecide in decide), actors.js (head block, headFit, beardGeo), town/npcs.js (turn cap, crossfade, 1-4 choices). New URL flags: ?seed= (test mode), ?nomerge, ?dynres, ?nodynres.
+
+
+## Input and control safety (Controls pass, Dec 14, 2026)
+
+| Where | What |
+|---|---|
+| js/player.js | Pointer Events multi-touch (stick + look by pointerId), desktop pointer lock + drag fallback, key/pointer release on blur |
+| js/main.js ctlWatch / modalOpen | Safety net: if a modal switched control off (setControl(x, true)) and no modal is open any more for 0.4 s, control comes back (eng.ctlRescues counts it). Cutscenes (non-modal setControl(false)) are never touched |
+| js/main.js multi-touch tap block | While another finger is down, a clean tap on a button clicks it directly (phones drop the click otherwise); the native duplicate click is swallowed |
+| js/game.js say() | A passing (non-wait) line never replaces a line waiting for a tap or an open choice box; it shows as a toast |
+| css/styles.css | Night banner only catches touches while shown; touch-action none on #touch/#stick/#look-zone/#gl |

@@ -30,6 +30,7 @@ Each suite prints `errs N … miss N`; both must be 0. Run at most ~3 suites in 
 | a3d.js | Act III Tuesday daytime (Dess's cake) | VP, PICK (0 eat, 1 decline), SHOTS |
 | a3w.js | Act III Wednesday night 7 (Quiet Accounting, Second Shift, salt, broom, refusal, Toll Man, Tyler) | VP, DEBT, ARGUED, TOLL, TY, NOSALT, NOBROOM, SHOTS, SECSHOT |
 | a3m3.js | Act III M3: walkable days, records room, Judith, Ray, H9 gate | see file header |
+| controls.js | Multi-touch stick + look at once (no steal/swap, lift either finger, floating stick, touchcancel, blur), choice-then-move in Act I, Act II town, Act III (incl. a radio line during a waiting line / open choice), desktop WASD + mouse look, choice click then walk | argv phone / land / desk / all |
 | lib.js | shared helpers (browser launch, error/404 capture, viewport presets) | |
 
 ## 4. Suites to add (named in the other handoff docs)
@@ -51,6 +52,7 @@ Each suite prints `errs N … miss N`; both must be 0. Run at most ~3 suites in 
 | Act II weekend + Monday | regress.js, mn1.js, mn3.js, sn1.js, h78.js | desk, phone |
 | Menus/saves | fm.js (Continue, Forget-me, New Game, replay buttons) | desk, phone, land |
 | UI overlap | uid.js | desk, phone, land |
+| Controls | controls.js all | phone, land, desk |
 | Act III built | a3t.js, a3d.js, a3w.js, a3m3.js (+ new M4–M6 suites) | desk, phone, land |
 | Perf | perfz.js, perfst.js | phone low |
 | New systems | heads, creatures, tells, charter, dlg, timing, soak (once added) | as stated |
