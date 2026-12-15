@@ -1,7 +1,10 @@
 // HOLLOW CREEK: the counter radio. Original, procedural 2005-style beds for the three fictional stations (WHCR 101.3, WGHC 1170, WSOL 96.9).
+// Since the score update each station plays its own ElevenLabs instrumental (assets/audio/music/hc-radio-*.mp3, lazy-loaded) through this same radio chain;
+// the procedural sequencer below is kept as the fallback if a file fails to load.
 // No real songs, melodies, lyrics or samples: every "track" is a seeded chord/pattern table that is played by a tiny WebAudio step sequencer
 // (808 kick/sub, clap/snare, shuffled hats, Rhodes, organ + claps, choir "ahh" pad, bass) through a band-limited AM radio chain.
 import { Audio as AU } from './audio.js';
+import { Music } from './music.js';
 
 export const STATIONS = [
   { id:'WHCR', dial:'FM 101.3', tag:'The Creek', style:'rnb', bpm:[84, 96], titles:[
@@ -43,9 +46,20 @@ export const Radio = {
   place(x, y, z){ if(!this.ready || !this.pan) return; const k = x + ',' + y + ',' + z; if(this._at === k) return; this._at = k;
     const p = this.pan, t = AU.ctx.currentTime; if(p.positionX){ p.positionX.setValueAtTime(x, t); p.positionY.setValueAtTime(y, t); p.positionZ.setValueAtTime(z, t); } else p.setPosition(x, y, z); },
   apply(){ if(!this.ready) return; const t = AU.ctx.currentTime; this.out.gain.setTargetAtTime(this.levelNow(), t, 0.15); this.hiss.gain.setTargetAtTime(this.on ? 0.022 + (this.glitchUntil > t ? 0.05 : 0) : 0, t, 0.1); },
-  start(idx){ if(!AU.started) return false; if(!this.init()) return false; if(idx !== undefined) this.idx = idx; this.on = true; this.newSong(); this.apply();
+  start(idx){ if(!AU.started) return false; if(!this.init()) return false; if(idx !== undefined) this.idx = idx; this.on = true; this.newSong(); this.apply(); this.loadFile();
     if(!this.timer){ this.nextT = AU.ctx.currentTime + 0.1; this.timer = setInterval(() => this.pump(), 30); } return true; },
-  stop(){ this.on = false; this.apply(); if(this.timer){ clearInterval(this.timer); this.timer = null; } },
+  stop(){ this.on = false; this.apply(); this.stopFile(); if(this.timer){ clearInterval(this.timer); this.timer = null; } },
+  // ---- file playback (the score's three radio tracks) ----
+  loadFile(){
+    const id = this.station().id, key = 'radio_' + id; this.stopFile(); this.fileState = 'loading'; this.fileFor = id;
+    Music.load(key).then(buf => {
+      if(!this.on || this.station().id !== id || this.fileFor !== id) return;
+      if(!buf){ this.fileState = 'fail'; this.nextT = AU.ctx.currentTime + 0.05; return; }
+      const ctx = AU.ctx, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0.0001; g.gain.linearRampToValueAtTime(0.6, ctx.currentTime + 0.5);
+      s.connect(g); g.connect(this.bus); s.start(0, Math.random() * buf.duration); this.fileSrc = { s, g }; this.fileState = 'ok';
+    });
+  },
+  stopFile(){ const f = this.fileSrc; this.fileSrc = null; this.fileState = null; this.fileFor = null; if(!f) return; try{ const t = AU.ctx.currentTime; f.g.gain.cancelScheduledValues(t); f.g.gain.setValueAtTime(f.g.gain.value, t); f.g.gain.linearRampToValueAtTime(0.0001, t + 0.15); f.s.stop(t + 0.2); f.s.onended = () => { try{ f.g.disconnect(); }catch(e){} }; }catch(e){} },
   duck(d){ if(this.ducked !== d){ this.ducked = d; this.apply(); } },
   mute(m){ this._muted = m; if(this.ready) this.out.gain.setTargetAtTime(m ? 0 : this.levelNow(), AU.ctx.currentTime, 0.1); },
   station(){ return STATIONS[this.idx]; },
@@ -65,6 +79,7 @@ export const Radio = {
   pump(){
     if(!this.on || !AU.started || AU.ctx.state !== 'running'){ if(AU.started) this.nextT = Math.max(this.nextT, AU.ctx.currentTime); return; }
     const ctx = AU.ctx, S = this.song; if(!S) return;
+    if(this.fileState === 'loading' || this.fileState === 'ok'){ this.nextT = ctx.currentTime + 0.1; return; } // a file is playing (or about to): the sequencer stays quiet
     while(this.nextT < ctx.currentTime + 0.14){
       const spb = 60 / S.bpm / 4; const sw = (this.step % 2) ? (S.swing - 0.5) * 2 * spb : 0;
       const g = ctx.currentTime < this.glitchUntil && this.glitchMode === 'stutter';
@@ -112,6 +127,7 @@ export const Radio = {
   // ---- the Hollow leaking into the signal (SPEC 6: bleed / repeat / dead air) ----
   glitch(kind = 'bleed', secs = 3.0){
     if(!this.ready || !this.on) return; const ctx = AU.ctx, t = ctx.currentTime; this.glitchMode = kind; this.glitchUntil = t + secs; this.apply();
+    if(this.fileSrc && this.fileSrc.s.detune){ const d = this.fileSrc.s.detune; d.cancelScheduledValues(t); d.setValueAtTime(0, t); d.linearRampToValueAtTime(kind === 'stutter' ? -700 : -350, t + secs * 0.35); d.linearRampToValueAtTime(0, t + secs); } // the signal sags like a dragging tape
     if(kind === 'dead'){ this.out.gain.setTargetAtTime(0, t, 0.03); this.hiss.gain.setTargetAtTime(0.09, t, 0.05); setTimeout(() => this.apply(), secs * 1000); }
     else if(kind === 'bleed'){ AU.noise(secs, 0.1, 1900, [-5.65, 1.1, -1.05, 1, 12]); AU.tone(mtof(this.song ? this.song.key + 19 : 60), secs, 'sine', 0.025, 0.2, [-5.65, 1.1, -1.05, 1, 12]); }
     setTimeout(() => this.apply(), secs * 1000 + 50);
