@@ -5,6 +5,18 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
 
 
+
+## Creatures batch 1 + performance + polish + character fixes — Dec 14, 2026
+
+Live at https://grave-shift-3d.vercel.app (Act III parts still hidden). Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).
+
+- **Performance:** static station meshes merged at load (floor view 433 → 376 draw calls, counter 225 → 203 on phone low), pixel ratio capped at 2, dynamic resolution for players, first-launch quality check, richer ?perf HUD with a frame-time graph, fewer per-frame allocations.
+- **Characters:** heads can no longer spin or tilt (absolute head pose every frame), humans glance and look away like people, hats and beards follow the head exactly, beards fit the jaw and use the hair material, stubble no longer flickers, town NPCs turn at a human speed and blend between walking and standing.
+- **Feel:** Text speed setting (Normal / Fast / Instant), 1-4 keys for choices with a 200 ms safety, USE buffered through zone loads, actions show their time cost.
+- **Creatures (names proposed, pending Bobby):** a shared creature system with seeded per-run tells and a true-form reveal kit. The Skipping Record, The Static Man, The Drowned Hitcher and The One in the Glass ride on the Act I monster customers; The Barefoot Pilgrim walks the Act II lot after dark; The Creek Chill waits at the Act III Tuesday pumps (hidden). All 27 types renamed to fit the world (table in docs/story/CREATURES.md).
+- **Canon:** Hollow Creek is in Georgia: every Kentucky / Harlan County / Lexington string replaced.
+- **Planned:** accuse-in-town spec (unlock after the Act III records room) in docs/handoff/CREATURES.md section 13.
+
 ## Implementation handoff plan — Dec 14, 2026
 
 Docs only. Nothing in the game changed.

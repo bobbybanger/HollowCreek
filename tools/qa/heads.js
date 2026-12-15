@@ -1,6 +1,6 @@
 // CHARACTER-FIXES §2/§4 head test: every human actor, 600 frames per scene, camera circling them at 1.5 m.
 // Fails if a human's head-to-root yaw drifts more than 0.65 rad from its rest value, jumps > 0.2 rad in one frame,
-// (per-frame jump is normalised by game.walkFast, which speeds actor time in test mode)
+// (GS3D.sim steps 0.1 s, so the per-step change is divided by 3 to get a per-frame value; per-frame jump is also normalised by game.walkFast, which speeds actor time in test mode)
 // or an actor has no animation action with weight > 0.5 (T-pose risk; warn only for posed/seated rigs).
 const L = require('./lib'); const W = require('./wk');
 const VP = process.env.VP || 'phone';
@@ -14,7 +14,7 @@ const VP = process.env.VP || 'phone';
       const wf = Math.max(GS3D.game.walkFast || 1, 1); GS3D.sim(1/30); const wf2 = Math.max(GS3D.game.walkFast || 1, wf); if(GS3D.weekend && GS3D.weekend.active){ GS3D.weekend.update(1/30); }
       for(const a of hum){ if(!a.root.parent) continue; const y = yawOf(a); let s = st.get(a); if(!s){ st.set(a, s = { ref: y, last: y }); continue; }
         const d = Math.abs(Math.atan2(Math.sin(y - s.ref), Math.cos(y - s.ref))), j = Math.abs(Math.atan2(Math.sin(y - s.last), Math.cos(y - s.last)));
-        worst = Math.max(worst, d); jump = Math.max(jump, j / wf2); s.last = y; } }
+        worst = Math.max(worst, d); jump = Math.max(jump, j / wf2 / 3); /* GS3D.sim always advances 0.1 s = 3 frames at 30 fps */ s.last = y; } }
     for(const a of hum){ const w = (a.mixer && a.mixer._actions || []).reduce((m, x)=>Math.max(m, x.isRunning() ? x.getEffectiveWeight() : 0), 0); if(w < 0.5 && !a.seated) noAct++; }
     GS3D.eng.camOverride = null;
     return { label, humans: hum.length, worstYaw: +worst.toFixed(3), maxJump: +jump.toFixed(3), noAction: noAct }; }, label);

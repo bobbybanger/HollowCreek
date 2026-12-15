@@ -59,3 +59,6 @@ Every story and design decision and every approval from Bobby Heard (the owner a
 - **Boone is a visible, animated body** (tan, campaign hat, star, glasses, paper cup); Tyler read as shirtless and got a darker jacket; Bernie's flashlight is a SpotLight at intensity 0 so the light count never changes (no shader recompiles); the Open Mouths are fake reflections; the choir is instanced. Performance budget: ≤150 draw calls on low phones, no new shader programs after prewarm.
 - **The "second reading" principle for new canon (Act II as-built):** new canon "does not change any earlier canon. It adds a second reading to some of it."
 - **Act I's design gave Bernie a colder line if the plate was never eaten and "You let it sit down, didn't you." if a monster was served;** these variants are not in the code as built (see [ACT1.md](ACT1.md)).
+
+| **Dec 14, 2026, 7:24 PM** | Bobby: **Hollow Creek is in Georgia** (conflict 1 resolved; in-game Kentucky strings replaced). **Accuse in town approved** (unlock: Act III Wednesday after H9; spec in docs/handoff/CREATURES.md section 13). PRs #16 and #17 merged. |
+| **Dec 14, 2026, 7:26 PM** | Bobby: rename the creature types to names that fit the world (proposed names in docs/story/CREATURES.md, pending his approval; Toll Man and Haint kept). |

@@ -1,0 +1,704 @@
+{
+ "schemaVersion": 1,
+ "note": "Creature types (CREATURES.md). Names are PROPOSED pending Bobby's approval; designId = the handoff's design label. status batch1 = implemented in Creatures batch 1; designed = spec only (docs/handoff/CREATURES.md). The Hollow makes every one of them; none is a dead person.",
+ "kit": {
+  "stretch": "K1",
+  "face": "K2",
+  "shadow": "K3",
+  "glitch": "K4",
+  "wrongJoint": "K5",
+  "silhouette": "K6",
+  "sting": "K7",
+  "puddle": "twist mesh"
+ },
+ "types": [
+  {
+   "id": "borrowed-face",
+   "designId": "mimic",
+   "name": "The Borrowed Face",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "second-shift",
+   "designId": "double",
+   "name": "The Second Shift",
+   "tier": 4,
+   "status": "canon (Act III M2)",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "one-in-the-glass",
+   "designId": "mirror",
+   "name": "The One in the Glass",
+   "tier": 2,
+   "status": "batch1",
+   "lineage": {
+    "lore": "open-mouths",
+    "archetypes": [
+     "glass-widow"
+    ]
+   },
+   "firstNight": 2,
+   "boldAfterMin": 45,
+   "place": [
+    {
+     "act": 1,
+     "customer": "n5-c5-ivy-quinn"
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "glitch"
+    ],
+    "twist": "betweenFrames"
+   },
+   "signature": {
+    "tell": "mirrorLag",
+    "channel": "reflection",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "cctvNormal",
+     "channel": "camera",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "avoidsGlass",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "stepsWhenAway",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [
+    "noReflectionGlare"
+   ],
+   "counters": [
+    "checkMirror",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity",
+    "amount": -30
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "company-smile",
+   "designId": "hollow-smile",
+   "name": "The Company Smile",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "the-tally",
+   "designId": "counter",
+   "name": "The Tally",
+   "tier": 1,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "book-keeper",
+   "designId": "ledger",
+   "name": "The Book-Keeper",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "toll-man",
+   "designId": "toll",
+   "name": "The Toll Man",
+   "tier": 2,
+   "status": "canon (Act III M2)",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "creep-up",
+   "designId": "visitor",
+   "name": "The Creep-Up",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "mockingbird",
+   "designId": "echo",
+   "name": "The Mockingbird",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "skipping-record",
+   "designId": "repeater",
+   "name": "The Skipping Record",
+   "tier": 1,
+   "status": "batch1",
+   "lineage": {
+    "lore": "lot",
+    "archetypes": [
+     "pressed-salesman",
+     "salesman-from-1952"
+    ]
+   },
+   "firstNight": 1,
+   "boldAfterMin": 30,
+   "place": [
+    {
+     "act": 1,
+     "customer": "n1-c3-walter-hale"
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "glitch",
+     "stretch"
+    ],
+    "twist": "skip"
+   },
+   "signature": {
+    "tell": "sameWords",
+    "channel": "talk",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "loopRoute",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "sameSweep",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "chimeInterval",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "samePick",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "repeatsOrder"
+   ],
+   "counters": [
+    "watchTwoLoops",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity",
+    "amount": -30
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "haint",
+   "designId": "haint",
+   "name": "The Haint",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "slipped-skin",
+   "designId": "slipped-skin",
+   "name": "The Slipped Skin",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "stone-still",
+   "designId": "still",
+   "name": "The Stone-Still",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "yard-dog",
+   "designId": "familiar",
+   "name": "The Yard Dog",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "old-clock",
+   "designId": "late",
+   "name": "The Old Clock",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "porch-whisper",
+   "designId": "whisper",
+   "name": "The Porch Whisper",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "creek-chill",
+   "designId": "cold",
+   "name": "The Creek Chill",
+   "tier": 1,
+   "status": "batch1",
+   "lineage": {
+    "lore": "open-mouths",
+    "archetypes": []
+   },
+   "firstNight": 2,
+   "boldAfterMin": 45,
+   "ambient": true,
+   "place": [
+    {
+     "act": 3,
+     "night": 6,
+     "spot": "pumps",
+     "testOnly": true
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "silhouette"
+    ],
+    "twist": "frost"
+   },
+   "signature": {
+    "tell": "breathIndoors",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "lensFrost",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "warmInHere",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "coolerSpike",
+     "channel": "logs",
+     "strength": "medium",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    1,
+    2
+   ],
+   "sharedTells": [
+    "coldHands"
+   ],
+   "counters": [
+    "watchBreath",
+    "stayInside"
+   ],
+   "attack": {
+    "when": "playerWithin",
+    "m": 3
+   },
+   "failure": {
+    "effect": "sanity",
+    "amount": -10
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "crooked-man",
+   "designId": "wrong-angle",
+   "name": "The Crooked Man",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "long-shadow",
+   "designId": "shadow",
+   "name": "The Long Shadow",
+   "tier": 2,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "name-taker",
+   "designId": "name",
+   "name": "The Name-Taker",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "lost-lamb",
+   "designId": "child",
+   "name": "The Lost Lamb",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "static-man",
+   "designId": "camera-blind",
+   "name": "The Static Man",
+   "tier": 1,
+   "status": "batch1",
+   "lineage": {
+    "lore": "lot",
+    "archetypes": [
+     "static-man"
+    ]
+   },
+   "firstNight": 2,
+   "boldAfterMin": 45,
+   "place": [
+    {
+     "act": 1,
+     "customer": "n2-c3-curtis-hall"
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "glitch"
+    ],
+    "twist": "cameraOnly"
+   },
+   "signature": {
+    "tell": "camMissing",
+    "channel": "camera",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "asksCameras",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "avoidsCone",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "dvrEmpty",
+     "channel": "logs",
+     "strength": "medium",
+     "w": 2
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [
+    "camFlicker"
+   ],
+   "counters": [
+    "checkCams",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity",
+    "amount": -30
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "somebodys-cousin",
+   "designId": "memory",
+   "name": "Somebody's Cousin",
+   "tier": 4,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "barefoot-pilgrim",
+   "designId": "night-walker",
+   "name": "The Barefoot Pilgrim",
+   "tier": 1,
+   "status": "batch1",
+   "lineage": {
+    "lore": "plat-eye",
+    "archetypes": [
+     "barefoot-pilgrim"
+    ]
+   },
+   "firstNight": 1,
+   "boldAfterMin": 90,
+   "ambient": true,
+   "place": [
+    {
+     "act": 2,
+     "zone": "lot",
+     "after": "18:00",
+     "days": [
+      "sat",
+      "sun"
+     ]
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "silhouette",
+     "shadow"
+    ],
+    "twist": "wetLegs"
+   },
+   "signature": {
+    "tell": "wetToKnee",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "fromTrees",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "noCar",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "fromWater",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    1,
+    2
+   ],
+   "sharedTells": [
+    "wetShoes"
+   ],
+   "counters": [
+    "keepDistance",
+    "goInside"
+   ],
+   "attack": {
+    "when": "playerWithin",
+    "m": 2.5
+   },
+   "failure": {
+    "effect": "scare"
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "drowned-hitcher",
+   "designId": "open-mouth",
+   "name": "The Drowned Hitcher",
+   "tier": 2,
+   "status": "batch1",
+   "lineage": {
+    "lore": "open-mouths",
+    "archetypes": [
+     "drowned-hitcher",
+     "drowned-woman"
+    ]
+   },
+   "firstNight": 2,
+   "boldAfterMin": 40,
+   "place": [
+    {
+     "act": 1,
+     "customer": "n3-c2-clara-whitlock"
+    }
+   ],
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "stretch",
+     "puddle"
+    ],
+    "twist": "waterFollows"
+   },
+   "signature": {
+    "tell": "puddle",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "glassFirst",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "muffled",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "creekSmell",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [
+    "wetShoes"
+   ],
+   "counters": [
+    "haintBlueSlows",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity",
+    "amount": -30
+   },
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "sweet-tooth",
+   "designId": "sweet-tooth",
+   "name": "The Sweet Tooth",
+   "tier": 1,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  },
+  {
+   "id": "between-the-lights",
+   "designId": "lurker",
+   "name": "Between-the-Lights",
+   "tier": 3,
+   "status": "designed",
+   "charter": {
+    "noChurch": true,
+    "neverDead": true
+   }
+  }
+ ]
+}

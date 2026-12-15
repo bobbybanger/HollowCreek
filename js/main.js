@@ -26,6 +26,8 @@ import { GSGen } from './generator.js';
 import { P2Runtime, p2Flags } from './p2rt.js';
 import { mergeStatic } from './perf/merge.js';
 import { InputBuffer } from './input.js';
+import { Creatures } from './creatures/index.js';
+import { ACTS } from './acts.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -374,6 +376,7 @@ function loop(){
   radioTick(); skyTick();
   actors.update(dt*(game.walkFast||1), camera.position, { t, cold:true, timeScale:1 });
   if(game.p2) game.p2.update(dt);
+  if(eng.creatures){ try{ eng.creatures.tick(dt); }catch(e){ if(!eng._crWarn){ eng._crWarn = true; console.warn('creatures.tick', e && e.message); } } }
   guard.actors();
   if(game.weekend && G().phase === 'weekend') game.weekend.late(dt);
   const offLot = game.weekend && game.weekend.active && game.weekend.zone !== 'lot';
@@ -474,6 +477,8 @@ function updateViewOffset(dt){
     { const story = new Story(eng, game); story.build(world); game.story = story; eng.story = story; INTER.push(...story.interactions(V)); }
     weekend = new Weekend(eng, game); game.weekend = weekend; weekend.mount(INTER, V, CINE);
     { const act3 = new Act3(eng, game); act3.build(world); game.act3 = act3; INTER.push(...act3.interactions(V)); }   // Act III: hidden until it ships
+    try{ const cr = new Creatures(eng, game); await cr.load(); eng.creatures = cr; game.creatures = cr; eng.act3Active = ()=>!!(game.act3 && ACTS.cur === 3);
+      eng.onRevealSting = ()=>{ AU.sting(); eng.sting && eng.sting(); if(!(game.weekend && game.weekend.active)){ world.power = false; setTimeout(()=>{ world.power = true; G().flickerT = 1.2; }, 900); } }; }catch(e){ console.warn('creatures', e && e.message); }
     // Imani's p2 modules (each one behind its flag); events go out only through gs.p2Emit
     if(P2_ENABLED){ const p2 = new P2Runtime(eng, game, gs, P2); game.p2 = p2; eng.p2 = p2; INTER.push(...p2.interactions(V)); const pl = p2.preload(); if(eng.testMode || !IS_TOUCH) await pl; }
     // title backdrop: from the road, so the pole sign at (12.8, 20.2) and the new 22 m canopy share the frame
@@ -496,7 +501,7 @@ window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, 
   teleport(x,z,yaw=0,pitch=0){ [x,z] = guard.snap(x,z,player.radius||0.3); player.pos.set(x,0,z); if(player.body){ player.body.x=x; player.body.z=z; } player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
   // headless helper: advance the simulation (no rendering) in 0.1 s steps
-  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); guard.player(); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1); guard.actors();
+  sim(sec){ for(let t=0; t<sec; t+=0.1){ player.update(0.1); guard.player(); game.update(0.1); actors.update(0.1*(game.walkFast||1), camera.position, {t:clock.elapsedTime+t, cold:true, timeScale:1}); if(game.p2) game.p2.update(0.1); if(eng.creatures) eng.creatures.tick(0.1); guard.actors();
     if(eng.traffic){ eng.traffic.agents = [player.pos, ...actors.list.map(a=>a.root.position)]; eng.traffic.update(0.1*(game.walkFast||1), {camPos:camera.position, ambient:false}); }
     world.update(0.1, clock.elapsedTime+t, {flickerT:0, fxOn:false, agents:[player.pos, ...actors.list.map(a=>a.root.position)]}); } }, use, interact(id){ const it = INTER.find(i=>i.id===id); if(it) it.use(); },
   state(){ const g = game.G; return {phase:g.phase, night:g.night, clock:g.clock, sanity:g.sanity, rep:g.rep, trust:g.trust, cur:g.cur && {id:g.cur.id, state:g.cur.state}, results:g.results, fps:eng.fps}; } };

@@ -39,7 +39,7 @@ h=h.replace('<script src="js/v1-data.js"></script>','<script>'+open(src+'/js/v1-
 h=h.replace('<script type="module" src="js/main.js"></script>','<script type="module" src="app.js"></script>')
 open(out+'/index.html','w').write(h)
 PY
-cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json data/story2.json data/story3.json data/town-npcs.json $OUT/data/
+cp data/customers3d.json data/chores.json data/store-layout.json data/npc-life.json data/monsters.json data/vehicles.json data/waypoints-2000s.json data/story2.json data/story3.json data/town-npcs.json data/creatures.json data/tells.json $OUT/data/
 # gated text (ACT2 section 7): unreviewed H-texts never ship; the game shows a neutral placeholder for them
 python3 - "$OUT/data/town-npcs.json" <<'PY2'
 import json,sys

@@ -14,6 +14,42 @@
 6. **Free and phone-friendly.** True forms come from one shared low-poly distortion kit (§2) on the existing CC0 rigs (assets/chars2k, assets/monsters2k, Quaternius rigs). No new paid assets. Each true form adds at most +4 draw calls and 0 new shader programs after prewarm.
 7. **Cultural care.** "Skinwalker" is a Diné (Navajo) sacred and sensitive concept; it is NOT used. It is replaced by **The Slipped Skin** (§5, #12), rooted in the skin-shedding hag tale told across the Georgia and Carolina Lowcountry (the boo hag, which the game already uses as the Rider's logic). Treat that tradition with the same respect: no caricature, no dialect mockery, no real religious practice shown as evil.
 
+## 0.1 Proposed names (Dec 14, 2026, pending Bobby's approval)
+
+Section headings below still use the design IDs. The names players see are:
+
+| # | Design ID (old label) | Proposed name | data id | Tier | Status / where |
+|---|---|---|---|---|---|
+| 1 | mimic | **The Borrowed Face** | `borrowed-face` | 2 | designed |
+| 2 | double | **The Second Shift** | `second-shift` | 4 | canon (Act III M2) |
+| 3 | mirror | **The One in the Glass** | `one-in-the-glass` | 2 | **in game**: Act I night 5: Ivy Quinn (n5-c5) |
+| 4 | hollow-smile | **The Company Smile** | `company-smile` | 2 | designed |
+| 5 | counter | **The Tally** | `the-tally` | 1 | designed |
+| 6 | ledger | **The Book-Keeper** | `book-keeper` | 3 | designed |
+| 7 | toll | **The Toll Man** | `toll-man` | 2 | canon (Act III M2) |
+| 8 | visitor | **The Creep-Up** | `creep-up` | 3 | designed |
+| 9 | echo | **The Mockingbird** | `mockingbird` | 2 | designed |
+| 10 | repeater | **The Skipping Record** | `skipping-record` | 1 | **in game**: Act I night 1: Walter Hale (n1-c3), the 1952 salesman |
+| 11 | haint | **The Haint** | `haint` | 2 | designed |
+| 12 | slipped-skin | **The Slipped Skin** | `slipped-skin` | 3 | designed |
+| 13 | still | **The Stone-Still** | `stone-still` | 2 | designed |
+| 14 | familiar | **The Yard Dog** | `yard-dog` | 3 | designed |
+| 15 | late | **The Old Clock** | `old-clock` | 2 | designed |
+| 16 | whisper | **The Porch Whisper** | `porch-whisper` | 2 | designed |
+| 17 | cold | **The Creek Chill** | `creek-chill` | 1 | **in game**: Act III night 6 (Tuesday), at the pumps from 11:00 PM (test mode only while Act III is hidden) |
+| 18 | wrong-angle | **The Crooked Man** | `crooked-man` | 3 | designed |
+| 19 | shadow | **The Long Shadow** | `long-shadow` | 2 | designed |
+| 20 | name | **The Name-Taker** | `name-taker` | 3 | designed |
+| 21 | child | **The Lost Lamb** | `lost-lamb` | 3 | designed |
+| 22 | camera-blind | **The Static Man** | `static-man` | 1 | **in game**: Act I night 2: Curtis Hall (n2-c3), the mill worker missing from CAM 2 |
+| 23 | memory | **Somebody's Cousin** | `somebodys-cousin` | 4 | designed |
+| 24 | night-walker | **The Barefoot Pilgrim** | `barefoot-pilgrim` | 1 | **in game**: Act II: the station lot after 6 PM, Saturday and Sunday (walks up from the tree line toward the pumps) |
+| 25 | open-mouth | **The Drowned Hitcher** | `drowned-hitcher` | 2 | **in game**: Act I night 3: Clara Whitlock (n3-c2) |
+| 26 | sweet-tooth | **The Sweet Tooth** | `sweet-tooth` | 1 | designed |
+| 27 | lurker | **Between-the-Lights** | `between-the-lights` | 3 | designed |
+
+Naming notes: names are plain-spoken, the way a Route 9 regular, an old-timer on the diner stool, or a line in the station log would say them ("a skipping record", "somebody's cousin", "the creep-up"). Georgia and Lowcountry folk speech; no labels from Native or other living sacred traditions ("Skinwalker" stays retired; The Slipped Skin keeps the boo-hag lineage). Canon names kept unchanged: **The Toll Man**, **The Haint**, **The Second Shift** (the Double's lore name). Lore names already in the game were reused where they fit (The Static Man, The Barefoot Pilgrim, The Drowned Hitcher, The Long Shadow).
+
 ## 1. Roster overview (27 types)
 
 Lineage = the existing lore creature (docs/story/CREATURES.md) and Act I archetype (data/monsters.json id) it descends from. Tier: 1 easy, 2 medium, 3 hard, 4 expert. Night = first night it may appear in a Story run (Act I nights 1–5, Act III nights 6–9 = Tue–Fri). Endless/Graveyard modes may draw any unlocked type.
@@ -557,3 +593,18 @@ Each batch: per-type test in test mode (`?test&creature=<id>&seed=<n>`), screens
 1. Approve the 27-type roster and names (especially **The Slipped Skin** replacing "Skinwalker", **The Haint** framing, and **The Child**).
 2. Should creature reveals happen in Act III Story mode, or only in Endless/Graveyard until Act III is complete? (Recommended: systems and Batch A in all modes; new Act III–tied creatures only after Act III ships, so they don't collide with canon customers.)
 3. Is "accuse in town" (Act III days) wanted? It adds a town-side deduction loop.
+
+
+## 13. Accuse in town (approved by Bobby, Dec 14, 2026 7:24 PM ET) - spec for the next build
+
+**Unlock point: Act III Wednesday, after the records room's H9 gate ("Show them"; the H9 flag set in Act3 when the ledger is shown).** Why there: in Acts I and II the player is a new night clerk with no standing in a town that keeps its own counsel, and accusing a neighbor would be wrong for the character and the tone. In the records room the player finally holds proof that the town's paper lies (the 1853 map, the 1968 form), and Judith Boone Tate has shown it to them in front of Ray. From Wednesday afternoon the player has both the knowledge and a witness. It also lands as the Act III-tied creatures (Batch C) arrive, so the loop has something to find.
+
+Design (MECHANICS-POLISH sections 4 and 9; CREATURES sections 3 and 6):
+1. **Where:** Act III daytime zones only, never Mt. Zion (sanctuary, side room), never during H-texts or the plate scene (charter guard). Not at the station (the counter already has serve / refuse / call).
+2. **How:** a talk option "Something's not right with you." appears for NPCs the player has gathered at least one tell on (a.creature.seen, or a town tell flag). Hold-to-confirm (settings.hold) so it is never an accident; Esc / X cancels with no cost.
+3. **Correct (a creature):** a town reveal at reduced intensity (no attack, no chase), the creature walks off toward the low ground and never returns this run; +1 copyAccuracy; a plain-words notebook entry.
+4. **Wrong (an innocent):** the section 6 cost: that NPC stops talking to you for the rest of the run (remaining lines lost), word gets around (-1 trust with the next NPC you talk to that day), Ray mentions it at the station that night. Never a reveal on an innocent.
+5. **Limits:** one accusation per in-game day. Canon characters (Ray, Judith, Corinne, Dess, Odom, Bernie, Tyler) can only ever be innocent, and each needs a written in-character response (data/town-npcs.json talk.accused, reviewed by Bobby before ship).
+6. **Code:** creature types gain town: { zones, days }; js/creatures/index.js gets accuse(npcId) running the state machine; js/town/npcs.js adds the talk option behind the H9 flag.
+7. **Tests:** extend tools/qa/creatures.js: locked before H9, unlocked after; correct path reveals and removes; wrong path silences the NPC and survives reload; never offered in church zones.
+Estimate: 1.5-2.5% (together with Batch C town creatures).

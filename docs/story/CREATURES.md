@@ -55,3 +55,46 @@ All 13 monster customers of Act I are instances of these archetypes; see [ACT1-C
 ## Proposed creature roster (Dec 14, 2026) — proposed canon, pending Bobby's approval
 
 A 27-type creature bible for the next phase is in [docs/handoff/CREATURES.md](../handoff/CREATURES.md). **None of it is canon until Bobby approves it.** It keeps every creature above and maps the 17 archetypes onto new types: The Mimic, The Double (the Second Shift), The Mirror, The Hollow Smile, The Counter, The Ledger, The Toll (canon instance: the Toll Man), The Visitor, The Echo, The Repeater, The Haint, The Slipped Skin (replaces the working name "Skinwalker", which belongs to Diné tradition; rooted instead in the Lowcountry skin-shedding hag tale the Rider already uses), The Still, The Familiar, The Late, The Whisper, The Cold, The Wrong Angle, The Shadow, The Name, The Child, The Camera Blind, The Memory, The Night Walker, The Open Mouth, The Sweet Tooth, The Lurker. Rules carried over: the enslaved dead are never monsters, no creature in Mt. Zion, the Foundation That Breathes is not a roster creature.
+
+
+## Creature roster names and batch 1 placement (Dec 14, 2026) - PROPOSED, PENDING BOBBY'S APPROVAL
+
+Bobby asked (Dec 14, 7:26 PM ET) for creature names that fit Hollow Creek. These are proposals; the design IDs from docs/handoff/CREATURES.md stay as traceable labels, and data/creatures.json carries both (id, designId, name). Every creature is made by the Hollow; none is a dead person, and none appears in Mt. Zion.
+
+Naming notes: names are plain-spoken, the way a Route 9 regular, an old-timer on the diner stool, or a line in the station log would say them ("a skipping record", "somebody's cousin", "the creep-up"). Georgia and Lowcountry folk speech; no labels from Native or other living sacred traditions ("Skinwalker" stays retired; The Slipped Skin keeps the boo-hag lineage). Canon names kept unchanged: **The Toll Man**, **The Haint**, **The Second Shift** (the Double's lore name). Lore names already in the game were reused where they fit (The Static Man, The Barefoot Pilgrim, The Drowned Hitcher, The Long Shadow).
+
+| # | Design ID (old label) | Proposed name | data id | Tier | Status / where |
+|---|---|---|---|---|---|
+| 1 | mimic | **The Borrowed Face** | `borrowed-face` | 2 | designed |
+| 2 | double | **The Second Shift** | `second-shift` | 4 | canon (Act III M2) |
+| 3 | mirror | **The One in the Glass** | `one-in-the-glass` | 2 | **in game**: Act I night 5: Ivy Quinn (n5-c5) |
+| 4 | hollow-smile | **The Company Smile** | `company-smile` | 2 | designed |
+| 5 | counter | **The Tally** | `the-tally` | 1 | designed |
+| 6 | ledger | **The Book-Keeper** | `book-keeper` | 3 | designed |
+| 7 | toll | **The Toll Man** | `toll-man` | 2 | canon (Act III M2) |
+| 8 | visitor | **The Creep-Up** | `creep-up` | 3 | designed |
+| 9 | echo | **The Mockingbird** | `mockingbird` | 2 | designed |
+| 10 | repeater | **The Skipping Record** | `skipping-record` | 1 | **in game**: Act I night 1: Walter Hale (n1-c3), the 1952 salesman |
+| 11 | haint | **The Haint** | `haint` | 2 | designed |
+| 12 | slipped-skin | **The Slipped Skin** | `slipped-skin` | 3 | designed |
+| 13 | still | **The Stone-Still** | `stone-still` | 2 | designed |
+| 14 | familiar | **The Yard Dog** | `yard-dog` | 3 | designed |
+| 15 | late | **The Old Clock** | `old-clock` | 2 | designed |
+| 16 | whisper | **The Porch Whisper** | `porch-whisper` | 2 | designed |
+| 17 | cold | **The Creek Chill** | `creek-chill` | 1 | **in game**: Act III night 6 (Tuesday), at the pumps from 11:00 PM (test mode only while Act III is hidden) |
+| 18 | wrong-angle | **The Crooked Man** | `crooked-man` | 3 | designed |
+| 19 | shadow | **The Long Shadow** | `long-shadow` | 2 | designed |
+| 20 | name | **The Name-Taker** | `name-taker` | 3 | designed |
+| 21 | child | **The Lost Lamb** | `lost-lamb` | 3 | designed |
+| 22 | camera-blind | **The Static Man** | `static-man` | 1 | **in game**: Act I night 2: Curtis Hall (n2-c3), the mill worker missing from CAM 2 |
+| 23 | memory | **Somebody's Cousin** | `somebodys-cousin` | 4 | designed |
+| 24 | night-walker | **The Barefoot Pilgrim** | `barefoot-pilgrim` | 1 | **in game**: Act II: the station lot after 6 PM, Saturday and Sunday (walks up from the tree line toward the pumps) |
+| 25 | open-mouth | **The Drowned Hitcher** | `drowned-hitcher` | 2 | **in game**: Act I night 3: Clara Whitlock (n3-c2) |
+| 26 | sweet-tooth | **The Sweet Tooth** | `sweet-tooth` | 1 | designed |
+| 27 | lurker | **Between-the-Lights** | `between-the-lights` | 3 | designed |
+
+### What batch 1 does in the game
+- **Act I (live):** the four Act I monster customers above keep every authored line and tell. The creature system adds 1-3 seeded tells per run (shown in OBSERVE, tagged [CAMERA]/[LOGS]/[TALK]/[REFLECTION] when not plain behavior), so the clues differ every playthrough. Serving one plays its true-form reveal (2.4 s; 1.2 s with reduced motion) with its own twist: the Skipping Record jumps back like a needle in a groove; the Static Man vanishes from the room but stays on CAM 2; the Drowned Hitcher's puddle spreads and goes dark and long; the One in the Glass flickers between frames and the mirror keeps her a second longer. Refusing or calling Boone dismisses them still human.
+- **Innocents:** about 1 in 4 innocent customers without a red herring gets one soft shared false positive (wet shoes, cold hands, a camera flicker, a repeated order). Never hard, never more than one.
+- **Act II (live):** **The Barefoot Pilgrim** on the station lot after dark, Saturday and Sunday. Watch it and you notice its trouser legs are soaked to the knee on a bone-dry lot, and that it came out of the tree line, not off the road. Keep your distance and it stands by the pumps; walk within 2.5 m, or keep watching it too long, and it comes toward you, stretches, goes dark with a long shadow behind it, and walks back to the trees.
+- **Act III (hidden, test mode):** **The Creek Chill** at the pumps on Tuesday night from 11:00 PM: breath like smoke in mild air, the pump camera frosting over. Go out within 3 m and it reveals.

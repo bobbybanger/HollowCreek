@@ -160,6 +160,7 @@ export class Game {
     }
     attachLifeToQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n, data: this.lifeData });
     if(this.p2){ this.p2.prepareQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n }); this.p2.startNight(n); }
+    if(this.creatures && this.mode === 'story' && ACTS.cur !== 3){ try{ this.creatures.prepareNight(G.queue, n, { resumed }); }catch(e){ console.warn('creatures', e && e.message); } }
     const evNight = (this.mode==='story') ? n : ((n-1)%5+1);
     G.events = (D.events||[]).filter(e=>e.night===evNight && this.mode==='story').map(e=>Object.assign({}, e, {at:toMin(e.triggerTime), state:'pending'}));
     if(G.seed) seedAll(G.seed, n);
@@ -587,11 +588,12 @@ export class Game {
     if(ACTS.cur === 3 && this.act3 && await this.act3.preDecide(c, dec)) return;
     if(dec==='call' && this.p2 && this.p2.interceptCall(c)) return;   // echo-trucker answers for dispatch
     G.phase = 'resolving'; this.closeAll(); let correct, text, outcome; c.result = dec; Ledger.note({serve:'served',refuse:'refused',call:'sheriff'}[dec] || dec, c.isMonster ? 'monster' : 'human');
+    const crT = (this.creatures && c.creature) ? this.creatures.onDecide(c, dec) : null; // creature batch 1: serve = reveal (failed)
     if(dec==='serve'){
       if(c.isMonster){ correct = false; G.served++; this.change('sanity', c.boss ? -100 : -30); G.lingering = true; G.sleepless = true; if(c.boss) G.bossServed = true;
-        AU.sting(); this.e.sting(); vib([80,40,160]);
-        text = c.boss ? `You say it: "Come in." He steps around the counter, and every tube in the store goes out at once.` : `You ring them up. As they turn to go, their face slides a little to the left, like a bad tracking line. The tubes die. When they come back on, the customer is gone. You don't think they left.`;
-        outcome = 'Served a MONSTER'; this.e.world.power = false; setTimeout(()=>{ this.e.world.power = true; G.flickerT = 1.2; }, 1600); }
+        if(!crT){ AU.sting(); this.e.sting(); } vib([80,40,160]);
+        text = crT ? this.creatures.revealText(crT) : c.boss ? `You say it: "Come in." He steps around the counter, and every tube in the store goes out at once.` : `You ring them up. As they turn to go, their face slides a little to the left, like a bad tracking line. The tubes die. When they come back on, the customer is gone. You don't think they left.`;
+        outcome = 'Served a MONSTER'; if(!crT){ this.e.world.power = false; setTimeout(()=>{ this.e.world.power = true; G.flickerT = 1.2; }, 1600); } }
       else { correct = true; this.money(c.purchase.sale||0); this.change('rep', 3); this.change('sanity', 2); AU.register(); vib(20);
         text = `You ring them up for $${(c.purchase.sale||0).toFixed(2)}. They nod and head back out into the ${cfg.weather==='rain'?'rain':'cold'}.`; outcome = 'Served a human'; }
     } else if(dec==='refuse'){
