@@ -6,6 +6,10 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Trailer v3: a cinematic redo with a town theme song — Dec 15, 2026
+
+About 119 s, 2.39:1 and 9:16. Chases, hides, decision and camera-check attacks, the sheriff's cruiser pulling in beside the building, all monsters on the lot, Southern Black voices (Kelli LaShae, J. Ballen, Blaire Rose) and a new town song that warps into dread. See [docs/trailer/v3/README.md](trailer/v3/README.md).
+
 ## Trailer v2: a brand-new full-game trailer — Dec 15, 2026
 
 New script, new footage and a new edit (75.6 s, 16:9 1080p and 9:16). Shows the Act I night counter, four Act I creatures (Skipping Record, Static Man, Drowned Hitcher, One in the Glass), the Act II town and station lot (Barefoot Pilgrim, distant), a short Act III mood tease, the three radio stations and the ElevenLabs score, with Miss Bernie narration (Kelli LaShae). Tooling and notes only: [trailer/v2](trailer/v2/README.md); videos are not committed. No game code changed, no deploy.
