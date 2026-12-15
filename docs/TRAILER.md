@@ -57,3 +57,7 @@ The delivered v5 cut is **89 seconds**, landscape and vertical, with a new poste
 ## Trailer v2 (Dec 15, 2026 ET)
 
 A from-scratch full-game trailer (75.6 s): see [docs/trailer/v2/README.md](trailer/v2/README.md), SCRIPT.md and SHOTLIST.md.
+
+## Trailer v3 (Dec 15, 2026 ET)
+
+A cinematic redo (about 119 s): see [docs/trailer/v3/README.md](trailer/v3/README.md). Voices are Kelli LaShae, J. Ballen and Blaire Rose (ElevenLabs eleven_v3). Music: a new town song, hc_theme (see /workspace/hc-music/CUES.md), warped into a dread bed. Trailer-only; the song is not in the game.
