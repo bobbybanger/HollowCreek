@@ -1,0 +1,180 @@
+{
+ "tells": {
+  "sameWords": {
+   "channel": "talk",
+   "strength": "hard",
+   "obvious": "You ask him two different things. He answers both with the same sentence, word for word, same pause in the middle.",
+   "subtle": "Didn't he say exactly that a minute ago? Same words. Same pause."
+  },
+  "loopRoute": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "He walks the same three steps by the chips, picks up the same bag, puts it back, and does it again. Exactly again.",
+   "subtle": "He keeps ending up by the chips. The same way each time."
+  },
+  "sameSweep": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "Two sweeps of CAM 1, ninety seconds apart. He is in the same place, in the same pose, on both.",
+   "subtle": "On the camera he looks the same both times you check. Very much the same."
+  },
+  "chimeInterval": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "The door-chime counter reads like a metronome since he came in.",
+   "subtle": "The chime log has a rhythm to it tonight."
+  },
+  "samePick": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "He reads the same price tag three times.",
+   "subtle": "He's very interested in one price tag."
+  },
+  "asksCameras": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Those cameras work? The ones up there?\"",
+   "subtle": "He glances up at the camera dome, then asks if it's real."
+  },
+  "avoidsCone": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "He steps around the spot under the dome like there's a hole in the floor.",
+   "subtle": "He never quite stands under the camera."
+  },
+  "dvrEmpty": {
+   "channel": "logs",
+   "strength": "medium",
+   "obvious": "The DVR motion log shows nothing in the store for the last ten minutes. He has been in the store for the last ten minutes.",
+   "subtle": "The DVR's motion log looks quiet for a store with somebody in it."
+  },
+  "puddle": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "The floor under her is wet, a wide dark puddle on a dry night, and it is still spreading.",
+   "subtle": "There's water on the floor where she's standing."
+  },
+  "glassFirst": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "The door glass showed her a full second before the door opened.",
+   "subtle": "You think you saw her in the glass before she came in."
+  },
+  "muffled": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "Her words reach you a beat late and dull, like they came through water.",
+   "subtle": "Her voice sounds far away for somebody right across the counter."
+  },
+  "creekSmell": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "She smells like the creek in August.",
+   "subtle": "Something smells like standing water."
+  },
+  "mirrorLag": {
+   "channel": "reflection",
+   "strength": "hard",
+   "obvious": "In the convex mirror she turns her head a half second after she does it at the counter.",
+   "subtle": "Her reflection in the round mirror seems a little behind her."
+  },
+  "cctvNormal": {
+   "channel": "camera",
+   "strength": "soft",
+   "obvious": "On CAM 1 she looks completely normal. That's what bothers you about the mirror.",
+   "subtle": "She looks fine on the camera."
+  },
+  "avoidsGlass": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"Too bright by the window,\" she says, and steps away from the glass.",
+   "subtle": "She doesn't like standing near the window."
+  },
+  "stepsWhenAway": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "Every time you look up at the mirror, she's a step closer when you look back.",
+   "subtle": "Wasn't she standing farther back?"
+  },
+  "wetToKnee": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "His pant legs are soaked black up to the knee. The lot is bone dry.",
+   "subtle": "His trouser legs are wet. The lot is dry."
+  },
+  "fromTrees": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On the pump camera he comes out of the tree line, not off the road.",
+   "subtle": "He came from the trees side of the lot."
+  },
+  "noCar": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "No car pulled in. Nobody walks Route 9 out here at night.",
+   "subtle": "You didn't hear a car."
+  },
+  "fromWater": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Walked up from the water,\" he says, to nobody.",
+   "subtle": "He says something about the water."
+  },
+  "breathIndoors": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "Under the canopy lights her breath comes out white, and then white again, thick as smoke, in air that isn't that cold.",
+   "subtle": "Her breath is very visible for this weather."
+  },
+  "lensFrost": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "CAM 2 has frost creeping in from the corners. Only CAM 2. Only near her.",
+   "subtle": "The pump camera looks fogged."
+  },
+  "warmInHere": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Warm in there,\" she says, nodding at the store, like it's a complaint.",
+   "subtle": "She says it looks warm inside."
+  },
+  "coolerSpike": {
+   "channel": "logs",
+   "strength": "medium",
+   "obvious": "The cooler temperature log jumps eight degrees colder at 12:40. She arrived at 12:40.",
+   "subtle": "The cooler log has a cold spike tonight."
+  },
+  "camMissing": {
+   "channel": "camera",
+   "strength": "hard",
+   "obvious": "CAM 2 shows the counter, and you alone at it. Nobody across from you. In the room, he is still there.",
+   "subtle": "On CAM 2 there's a smear of static where he should be."
+  }
+ },
+ "shared": {
+  "repeatsOrder": {
+   "channel": "talk",
+   "text": "Repeats the order twice, like he's tired."
+  },
+  "camFlicker": {
+   "channel": "camera",
+   "text": "CAM 2 flickers once while they're near it. The DVR does that."
+  },
+  "wetShoes": {
+   "channel": "behavior",
+   "text": "Wet shoes on the mat."
+  },
+  "noReflectionGlare": {
+   "channel": "reflection",
+   "text": "The glare on the door glass hides their reflection for a second."
+  },
+  "coldHands": {
+   "channel": "behavior",
+   "text": "Cold hands when they pass you the money."
+  },
+  "stareLong": {
+   "channel": "behavior",
+   "text": "Stares a little too long. Lonely, maybe."
+  }
+ }
+}

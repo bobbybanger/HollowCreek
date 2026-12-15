@@ -69,7 +69,7 @@ export const BANKS_A = {
       'Cold for the territory, certainly.', 'I\'ve sold in colder. Duluth, now there\'s cold.', 'Weather is a salesman\'s companion.', 'A brisk night is good for business.',
       'Folks buy more when it\'s cold. Comfort, you see.', 'Nothing a good overcoat can\'t remedy.',
     ],
-    where_body: ['The next town over. Then the next.', 'Wherever the territory takes me.', 'Lexington, then points south.', 'Paying calls along the river.', 'A family on the river road asked for a visit.'],
+    where_body: ['The next town over. Then the next.', 'Wherever the territory takes me.', 'Macon, then points south.', 'Paying calls along the river.', 'A family on the river road asked for a visit.'],
     idle_body: [
       'Every home needs a good set of encyclopedias.', 'A firm handshake opens doors, #addr#.', 'Ever think about a career in sales?', 'Fine pens, these. Fine pens.',
       'People don\'t buy products. They buy promises.', 'My territory runs from here to the river.', 'You strike me as a man who reads.',

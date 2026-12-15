@@ -28,7 +28,7 @@ export const BANKS_C = {
     greet_body: ['Am I still on Route 9?', 'Lost, I think.', 'My MapQuest printout says there\'s a town up here.', 'First light I\'ve seen in an hour.', 'Glad somebody\'s awake out here.', 'You folks don\'t believe in road signs, huh?'],
     order_body: ['#item#. And directions, if you\'ve got them.', '#item#, please.', 'Just #item#.', '#item#. Long drive ahead.', '#item#, friend.'],
     small_body: ['Colder than Ohio, somehow.', 'Heater in the rental barely works.', 'Didn\'t pack for this.', 'Fog in the hollows is something else.', 'Cold, and dark as a closet out there.'],
-    where_body: ['Knoxville, if I can find it.', 'Back to Columbus, eventually.', 'Lexington. Meeting at nine.', 'Wherever this road lets out.', 'Visiting family I haven\'t seen in years.'],
+    where_body: ['Knoxville, if I can find it.', 'Back to Columbus, eventually.', 'Macon. Meeting at nine.', 'Wherever this road lets out.', 'Visiting family I haven\'t seen in years.'],
     idle_body: ['Radio\'s nothing but gospel and static out here.', 'My cell phone hasn\'t had a bar in an hour.', 'Do people really live up these roads?', 'Somebody flashed their lights at me back there.', 'Is that bridge safe in the rain?', 'Every mile marker looks the same.'],
     farewell_body: ['Wish me luck.', 'Thanks for the help.', 'Hope I find it.', 'Take care out here.', 'So long.'],
     topic: ['the MapQuest directions', 'the rental car', 'Ohio', 'the fog', 'road signs'],

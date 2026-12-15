@@ -91,12 +91,12 @@ const GSGen = (() => {
   };
   const MEMORIES = ["The '03 ice storm took the power for a week.","After the plant shut down in '01 the holler got quiet.","Y2K we bought every battery in the county.","Katrina this summer, and we're still sending water down south."];
 
-  // How an item is said mid-sentence. Lowercase, except words the stock data lists in keepCaps (brands/places, e.g. "Tab", "Kentucky").
+  // How an item is said mid-sentence. Lowercase, except words the stock data lists in keepCaps (brands/places, e.g. "Tab", "Georgia").
   const SAY = {
     cigarettes: "a pack of cigarettes", menthols: "a pack of menthols", coffee: "a coffee", energydrink: "an energy drink", aspirin: "some aspirin",
     dietcola: "a diet cola", soda: "a soda", milk: "a quart of milk", ice: "a bag of ice", bait: "some bait worms", jerky: "some beef jerky",
     candy: "a candy bar", gum: "a pack of gum", granola: "some granola", catfood: "a can of cat food", prunes: "a box of prunes",
-    diapers: "a box of diapers", map: "a map of Kentucky", matches: "a box of matches", candles: "a pair of candles", salt: "a can of salt",
+    diapers: "a box of diapers", map: "a map of Georgia", matches: "a box of matches", candles: "a pair of candles", salt: "a can of salt",
     batteries: "a pack of AA batteries", motoroil: "a quart of motor oil", rollingpapers: "some rolling papers",
     phonecard: "a prepaid phone card", blankcds: "a pack of blank CDs", dispcamera: "a disposable camera", charger: "a car phone charger", water: "a bottled water"
   };

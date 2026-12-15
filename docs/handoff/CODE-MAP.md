@@ -79,3 +79,17 @@ QA: see TESTING.md.
 - All new story/creature text in JSON data, not hard-coded.
 - Everything Act III stays behind test mode until M7 enables it.
 - Time strings in the game are 2005 dates; docs use America/New_York.
+
+
+## 8. Added in Creatures batch 1 (Dec 14, 2026)
+| Path | What |
+|---|---|
+| js/perf/merge.js | mergeStatic(world): one-time static-mesh merge after World.build(); ?nomerge disables |
+| js/input.js | InputBuffer (250 ms, one action) and TEXT_SPEEDS |
+| js/creatures/plan.js | seeded planner + fairness checks (pure; imported by tools/qa/creatures.js in node) |
+| js/creatures/reveal.js | RevealKit: K1 stretch, K3 shadow skin, K4 stepped motion, K5 head roll, K6 silhouette, puddle twist |
+| js/creatures/index.js | Creatures: data load, run seed, prepareNight (Act I), state machine, decide hook, ambient creatures (Act II lot, Act III N6) |
+| data/creatures.json, data/tells.json | 27 types (proposed names + designId; 6 implemented), tell wordings and shared false positives |
+| tools/qa/heads.js, creatures.js, run-matrix.sh | new suites and the 3-lane matrix runner |
+| tools/qa/meshstat.js, calldiag.js, beardshot.js, wk.js | dev helpers (mesh stats, draw-call breakdown, beard close-ups, weekend helpers) |
+Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/auto quality; creatures load + tick in loop and GS3D.sim; InputBuffer flush), game.js (typeTick, costLabels, prepareNight in startNight, onDecide in decide), actors.js (head block, headFit, beardGeo), town/npcs.js (turn cap, crossfade, 1-4 choices). New URL flags: ?seed= (test mode), ?nomerge, ?dynres, ?nodynres.

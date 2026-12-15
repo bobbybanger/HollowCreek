@@ -18,7 +18,7 @@ export const INTENTS = ['greet', 'order', 'small', 'where', 'date', 'idle', 'far
 const CHATTY_INTENTS = new Set(['greet', 'small', 'where', 'idle', 'farewell']);
 const MONTHS = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const BRANDS = { winstons: 'Winstons', kools: 'Kools', 'tab cola': 'a Tab', tab: 'Tab', 'no-doz': 'No-Doz', slurpees: 'Slurpees', 'juicy fruit': 'Juicy Fruit', 'milky ways': 'Milky Ways', kentucky: 'Kentucky', rc: 'RC', morton: 'Morton' };
+const BRANDS = { winstons: 'Winstons', kools: 'Kools', 'tab cola': 'a Tab', tab: 'Tab', 'no-doz': 'No-Doz', slurpees: 'Slurpees', 'juicy fruit': 'Juicy Fruit', 'milky ways': 'Milky Ways', georgia: 'Georgia', rc: 'RC', morton: 'Morton' };
 const clamp01 = v => Math.max(0, Math.min(1, v));
 // Night calendar from customers3d.json; used when a night config (e.g. generator output) has no date/weather.
 // The default era year is 2005 (Oct 27-31 2005 = Thu-Mon, matching the authored data's weekdays). See era.js; pass { year } to change it.

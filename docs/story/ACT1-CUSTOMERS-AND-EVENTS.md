@@ -37,11 +37,11 @@ Rules this night: 3 sheriff calls allowed; a sheriff call takes 20 min; an actio
 #### 1.3 Walter Hale — MONSTER · salesman-from-1952 · arrives 00:38 · id `n1-c3-walter-hale`
 
 - **Look:** Thin, ageless white man in a wool charcoal suit, skinny black tie, and a felt fedora. Not a wrinkle. Not a raindrop on him, though it is pouring. Pale polite smile, catalog-model posture, cedar on the clothes and river mud underneath. Hands very clean.
-- **Greeting:** "Good evening. Got a map of Kentucky? And Juicy Fruit, if you still carry it."
+- **Greeting:** "Good evening. Got a map of Georgia? And Juicy Fruit, if you still carry it."
 - **Ask "Cold one tonight, huh?":** "A brisk night. Good weather for paying calls."
-- **Ask "Where you headed this late?":** "Lexington. A sales convention. Vacuums. God help me."
+- **Ask "Where you headed this late?":** "Macon. A sales convention. Vacuums. God help me."
 - **Ask "Settle a bet for me. What year is it, and who's president?":** "2005. President Bush. A fine year to be selling."
-- **Buys:** MAP OF KENTUCKY + GUM · pays $10 BILL, SERIES 1950 · sale $3.49
+- **Buys:** MAP OF GEORGIA + GUM · pays $10 BILL, SERIES 1950 · sale $3.49
 - **Tells:**
   - `wrongDecade` (observe, at counter, sanity −4): obvious: "A wool suit with a skinny tie and a felt fedora, straight out of a 1952 catalog. Not a wrinkle on it. Not a drop of this rain, either." / subtle: "The clothes are old-fashioned and pressed. They smell like cedar, and something under the cedar."
   - `noBreath` (observe, at counter, needs proximity, sanity −5): obvious: "The heater's been busted all week and your breath clouds the glass. His doesn't. He isn't breathing." / subtle: "Your breath fogs the cold air. You don't see his, even when he talks."
@@ -354,7 +354,7 @@ Rules this night: 3 sheriff calls allowed; a sheriff call takes 20 min; an actio
 
 **Night 4 events**
 
-- **00:45 back-room** (`n4-evt-backroom`, costs 12 min): From the stockroom you hear Walter Hale's exact Night 1 greeting -- "Got a map of Kentucky? And Juicy Fruit, if you still carry it." -- in Hale's voice. The man at the counter, if any, is not him yet. A 1952 catalog page is already waiting on the beer-cooler floor. Clue: Hale is in the building before Calhoun arrives, or Calhoun is already here without a face you have seen. (about `n4-c5-ellis-calhoun`) If ignored: The catalog page is later pinned to the back door with a kitchen match. Something has claimed the hall.
+- **00:45 back-room** (`n4-evt-backroom`, costs 12 min): From the stockroom you hear Walter Hale's exact Night 1 greeting -- "Got a map of Georgia? And Juicy Fruit, if you still carry it." -- in Hale's voice. The man at the counter, if any, is not him yet. A 1952 catalog page is already waiting on the beer-cooler floor. Clue: Hale is in the building before Calhoun arrives, or Calhoun is already here without a face you have seen. (about `n4-c5-ellis-calhoun`) If ignored: The catalog page is later pinned to the back door with a kitchen match. Something has claimed the hall.
 - **01:30 breaker** (`n4-evt-breaker`, costs 15 min): The whole station goes dark. The office DVR monitors die. You have to walk to the breaker in the back hall. While the lights are out you hear two Earls -- one laughing at the counter, one answering from the hall, both in his voice, neither quite the man from Thursday. Clue: There are two Earls in the dark. The regular you know would not need a second voice. (about `n4-c1-earl-hodge-mimic`) If ignored: Cameras stay dead the rest of the night. The mimic can leave the counter unseen. Sanity drains in the dark, and a late customer may be served without a tell you can still reach.
 - **02:50 pumps** (`n4-evt-pumps`, costs 12 min): The '52 Buick from Night 1 is at pump 4, empty, engine running, no headlights. The same cedar-and-river smell is in the cab. No umbrella, no fedora -- just the car Hale no longer admits to. Clue: Calhoun came in Hale's car. The disguise did not include a new vehicle. (about `n4-c5-ellis-calhoun`) If ignored: The Buick is gone when you next look, and wet prints lead from pump 4 to the bathroom.
 - **03:20 bathroom** (`n4-evt-bathroom`, costs 15 min): After Vivian Lyle takes the restroom key, the faucet runs. The stall door is closed. If you look under it, there are two pairs of feet, then one, then none. The key is still on the hook at the counter, and she is already back, smiling. Clue: Vivian can be in the stall and at the counter. The second pair of feet was not a customer you have served. (about `n4-c6-vivian-lyle`) If ignored: The stall is empty but the mirror stays fogged without anyone's breath, and a third set of footsteps joins hers in the aisle.
@@ -405,14 +405,14 @@ Rules this night: 2 sheriff calls allowed; a sheriff call takes 30 min (slow: 30
 #### 5.4 Loyd Osterman — MONSTER · suit · arrives 00:50 · id `n5-c4-loyd-osterman`
 
 - **Look:** A tired-looking salesman in a wide collar off a decades-old catalog and a brown plaid jacket that almost belongs on this night. Almost. The smile is a sales smile. He sets a coin down like it should be enough, and has been enough, for a very long time.
-- **Greeting:** "Map of Kentucky, if you've got one. And Juicy Fruit. I can pay from this."
+- **Greeting:** "Map of Georgia, if you've got one. And Juicy Fruit. I can pay from this."
 - **Ask "Cold one tonight, huh?":** "Wish I'd sold more than I got wet. Conventions eat a man."
-- **Ask "Where you headed this late?":** "Lexington, if the rain lets me. Sales. Always sales."
+- **Ask "Where you headed this late?":** "Macon, if the rain lets me. Sales. Always sales."
 - **Ask "Settle a bet for me. What year is it, and who's president?":** "2005. Bush. I keep a datebook. I do."
-- **Buys:** MAP OF KENTUCKY + GUM · pays HALF-DIME, 1802 · sale $3.49
+- **Buys:** MAP OF GEORGIA + GUM · pays HALF-DIME, 1802 · sale $3.49
 - **Tells:**
   - `oldMoney` (purchase, at counter, needs proximity, sanity −4): obvious: "A half-dime, 1802. Silver, worn almost smooth, and it is not a novelty piece -- he waits for you to make change from it as if this were still money. You turn it over under the light. That isn't right." / subtle: "The coin he slides over is too small and too old. He does not seem to notice it is not 2005 money."
-  - `noBreath` (observe, at counter, needs proximity, sanity −2): obvious: "The heater's busted and your breath clouds the glass. His doesn't, even as he waits for change on a coin that shouldn't spend. He isn't breathing." / subtle: "Your breath fogs the cold air. You don't see his, even when he talks about Lexington. The air over the little coin stays clear."
+  - `noBreath` (observe, at counter, needs proximity, sanity −2): obvious: "The heater's busted and your breath clouds the glass. His doesn't, even as he waits for change on a coin that shouldn't spend. He isn't breathing." / subtle: "Your breath fogs the cold air. You don't see his, even when he talks about Macon. The air over the little coin stays clear."
 - **CAM 2 caption:** obvious: "CAM 2: a salesman in a wide collar, sliding a small coin across the counter. The picture holds. The timestamp is fine. He's there." / subtle: "CAM 2: brown plaid, a sales smile, in frame. The coin is too small to read on this tube."
 
 #### 5.5 Ivy Quinn — MONSTER · teen · arrives 02:00 · id `n5-c5-ivy-quinn`
