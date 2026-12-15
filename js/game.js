@@ -1,4 +1,5 @@
 // GRAVE SHIFT 3D — game logic + 2D overlays. Data: data/customers3d.json (Imani). v1 balance with Imani's playtest fixes.
+import { TEXT_SPEEDS } from './input.js';
 import { Ledger, DOW, day as dayInfo } from './hollow.js';
 import { Chores3D } from './chores3d.js';
 import { Audio as AU } from './audio.js';
@@ -299,7 +300,7 @@ export class Game {
 
   /* ================= per-frame ================= */
   update(dt){
-    const G = this.G;
+    const G = this.G; this.typeTick(dt); this.costLabels();
     if (G.phase === 'weekend'){ if (!G.paused && this.weekend) this.weekend.update(dt); return; }
     if(G.phase!=='active' && G.phase!=='resolving') return;
     if(G.paused) return;
@@ -676,10 +677,13 @@ export class Game {
       d.full = text; d.n = 0; d.typing = true; d.waiting = false; d.wait = !!opts.wait; d.res = res; $('dialogue').classList.remove('waiting');
       const el = $('dlg-text'); el.textContent = '';
       if(this.e.testMode){ this.finishTyping(); return; }
-      d.timer = setInterval(()=>{ if(this.G.paused) return; d.n += 2; el.textContent = d.full.slice(0, d.n); if(d.n >= d.full.length) this.finishTyping(); }, opts.radio ? 28 : 18);
+      // typewriter runs in the main loop (typeTick): pauses with the game, no setInterval drift (PERFORMANCE §4, MECHANICS §2)
+      d.cps = opts.radio ? 70 : (TEXT_SPEEDS[(this.e.settings && this.e.settings.textSpeed) || 'fast'] || 120); d.acc = 0; d.el = el;
+      if(d.cps === Infinity){ this.finishTyping(); return; }
       clearTimeout(this.dlgHide); if(!opts.wait && !(d.radio && IS_TOUCH)) this.dlgHide = setTimeout(()=>{ if(!this.dlg.wait && !this.panelOpen) $('dialogue').hidden = true; }, 9000 + text.length*25);
     });
   }
+  typeTick(dt){ const d = this.dlg; if(!d || !d.typing || !d.el || this.G.paused) return; d.acc += dt * d.cps; const n = Math.min(d.full.length, Math.floor(d.acc)); if(n !== d.n){ d.n = n; d.el.textContent = d.full.slice(0, n); } if(d.n >= d.full.length) this.finishTyping(); }
   finishTyping(){ const d = this.dlg; clearInterval(d.timer); $('dlg-text').textContent = d.full; d.typing = false;
     if(d.radio && IS_TOUCH){ $('dialogue').classList.add('ticker'); this.tickerHide(); }
     if(d.wait){ d.waiting = true; $('dialogue').classList.add('waiting'); this.e.setControl(false, true); } else { const r = d.res; d.res = null; r && r(); } }
@@ -688,6 +692,11 @@ export class Game {
   tapDialogue(){ const d = this.dlg; if(d.typing) return this.finishTyping();
     if(d.waiting){ d.waiting = false; d.wait = false; $('dialogue').classList.remove('waiting'); if(!this.panelOpen) $('dialogue').hidden = true; const r = d.res; d.res = null; this.e.setControl(true); r && r(); return true; } return false; }
   hudClock(){ if(this.G.phase === 'weekend' && this.weekend && this.weekend.a3day){ this.weekend.paintHud(); return; } $('hud-clock').textContent = fmtClock(this.G.clock); $('hud-clock').dataset.day = DOW(this.G.night||1); $('hud-clock').classList.toggle('late', this.G.clock >= 420); this.syncClock(); }
+  // visible time pressure (MECHANICS §8): show the minutes an action costs before you press it
+  costLabels(){ const c = this.G && this.G.cur, m = (this.G && this.G.cfg && this.G.cfg.actionCostMinutes) || 0; if(!this.panelOpen) return;
+    const key = (c ? c.id : '') + '|' + m + '|' + (c ? (+!!c.observed) + (+!!c.talked) + (+!!c.itemsSeen) : '');
+    if(key === this._costKey) return; this._costKey = key;
+    for(const [id, done] of [['act-observe', c && c.observed], ['act-talk', c && c.talked], ['act-items', c && c.itemsSeen]]){ const b = $(id); if(!b) continue; let t = b.querySelector('.cost'); if(!t){ t = document.createElement('small'); t.className = 'cost'; b.appendChild(t); } t.textContent = (m && c && !done) ? ' · ' + m + ' min' : ''; } }
   hud(){
     const G = this.G; this.hudClock();
     $('hud-pay').childNodes[0].nodeValue = '$'+G.pay.toFixed(2);

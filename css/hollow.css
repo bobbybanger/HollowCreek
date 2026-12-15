@@ -539,3 +539,5 @@ body.a3-day #dialogue{position:absolute}
 @media (orientation:portrait){
   body.a3-day.touch:not(.panel-open) #toast{top:auto;bottom:calc(var(--sa-b, 0px) + 10px);z-index:7}
 }
+.btn.act .cost{font-size:.72em;opacity:.78;white-space:nowrap;margin-left:.2em}
+@media (max-width:480px){.btn.act .cost{display:block;margin:0;font-size:.68em}}

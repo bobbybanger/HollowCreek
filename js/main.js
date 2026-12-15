@@ -25,6 +25,7 @@ const sharedStorage = getSharedStorage();
 import { GSGen } from './generator.js';
 import { P2Runtime, p2Flags } from './p2rt.js';
 import { mergeStatic } from './perf/merge.js';
+import { InputBuffer } from './input.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -146,7 +147,7 @@ function pickInteract(){
   if(hot){ btn.textContent = hot.hold ? (hot.btn || 'STOCK / HOLD') : (hot.id==='case' ? 'PICK UP' : 'USE'); btn.classList.toggle('hold', !!hot.hold); btn.disabled = !!hot.disabled; }
   if($('btn-drop')) $('btn-drop').hidden = !game.carry;
 }
-function use(){ if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot && !hot.disabled && !hot.hold){ AU.click(); hot.use(); } }
+function use(){ if(game.weekend && game.weekend._entering){ InputBuffer.push(use, 'use'); return; } if(game.dlg.waiting || game.dlg.typing && game.dlg.wait){ game.tapDialogue(); return; } if(hot && !hot.disabled && !hot.hold){ AU.click(); hot.use(); } }
 
 let holding = false, holdRaf = 0, keyHeld = false, ptrHeld = false;
 function holdStart(){
@@ -211,6 +212,7 @@ function renderSettings(el){
   const rows = [['muted','SOUND', v=>!v?'ON':'OFF', ()=>settings.muted = !settings.muted],
     ['fx','FLICKER / STATIC', v=>v?'ON':'OFF', ()=>settings.fx = !settings.fx],
     ['big','BIG TEXT', v=>v?'ON':'OFF', ()=>settings.big = !settings.big],
+    ['textSpeed','TEXT SPEED', v=>({normal:'NORMAL',fast:'FAST',instant:'INSTANT'})[v||'fast'], ()=>settings.textSpeed = {normal:'fast',fast:'instant',instant:'normal'}[settings.textSpeed||'fast']],
     ['hold','HOLD TO CONFIRM', v=>v+' ms', ()=>settings.hold = {400:600,600:900,900:400}[settings.hold] || 600],
     ['quality','QUALITY', v=>PRESETS[v].name + (v!==settings._loaded ? ' (reload)' : ''), ()=>{ const o = ['low','med','high']; settings.quality = o[(o.indexOf(settings.quality)+1)%3]; }],
     ['sens','LOOK SPEED', v=>v.toFixed(1)+'×', ()=>settings.sens = {0.6:1.0,1:1.4,1.4:0.6}[settings.sens] || 1.0],
@@ -380,6 +382,7 @@ function loop(){
   world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:AGENTS });
   AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
   if(game.dripT > 0){ game.dripT -= dt; if(Math.random() < dt*1.5) AU.drip(); }
+  InputBuffer.flush(!!(game.weekend && game.weekend._entering));
   pickInteract();
   updateViewOffset(dt);
   shadowT += dt; if(shadowT > 1/15){ shadowT = 0; renderer.shadowMap.needsUpdate = true; }

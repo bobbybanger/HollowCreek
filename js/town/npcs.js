@@ -304,13 +304,16 @@ export class TownNPCs {
       this.eng.setControl(false, true);
       const done = (i) => {
         box.hidden = true; box.innerHTML = ''; dlg.classList.remove('choosing'); dlg.hidden = true; document.body.classList.remove('town-choosing');
-        removeEventListener('keydown', key, true);
+        removeEventListener('keydown', key, true); clearTimeout(pend);
         this.eng.setControl(true);
         res(i);
       };
-      const key = (e) => { const i = ['Digit1', 'Digit2', 'Numpad1', 'Numpad2'].indexOf(e.code); if (i >= 0){ e.preventDefault(); e.stopPropagation(); done(i % 2); } };
+      // 1-4 / numpad pick; nothing can be accepted in the first 200 ms (a press then is buffered and applied at 200 ms)
+      const t0 = performance.now(); let pend = null;
+      const pick = (i) => { const w = 200 - (performance.now() - t0); if (w > 0){ clearTimeout(pend); pend = setTimeout(() => done(i), w); } else done(i); };
+      const key = (e) => { const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code) >= 0 ? ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code) : ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4'].indexOf(e.code); if (i >= 0 && i < opts.length){ e.preventDefault(); e.stopPropagation(); pick(i); } };
       addEventListener('keydown', key, true);
-      box.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); done(+b.dataset.i); }));
+      box.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); pick(+b.dataset.i); }));
       this._choose = done;
     });
   }
