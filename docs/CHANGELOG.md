@@ -5,6 +5,13 @@ Dated upgrades for **HOLLOW CREEK** (formerly GRAVE SHIFT 3D), taken from the wo
 Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs/OVERHAUL-P1-PROGRESS.md`](dev-logs/OVERHAUL-P1-PROGRESS.md), [`dev-logs/ACT2-M3-PROGRESS.md`](dev-logs/ACT2-M3-PROGRESS.md), [`dev-logs/ACT2-M4-PROGRESS.md`](dev-logs/ACT2-M4-PROGRESS.md), [`dev-logs/ACT2-M5-PROGRESS.md`](dev-logs/ACT2-M5-PROGRESS.md), [`dev-logs/ACT2-M6-PROGRESS.md`](dev-logs/ACT2-M6-PROGRESS.md), [`dev-logs/ACT2-M7-PROGRESS.md`](dev-logs/ACT2-M7-PROGRESS.md), [`dev-logs/ACT2-M8-PROGRESS.md`](dev-logs/ACT2-M8-PROGRESS.md).
 
 
+## Implementation handoff plan — Dec 14, 2026
+
+Docs only. Nothing in the game changed.
+
+- New folder [docs/handoff/](handoff/README.md) so a second agent can continue from the repo alone: master plan with state, rules, estimates and sequence; Act III remaining-work pointer (M4–M7, sources of truth, items needing Bobby's approval); a 27-type creature bible (**proposed canon, pending Bobby's approval**) with concealment and reveal, per-run tell randomization with fairness rules, varied dialogue, JSON schemas and code architecture; character fixes (beards, spinning heads, NPC glitch sweep, with code locations); mechanics polish targets; a 60 fps / 30 fps-floor performance plan; code map; assets; testing; documentation standard.
+- docs/story/CREATURES.md notes the proposed roster.
+
 ## Story archive: the complete story in one folder — Dec 14, 2026
 
 Docs only. Nothing in the game changed.

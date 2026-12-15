@@ -2,6 +2,8 @@
 
 > 📖 **New here? Read the full [Story Bible](docs/STORY-BIBLE.md)**: the lore and Acts I–III in one document.
 >
+> 🛠️ **Implementation handoff (start here to continue building): [docs/handoff/](docs/handoff/README.md)**: master plan, Act III remaining work, creature bible, character fixes, mechanics polish, performance, code map, assets, testing and the documentation standard.
+>
 > 🗂️ **Complete story archive: [docs/story/](docs/story/README.md)**: every act in full detail (beats, characters, notes, radio lines, customers, branches, endings), plus characters, locations, items and rules, history, timeline, mysteries and the decisions log.
 
 **BOBBYBANGERR PRESENTS** — a free, browser-based first-person horror game.
@@ -448,6 +450,7 @@ Planned on Dec 14, 2026. Bobby chose the full act. M1 and M2 are built but not y
 | M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |
 | M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% | Planned |
 | M7 | Polish, perf, full QA, docs, ship | 3–4% | Planned |
+| Handoff | Complete implementation handoff: Act III remaining pointer, 27-type creature bible (proposed canon), character fixes, mechanics polish, performance, code map, assets, testing, documentation standard ([docs/handoff/](docs/handoff/README.md)) | docs only | **Written (Dec 14, 2026)**; PR open |
 | | **Total** | **38–52%** | Full act chosen (Lite cut 26–37% not used) |
 
 H9–H12 were approved by Bobby on Dec 14, 2026 (3:26 PM ET), with the H10 11-name list as canon; each ships in the milestone where it plays.
