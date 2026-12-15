@@ -27,6 +27,7 @@ Each suite prints `errs N … miss N`; both must be 0. Run at most ~3 suites in 
 | sn1.js, h78.js | Sunday night (M6); history texts H7/H8 | |
 | perfz.js, perfst.js | draw calls/triangles/Δprog per zone; station at counter/floor/lot | perfst: NIGHTS="1,5,a3,a3w" |
 | a3t.js | Act III Tuesday night 6 | VP, PICK (0 cash, 1 keep), DEBT, ARGUED, SHOTS |
+| music.js | The score: lazy loading, scene cues, tension layer, radio files, ducking (release build) | VP |
 | a3d.js | Act III Tuesday daytime (Dess's cake) | VP, PICK (0 eat, 1 decline), SHOTS |
 | a3w.js | Act III Wednesday night 7 (Quiet Accounting, Second Shift, salt, broom, refusal, Toll Man, Tyler) | VP, DEBT, ARGUED, TOLL, TY, NOSALT, NOBROOM, SHOTS, SECSHOT |
 | a3m3.js | Act III M3: walkable days, records room, Judith, Ray, H9 gate | see file header |

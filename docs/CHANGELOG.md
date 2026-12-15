@@ -15,6 +15,14 @@ Live at https://grave-shift-3d.vercel.app (deploy dpl_7F4BPQP7gjRpSv7v8jhiQjW4Hz
 - **Stuck after choosing:** a radio line or bark arriving while a line waited for your tap used to swallow that line and leave the controls off; now it shows as a toast. Taps on choices work while a thumb rests on the screen. The faded night banner no longer eats touches. Safety net returns control if a closed menu ever leaves it off.
 - Creature names note in data/creatures.json now says approved canon. New QA: tools/qa/controls.js. Details: dev-logs/CONTROLS-MULTITOUCH.md.
 
+## The score: new music for Hollow Creek — Dec 14, 2026
+
+Live at https://grave-shift-3d.vercel.app (deploy dpl_9t44gvDuCHS9YCTK8XyU5vTtYUfP; rollback dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5). Details: [handoff/MUSIC.md](handoff/MUSIC.md), [dev-logs/SCORE.md](dev-logs/SCORE.md).
+
+- **Music:** nine original instrumentals made with ElevenLabs Music: a haunting Southern Gothic title theme, a sparse slide-guitar and dobro night-shift bed, a bowed-string tension layer, a warm front-porch country-blues town bed for Act II, a solemn cello-and-humming bed for Act III, and an unresolved ending cue.
+- **Radio:** WHCR (Southern R&B), WGHC (gospel organ and handclaps) and WSOL (old-school soul and blues) now play real tracks through the old AM radio filter.
+- **Behavior:** cues crossfade by scene; the music ducks under dialogue and creature reveals; a tension layer fades in when you have noticed a creature or your sanity is low; tracks load lazily so phones start fast. The hum no longer starts on the title screen, and the radio now ducks properly while a customer is at the counter.
+
 ## Creatures batch 1 + performance + polish + character fixes — Dec 14, 2026
 
 Performance, character and feel changes are live at https://grave-shift-3d.vercel.app (deploy dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ). The creature system is live too (deploy dpl_6JqRPcwRgAvJR1263c515ytvdtta, Dec 14, 2026); rollback dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ. Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).

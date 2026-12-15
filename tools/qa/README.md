@@ -15,6 +15,7 @@ Every suite ends with `errs N ... miss N` (console errors and missing files); bo
 | File | What it covers | Options |
 |---|---|---|
 | regress.js | Act I/II regression (title, nights, weekend paths, settings) | argv: desk, phone, land |
+| music.js | The score (js/music.js): cues, lazy loading, tension layer, radio files | VP |
 | mn1.js, mn3.js | Halloween Monday (Act II M7) | |
 | fm.js | front menu, Continue, the Act III Coming Soon screen | |
 | uid.js | UI on desk, phone and landscape (sheets, choices, trailer HUD) | |

@@ -55,3 +55,16 @@ Free and open-source only: CC0 (Quaternius rigs and props, Poly Haven HDRIs/text
 | assets/tex2k/ | 8 files | 0.3 MB | camcorder-osd-overlay.png, canopy-fascia-2005.png, dvr-osd-overlay.png, name-badge-2005-template.png, price-sign-2005.png, pump-face-2005-premium.png, pump-face-2005-regular.png, store-sign-2005.png |
 
 Release copies only what tools/release.sh lists (e.g. 6 of the chars2k rigs, selected tex2k PNGs); anything new must be added to that script.
+
+
+## Score (Dec 14, 2026)
+Nine ElevenLabs Music tracks in `assets/audio/music/` (6.2 MB total, lazy-loaded). Full track list, loop/loudness method, prompts and licensing: [MUSIC.md](MUSIC.md). Masters (48 kHz stereo MP3, 192 kbps) are kept off-repo in /workspace/hc-music/raw on the box. Generation cost about 4,500 ElevenLabs credits (per-node charges: 450 per 60 s track, 675 per 90 s, 225 for the 30 s ending). Licensing: generated on Bobby's Starter plan; no third-party samples.
+| File | Cue | Length | Size |
+|---|---|---|---|
+| hc-title.mp3 | title | 57 s | 685 KB |
+| hc-night-counter.mp3 | night shifts (mono) | 86 s | 861 KB |
+| hc-night-tense.mp3 | tension layer (mono) | 56 s | 561 KB |
+| hc-town-day.mp3 | Act II town by day | 88 s | 1.06 MB |
+| hc-records.mp3 | Act III days | 86 s | 1.03 MB |
+| hc-ending.mp3 | ending / cliffhanger (one-shot) | 30 s | 361 KB |
+| hc-radio-whcr.mp3, hc-radio-wghc.mp3, hc-radio-wsol.mp3 | diegetic radio (mono) | 58 s | 469 KB each |
