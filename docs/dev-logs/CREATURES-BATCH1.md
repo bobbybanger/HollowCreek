@@ -8,7 +8,7 @@ Spec: docs/handoff/ (PERFORMANCE, CHARACTER-FIXES, MECHANICS-POLISH, CREATURES).
 |---|---|---|---|
 | Dec 14, 7:30 PM | (recorded) M3 records-room production | dpl_5gkxXnjkWKZuBw1id3xgzMT7VYGc | dpl_HgYzNxFQ7UNJ9JA1yJ1JL5W4yqpD |
 | Dec 14, 8:25 PM | Phases 1–3 (perf, character fixes, polish, Georgia fix) — first ship; the phase-1-only deploy at 7:35 PM did not happen (an upload approval card expired), so phases 1–3 shipped together | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ | dpl_5gkxXnjkWKZuBw1id3xgzMT7VYGc |
-| pending | Phase 4 (creatures batch 1): built and fully tested (release manifest /workspace/hc-cb1-manifest-p4.json on the box); the production deploy did not run because the upload approval card for app.js expired (Dec 14, ~8:50 PM ET). Needs Bobby's OK, then: upload app.js, data/creatures.json, data/tells.json, deploy, verify sha1. | — | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ |
+| Dec 14, ~9:15 PM ET | Phase 4 (creatures batch 1): app.js, data/creatures.json, data/tells.json | dpl_6JqRPcwRgAvJR1263c515ytvdtta | dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ |
 Never use dpl_2U8SFsqEGQAx5z9VSR1rTQe8w8oQ. Live verification: sha1 of every release file vs live (163/164 match; README.md is not served by Vercel at the site root — it 404s on the old deploy's alias too and the game never requests it).
 
 ## Phase 1 — Performance (PERFORMANCE.md)
@@ -54,8 +54,8 @@ Main pass only (tools/qa/calldiag.js): counter 221 → 199, floor 429 → 372. S
 - reveal.js — the shared kit: hold 0.3 s → K3 shadow skin (darkens the actor's own cloned materials, no new shader programs) → K4 stepped animation at 8 fps + 1–2 cm jitter (none with reduced motion) → K1 neck/arm stretch → K5 head roll past human limits (revealed actors only) → sting at 1.6 s → done at 2.4 s (1.2 s reduced motion). K6 silhouette quad and a puddle mesh as twists (+1 draw call each, removed after). One reveal at a time, others queue.
 - index.js — Creatures class: loads data/creatures.json + data/tells.json, run seed (?seed= in test mode; new seed on a fresh night 1), prepareNight() for Act I story queues, the concealment state machine (CONCEALED → NOTICED → DISMISSED / REVEAL → AFTERMATH), Game.decide hook (serve = reveal "failed", refuse/call = dismissed still human), ambient creatures with tells-by-watching, bold timers (game-time scaled; fast in test mode), attack-by-proximity, charter guard (no reveal in church zones).
 - Hooks: js/game.js (startNight → prepareNight for story mode Act I; decide → onDecide and per-type reveal text, no immediate power-cut so the reveal is visible; sting/power flicker at 1.6 s via eng.onRevealSting), js/main.js (load after Act III setup, tick in loop and GS3D.sim, try/catch so a creature error can never break a live act).
-**Data**: data/creatures.json (all 27 types with proposed names + designId; full data for the 6 batch-1 types), data/tells.json (24 tells + 6 shared false positives). tools/release.sh copies both.
-**The six** (names proposed, pending Bobby): The Skipping Record (Act I N1 Walter Hale), The Static Man (Act I N2 Curtis Hall), The Drowned Hitcher (Act I N3 Clara Whitlock), The One in the Glass (Act I N5 Ivy Quinn), The Barefoot Pilgrim (Act II lot after dark, Sat/Sun), The Creek Chill (Act III N6 pumps, test mode). Details and the full 27-name table: docs/story/CREATURES.md.
+**Data**: data/creatures.json (all 27 types with approved names (canon, Dec 14, 2026) + designId; full data for the 6 batch-1 types), data/tells.json (24 tells + 6 shared false positives). tools/release.sh copies both.
+**The six** (names APPROVED canon, Dec 14, 2026): The Skipping Record (Act I N1 Walter Hale), The Static Man (Act I N2 Curtis Hall), The Drowned Hitcher (Act I N3 Clara Whitlock), The One in the Glass (Act I N5 Ivy Quinn), The Barefoot Pilgrim (Act II lot after dark, Sat/Sun), The Creek Chill (Act III N6 pumps, test mode). Details and the full 27-name table: docs/story/CREATURES.md.
 **Canon/charter**: canon customer lines and tells are untouched (only additions); Toll Man / Second Shift unchanged; no creature text references the dead below the line (tools/qa/creatures.js greps the banned list incl. the H10 names); no reveal in Mt. Zion. The Pilgrim is written as something the Hollow sends up from the water, never a dead person.
 **Endless/Graveyard**: the planner is only wired into story mode this batch (Endless uses generated customers; wiring it is a one-line call in startNight plus mapping generated archetypes through the design table — next step).
 **Not done**: bold timers and per-type abilities at the counter for Act I creatures (they reveal on failure only; e.g. the Skipping Record's loop route, the Static Man's DVR log); the wrong-frame confirm on dismissal; misjudge-cost changes; three-copy Repeater twist; audio duck/low-pass (eng.audio.duck hook exists but no implementation); reveal screenshots at all three viewports for every type.
@@ -115,3 +115,11 @@ New: js/perf/merge.js, js/input.js, js/creatures/{plan,reveal,index}.js, data/cr
 
 ## Usage
 65.1% at start (7:00 PM) → 73.8% at the end. Phase costs (approx.): perf + Georgia ~2%, character fixes ~2%, polish ~1%, creatures ~3%, docs/ship ~1%.
+
+
+## Phase 4 production deploy (Dec 14, 2026)
+
+- Deploy dpl_6JqRPcwRgAvJR1263c515ytvdtta (READY, aliased to https://grave-shift-3d.vercel.app). Rollback: dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ.
+- Live sha1 check: 165/166 files match the release manifest; README.md is not served (404, same as earlier deploys; not a game file).
+- Live phone regression: 0 errors, 0 missing files. Live creatures.js: PASS (fairness 4000 instances, 0 violations; serve reveal, Act II lot pilgrim reveal, Act III creek chill spawn), 0 errors, 0 missing.
+- All 27 creature names approved as canon by Bobby (Dec 14, 2026, 9:08 PM ET).

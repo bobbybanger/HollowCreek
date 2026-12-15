@@ -450,8 +450,8 @@ Planned on Dec 14, 2026. Bobby chose the full act. M1 and M2 are built but not y
 | M5 | Friday: the foundation at the line (H12) and playoff night | 7–10% | Planned |
 | M6 | THE NAME ON THE CLOCK, END OF ACT III, Act IV Coming Soon | 3–5% | Planned |
 | M7 | Polish, perf, full QA, docs, ship | 3–4% | Planned |
-| Handoff | Complete implementation handoff: Act III remaining pointer, 27-type creature bible (proposed canon), character fixes, mechanics polish, performance, code map, assets, testing, documentation standard ([docs/handoff/](docs/handoff/README.md)) | docs only | **Written (Dec 14, 2026)**; PR open |
-| Batch 1 | Creatures batch 1 + performance + polish + character fixes: static-mesh merge, perf HUD, dynamic resolution; head-spin fix, fitted beards, NPC turning; text speed, 1-4 choices, input buffer, action time costs; creature system (seeded tells, conceal/reveal kit) with 6 creatures across Acts I-III; Georgia place-name fix ([dev log](docs/dev-logs/CREATURES-BATCH1.md)) | ~8% | **Phases 1-3 live (Dec 14, 2026); creatures built and tested, deploy awaiting approval; names proposed** |
+| Handoff | Complete implementation handoff: Act III remaining pointer, 27-type creature bible (approved canon), character fixes, mechanics polish, performance, code map, assets, testing, documentation standard ([docs/handoff/](docs/handoff/README.md)) | docs only | **Written (Dec 14, 2026)**; PR open |
+| Batch 1 | Creatures batch 1 + performance + polish + character fixes: static-mesh merge, perf HUD, dynamic resolution; head-spin fix, fitted beards, NPC turning; text speed, 1-4 choices, input buffer, action time costs; creature system (seeded tells, conceal/reveal kit) with 6 creatures across Acts I-III; Georgia place-name fix ([dev log](docs/dev-logs/CREATURES-BATCH1.md)) | ~8% | **Live (Dec 14, 2026): phases 1-4 incl. creatures (dpl_6JqRPcwRgAvJR1263c515ytvdtta); creature names approved canon** |
 | | **Total** | **38–52%** | Full act chosen (Lite cut 26–37% not used) |
 
 H9–H12 were approved by Bobby on Dec 14, 2026 (3:26 PM ET), with the H10 11-name list as canon; each ships in the milestone where it plays.

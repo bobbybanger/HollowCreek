@@ -8,12 +8,12 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 ## Creatures batch 1 + performance + polish + character fixes — Dec 14, 2026
 
-Performance, character and feel changes are live at https://grave-shift-3d.vercel.app (deploy dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ). The creature system is built and tested but its production deploy is waiting for Bobby's approval. Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).
+Performance, character and feel changes are live at https://grave-shift-3d.vercel.app (deploy dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ). The creature system is live too (deploy dpl_6JqRPcwRgAvJR1263c515ytvdtta, Dec 14, 2026); rollback dpl_5yU26cwLyMiuZnQUxkH8UpPT4kiQ. Dev log: [dev-logs/CREATURES-BATCH1.md](dev-logs/CREATURES-BATCH1.md).
 
 - **Performance:** static station meshes merged at load (floor view 433 → 376 draw calls, counter 225 → 203 on phone low), pixel ratio capped at 2, dynamic resolution for players, first-launch quality check, richer ?perf HUD with a frame-time graph, fewer per-frame allocations.
 - **Characters:** heads can no longer spin or tilt (absolute head pose every frame), humans glance and look away like people, hats and beards follow the head exactly, beards fit the jaw and use the hair material, stubble no longer flickers, town NPCs turn at a human speed and blend between walking and standing.
 - **Feel:** Text speed setting (Normal / Fast / Instant), 1-4 keys for choices with a 200 ms safety, USE buffered through zone loads, actions show their time cost.
-- **Creatures (names proposed, pending Bobby):** a shared creature system with seeded per-run tells and a true-form reveal kit. The Skipping Record, The Static Man, The Drowned Hitcher and The One in the Glass ride on the Act I monster customers; The Barefoot Pilgrim walks the Act II lot after dark; The Creek Chill waits at the Act III Tuesday pumps (hidden). All 27 types renamed to fit the world (table in docs/story/CREATURES.md).
+- **Creatures (names approved as canon, Dec 14, 2026):** a shared creature system with seeded per-run tells and a true-form reveal kit. The Skipping Record, The Static Man, The Drowned Hitcher and The One in the Glass ride on the Act I monster customers; The Barefoot Pilgrim walks the Act II lot after dark; The Creek Chill waits at the Act III Tuesday pumps (hidden). All 27 types renamed to fit the world (table in docs/story/CREATURES.md).
 - **Canon:** Hollow Creek is in Georgia: every Kentucky / Harlan County / Lexington string replaced.
 - **Planned:** accuse-in-town spec (unlock after the Act III records room) in docs/handoff/CREATURES.md section 13.
 
@@ -22,7 +22,7 @@ Performance, character and feel changes are live at https://grave-shift-3d.verce
 Docs only. Nothing in the game changed.
 
 - New folder [docs/handoff/](handoff/README.md) so a second agent can continue from the repo alone: master plan with state, rules, estimates and sequence; Act III remaining-work pointer (M4–M7, sources of truth, items needing Bobby's approval); a 27-type creature bible (**proposed canon, pending Bobby's approval**) with concealment and reveal, per-run tell randomization with fairness rules, varied dialogue, JSON schemas and code architecture; character fixes (beards, spinning heads, NPC glitch sweep, with code locations); mechanics polish targets; a 60 fps / 30 fps-floor performance plan; code map; assets; testing; documentation standard.
-- docs/story/CREATURES.md notes the proposed roster.
+- docs/story/CREATURES.md lists the roster (approved canon, Dec 14, 2026).
 
 ## Story archive: the complete story in one folder — Dec 14, 2026
 

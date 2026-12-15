@@ -62,3 +62,4 @@ Every story and design decision and every approval from Bobby Heard (the owner a
 
 | **Dec 14, 2026, 7:24 PM** | Bobby: **Hollow Creek is in Georgia** (conflict 1 resolved; in-game Kentucky strings replaced). **Accuse in town approved** (unlock: Act III Wednesday after H9; spec in docs/handoff/CREATURES.md section 13). PRs #16 and #17 merged. |
 | **Dec 14, 2026, 7:26 PM** | Bobby: rename the creature types to names that fit the world (proposed names in docs/story/CREATURES.md, pending his approval; Toll Man and Haint kept). |
+| **Dec 14, 2026, 9:08 PM** | Bobby: "Yes, the creature names are approved" → all 27 creature names in docs/story/CREATURES.md are APPROVED canon. "Yes, deploy the creatures live and merge pull request #18" → phase 4 deployed to production as dpl_6JqRPcwRgAvJR1263c515ytvdtta and PR #18 squash-merged. |

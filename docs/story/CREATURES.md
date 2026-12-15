@@ -52,18 +52,18 @@ Each has threat 1–5, a range of nights, tells, behaviours, counters and, since
 
 All 13 monster customers of Act I are instances of these archetypes; see [ACT1-CUSTOMERS-AND-EVENTS.md](ACT1-CUSTOMERS-AND-EVENTS.md).
 
-## Proposed creature roster (Dec 14, 2026) — proposed canon, pending Bobby's approval
+## Creature roster (Dec 14, 2026) — APPROVED canon (Bobby, Dec 14, 2026)
 
 A 27-type creature bible for the next phase is in [docs/handoff/CREATURES.md](../handoff/CREATURES.md). **None of it is canon until Bobby approves it.** It keeps every creature above and maps the 17 archetypes onto new types: The Mimic, The Double (the Second Shift), The Mirror, The Hollow Smile, The Counter, The Ledger, The Toll (canon instance: the Toll Man), The Visitor, The Echo, The Repeater, The Haint, The Slipped Skin (replaces the working name "Skinwalker", which belongs to Diné tradition; rooted instead in the Lowcountry skin-shedding hag tale the Rider already uses), The Still, The Familiar, The Late, The Whisper, The Cold, The Wrong Angle, The Shadow, The Name, The Child, The Camera Blind, The Memory, The Night Walker, The Open Mouth, The Sweet Tooth, The Lurker. Rules carried over: the enslaved dead are never monsters, no creature in Mt. Zion, the Foundation That Breathes is not a roster creature.
 
 
-## Creature roster names and batch 1 placement (Dec 14, 2026) - PROPOSED, PENDING BOBBY'S APPROVAL
+## Creature roster names and batch 1 placement (Dec 14, 2026) - APPROVED CANON (Bobby, Dec 14, 2026, 9:08 PM ET)
 
 Bobby asked (Dec 14, 7:26 PM ET) for creature names that fit Hollow Creek. These are proposals; the design IDs from docs/handoff/CREATURES.md stay as traceable labels, and data/creatures.json carries both (id, designId, name). Every creature is made by the Hollow; none is a dead person, and none appears in Mt. Zion.
 
 Naming notes: names are plain-spoken, the way a Route 9 regular, an old-timer on the diner stool, or a line in the station log would say them ("a skipping record", "somebody's cousin", "the creep-up"). Georgia and Lowcountry folk speech; no labels from Native or other living sacred traditions ("Skinwalker" stays retired; The Slipped Skin keeps the boo-hag lineage). Canon names kept unchanged: **The Toll Man**, **The Haint**, **The Second Shift** (the Double's lore name). Lore names already in the game were reused where they fit (The Static Man, The Barefoot Pilgrim, The Drowned Hitcher, The Long Shadow).
 
-| # | Design ID (old label) | Proposed name | data id | Tier | Status / where |
+| # | Design ID (old label) | Name (approved canon) | data id | Tier | Status / where |
 |---|---|---|---|---|---|
 | 1 | mimic | **The Borrowed Face** | `borrowed-face` | 2 | designed |
 | 2 | double | **The Second Shift** | `second-shift` | 4 | canon (Act III M2) |

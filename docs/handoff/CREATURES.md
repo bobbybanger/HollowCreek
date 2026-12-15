@@ -1,6 +1,6 @@
 # HOLLOW CREEK — Creature Bible (handoff)
 
-> **Status: PROPOSED CANON, PENDING BOBBY'S APPROVAL.** Everything in this file that is new (every creature except the lineage notes that quote existing canon) is a proposal. Do not ship any creature's story text, name or reveal until Bobby approves the roster (see "Decisions for Bobby" at the end). Systems (randomizer, state machine, ability framework) can be built and tested behind test mode before approval.
+> **Status: APPROVED CANON (Bobby, Dec 14, 2026, 9:08 PM ET).** All 27 creature names are approved. (Original note follows.) Everything in this file that is new (every creature except the lineage notes that quote existing canon) is a proposal. Do not ship any creature's story text, name or reveal until Bobby approves the roster (see "Decisions for Bobby" at the end). Systems (randomizer, state machine, ability framework) can be built and tested behind test mode before approval.
 >
 > Written Dec 14, 2026 (ET) for the implementing agent. Read [README.md](README.md) first, then this file, then [CODE-MAP.md](CODE-MAP.md).
 
@@ -14,11 +14,11 @@
 6. **Free and phone-friendly.** True forms come from one shared low-poly distortion kit (§2) on the existing CC0 rigs (assets/chars2k, assets/monsters2k, Quaternius rigs). No new paid assets. Each true form adds at most +4 draw calls and 0 new shader programs after prewarm.
 7. **Cultural care.** "Skinwalker" is a Diné (Navajo) sacred and sensitive concept; it is NOT used. It is replaced by **The Slipped Skin** (§5, #12), rooted in the skin-shedding hag tale told across the Georgia and Carolina Lowcountry (the boo hag, which the game already uses as the Rider's logic). Treat that tradition with the same respect: no caricature, no dialect mockery, no real religious practice shown as evil.
 
-## 0.1 Proposed names (Dec 14, 2026, pending Bobby's approval)
+## 0.1 Creature names (Dec 14, 2026) - APPROVED canon
 
 Section headings below still use the design IDs. The names players see are:
 
-| # | Design ID (old label) | Proposed name | data id | Tier | Status / where |
+| # | Design ID (old label) | Name (approved canon) | data id | Tier | Status / where |
 |---|---|---|---|---|---|
 | 1 | mimic | **The Borrowed Face** | `borrowed-face` | 2 | designed |
 | 2 | double | **The Second Shift** | `second-shift` | 4 | canon (Act III M2) |
