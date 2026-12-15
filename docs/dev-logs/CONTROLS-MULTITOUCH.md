@@ -15,3 +15,15 @@ Three separate faults, all fixed:
 - css/styles.css: night banner touchable only while shown; touch-action none + no text selection on control surfaces.
 - data/creatures.json: the note now says the names are approved canon.
 - New tools/qa/controls.js, added to run-matrix.sh.
+
+## QA (Dec 14, 2026, local before deploy)
+- run-matrix.sh: regress desk/phone/land, mn1, a3t, a3w, a3m3, uid, heads, creatures: all exit 0, 0 errors, 0 missing files.
+- controls.js all: PASS (phone 390x844, land 844x390, desk).
+- fm.js: fails at the Continue button after Act II end (Continue hidden after reload). It fails the same way against the previous production build (dpl_6JqRPcwRgAvJR1263c515ytvdtta), so it was already failing before this change; to be fixed separately.
+
+## Deploy
+| Date | What | Deploy | Rollback |
+|---|---|---|---|
+| Dec 14, ~10:40 PM ET | Controls pass: app.js, app.css, data/creatures.json | dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5 | dpl_6JqRPcwRgAvJR1263c515ytvdtta |
+
+Live: 165/166 files match the manifest (README.md isn't served, same as before); live phone regression 0 errors / 0 missing; live controls.js phone PASS.
