@@ -95,7 +95,8 @@ glTF-Transform (MIT), sharp (Apache-2.0), esbuild (MIT), Playwright (Apache-2.0)
 - 2005 textures `assets/tex2k/*.png` (pump faces, canopy fascia, LED price sign, store sign): made by Jamal (DejaVu fonts).
 
 - Miss Bernie's voice lines: generated with ElevenLabs (voice "Kelli LaShae"), eleven_v3, on the owner's paid plan.
-- Radio music (WHCR 101.3, WGHC 1170, WSOL 96.9): original procedural WebAudio beds written for this game; all song titles and artists are fictional.
+- Radio music (WHCR 101.3, WGHC 1170, WSOL 96.9): since Dec 14, 2026 each station plays an original instrumental generated with ElevenLabs Music (`assets/audio/music/hc-radio-*.mp3`); the old procedural WebAudio beds remain as a fallback. All song titles and artists are fictional.
+- **The score** (Dec 14, 2026; `assets/audio/music/hc-title`, `hc-night-counter`, `hc-night-tense`, `hc-town-day`, `hc-records`, `hc-ending`, plus the three radio tracks): nine original instrumentals (the records-room piece is wordless humming) generated with ElevenLabs Music (model eleven_music_v2_5) on the owner's Starter plan, then loop-crossfaded and loudness-normalized with ffmpeg (free software). No real artists, songs, lyrics or samples are referenced. Prompts: docs/handoff/MUSIC.md.
 
 
 ## Act II, "The Weekend Off" (Dec 2026)

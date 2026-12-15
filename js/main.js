@@ -8,6 +8,7 @@ import { Player } from './player.js';
 import { FX } from './fx.js';
 import { Audio as AU } from './audio.js';
 import { Radio } from './radio.js';
+import { Music } from './music.js';
 import { installTrailerHooks } from './trailerhooks.js';
 import { createCollisionGuard } from './collguard.js';
 import { Ledger, applySky, scheduleTick, trafficGap, DOW } from './hollow.js';
@@ -77,6 +78,10 @@ const eng = { settings, world, actors, player, renderer, camera, fx, testMode: p
 };
 const game = new Game(eng);
 if(params.has('cinematic') || params.has('trailer')) document.body.classList.add('cinematic');
+// the score: scene cues, tension layer and ducking (js/music.js). eng.audio is the hook creatures/reveal.js uses to duck the music.
+eng.audio = Music; Music.init(game, eng);
+{ const unlock = ()=>{ AU.start(); if(AU.started) ['pointerup','touchend','keydown'].forEach(ev=>removeEventListener(ev, unlock, true)); };   // title music starts on the first tap or key (mobile autoplay unlock)
+  ['pointerup','touchend','keydown'].forEach(ev=>addEventListener(ev, unlock, true)); }
 let glitch = 0, shadowT = 1;
 
 /* ---------- interactables ---------- */
@@ -303,7 +308,7 @@ function radioTick(){
     if(wk && wk.radioIdx != null && Radio.on && Radio.idx !== wk.radioIdx) Radio.start(wk.radioIdx);
     if((live || porch) && AU.started && !Radio.on && !Radio.userOff){ Radio.start(wk && wk.radioIdx != null ? wk.radioIdx : (Radio.idx||0)); if(Radio.ready) Radio.place(at[0], at[1], at[2]); }
     else if(!live && !porch && Radio.on) Radio.stop();
-    if(Radio.on){ const d = game.dlg; Radio.duck(!!(d && (d.timer || d.wait)) || !!(game.cur && game.cur.state==='counter')); Radio.mute(AU.muted); }
+    if(Radio.on){ const d = game.dlg; Radio.duck(!!(d && (d.timer || d.wait)) || !!(G().cur && G().cur.state==='counter')); Radio.mute(AU.muted); }
   }catch(e){}
 }
 // time-of-day sky + weekday schedule (live shift only; story cutscenes and the cliffhanger own the sky otherwise)
@@ -405,7 +410,7 @@ function loop(){
   AGENTS.length = 0; AGENTS.push(player.pos); for(const a of actors.list) AGENTS.push(a.root.position);
   if(eng.traffic && !offLot){ eng.traffic.agents = AGENTS; eng.traffic.update(dt*(game.walkFast||1), {camPos:camera.position}); }
   world.update(dt, t, { flickerT:G().flickerT||0, signFlick:true, fxOn:settings.fx, agents:AGENTS });
-  AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && !(G().humSilence>0), G().sanity);
+  AU.listener(camera); AU.ambience(player.area, world.weather==='rain', world.power && G().phase!=='idle' && !(G().humSilence>0), G().sanity);
   if(game.dripT > 0){ game.dripT -= dt; if(Math.random() < dt*1.5) AU.drip(); }
   InputBuffer.flush(!!(game.weekend && game.weekend._entering));
   pickInteract();
@@ -518,7 +523,7 @@ const CINE = { shots:{
   'cam-store-high':[[-0.4,2.85,2.6],[-5.2,0.9,0.4]], 'lot-fog':[[-12,1.4,24],[-2,2,8]], 'foundation':[[-4.6,2.2,-14],[-8,0.5,-30]], 'town-ridge':[[6.5,1.7,28.8],[0,10,-100]] },
   go(name){ const s = CINE.shots[name]; if(!s) return false; eng.camOverride = { pos:new THREE.Vector3(...s[0]), look:new THREE.Vector3(...s[1]) }; return true; },
   to(pos, look){ eng.camOverride = { pos:new THREE.Vector3(...pos), look:new THREE.Vector3(...look) }; }, free(){ eng.camOverride = null; }, breathe(on){ game.story && game.story.breathe(on); }, bernieHide(){ return game.story && game.story.bernieHide(); }, bernieLore(){ return game.story && game.story.bernieLore(); } };
-window.GS3D = { guard, radio: Radio, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; }, get act3(){ return game.act3; }, get weekend(){ return game.weekend; },
+window.GS3D = { guard, radio: Radio, music: Music, ledger: Ledger, applySky, cine: CINE, eng, game, world, actors, player, camera, renderer, fx, Q, ui, P2_ENABLED, P2: [...P2], get p2(){ return game.p2; }, get gs(){ return gs; }, get act3(){ return game.act3; }, get weekend(){ return game.weekend; },
   skipNight(){ return game.skipNight(); },
   teleport(x,z,yaw=0,pitch=0){ [x,z] = guard.snap(x,z,player.radius||0.3); player.pos.set(x,0,z); if(player.body){ player.body.x=x; player.body.z=z; } player.yaw = yaw; player.pitch = pitch; },
   hot:()=>hot && hot.id, viewOffset:()=>viewOff, frameNow:()=>updateViewOffset(),
