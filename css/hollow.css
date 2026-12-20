@@ -541,3 +541,18 @@ body.a3-day #dialogue{position:absolute}
 }
 .btn.act .cost{font-size:.72em;opacity:.78;white-space:nowrap;margin-left:.2em}
 @media (max-width:480px){.btn.act .cost{display:block;margin:0;font-size:.68em}}
+
+/* Talk controls + casual chat (Dec 19 2026): the TALK sheet has 4 options + CLOSE. On short screens (phone landscape,
+   844x390) CLOSE sat below the fold of the sheet card. Lay the 4 options out two-by-two and tighten the card so the title,
+   all 4 options and CLOSE fit without scrolling, with CLOSE never covering an option. */
+#sheet .talk-lead{margin-bottom:6px}
+@media (max-height:500px){
+  #sheet .sheet-card:has(#sheet-body [data-q]){padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  #sheet .sheet-card:has(#sheet-body [data-q]) .sheet-grab{margin-bottom:4px}
+  #sheet .sheet-card:has(#sheet-body [data-q]) h3{margin-bottom:2px;font-size:1.25em}
+  #sheet .sheet-card:has(#sheet-body [data-q]) .talk-lead{margin-bottom:2px}
+  #sheet-body:has([data-q]){display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+  #sheet-body:has([data-q]) .talk-lead{grid-column:1 / -1}
+  #sheet .sheet-card:has(#sheet-body [data-q]) #sheet-close{margin-top:6px}
+  #sheet-body:has([data-q]) .btn.q{margin-top:4px;padding-top:6px;padding-bottom:6px;min-height:44px}
+}

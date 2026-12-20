@@ -105,6 +105,7 @@ The settings / pause panel has a sticky **CLOSE / BACK** header, a scrollable bo
 - First-person 3D station, forecourt, and back of house, with rain, fog, lights, mirrors, and four CCTV cameras.
 - A 31-customer roster with authored tells. Some are regulars. Some are the wrong decade. Some are not people.
 - Judgment loop: greet, observe, talk, items, cameras, then Serve / Refuse / Sheriff.
+- Talk is randomized casual conversation: each TALK opens 4 fresh small-talk options (weather, Route 9, the late hour, purchases, the radio, town, personal questions, the day and time), avoiding repeats within a shift. Humans answer like rural Georgia folks in 2005; monsters give subtle tells tied to their creature type or archetype (echoed phrasing, wet/cold answers, wrong-decade dates, off-by-one counts, static, dodged names, rehearsed politeness, wrong memories).
 - Meters: Sanity, Reputation, and Law, plus a night report and multiple endings.
 - Shelf inventory, NPC pickup, and player restock from labelled back-room cases.
 - Clipboard chores, a landline and flip-phone, a weekday HUD clock, and a sky that runs from 22:00 to dawn.
@@ -455,6 +456,7 @@ Planned on Dec 14, 2026. Bobby chose the full act. M1 and M2 are built but not y
 | Controls | Two-finger touch (stick + look at once), desktop mouse + keys, stuck-after-choice fix, controls QA (dev-logs/CONTROLS-MULTITOUCH.md) | ~5% | **Live (Dec 14, 2026): dpl_7F4BPQP7gjRpSv7v8jhiQjW4HzP5** |
 | Score | New music: 9 ElevenLabs Music tracks (title, night shifts, tension layer, town by day, Act III records, ending, 3 radio stations), `js/music.js` director with crossfades, ducking and a creature-tension layer; radio plays real tracks; mobile-friendly lazy loading ([docs/handoff/MUSIC.md](docs/handoff/MUSIC.md)) | about 3–4% | **Done (Dec 14, 2026; live)** |
 | Dark theme | A new dark Hollow Creek theme song (one slow detuned slide-guitar lullaby hook that warps, wordless choir, half-sung lines): the title/menu music, plus an occasional unlisted bleed-in on WGHC/WSOL ([docs/handoff/MUSIC.md](docs/handoff/MUSIC.md)) | about 1% | **Done (Dec 15, 2026; live)** |
+| Talk + chat | Phone touch controls back after Serve / Refuse / Sheriff (they stayed hidden once the customer walked away); randomized casual counter chat: 4 fresh small-talk options per TALK, 23 prompts across 8 topics, with human answers and subtle monster tells ([docs/dev-logs/TALK-CONTROLS-CHAT.md](docs/dev-logs/TALK-CONTROLS-CHAT.md)) | ~2% | **Built (Dec 19, 2026)** |
 | | **Total** | **38–52%** | Full act chosen (Lite cut 26–37% not used) |
 
 H9–H12 were approved by Bobby on Dec 14, 2026 (3:26 PM ET), with the H10 11-name list as canon; each ships in the milestone where it plays.

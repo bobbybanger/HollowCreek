@@ -10,6 +10,7 @@ import { attachLifeToQueue, resolveSpot, ptsFromIds, ARCH_OCC, occupationOf } fr
 const LOITER_CLIP = { smoking:'smoke', phoneCall:'phone', lotAmbience:'loiter_lean' };
 import { newSeed, seedAll, hashStr } from './rng.js';
 import { ACTS } from './acts.js';
+import { drawCasualOptions, casualAnswer, markAsked, AUTHORED_IDS } from './dialogue/casual.js';
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r=>setTimeout(r, ms));
@@ -520,20 +521,36 @@ export class Game {
     if(c.kinds.has('shadow')) lines.push('• Look at the floor around them. Watch their shadow.');
     this.sheet('OBSERVE', lines.map(l=>`<p>${l}</p>`).join(''));
   }
+  casualMem(){ if(!this._casual || this._casual.night !== this.G.night){ this._casual = { night: this.G.night, shift: new Set(), visits: new Map(), answers: new Map(), askedOnce: new Set() }; } return this._casual; }
   talk(){
     const G = this.G, c = G.cur; if(!c || c.state!=='counter') return;
     if(!c.talked){ c.talked = true; this.spend(G.cfg.actionCostMinutes); }
     if(this.p2) this.p2.director('talk', c);
-    const qs = c.dialogue.talk.map(q=>`<button class="btn q" data-q="${q.id}">${c.asked[q.id]?'✓ ':''}"${q.prompt}"</button>`).join('');
-    this.sheet('TALK', `<p>What do you ask ${c.name.split(' ')[0]}?</p>${qs}`);
+    // randomized casual chat: a fresh set of small-talk options each time the sheet opens (js/dialogue/casual.js)
+    const mem = this.casualMem();
+    const opts = drawCasualOptions(c, mem, { night: G.night || 1, count: 4, seed: this.e.chatSeed ?? null });
+    c.chatOpts = c.chatOpts || {};
+    for(const o of opts) c.chatOpts[o.id] = o;
+    const esc = t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const qs = opts.map(o=>`<button class="btn q" data-q="${esc(o.id)}">${c.asked[o.id]?'✓ ':''}"${esc(o.prompt)}"</button>`).join('')
+      || `<p class="dim">You've talked about just about everything tonight.</p>`;
+    this.sheet('TALK', `<p class="talk-lead">Make a little conversation with ${esc(c.name.split(' ')[0])}. Listen to how they answer.</p>${qs}`);
     $('sheet-body').querySelectorAll('[data-q]').forEach(b=>b.onclick = ()=>this.ask(b.dataset.q));
   }
   async ask(qid){
-    const c = this.G.cur; if(!c) return; const q = c.dialogue.talk.find(x=>x.id===qid); c.asked[qid] = true; this.closeSheet();
+    const c = this.G.cur; if(!c) return; const q = (c.dialogue.talk || []).find(x=>x.id===qid) || (c.chatOpts && c.chatOpts[qid]); if(!q) return; c.asked[qid] = true; markAsked(c, this.casualMem(), qid); this.closeSheet();
     const dlg = this.dlgEng();
     if(dlg) dlg.recordTalk(c, qid, { first: Object.keys(c.asked).length <= 1 });
-    const line = dlg ? dlg.line(c, qid) : null;
-    const ans = (line && line.text) || q.answer;
+    const mem = this.casualMem(); const vk = `${c.id}|${qid}`; const firstAsk = !mem.askedOnce.has(vk); mem.askedOnce.add(vk);
+    let ans;
+    if(AUTHORED_IDS.has(qid) && (firstAsk || !c.dialogue.talk || !dlg)){   // authored prompts keep their authored first answer (story / tell lines)
+      const line = dlg ? dlg.line(c, qid) : null;
+      ans = (line && line.text) || q.answer;
+    } else {
+      const mins = Math.round(this.G.clock || 0); const hh = (22 + Math.floor(mins/60)) % 24, mm = mins % 60;
+      ans = casualAnswer(c, q, { night: this.G.night || 1, time: `${((hh+11)%12)+1}:${String(mm).padStart(2,'0')}` }, mem).text;
+    }
+    if(!ans) ans = q.answer || 'They just look at you.';
     await this.say(c.name, `"${q.prompt}"\n\n${ans}`, {wait:true});
     // Imani fix: Talk reveals all of a monster's talk tells
     const tt = c.tells.filter(t=>t.type==='talk');
@@ -628,6 +645,7 @@ export class Game {
     else if(dec==='refuse' && c.isMonster && this.p2 && this.p2.onRefuse(c)){ this.G.cur = null; this.closePanel(); }
     else this.leave(c);
     c.state = 'done';
+    if(this.e.syncTouchUI) this.e.syncTouchUI();   // TALK-CONTROLS: phone stick + look zone back the moment the customer is done
     if(Math.random() < 0.5) setTimeout(()=>this.radio(), 2500);
   }
 
