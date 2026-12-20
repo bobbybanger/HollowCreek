@@ -439,7 +439,7 @@ export class P2Runtime {
     const P = this.e.player, fx = this.e.fx; let frost = 0;
     for(const R of this.monsters.values()){
       const a = R.c.actor; if(!a || !a.mon) continue; const n = a.monNodes || (a.monNodes = this.monNodes(a)); const d = Math.hypot(a.root.position.x - P.pos.x, a.root.position.z - P.pos.z);
-      if(n.fringe) n.fringe.visible = d < 2.0;
+      if(n.fringe) n.fringe.visible = !!(R.c.resolved && this.chaser && this.chaser.c === R.c);   // chroma-fringe body shell only once it has dropped the disguise (chase)
       if(n.veilInner) n.veilInner.visible = !!R.c.resolved || this.chaser && this.chaser.c === R.c;
       if(n.backlight){ const talking = this.game.panelOpen && this.game.G.cur === R.c; n.backlight.forEach(m => { m.emissiveIntensity = talking ? 1.5 + 1.5*Math.sin(this.t*9) : 0; }); }
       if(n.spark){ const on = !this.e.world.power && Math.sin(this.t*7) > 0.8; n.spark.visible = on; }

@@ -118,3 +118,13 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | `js/anim/lifelike.js` | gendered/age-aware idle, damped secondary motion |
 | `js/creatures/trueform.js` | separate monster true-form models, organic PBR materials, 3-phase emergence |
 | `js/creatures/reveal.js` | starts/ticks/ends emergence; cleans up true-form holders |
+
+## World graphics overhaul + human disguises (Dec 20, 2026)
+
+| File | Role |
+|---|---|
+| `js/world/graphics.js` | `upgradeWorldGraphics(world, renderer)`: sky dome, procedural env fallback, shader surface detail on floor/walls/ceiling/lot/ground, trim + conduit, practical lights, halos, low-tier puddles, soft shadows on med/high |
+| `js/main.js` | calls `upgradeWorldGraphics` after `world.build()` and before `mergeStatic` |
+| `js/identity.js` | `skinTone` / `handTone` return natural human tones for monsters in disguise |
+| `js/actors.js` | no monster wash on fallback / 2k / monster rigs; human eye roughness and highlights for disguised monsters |
+| `js/p2rt.js` | fringe shell only during a chase after the disguise drops |

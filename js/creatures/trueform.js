@@ -71,9 +71,11 @@ export function organicMaterial(kind){
   const rimCol = kind === 'wet' ? 0x6f8f9a : kind === 'sinew' ? 0x8a3a30 : kind === 'shadow' ? 0x4a4a66 : 0x6a5a48;
   m.onBeforeCompile = (sh) => { sh.uniforms.uTfRim = { value: new THREE.Color(rimCol) };
     sh.fragmentShader = 'uniform vec3 uTfRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      '{ float tfF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.2); outgoingLight += uTfRim * tfF * (0.75 + 0.5 * texture2D(normalMap, vNormalMapUv).r); outgoingLight *= 0.86 + 0.28 * dot(texture2D(normalMap, vNormalMapUv).rgb, vec3(0.333)); }\n#include <opaque_fragment>'); };
+      '{ float tfF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.2); outgoingLight += uTfRim * tfF * (1.15 + 0.7 * texture2D(normalMap, vNormalMapUv).r); outgoingLight *= 0.86 + 0.28 * dot(texture2D(normalMap, vNormalMapUv).rgb, vec3(0.333)); }\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'trueform-rim';
-  m.emissive = new THREE.Color(kind === 'shadow' ? 0x3a3a55 : kind === 'sinew' ? 0x8a5a50 : kind === 'bone' ? 0x8a8272 : 0x7a6a58); m.emissiveIntensity = 1.1; m.emissiveMap = map;
+  // self-glow is NOT multiplied by the (dark) albedo map any more: a flat mid-dark emissive keeps flesh / bark / bone readable in the dim store
+  m.emissive = new THREE.Color(kind === 'shadow' ? 0x5a5a7a : kind === 'sinew' ? 0xb0705f : kind === 'bone' ? 0xb0a890 : kind === 'wet' ? 0x7f9aa4 : 0xa08c74); m.emissiveIntensity = kind === 'shadow' ? 0.3 : 0.4; m.emissiveMap = null;
+  if(m.color) m.color.setScalar(kind === 'shadow' ? 1.25 : 1.12);
   MATS.set(kind, m);
   return m;
 }

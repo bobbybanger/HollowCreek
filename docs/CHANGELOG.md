@@ -6,6 +6,13 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## World graphics overhaul + human disguises — Dec 20, 2026
+
+- **Disguises:** monsters in human form keep natural human skin, hands and eyes; the monster-only skin/hand tint (`identity.js` `skinTone`/`handTone`), the dress2k / fallback monster wash, the monster-rig pallor wash, the dull-eye roughness and the missing eye highlight are removed. Static Man's chroma-fringe shell only appears once it is chasing; frost nodes stay hidden while disguised. Regular customers were never given monster traits and stay that way.
+- **True-form lighting:** `organicMaterial` no longer sets `emissiveMap` to the dark albedo; flat mid-dark emissive (~0.3–0.4) plus a stronger rim so surface normals read in store lighting.
+- **World graphics:** new `js/world/graphics.js` (`upgradeWorldGraphics`, called from `main.js` after `world.build()`), see dev log.
+- Details: [dev-logs/WORLD-GRAPHICS-DISGUISES.md](dev-logs/WORLD-GRAPHICS-DISGUISES.md).
+
 ## Character realism polish + monster true forms — Dec 20, 2026
 
 - **Characters:** unique per-person looks (face, age, skin, hair, outfit, body type), fine procedural clothing fabrics, head-measured accessory fitting for hats, bonnets, bandanas and glasses, gender- and age-aware idle animation, and subtle damped secondary motion. New modules in `js/chars/`.

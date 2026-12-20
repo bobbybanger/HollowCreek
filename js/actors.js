@@ -110,7 +110,7 @@ export class Actors {
       // fallback (no identity card): Jamal's pallor pass on the archetype tint
       const pallor = new THREE.Color(PALLOR), wash = new THREE.Color(0x8a9480), mon = new THREE.Color(MONSTER);
       body.traverse(n=>{ if(n.isMesh){ const m = n.material = n.material.clone();
-        m.color.multiply(new THREE.Color(0xffffff).lerp(new THREE.Color(look.tint), 0.5)).lerp(m.color.clone().multiply(pallor), 0.5).lerp(wash, 0.08); if(cust.isMonster) m.color.lerp(mon, 0.1);
+        m.color.multiply(new THREE.Color(0xffffff).lerp(new THREE.Color(look.tint), 0.5)).lerp(m.color.clone().multiply(pallor), 0.5).lerp(wash, 0.08);
         m.roughness = look.wet ? 0.15 : 0.78; m.metalness = 0; m.emissive = wash.clone(); m.emissiveIntensity = 0.03; } });
     }
     body.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.frustumCulled = false; } });
@@ -158,11 +158,11 @@ export class Actors {
   dressMon(body){
     const pallor = new THREE.Color(PALLOR);
     body.traverse(n=>{
-      if(n.name === 'veil_inner' || n.name === 'tell_spark' || n.name === 'tell_fringe') n.visible = false;
+      if(n.name === 'veil_inner' || n.name === 'tell_spark' || n.name === 'tell_fringe' || /^tell_frost/.test(n.name)) n.visible = false;   // no physical monster traits while disguised
       if(n.name === 'prop_sample_case'){ n.position.set(-0.02, -0.2, 0.12); n.rotation.set(0.5, 0, 1.15); }
       if(!n.isMesh) return; n.castShadow = true; n.frustumCulled = false;
       const mats = Array.isArray(n.material) ? n.material : [n.material];
-      const out = mats.map(m0=>{ const m = m0.clone(); if(m.color && !/^(tell_|badge|veil)/.test(m.name||'') && !m.transparent) m.color.lerp(m.color.clone().multiply(pallor), 0.2); return m; });
+      const out = mats.map(m0=>{ const m = m0.clone(); return m; });
       n.material = Array.isArray(n.material) ? out : out[0]; });
   }
   // assets-p2 rig: hide hand/carry props, tint clothes toward the identity card, pallor + monster wash
@@ -180,7 +180,7 @@ export class Actors {
         else if(nm === 'top' && top !== undefined) m.color.copy(white).lerp(new THREE.Color(cust.isMonster ? top : (id && id.cardigan) || top), 0.95);
         else if(nm === 'bottom' && bottom !== undefined) m.color.copy(white).lerp(new THREE.Color(bottom), 0.95);
         else if(nm === 'shoes' && shoes !== undefined) m.color.copy(white).lerp(new THREE.Color(shoes), 0.9);
-        if(m.color && !/phone_screen|ember/.test(nm)){ m.color.lerp(m.color.clone().multiply(pallor), 0.25); if(mon) m.color.lerp(monC, 0.1); }
+        if(m.color && !/phone_screen|ember/.test(nm)){ m.color.lerp(m.color.clone().multiply(pallor), 0.25); }
         if(id && id.wet && m.roughness !== undefined) m.roughness = Math.min(m.roughness, 0.35);
         return m; });
       n.material = Array.isArray(n.material) ? out : out[0]; });
@@ -227,7 +227,7 @@ export class Actors {
         return; }
       if(name==='Skin'){ m.color.copy(skin); m.roughness = 0.6; }
       else if(name==='Hair' || name==='Eyebrows'){ set(id.hair||0x2a2018, 0.7); }
-      else if(name==='Eyes' || name==='Eye'){ m.color.set(0x0a0806); m.roughness = mon ? 1.0 : 0.12; m.emissiveIntensity = 0; }   // humans get a wet highlight, monsters don't
+      else if(name==='Eyes' || name==='Eye'){ m.color.set(0x0a0806); m.roughness = 0.12; m.emissiveIntensity = 0; }   // humans get a wet highlight, monsters don't
       else if(name==='Shirt' || (model==='farmer' && name==='Brown')){ set(id.shirt||0x555555, id.coat ? 0.35 : (id.wet ? 0.5 : 0.88));
         if(id.pat) patternize(m, id.pat, id.patB||0x222222, id.patC||id.patB||0x888888, cell(id.pat==='check'?0.05:0.085), ax, up); }
       else if(name==='Pants' || name==='LightBlue'){ set(model==='farmer' ? (id.overalls||0x3e5a80) : (id.pants||0x333333), 0.9); }
@@ -304,7 +304,7 @@ export class Actors {
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.003,0.003,0.11), gm); arm.position.set(sd*0.062, 0.014+gy, 0.06); acc.add(arm); });
       const br = new THREE.Mesh(new THREE.BoxGeometry(0.022,0.003,0.003), gm); br.position.set(0,0.016+gy,0.113); acc.add(br); }
     // eyes catch the light: a tiny wet highlight for the living
-    if(!mon && !lite){ const hl = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.55});
+    if(!lite){ const hl = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.55});
       [-1,1].forEach(sd=>{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.0035, 6), hl); d.position.set(sd*0.034+0.004, 0.016+(model==='woman'?0.045:0), 0.116); acc.add(d); }); }
   }
   dressProps(root, id, cust, model, H, lite){
@@ -371,7 +371,7 @@ export class Actors {
     if(a.hand) this.S.remove(a.hand);
     const id = ID[a.cust.id];
     // Jamal: no healthy #d9a884 hands. Hands sit on the pallor (#c9c6b8) scale, monsters toward #9aa892
-    const tone = id ? handTone(id, a.cust.isMonster) : new THREE.Color(a.cust.isMonster ? MONSTER : PALLOR);
+    const tone = id ? handTone(id, false) : new THREE.Color(PALLOR);
     const g = new THREE.Group(), skin = new THREE.MeshStandardMaterial({color: tone, roughness:0.55});
     const palm = new THREE.Mesh(new THREE.BoxGeometry(0.085,0.025,0.09), skin); g.add(palm);
     for(let i=0;i<fingers;i++){ const len = (i===0?0.05:0.075) * (fingers===4 && i===3 ? 0.45 : 1); const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, len, 3, 6), skin);
