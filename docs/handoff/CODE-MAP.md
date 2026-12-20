@@ -106,3 +106,15 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | css/styles.css | Night banner only catches touches while shown; touch-action none on #touch/#stick/#look-zone/#gl |
 
 - `anim/lifelike.js` (Dec 19, 2026): `class Life` — procedural life layer for every rig: `bind`/`calibrate`, `pre` (restore offsets before the mixer), `locomotion` (run blend), `post` (breathing, weight shift, talk, arms, head), `grab`/`place`/`take`, `attachToHand`, `release`. Called from `actors.js` `update` / `giveCarry` / `remove`, `game.js` shopping and leaving, `town/npcs.js`.
+
+## Character realism polish + monster true forms (Dec 20, 2026)
+
+| File | Role |
+|---|---|
+| `js/chars/looks.js` | per-person look, body-type shaping, jewelry (`polishLook`) |
+| `js/chars/fabric.js` | procedural object-space clothing fabrics |
+| `js/chars/measure.js` | head/neck measurement from posed skinned geometry |
+| `js/chars/fit.js` | accessory fitting per head (`fitAccessories`) |
+| `js/anim/lifelike.js` | gendered/age-aware idle, damped secondary motion |
+| `js/creatures/trueform.js` | separate monster true-form models, organic PBR materials, 3-phase emergence |
+| `js/creatures/reveal.js` | starts/ticks/ends emergence; cleans up true-form holders |

@@ -6,6 +6,12 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Character realism polish + monster true forms — Dec 20, 2026
+
+- **Characters:** unique per-person looks (face, age, skin, hair, outfit, body type), fine procedural clothing fabrics, head-measured accessory fitting for hats, bonnets, bandanas and glasses, gender- and age-aware idle animation, and subtle damped secondary motion. New modules in `js/chars/`.
+- **Monsters:** full-intensity reveals now replace the human disguise with a separate procedural true-form monster (`js/creatures/trueform.js`): the human convulses and splits, the monster claws out, and the empty shell crumples and dissolves. Organic PBR materials with rim contrast; humanoid forms have a continuous torso core. True-form holders are cleaned up when their actor is removed.
+- Details: [dev-logs/CHARACTER-REALISM-POLISH.md](dev-logs/CHARACTER-REALISM-POLISH.md).
+
 ## Lifelike character and monster animations — Dec 19, 2026
 
 - **Built:** a procedural animation layer (`js/anim/lifelike.js`) on every rig (chars2k / monsters2k and legacy man / woman / farmer). Idle people and monsters now breathe, shift their weight, change arm postures and glance around; they nod and gesture while talking. Walking matches stride to ground speed, running blends in the run clip with a forward lean, turns are smooth with the head leading. Customers reach for and take items off the shelf, hold them in the palm, set them down on the counter, and pick the purchase back up before leaving.

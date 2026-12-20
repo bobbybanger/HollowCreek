@@ -201,6 +201,47 @@ export class Life {
     if(L.clavL) rotW(L.clavL, fx, 0, fz, cal.clav[0] * inhale * 0.035 * brAmp);
     if(L.clavR) rotW(L.clavR, fx, 0, fz, cal.clav[1] * inhale * 0.035 * brAmp);
 
+    // CHARACTER REALISM POLISH: gender- and age-natural stance + damped secondary motion
+    const lk = root.userData.look;
+    const fem = lk ? !!lk.female : /^female/.test(a.variant || '');
+    const age = lk && lk.age ? lk.age : 38;
+    const ageK = age >= 65 ? 0.62 : age <= 19 ? 1.18 : 1;
+    const monsterK = monster ? 0.55 : 1;
+    if(!monster && idle > 0.01){
+      const stance = standK * monsterK;
+      if(fem){
+        // weight on one leg: hip pushed out to the side, opposite shoulder drops a touch, slight head tilt
+        const side = (L.seed & 1) ? 1 : -1;
+        if(L.hips){ rotW(L.hips, fx, 0, fz, side * 0.07 * stance); rotW(L.hips, 0, 1, 0, -side * 0.05 * stance); }
+        for(let i = 0; i < L.spine.length; i++){ const w = (i + 1) / ns; rotW(L.spine[i], fx, 0, fz, -side * 0.035 * stance * w); }
+        L.femTilt = side * 0.06 * stance;
+      } else {
+        // grounded, feet apart: slower heel-to-heel rock, chest carried a little forward
+        const rock = Math.sin(TAU * L.swRate * 0.45 * t + L.ph) * 0.018 * stance * ageK;
+        if(L.hips) rotW(L.hips, fx, 0, fz, rock);
+        if(L.spine.length) rotW(L.spine[0], rx, 0, rz, cal.pitch * -0.025 * stance);
+        L.femTilt = 0;
+      }
+      if(age >= 65){ for(let i = 0; i < L.spine.length; i++) rotW(L.spine[i], rx, 0, rz, cal.pitch * 0.03 * stance / ns); }   // elders: slight forward stoop
+    } else L.femTilt = 0;
+    // secondary motion: critically-to-lightly damped spring driven by stride bob and turn acceleration
+    {
+      const body = lk && lk.body;
+      const soft = body === 'heavy' || body === 'thick-curvy' || body === 'curvy' || body === 'dadbod' || body === 'full-bust' || body === 'full-hip' ? 1 : body === 'stocky' ? 0.7 : 0.4;
+      const bob = loco * Math.sin(t * (L.run > 0.5 ? 15 : 9.5) + L.ph) * (0.6 + L.run * 0.8);
+      const drive = bob * 0.9 + clamp(L.yawRate, -4, 4) * 0.12 * loco;
+      const w0 = 11, zeta = 0.55;
+      const h = Math.min(dt, 1 / 30);
+      L.jgV = (L.jgV || 0) + (-2 * zeta * w0 * (L.jgV || 0) - w0 * w0 * ((L.jg || 0) - drive * 0.05)) * h;
+      L.jg = (L.jg || 0) + L.jgV * h;
+      L.jgS = (L.jgS || 0) + ((L.jg || 0) - (L.jgS || 0)) * (1 - Math.exp(-dt * 14));
+      const jk = soft * monsterK * (1 - pw * 0.6);
+      if(L.spine.length > 1 && Math.abs(L.jgS) > 1e-4){
+        rotW(L.spine[Math.min(1, L.spine.length - 1)], rx, 0, rz, cal.pitch * L.jgS * 0.55 * jk);
+        rotW(L.spine[0], fx, 0, fz, L.jgS * 0.35 * jk * (fem ? 1.15 : 0.8));
+      }
+    }
+
     // talking?
     const G = this.A.game;
     const talkWant = ((G && G.panelOpen && G.G && G.G.cur && G.G.cur.actor === a) || a.talking || (a.townTalking)) ? 1 : 0;
@@ -225,9 +266,18 @@ export class Life {
     const sway = Math.sin(TAU * 0.21 * L.tempo * L.t + L.ph) * 0.03;
     tg[0] = sway; tg[1] = -sway;
     const P = L.pose, S = L.poseSide;
-    if(P === 1){ tg[2 + S] += 0.2; tg[4 + S] += 0.9; tg[S] += 0.1; }                 // hand on hip
-    else if(P === 2){ tg[4] += 0.45; tg[5] += 0.45; tg[0] += 0.12; tg[1] += 0.12; }   // hands loosely together in front
-    else if(P === 3){ tg[4 + S] += 1.15; tg[S] += 0.38; }                              // check the wrist / fidget
+    const lk2 = a.root.userData.look; const fem2 = lk2 ? !!lk2.female : /^female/.test(a.variant || '');
+    const elder = lk2 && lk2.age >= 65;
+    if(fem2){
+      if(P === 1){ tg[2 + S] += 0.26; tg[4 + S] += 1.0; tg[S] += 0.12; }               // hand on hip
+      else if(P === 2){ tg[4] += 0.55; tg[5] += 0.55; tg[0] += 0.16; tg[1] += 0.16; }   // hands loosely clasped in front
+      else if(P === 3){ tg[4 + S] += 1.35; tg[S] += 0.3; tg[2 + S] += 0.12; }           // touch hair / collar / wrist
+    } else {
+      if(P === 1){ tg[4] += 0.25; tg[5] += 0.25; tg[2] -= 0.04; tg[3] -= 0.04; tg[0] -= 0.06; tg[1] -= 0.06; }   // thumbs at belt / hands near pockets
+      else if(P === 2){ tg[4] += 1.25; tg[5] += 1.25; tg[0] += 0.3; tg[1] += 0.3; tg[2] -= 0.1; tg[3] -= 0.1; } // folded arms
+      else if(P === 3){ tg[4 + S] += 1.45; tg[S] += 0.42; }                              // chin / neck rub or watch check
+    }
+    if(elder) for(let i = 0; i < 6; i++) tg[i] *= 0.75;
     if(L.talk > 0.01 && !carrying){ const g = Math.sin(L.t * 3.1 * L.tempo) * 0.5 + 0.5; tg[5] += 0.4 * g * L.talk; tg[1] += 0.22 * g * L.talk; tg[4] += 0.2 * L.talk; }
     const k = 1 - Math.exp(-dt * 2.0), W = L.aw;
     for(let i = 0; i < 6; i++) W[i] += (tg[i] * free - W[i]) * k;
@@ -270,6 +320,7 @@ export class Life {
     if(L.neck){ rotW(L.neck, 0, 1, 0, yawAdd * nk); rotW(L.neck, rx, 0, rz, cal.pitch * pitchAdd * nk); }
     rotW(head, 0, 1, 0, yawAdd * (1 - nk));
     rotW(head, rx, 0, rz, cal.pitch * pitchAdd * (1 - nk));
+    tilt += (L.femTilt || 0) * (monster ? 0 : 1);
     if(tilt > 1e-4 || tilt < -1e-4) rotW(head, fx, 0, fz, tilt);
     L.headAdd = yawAdd;
     if(a.acc && a.head === head) a.acc.rotation.y = (a.headYaw || 0) + yawAdd * cal.yaw;
