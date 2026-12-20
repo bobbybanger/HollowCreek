@@ -1,3 +1,4 @@
+import { beginEmergence, tickEmergence, endEmergence, updateTrueForms, EMERGE } from './trueform.js';
 // Shared distortion kit (CREATURES.md §2): true forms built at runtime on the existing rig. No new shader programs:
 // K3 darkens the actor's own (already per-actor cloned) materials; K1 scales bones; K4 steps the mixer; K6 is one pooled quad.
 import * as THREE from 'three';
@@ -28,7 +29,7 @@ let blobTex = null;
 function blob(){ if(blobTex) return blobTex; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); blobTex = new THREE.CanvasTexture(c); return blobTex; }
 const STEPS = { hold: 0.3, shadowEnd: 1.1, stretchStart: 0.8, stretchEnd: 1.6, sting: 1.6, total: 2.4 };
 export class RevealKit {
-  constructor(eng){ this.eng = eng; this.active = []; this.busy = false; this.queue = []; }
+  constructor(eng){ this.eng = eng; this.active = []; this.busy = false; this.queue = []; this.forms = []; }
   // trigger: 'failed' | 'bold' | 'attack'. Resolves when the reveal has played (≤ 2.4 s).
   play(a, type, trigger, opts = {}){
     if(!a || !a.root || a._revealing) return Promise.resolve(false);
@@ -62,10 +63,13 @@ export class RevealKit {
     if(tw === 'sepia') job.sepia = true;
     if(tw === 'blueRecoil'){ const q = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: 0x7fa7c9, transparent: true, opacity: 0.0, depthWrite: false })); q.position.copy(base).add(new THREE.Vector3(0, 1.2, 0.9)); scene.add(q); job.extra.push(q); job.blue = q; }
     job.intensity = job.opts.intensity == null ? 1 : job.opts.intensity;
+    // TRUE FORM: a separate monster model rips out of the human disguise (js/creatures/trueform.js)
+    if(job.intensity >= 1 && !a._trueForm){ try{ job.emerge = beginEmergence(this.eng.world.scene, a, (job.type && job.type.id) || ''); }catch(e){ console.warn('trueform', e && e.message); } }
     this.active.push(job);
     if(this.eng.audio && this.eng.audio.duck) this.eng.audio.duck(-12, STEPS.total);
   }
   tick(dt){
+    if(!this.active.length && this.forms.length) this.updateForms();
     for(let i = this.active.length - 1; i >= 0; i--){ const j = this.active[i], a = j.a; j.t += dt; const t = j.t;
       const alive = !!a.root.parent;
       if(alive && t > STEPS.hold){
@@ -86,7 +90,9 @@ export class RevealKit {
       if(alive && t > STEPS.hold) this.twistTick(j, t, dt);
       if(j.face && t >= STEPS.stretchStart) j.face.visible = true;   // K2: a cut, not a fade
       if(!j.stung && t >= STEPS.sting){ j.stung = true; if(j.intensity >= 1) try{ this.eng.onRevealSting && this.eng.onRevealSting(j); }catch(e){} }
-      if(t >= (j.reduced ? 1.2 : STEPS.total) || !alive){ this.finish(j); this.active.splice(i, 1); }
+      if(j.emerge && alive){ try{ tickEmergence(j.emerge, t, dt); }catch(e){ if(!j.emergeErr){ j.emergeErr = true; console.warn('trueform tick', e && e.message); } } }
+      this.updateForms();
+      if(t >= (j.emerge ? EMERGE.total : j.reduced ? 1.2 : STEPS.total) || !alive){ this.finish(j); this.active.splice(i, 1); }
     }
   }
   // batch 2 twists (CREATURES.md §5). Only revealed actors are touched; humans never show these.
@@ -112,7 +118,9 @@ export class RevealKit {
       case 'nameScrawl': case 'inkRuns': if(j.face && tw === 'inkRuns') j.face.position.y -= dt * 0.01; break;
     }
   }
+  updateForms(){ if(this.forms.length){ const keep = []; for(const E of this.forms){ if(E.a.root.parent) keep.push(E); else if(E.holder.parent) E.holder.parent.remove(E.holder); } this.forms = keep; updateTrueForms(this.forms, performance.now() / 1000); } }
   finish(j){ const a = j.a; if(a.mixer) a.mixer.timeScale = j.ts; a.root.visible = true; a._revealing = false;
+    if(j.emerge){ try{ if(a.root.parent){ endEmergence(j.emerge); this.forms.push(j.emerge); } else { j.emerge.holder.parent && j.emerge.holder.parent.remove(j.emerge.holder); } }catch(e){ console.warn('trueform end', e && e.message); } }
     if(j.sil){ j.sil.parent && j.sil.parent.remove(j.sil); j.sil.geometry.dispose(); }
     if(j.face){ j.face.parent && j.face.parent.remove(j.face); j.face.geometry.dispose(); j.face.material.dispose(); }
     for(const e of j.extra || []){ e.parent && e.parent.remove(e); e.geometry.dispose(); }

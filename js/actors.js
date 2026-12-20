@@ -4,6 +4,8 @@ import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { LAYER } from './config.js';
 import { dressBernie, BERNIE_ID } from './bernie.js';
 import { Life } from './anim/lifelike.js';
+import { fitAccessories } from './chars/fit.js';
+import { polishLook } from './chars/looks.js';
 import { ID, skinTone, handTone, patternize, womanTexture, textTex, PALLOR, MONSTER } from './identity.js';
 
 // archetype -> body model, tint, height, accessories
@@ -83,7 +85,12 @@ export class Actors {
     return alt || null;
   }
   spawn(cust, tellKinds){
-    const look = LOOK[cust.archetype] || LOOK.regular;
+    let look = LOOK[cust.archetype] || LOOK.regular;
+    // generated people carry their sex in traits; occupations without their own card (traveler, retiree, parent...) fell back to the male regular
+    if(!cust.id || !(ID[cust.id] || cust.id === 'miss-bernie')){ const sx = cust.traits && cust.traits.sex;
+      if(sx === 'f' && look.m !== 'woman' && !cust._monGlb) look = Object.assign({}, look, { m: 'woman', h: Math.min(look.h, 1.76) * 0.94, hat: undefined });
+      else if(sx === 'm' && look.m === 'woman' && !cust._monGlb && cust.archetype !== 'oldlady' && cust.archetype !== 'drowned-woman') look = Object.assign({}, look, { m: 'man', h: 1.76 });
+    }
     const id = cust.id === 'miss-bernie' ? BERNIE_ID : (ID[cust.id] || null); const H = id ? id.h : look.h;
     const monId = (cust._monGlb && this.baseMon && this.baseMon[cust._monGlb]) ? cust._monGlb : null;   // p2 monsters: Jamal's rigged monster
     const v2k = monId ? null : this.pick2k(cust, id, look);
@@ -120,6 +127,8 @@ export class Actors {
     // the trucker rig wears a cap; drop it when the identity card brings its own hat or mask
     if(v2k && acc.userData && (acc.userData.hat || acc.userData.mask)) body.traverse(n=>{ if(/^prop_cap/.test(n.name)) n.visible = false; });
     if(id && !monId && !id.bernie) this.dressProps(root, id, cust, model, H, !!v2k);
+    // CHARACTER REALISM POLISH: unique look (face, hair, outfit fabrics, jewelry), then exact accessory fitting
+    if(!monId && (v2k || id)){ try{ polishLook(this, { root, body, acc, head, id, cust, look, v2k, model, H }); }catch(e){ console.warn('looks', e && e.message); } }
     // animation
     const mixer = new THREE.AnimationMixer(body); const clips = base.animations; const A = ANIM[model];
     const walk = mixer.clipAction(clips.find(c=>A.walk.test(c.name)) || clips[0]); const idle = mixer.clipAction(clips.find(c=>A.idle.test(c.name)) || clips[0]);
@@ -133,6 +142,7 @@ export class Actors {
     if(cust.archetype==='the-gentleman' || cust.archetype==='kid-in-mask') a.onFoot = true;
     this.setLayers(a);
     if(id && id.bernie && v2k){ dressBernie(this, a); this.setLayers(a); }
+    if(!monId && (v2k || id)) fitAccessories(this, a, id, look);
     // shadow tell: lagging / wrong-way shadow twin (shadow-only), body casts nothing on layer A
     if(tellKinds.has('shadow')){
       const twin = skClone(body); twin.traverse(n=>{ if(n.isMesh){ n.material = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false}); n.castShadow = true; n.frustumCulled=false; n.layers.set(LAYER.SHADOW_B); } });
@@ -229,8 +239,8 @@ export class Actors {
   }
   hat(acc, h){
     const mat = (col, r=0.7)=> new THREE.MeshStandardMaterial({color: col, roughness: r});
-    const g = new THREE.Group(); acc.add(g); acc.userData.hat = g;
-    if(h.t==='fedora'){ const m = mat(h.col||0x1a1716); const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.015,24), m);
+    const g = new THREE.Group(); acc.add(g); acc.userData.hat = g; g.userData.hatType = h.t;
+    if(h.t==='fedora'){ const m = mat(h.col||0x1a1716); const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.158,0.158,0.012,28), m);
       const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.115,0.1,18), m); crown.position.y = 0.055; crown.scale.z = 1.15;
       const pinch = new THREE.Mesh(new THREE.SphereGeometry(0.09,14,6,0,Math.PI*2,0,Math.PI/2), m); pinch.scale.set(1,0.35,1.15); pinch.position.y = 0.104; g.add(pinch);
       const dent = new THREE.Mesh(new THREE.BoxGeometry(0.02,0.03,0.16), mat(0x000000)); dent.position.y = 0.13; dent.visible = false;
@@ -259,8 +269,8 @@ export class Actors {
     else if(h.t==='hardhat'){ const m = mat(h.col||0xe8c23d, 0.45); const c = new THREE.Mesh(new THREE.SphereGeometry(0.13,18,9,0,Math.PI*2,0,Math.PI/2), m); c.scale.set(1,0.92,1.1);
       const r = new THREE.Mesh(new THREE.CylinderGeometry(0.165,0.165,0.012,20), m); r.scale.z = 1.1; const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.24), m); ridge.position.y = 0.118; g.add(c, r, ridge); g.position.y = 0.05; }
     else if(h.t==='scarf' || h.t==='bonnet'){ const clear = h.t==='bonnet';
-      const m = new THREE.MeshStandardMaterial({color:h.col, roughness: clear?0.15:0.9, transparent:clear, opacity: clear?0.45:1, side:THREE.DoubleSide});
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.128,18,12,0,Math.PI*2,0,Math.PI*0.55), m); c.scale.set(1,1.02,1.08); c.rotation.x = acc.userData.lite ? 0.12 : -0.5;
+      const m = new THREE.MeshStandardMaterial({color:h.col, roughness: clear?0.15:0.9, transparent:clear, opacity: clear?0.94:1, side:THREE.DoubleSide, depthWrite:true});
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.128,22,14,0,Math.PI*2,0,Math.PI*0.55), m); c.scale.set(1,1.02,1.08); c.rotation.x = acc.userData.lite ? 0.12 : -0.5;
       const knot = new THREE.Mesh(new THREE.SphereGeometry(0.025,8,6), m); knot.position.set(0,-0.15,acc.userData.lite ? -0.09 : 0.06); if(acc.userData.lite) knot.position.y = -0.09; g.add(c, knot); g.position.y = acc.userData.lite ? 0.035 : 0.0; }
     else if(h.t==='bandana'){ const m = mat(h.col, 0.9); const b = new THREE.Mesh(new THREE.SphereGeometry(0.124,18,8,0,Math.PI*2,0,Math.PI*0.42), m); b.scale.set(1,0.9,1.08); b.rotation.x = -0.25;
       const tail = new THREE.Mesh(new THREE.ConeGeometry(0.04,0.09,4), m); tail.position.set(0,-0.02,-0.12); tail.rotation.x = 2.6; g.add(b, tail); g.position.y = 0.02; }

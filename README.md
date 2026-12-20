@@ -591,3 +591,7 @@ The full list, with links, is in [`CREDITS.md`](CREDITS.md).
 ---
 
 © 2026 BOBBYBANGERR
+
+## Character realism polish (Dec 20, 2026)
+
+Characters get unique looks, procedural clothing fabrics, measured accessory fitting, gender- and age-aware idles and subtle secondary motion (`js/chars/`, `js/anim/lifelike.js`). Monster reveals swap the human disguise for a separate true-form monster that claws out of the collapsing shell (`js/creatures/trueform.js`). See [docs/dev-logs/CHARACTER-REALISM-POLISH.md](docs/dev-logs/CHARACTER-REALISM-POLISH.md).
