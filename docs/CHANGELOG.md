@@ -8,6 +8,8 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 ## Talk controls fix + randomized casual counter chat — Dec 19, 2026
 
+Live at https://grave-shift-3d.vercel.app (deploy dpl_CR7qyoWyS951SsEZ5Wznf55LKfnQ; rollback dpl_KTVqSYHrME6YmYmJdxUJ1GMMyq4d). The release build ships the game as `app.js` plus code-split `chunk-*.js` files (same code, smaller files).
+
 Details: [dev-logs/TALK-CONTROLS-CHAT.md](dev-logs/TALK-CONTROLS-CHAT.md).
 
 - **Phone controls after a customer:** Bobby reported that after finishing with a customer, once they walked away, the touch controls disappeared and he couldn't walk or turn the camera. Cause: the result line after Serve / Refuse / Sheriff is tapped while the shift phase is still `resolving`, and the tap's `setControl(true)` hid `#touch` (stick + look zone) because the phase wasn't `active` yet; nothing showed it again afterwards. Now the touch UI is re-synced the moment the decision finishes and checked every frame, and any stale finger is released when it comes back.

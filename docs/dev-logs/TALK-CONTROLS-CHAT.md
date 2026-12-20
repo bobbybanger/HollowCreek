@@ -25,3 +25,9 @@ Phone landscape (844x390): with 4 options the sheet CLOSE button was below the f
 
 ## Tests
 `tools/qa/talkctl.js [phone|land|desk|all]`: customer at counter, greet, TALK (real tap), option, answer, hold SERVE/REFUSE, tap the result, customer walks away, then checks the touch controls are visible and hittable and that a real stick drag walks and a look drag turns (desktop: W + mouse look). Also panel X step-away and talk with a resting look finger. Results are recorded in the PR.
+
+## Deploy
+- Rollback (previous production): dpl_KTVqSYHrME6YmYmJdxUJ1GMMyq4d.
+- Production: dpl_CR7qyoWyS951SsEZ5Wznf55LKfnQ (Dec 19, 2026, about 8:30 PM ET).
+- Release packaging note: the single bundled `app.js` (2.0 MB) was too large for one upload through the deploy tool, so this release was built with esbuild code splitting (`--splitting`, extra entry points to split shared code). `app.js` (439 KB) plus 10 `chunk-*.js` files hold exactly the same code. `tools/release.sh` itself is unchanged and still builds one `app.js`; a future release built with it will simply replace the split files.
+- Live check: every deployed game file matches the release by sha1 (README.md is not served by the host, same as the previous production deploy). talkctl.js against the live URL: phone, landscape, desktop.
