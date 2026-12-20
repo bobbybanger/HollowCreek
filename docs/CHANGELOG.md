@@ -6,6 +6,14 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Lifelike character and monster animations — Dec 19, 2026
+
+- **Built:** a procedural animation layer (`js/anim/lifelike.js`) on every rig (chars2k / monsters2k and legacy man / woman / farmer). Idle people and monsters now breathe, shift their weight, change arm postures and glance around; they nod and gesture while talking. Walking matches stride to ground speed, running blends in the run clip with a forward lean, turns are smooth with the head leading. Customers reach for and take items off the shelf, hold them in the palm, set them down on the counter, and pick the purchase back up before leaving.
+- **Kept fair:** the Stone-Still creature and zero-motion tells stay perfectly frozen.
+- **QA:** new `tools/qa/anim.js` on desktop, phone portrait and phone landscape.
+- Details: [dev-logs/LIFELIKE-ANIMATIONS.md](dev-logs/LIFELIKE-ANIMATIONS.md).
+- Hidden from players: no.
+
 ## Creatures batch 2 + town accusations — Dec 19, 2026
 
 - **Built:** all 27 approved creature types are in the game (the 6 from batch 1 plus 21 new ones in `data/creatures.json` / `data/tells.json`). New modules: `js/creatures/roster.js` (type roster, Act I monster mapping, gallery rigs) and `js/creatures/accuse.js` (town accusations). Each type has a signature tell, a drawn pool of tells, an escalation timer (`boldAfterMin`) and its own true-form reveal effect in `js/creatures/reveal.js`.

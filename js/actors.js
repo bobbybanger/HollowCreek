@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { LAYER } from './config.js';
 import { dressBernie, BERNIE_ID } from './bernie.js';
+import { Life } from './anim/lifelike.js';
 import { ID, skinTone, handTone, patternize, womanTexture, textTex, PALLOR, MONSTER } from './identity.js';
 
 // archetype -> body model, tint, height, accessories
@@ -353,7 +354,7 @@ export class Actors {
     a.path = (route || [[tx, tz]]).map(q=>new THREE.Vector3(q[0],0,q[1]));
     a.path[a.path.length-1].set(tx, 0, tz); return true;
   }
-  remove(a){ if(a.body && this.phys) this.phys.remove(a.body); this.clearCarry(a); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
+  remove(a){ if(a.body && this.phys) this.phys.remove(a.body); this.clearCarry(a); if(this.life) this.life.release(a); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
 
   /* ---------- hand on the counter (fingers tell) ---------- */
   handOnCounter(a, fingers){
@@ -382,9 +383,9 @@ export class Actors {
     if(!this.inv) return;
     if(!a.carryGrp){
       a.carryGrp = new THREE.Group();
-      const hand = a.p2 && this.findBone(a.model, /^hand_r$/);
-      if(hand){ hand.add(a.carryGrp); a.carryGrp.position.set(0.0, 0.08, 0.05); a.carryGrp.rotation.x = -0.6; }
-      else { a.carryGrp.position.set(0.30, 1.08, 0.24); a.root.add(a.carryGrp); }
+      // LIFELIKE: the item sits in the palm of the right hand on every rig, held upright
+      const LF = this.life || (this.life = new Life(this)); LF.bind(a);
+      LF.attachToHand(a, a.carryGrp, 1);
     }
     const m = this.inv.unitMesh(sku); m.position.set(0.04*a.carryGrp.children.length, 0.04*a.carryGrp.children.length, 0);
     a.carryGrp.add(m); a.carry = a.carryGrp;
@@ -411,8 +412,16 @@ export class Actors {
   update(dt, camPos, ctx){
     const tmp = new THREE.Vector3();
     for(const a of this.list){
+      const LF = this.life || (this.life = new Life(this)); LF.pre(a);
       a.mixer.update(dt); if(a.twinMixer) a.twinMixer.update(dt);
-      if(a.task){ a.task.t -= dt; if(a.task.t<=0){ const f=a.task.fn; a.task=null; f&&f(); } continue; }
+      if(a.task){ a.task.t -= dt; const waiting = !!a.task; if(a.task && a.task.t<=0){ const f=a.task.fn; a.task=null; f&&f(); }
+        if(waiting && a.p2 && !a.path.length){ const k = 1 - Math.exp(-dt*9); a.mv = (a.mv||0) * (1 - k); a.pw = (a.pw||0) + (((a.pose)?1:0) - (a.pw||0))*k;
+          if(!a.pose && a.poseAct && a.pw < 0.02){ a.poseAct.stop(); a.poseAct = null; }
+          const cr = (a.carry && a.walkC) ? 1 : 0, rest = 1 - a.pw;
+          a.walk.weight = a.mv*(1-cr)*rest; a.idle.weight = (1-a.mv)*(1-cr)*rest;
+          if(a.walkC){ a.walkC.weight = a.mv*cr*rest; a.idleC.weight = (1-a.mv)*cr*rest; }
+          if(a.poseAct) a.poseAct.weight = a.pw; }
+        LF.post(a, dt, camPos, ctx); continue; }
       let moving = false;
       if(!a.path.length && a.legs && a.legs.length) this.nextLeg(a);
       if(a.path.length){
@@ -427,12 +436,12 @@ export class Actors {
               if(Math.hypot(rx - p.x, rz - p.z) > step*0.9){ a.stuck += dt; p.x = ox + (rx - ox)*0.5; p.z = oz + (rz - oz)*0.5; if(a.stuck > 2.0){ a.stuck = 0; a.ghost = 1.2; } }
               else { a.stuck = Math.max(0, a.stuck - dt); p.x = rx; p.z = rz; } }
             a.body.x = p.x; a.body.z = p.z; }
-          const yaw = Math.atan2(tmp.x, tmp.z); a.root.rotation.y = lerpAngle(a.root.rotation.y, yaw, 1 - Math.exp(-dt*7));
+          const yaw = Math.atan2(tmp.x, tmp.z); a.root.rotation.y = turnToward(a.root.rotation.y, yaw, dt, 7, 3.6);
           // wet prints (indoors only, when it's raining or the thing is wet)
           // wet shoe prints on rainy nights; the 'footprints' tell (Imani) is their absence: bone dry, no tracks on the mat
           if(p.z < 3.0 && p.z > -1 && a.wet && !a.kinds.has('footprints') && (!a.lastPrint || a.lastPrint.distanceTo(p) > 0.42)){ this.dropPrint(a, p, a.root.rotation.y); a.lastPrint = p.clone(); }
         }
-      } else if(a.faceYaw !== undefined){ a.root.rotation.y = lerpAngle(a.root.rotation.y, a.faceYaw, 1 - Math.exp(-dt*4.5)); }
+      } else if(a.faceYaw !== undefined){ a.root.rotation.y = turnToward(a.root.rotation.y, a.faceYaw, dt, 4.5, 2.8); }
       if(!moving && a.vel) a.vel *= Math.exp(-dt*8);
       if(a.p2){
         const k = 1 - Math.exp(-dt*9); a.mv = (a.mv||0) + ((moving?1:0) - (a.mv||0))*k;
@@ -445,8 +454,9 @@ export class Actors {
         a.walk.timeScale = Math.max(0.2, (a.vel||a.speed)/a.clipSpeed);
       } else {
       const wW = moving ? 1 : 0; a.walk.weight += (wW - a.walk.weight)*(1 - Math.exp(-dt*9)); a.idle.weight = 1 - a.walk.weight;
-      a.walk.timeScale = a.speed/1.1;
+      a.walk.timeScale = Math.max(0.5, (a._life && a._life.spd > 0.05 ? a._life.spd : a.speed)/1.1);
       }
+      LF.locomotion(a, dt, moving);
       // head: humans glance, monsters with stare tells lock onto the player
       a.root.updateMatrixWorld(true);
       if(a.head){
@@ -477,6 +487,7 @@ export class Actors {
         // breath puffs when it's cold and they're near the counter
         if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.8+Math.random(); const yawB = a.root.rotation.y + (a.headYaw||0); const f = _bf.set(0,a.p2?0.07:0.02,a.p2?0.14:0.12).applyAxisAngle(_Y, yawB); const dir = new THREE.Vector3(0,0,1).applyAxisAngle(_Y, yawB); this.breath(hp.clone().add(f), dir); } }
       }
+      LF.post(a, dt, camPos, ctx);
       // lagging / wrong shadow twin
       if(a.shadowTwin){ a.lag.lerp(a.root.position, Math.min(1, dt*1.2)); a.shadowTwin.position.copy(a.lag); a.shadowTwin.rotation.y = a.root.rotation.y + Math.sin(ctx.t*0.7)*0.4; }
       if(a.cctvProxy){
@@ -494,6 +505,8 @@ export class Actors {
 const lerp = (a,b,t)=>a+(b-a)*t;
 const wrap = (x)=>{ while(x>Math.PI) x-=Math.PI*2; while(x<-Math.PI) x+=Math.PI*2; return x; };
 const lerpAngle = (a,b,t)=> a + wrap(b-a)*t;
+// smooth turn with a capped angular speed: no instant snaps on 180-degree reversals
+const turnToward = (cur, tgt, dt, gain, maxRate)=>{ const d = wrap(tgt-cur); const st = d*(1-Math.exp(-dt*gain)); const cap = maxRate*dt; return cur + Math.max(-cap, Math.min(cap, st)); };
 
 // ---- character fixes helpers (CHARACTER-FIXES.md §1/§2); module scratch objects: no per-frame allocation ----
 const _wv = new THREE.Vector3(), _pq = new THREE.Quaternion(), _up = new THREE.Vector3(), _yq = new THREE.Quaternion(), _hp = new THREE.Vector3(), _Y = new THREE.Vector3(0,1,0), _bf = new THREE.Vector3();

@@ -104,3 +104,5 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | js/main.js multi-touch tap block | While another finger is down, a clean tap on a button clicks it directly (phones drop the click otherwise); the native duplicate click is swallowed |
 | js/game.js say() | A passing (non-wait) line never replaces a line waiting for a tap or an open choice box; it shows as a toast |
 | css/styles.css | Night banner only catches touches while shown; touch-action none on #touch/#stick/#look-zone/#gl |
+
+- `anim/lifelike.js` (Dec 19, 2026): `class Life` — procedural life layer for every rig: `bind`/`calibrate`, `pre` (restore offsets before the mixer), `locomotion` (run blend), `post` (breathing, weight shift, talk, arms, head), `grab`/`place`/`take`, `attachToHand`, `release`. Called from `actors.js` `update` / `giveCarry` / `remove`, `game.js` shopping and leaving, `town/npcs.js`.

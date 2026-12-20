@@ -383,11 +383,18 @@ export class Game {
     const life = c.life || {};
     const inv = this.e.inv;
     const atCounter = ()=>{ c.state = 'counter'; a.faceYaw = Math.PI; c.atCounterAt = G.clock; A.handOnCounter(a, c.kinds.has('shortFinger') ? 4 : 5);
+      // LIFELIKE: set what they're carrying down on the counter in front of them
+      if(a.carryGrp && A.life){ const cp = a.root.position; A.life.place(a, new cp.constructor(cp.x, 1.0, 0.02), 1.2); }
       if(this.e.player.area==='counter') this.toastMsg(`${c.name.split(' ')[0]} is at the counter. Look at them and press USE.`); else this.toastMsg('🔔 Someone is waiting at the counter.'); };
     const pickupAt = (sku, then)=>{
       const sp = inv && inv.standPoint(sku);
       if(!sp || !inv.items.get(sku) || inv.items.get(sku).qty<=0) return then();
-      A.walkTo(a, [[sp.x, sp.z]], ()=>{ a.faceYaw = sp.yaw || 0; const anim = A.play(a, 'grab', {once:true}); A.wait(a, anim ? 1.0 : 0.7, ()=>{ if(inv.take(sku, 1)) A.giveCarry(a, sku); then(); }); });
+      A.walkTo(a, [[sp.x, sp.z]], ()=>{ a.faceYaw = sp.yaw || 0; const anim = A.play(a, 'grab', {once:true});
+        // LIFELIKE: reach for the item on the shelf, take it off the shelf as the hand closes on it
+        const dur = anim ? 1.0 : 0.7; let took = false;
+        const grabIt = ()=>{ if(took) return; took = true; if(inv.take(sku, 1)) A.giveCarry(a, sku); };
+        if(A.life){ const tp = inv.shelfPoint ? inv.shelfPoint(sku) : null; A.life.grab(a, tp, dur, grabIt); }
+        A.wait(a, dur, ()=>{ grabIt(); then(); }); });
     };
     const shopThen = (done)=>{
       const wants = inv ? inv.wantedSkus((c.purchase && c.purchase.item) || '') : [];
@@ -485,10 +492,13 @@ export class Game {
     };
     const out = c.boss && c.result==='refuse' ? [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [0,9.0]] : [SPOT.hatch, SPOT.doorIn, SPOT.doorOut, [SPOT.door[0], 6.5]];
     c.state = 'leaving';
-    A.walkTo(a, out, ()=> afterDoor(()=>{
+    // LIFELIKE: pick the purchase back up off the counter before walking out
+    const leaveOut = ()=> afterDoor(()=>{
       if(c.boss && c.result==='refuse') return finish();
       A.walkTo(a, [toCar], finish);
-    }));
+    });
+    if(a.counterItem && A.life && A.life.take(a, 0.9)){ A.wait(a, 0.95, ()=> A.walkTo(a, out, leaveOut)); return; }
+    A.walkTo(a, out, leaveOut);
   }
   walkOut(c){
     const G = this.G; c.resolved = true;

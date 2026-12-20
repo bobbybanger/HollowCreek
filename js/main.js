@@ -474,7 +474,7 @@ function updateViewOffset(dt){
     if(!params.has('nomerge')){ try{ const ms = mergeStatic(world); if(eng.testMode) console.info('mergeStatic', JSON.stringify(ms)); }catch(e){ console.warn('mergeStatic', e && e.message); } }
     await actors.preload();
     const inv = new Inventory(world); await inv.load(); inv.build();
-    eng.inv = inv; actors.inv = inv;
+    eng.inv = inv; actors.inv = inv; actors.game = game;   // LIFELIKE: talk nods while the counter panel is open
     gs = createGameSession({
       storage: sharedStorage,
       GSGen, data: game.authored, monsters: game.monsters, chores: inv.chores,
