@@ -47,8 +47,9 @@ export const ID = {
 
 const C = (h)=>new THREE.Color(h);
 // fluorescent pallor: humans pull toward #c9c6b8, monsters a step further toward #9aa892
-export function skinTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), monster ? 0.28 : 0.06); if(monster) c.lerp(C(MONSTER), 0.3); return c; }
-export function handTone(id, monster){ const c = C(id.skin||0xd8b090).lerp(C(PALLOR), monster ? 0.5 : 0.1); if(monster) c.lerp(C(MONSTER), 0.45); return c; }
+// disguise rule (Bobby, Dec 20): monsters in human form keep natural human skin; tells are behavioural, never a monster skin tint
+export function skinTone(id, monster){ return C(id.skin||0xd8b090).lerp(C(PALLOR), 0.06); }
+export function handTone(id, monster){ return C(id.skin||0xd8b090).lerp(C(PALLOR), 0.1); }
 
 // object-space pattern on a skinned cloth material (bind pose, so the pattern sticks to the cloth)
 export function patternize(mat, kind, a, b, cell, ax, up, uvBand){

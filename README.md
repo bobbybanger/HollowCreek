@@ -595,3 +595,7 @@ The full list, with links, is in [`CREDITS.md`](CREDITS.md).
 ## Character realism polish (Dec 20, 2026)
 
 Characters get unique looks, procedural clothing fabrics, measured accessory fitting, gender- and age-aware idles and subtle secondary motion (`js/chars/`, `js/anim/lifelike.js`). Monster reveals swap the human disguise for a separate true-form monster that claws out of the collapsing shell (`js/creatures/trueform.js`). See [docs/dev-logs/CHARACTER-REALISM-POLISH.md](docs/dev-logs/CHARACTER-REALISM-POLISH.md).
+
+## World graphics overhaul + human disguises (Dec 20, 2026)
+
+Monsters in their human disguise (and regular customers) no longer get physical monster traits: no grey-green monster skin or hand tint, no pallor wash on the monster rigs, no dull monster eyes, and the Static Man chroma-fringe shell, frost and spark nodes stay hidden until the disguise drops. Subtle behavioural tells (late head turns, stillness, stare, camera/reflection/shadow tells) remain. Monster true forms no longer multiply their self-glow by the dark albedo, so flesh, bark, bone and sinew read in the dim store. The station, lot and night sky get a graphics pass in `js/world/graphics.js`: procedural surface detail (worn linoleum, grimy walls, acoustic ceiling grid, cracked damp asphalt), baseboard trim and conduit, warm and cool practical lights, light halos, low-tier puddles, soft shadows on med/high, and a moonlit sky dome with stars, clouds and moon. See [docs/dev-logs/WORLD-GRAPHICS-DISGUISES.md](docs/dev-logs/WORLD-GRAPHICS-DISGUISES.md).

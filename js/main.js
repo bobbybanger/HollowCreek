@@ -26,6 +26,7 @@ const sharedStorage = getSharedStorage();
 import { GSGen } from './generator.js';
 import { P2Runtime, p2Flags } from './p2rt.js';
 import { mergeStatic } from './perf/merge.js';
+import { upgradeWorldGraphics } from './world/graphics.js';
 import { InputBuffer } from './input.js';
 import { Creatures } from './creatures/index.js';
 import { ACTS } from './acts.js';
@@ -471,6 +472,7 @@ function updateViewOffset(dt){
   try{
     await game.load();
     await world.build();
+    try{ upgradeWorldGraphics(world, renderer); }catch(e){ console.warn('worldGraphics', e && e.message); }
     if(!params.has('nomerge')){ try{ const ms = mergeStatic(world); if(eng.testMode) console.info('mergeStatic', JSON.stringify(ms)); }catch(e){ console.warn('mergeStatic', e && e.message); } }
     await actors.preload();
     const inv = new Inventory(world); await inv.load(); inv.build();
