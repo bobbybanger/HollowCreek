@@ -219,7 +219,12 @@ $('btn-drop').addEventListener('click', e=>{ e.stopPropagation(); drop(); });
 canvas.addEventListener('pointerdown', e=>{ if(player.locked && hot && hot.hold) holdPointerDown(e); });
 canvas.addEventListener('pointerup', ()=>{ if(ptrHeld) holdPointerUp(); });
 $('night-banner').addEventListener('click', ()=>AU.start());
-function updateTouchUI(){ $('touch').hidden = !IS_TOUCH || !active(); $('btn-wait').hidden = !IS_TOUCH || !active(); $('btn-wait-desk').hidden = IS_TOUCH || !active();
+// TALK-CONTROLS fix: the decision line after Serve / Refuse / Sheriff is tapped while the phase is still 'resolving', so
+// setControl(true) hid #touch (stick + look zone) and nothing showed it again when the phase went back to 'active':
+// after the customer walked away the phone had no touch controls. Keep the touch UI in step with the phase every frame.
+let touchShown = null;
+function syncTouchUI(){ const want = IS_TOUCH && active(); if(want !== touchShown){ touchShown = want; updateTouchUI(); if(want) player.releaseAll(); } }
+function updateTouchUI(){ touchShown = IS_TOUCH && active(); $('touch').hidden = !IS_TOUCH || !active(); $('btn-wait').hidden = !IS_TOUCH || !active(); $('btn-wait-desk').hidden = IS_TOUCH || !active();
   $('clicklock').hidden = IS_TOUCH || player.locked || !active() || !player.enabled; }
 function togglePause(){ const p = $('pause'); const show = p.hidden; p.hidden = !show; G().paused = show; AU.suspend(show); eng.setControl(!show, show); if(show) renderSettings($('settings-pause')); }
 $('btn-pause').onclick = togglePause; $('btn-resume').onclick = togglePause; $('btn-quit').onclick = ()=>{ $('pause').hidden = true; G().paused = false; AU.suspend(false); eng.toTitle(); };
@@ -379,7 +384,7 @@ const AUTOQ = { on: !params.has('test') && !params.get('q') && !JSON.parse(local
 function autoQTick(){ if(!AUTOQ.on || !$('title') || !$('title').classList.contains('active')) return; if(++AUTOQ.n < 120) return; AUTOQ.on = false; const s = ftStats();
   let q = settings.quality; if(s.p50 > 28) q = 'low'; else if(s.p50 < 12 && !IS_TOUCH && settings.quality === 'med') q = 'high';
   settings.autoQ = { p50: Math.round(s.p50), from: settings.quality, to: q }; settings.quality = q; saveSettings(settings); }
-const guard = createCollisionGuard(eng); eng.guard = guard; actors.guard = guard;
+const guard = createCollisionGuard(eng); eng.guard = guard; eng.syncTouchUI = ()=>syncTouchUI(); actors.guard = guard;
 // CONTROLS.md safety net: if a modal (dialogue line, choice box, sheet, panel, phone...) switched control off and has since
 // closed without switching it back on, give control back after 0.4 s. Cutscenes switch control off as non-modal and are never touched.
 function modalOpen(){ const b = document.body.classList, g = game, d = g.dlg || {}, dl = $('dialogue');
@@ -394,7 +399,7 @@ function loop(){
   fpsAcc += dt; fpsN++; if(fpsAcc > 1){ eng.fps = fpsN/fpsAcc; fpsAcc = 0; fpsN = 0; }
   { const now = performance.now(); FT[ftI] = Math.min(250, now - ftLast); ftLast = now; ftI = (ftI + 1) % 120; if(ftN < 120) ftN++; dynTick(dt); autoQTick(); }
   if(G().paused){ return; }
-  ctlWatch(dt); player.update(dt); guard.player();
+  syncTouchUI(); ctlWatch(dt); player.update(dt); guard.player();
   if(game.weekend) game.weekend.cineTick();
   if(eng.camOverride){ camera.position.copy(eng.camOverride.pos); camera.lookAt(eng.camOverride.look); }
   if(game.story) game.story.update(dt, t);
