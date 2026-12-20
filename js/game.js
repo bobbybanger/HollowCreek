@@ -161,7 +161,7 @@ export class Game {
     }
     attachLifeToQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n, data: this.lifeData });
     if(this.p2){ this.p2.prepareQueue(G.queue, { seed: G.seed || 'story-2005', nightNo: n }); this.p2.startNight(n); }
-    if(this.creatures && this.mode === 'story' && ACTS.cur !== 3){ try{ this.creatures.prepareNight(G.queue, n, { resumed }); }catch(e){ console.warn('creatures', e && e.message); } }
+    if(this.creatures && ACTS.cur !== 3){ try{ this.creatures.prepareNight(G.queue, n, { resumed, endless: this.mode !== 'story' }); }catch(e){ console.warn('creatures', e && e.message); } } // batch 2: Endless / Graveyard draw creature types too
     const evNight = (this.mode==='story') ? n : ((n-1)%5+1);
     G.events = (D.events||[]).filter(e=>e.night===evNight && this.mode==='story').map(e=>Object.assign({}, e, {at:toMin(e.triggerTime), state:'pending'}));
     if(G.seed) seedAll(G.seed, n);

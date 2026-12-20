@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "note": "Creature types (CREATURES.md). Names are APPROVED canon (Bobby, Dec 14, 2026); designId = the handoff's design label. status batch1 = implemented in Creatures batch 1; designed = spec only (docs/handoff/CREATURES.md). The Hollow makes every one of them; none is a dead person.",
+ "note": "Creature types (CREATURES.md). Names are APPROVED canon (Bobby, Dec 14, 2026); designId = the handoff's design label. status batch1 / batch2 = implemented; all 27 are implemented as of batch 2 (Dec 19, 2026). The Hollow makes every one of them; none is a dead person.",
  "kit": {
   "stretch": "K1",
   "face": "K2",
@@ -17,22 +17,128 @@
    "designId": "mimic",
    "name": "The Borrowed Face",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 3,
+   "boldAfterMin": 60,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "face",
+     "shadow"
+    ],
+    "twist": "faceSmear"
+   },
+   "signature": {
+    "tell": "memoryWrong",
+    "channel": "talk",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "logElsewhere",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "wrongHand",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "twoFeeds",
+     "channel": "camera",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "nicknameMiss",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "stareLong"
+   ],
+   "counters": [
+    "askMemory",
+    "checkLog",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "replaceSource"
+   },
+   "guise": "A person you already cleared, with one detail wrong.",
+   "lineage": {}
   },
   {
    "id": "second-shift",
    "designId": "double",
    "name": "The Second Shift",
    "tier": 4,
-   "status": "canon (Act III M2)",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 5,
+   "boldAfterMin": 90,
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "glitch"
+    ],
+    "twist": "faceLag"
+   },
+   "signature": {
+    "tell": "cam2Register",
+    "channel": "camera",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "choresDone",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "daleDefers",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "usualOrder",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [],
+   "counters": [
+    "breakOrder",
+    "takeCounter"
+   ],
+   "failure": {
+    "effect": "debt"
+   },
+   "guise": "Your uniform and your build.",
+   "lineage": {}
   },
   {
    "id": "one-in-the-glass",
@@ -111,66 +217,374 @@
    "designId": "hollow-smile",
    "name": "The Company Smile",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 2,
+   "boldAfterMin": 40,
+   "trueForm": {
+    "kit": [
+     "face",
+     "stretch"
+    ],
+    "twist": "headCounter"
+   },
+   "signature": {
+    "tell": "camImpossible",
+    "channel": "camera",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "neverMonitors",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "dvrGap",
+     "channel": "logs",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "complimentName",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "stareLong",
+    "camFlicker"
+   ],
+   "counters": [
+    "checkMonitors",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "frozenFeed"
+   },
+   "guise": "The most polite customer of the night.",
+   "lineage": {}
   },
   {
    "id": "the-tally",
    "designId": "counter",
    "name": "The Tally",
    "tier": 1,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 1,
+   "boldAfterMin": 70,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "glitch"
+    ],
+    "twist": "countingFingers"
+   },
+   "signature": {
+    "tell": "countSpilled",
+    "channel": "behavior",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "tillOff",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "lipsCount",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "answersNumbers",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "wrongChange",
+    "repeatsOrder"
+   ],
+   "counters": [
+    "spillTest",
+    "salt",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "habitBonus"
+   },
+   "guise": "A fidgety, organized customer.",
+   "lineage": {}
   },
   {
    "id": "book-keeper",
    "designId": "ledger",
    "name": "The Book-Keeper",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 6,
+   "boldAfterMin": 50,
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "face"
+    ],
+    "twist": "inkRuns"
+   },
+   "signature": {
+    "tell": "entryChanged",
+    "channel": "logs",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "asksTimeTwice",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "handNotSeen",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "linesUpPens",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "wrongDate"
+   ],
+   "counters": [
+    "photocopyLog",
+    "refuseSign"
+   ],
+   "failure": {
+    "effect": "rewriteNote"
+   },
+   "guise": "A neat person with a pen.",
+   "lineage": {}
   },
   {
    "id": "toll-man",
    "designId": "toll",
    "name": "The Toll Man",
    "tier": 2,
-   "status": "canon (Act III M2)",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 3,
+   "boldAfterMin": 60,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "shadow"
+    ],
+    "twist": "coinsFall"
+   },
+   "signature": {
+    "tell": "alreadyPaid",
+    "channel": "talk",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "drawerShort",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "neverTouchesCounter",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "moneyNotOnDvr",
+     "channel": "camera",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "wrongChange"
+   ],
+   "counters": [
+    "refusePayment",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "payShort"
+   },
+   "guise": "A pressed salesman.",
+   "lineage": {}
   },
   {
    "id": "creep-up",
    "designId": "visitor",
    "name": "The Creep-Up",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 4,
+   "boldAfterMin": 35,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "glitch",
+     "wrongJoint"
+    ],
+    "twist": "snapCloser"
+   },
+   "signature": {
+    "tell": "closerUnwatched",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "frozenBetween",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "bellSilent",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "asksLookAway",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [],
+   "counters": [
+    "keepLooking",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "A quiet customer near the door.",
+   "lineage": {}
   },
   {
    "id": "mockingbird",
    "designId": "echo",
    "name": "The Mockingbird",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 2,
+   "boldAfterMin": 50,
+   "trueForm": {
+    "kit": [
+     "face",
+     "glitch"
+    ],
+    "twist": "mouthLoop"
+   },
+   "signature": {
+    "tell": "repeatsHeard",
+    "channel": "talk",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "repeatsEarlier",
+     "channel": "talk",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "camMouthLate",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "voiceShift",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "radioRepeat",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "repeatsOrder"
+   ],
+   "counters": [
+    "changeSubject",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity"
+   },
+   "guise": "A friendly customer who listens hard.",
+   "lineage": {}
   },
   {
    "id": "skipping-record",
@@ -257,66 +671,364 @@
    "designId": "haint",
    "name": "The Haint",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 7,
+   "boldAfterMin": 45,
+   "trueForm": {
+    "kit": [
+     "silhouette",
+     "shadow"
+    ],
+    "twist": "blueRecoil"
+   },
+   "signature": {
+    "tell": "blueStops",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "blueHesitate",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "asksBlue",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    },
+    {
+     "tell": "wetHemBlue",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "wetShoes"
+   ],
+   "counters": [
+    "haintBlue",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity"
+   },
+   "guise": "A damp, quiet customer. Something the Hollow makes, never a dead person.",
+   "lineage": {}
   },
   {
    "id": "slipped-skin",
    "designId": "slipped-skin",
    "name": "The Slipped Skin",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 7,
+   "boldAfterMin": 60,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "shadow",
+     "wrongJoint"
+    ],
+    "twist": "looseSkin"
+   },
+   "signature": {
+    "tell": "hurryDawn",
+    "channel": "behavior",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "alibiLog",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "clothClips",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "forgotYesterday",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "coldHands",
+    "slowBlink"
+   ],
+   "counters": [
+    "salt",
+    "keepTalking",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "borrowedGrey"
+   },
+   "guise": "A townsperson who looks tired and grey.",
+   "lineage": {}
   },
   {
    "id": "stone-still",
    "designId": "still",
    "name": "The Stone-Still",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 3,
+   "boldAfterMin": 35,
+   "trueForm": {
+    "kit": [
+     "face",
+     "glitch"
+    ],
+    "twist": "stillSnap"
+   },
+   "signature": {
+    "tell": "zeroMotion",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "samePixels",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "noBreathPauses",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [
+    "noBreathOnce",
+    "slowBlink"
+   ],
+   "counters": [
+    "watch",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "A quiet, statuesque customer.",
+   "lineage": {}
   },
   {
    "id": "yard-dog",
    "designId": "familiar",
    "name": "The Yard Dog",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 6,
+   "boldAfterMin": 40,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "silhouette"
+    ],
+    "twist": "personShadow"
+   },
+   "signature": {
+    "tell": "dogStares",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "dogUpright",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "notMine",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "noPetLog",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "stareLong"
+   ],
+   "counters": [
+    "notTheDog",
+    "salt",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "ownerTaken"
+   },
+   "guise": "A dog that follows a customer.",
+   "lineage": {}
   },
   {
    "id": "old-clock",
    "designId": "late",
    "name": "The Old Clock",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 6,
+   "boldAfterMin": 60,
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "glitch"
+    ],
+    "twist": "sepia"
+   },
+   "signature": {
+    "tell": "oldPrices",
+    "channel": "talk",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "receiptEarlier",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "osdBack",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "windsWatch",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "wrongDate",
+    "oldPhrase"
+   ],
+   "counters": [
+    "checkReceipts",
+    "askDay",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "clockSlow"
+   },
+   "guise": "Dated clothes that could belong to an older person in 2005.",
+   "lineage": {}
   },
   {
    "id": "porch-whisper",
    "designId": "whisper",
    "name": "The Porch Whisper",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 4,
+   "boldAfterMin": 30,
+   "trueForm": {
+    "kit": [
+     "silhouette"
+    ],
+    "twist": "nameVoice"
+   },
+   "signature": {
+    "tell": "voiceEmpty",
+    "channel": "camera",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "knowsDoing",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "meterFlat",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "noCall",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [],
+   "counters": [
+    "stayAtPost",
+    "checkCamera"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "A voice first; later a figure at the edge of the lot.",
+   "lineage": {}
   },
   {
    "id": "creek-chill",
@@ -372,8 +1084,8 @@
     }
    ],
    "poolDraw": [
-    1,
-    2
+    2,
+    3
    ],
    "sharedTells": [
     "coldHands"
@@ -400,44 +1112,236 @@
    "designId": "wrong-angle",
    "name": "The Crooked Man",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 5,
+   "boldAfterMin": 45,
+   "trueForm": {
+    "kit": [
+     "wrongJoint",
+     "stretch"
+    ],
+    "twist": "walkBackwards"
+   },
+   "signature": {
+    "tell": "jointRange",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "feetReversed",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "headTilt",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [],
+   "counters": [
+    "watchReach",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "sanity"
+   },
+   "guise": "Normal at a distance.",
+   "lineage": {}
   },
   {
    "id": "long-shadow",
    "designId": "shadow",
    "name": "The Long Shadow",
    "tier": 2,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 3,
+   "boldAfterMin": 40,
+   "trueForm": {
+    "kit": [
+     "shadow",
+     "silhouette"
+    ],
+    "twist": "shadowStands"
+   },
+   "signature": {
+    "tell": "shadowWrong",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "blobDrifts",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "breakerTrip",
+     "channel": "logs",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "lightsDown",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "camFlicker"
+   ],
+   "counters": [
+    "breaker",
+    "flashlight",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "Normal; the shadow is wrong.",
+   "lineage": {}
   },
   {
    "id": "name-taker",
    "designId": "name",
    "name": "The Name-Taker",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 7,
+   "boldAfterMin": 50,
+   "trueForm": {
+    "kit": [
+     "face",
+     "glitch"
+    ],
+    "twist": "nameScrawl"
+   },
+   "signature": {
+    "tell": "nameFirst",
+    "channel": "talk",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "nameInLog",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "misnamesRegular",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "readsTag",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [
+    "lateName"
+   ],
+   "counters": [
+    "dontWriteName",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "copyAccuracy"
+   },
+   "guise": "Friendly, chatty.",
+   "lineage": {}
   },
   {
    "id": "lost-lamb",
    "designId": "child",
    "name": "The Lost Lamb",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 5,
+   "boldAfterMin": 45,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "face"
+    ],
+    "twist": "threeInFog"
+   },
+   "signature": {
+    "tell": "wontOpenDoor",
+    "channel": "behavior",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "noParentName",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "noFootprints",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "noMissingReport",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [],
+   "counters": [
+    "callSheriff",
+    "talkThroughGlass",
+    "neverInvite"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "A child in a too-big coat, by the door. A Hollow thing using a shape; no harm to a child is ever shown.",
+   "lineage": {}
   },
   {
    "id": "static-man",
@@ -516,11 +1420,59 @@
    "designId": "memory",
    "name": "Somebody's Cousin",
    "tier": 4,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 8,
+   "boldAfterMin": 90,
+   "trueForm": {
+    "kit": [
+     "face",
+     "shadow"
+    ],
+    "twist": "patchworkFace"
+   },
+   "signature": {
+    "tell": "noRecord",
+    "channel": "logs",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "disagreeDetail",
+     "channel": "talk",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "cam4Other",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "knowsYouWell",
+     "channel": "behavior",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [],
+   "counters": [
+    "crossCheck",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "forgotten"
+   },
+   "guise": "A warm, familiar-seeming neighbor.",
+   "lineage": {}
   },
   {
    "id": "barefoot-pilgrim",
@@ -582,8 +1534,8 @@
     }
    ],
    "poolDraw": [
-    1,
-    2
+    2,
+    3
    ],
    "sharedTells": [
     "wetShoes"
@@ -683,22 +1635,114 @@
    "designId": "sweet-tooth",
    "name": "The Sweet Tooth",
    "tier": 1,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 1,
+   "boldAfterMin": 60,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "glitch"
+    ],
+    "twist": "keepsEating"
+   },
+   "signature": {
+    "tell": "wrongPurchase",
+    "channel": "behavior",
+    "strength": "medium"
+   },
+   "pool": [
+    {
+     "tell": "stockWrong",
+     "channel": "logs",
+     "strength": "hard",
+     "w": 2
+    },
+    {
+     "tell": "eatingCam1",
+     "channel": "camera",
+     "strength": "medium",
+     "w": 1
+    },
+    {
+     "tell": "sweetTalk",
+     "channel": "talk",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    3
+   ],
+   "sharedTells": [],
+   "counters": [
+    "checkStock",
+    "refuse"
+   ],
+   "failure": {
+    "effect": "stock"
+   },
+   "guise": "Hungry for the stock, not for you.",
+   "lineage": {}
   },
   {
    "id": "between-the-lights",
    "designId": "lurker",
    "name": "Between-the-Lights",
    "tier": 3,
-   "status": "designed",
+   "status": "batch2",
    "charter": {
     "noChurch": true,
     "neverDead": true
-   }
+   },
+   "firstNight": 2,
+   "boldAfterMin": 120,
+   "trueForm": {
+    "kit": [
+     "stretch",
+     "glitch",
+     "wrongJoint"
+    ],
+    "twist": "outNoDoor"
+   },
+   "signature": {
+    "tell": "coldCar",
+    "channel": "camera",
+    "strength": "hard"
+   },
+   "pool": [
+    {
+     "tell": "watchesOthers",
+     "channel": "behavior",
+     "strength": "medium",
+     "w": 2
+    },
+    {
+     "tell": "noPumpSale",
+     "channel": "logs",
+     "strength": "soft",
+     "w": 1
+    }
+   ],
+   "poolDraw": [
+    2,
+    2
+   ],
+   "sharedTells": [],
+   "counters": [
+    "warnCustomers",
+    "callSheriff",
+    "stayInside"
+   ],
+   "failure": {
+    "effect": "chase"
+   },
+   "guise": "Someone sitting in a parked car.",
+   "lineage": {}
   }
  ]
 }

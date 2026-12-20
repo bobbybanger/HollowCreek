@@ -149,6 +149,504 @@
    "strength": "hard",
    "obvious": "CAM 2 shows the counter, and you alone at it. Nobody across from you. In the room, he is still there.",
    "subtle": "On CAM 2 there's a smear of static where he should be."
+  },
+  "memoryWrong": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "She tells you about the talk you had last time. You never had that talk, not like that.",
+   "subtle": "Something about what she remembers doesn't sit right."
+  },
+  "logElsewhere": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The logbook has Earl buying cigarettes at the diner counter at 11:50. He's standing in front of you at 11:50.",
+   "subtle": "The log says somebody with that name was somewhere else."
+  },
+  "twoFeeds": {
+   "channel": "camera",
+   "strength": "soft",
+   "obvious": "CAM 1 shows the parking lot, and there's a man out there in the same plaid, the same cap. CAM 2 shows the counter. The same man.",
+   "subtle": "Two cameras, two of the same person, close together."
+  },
+  "wrongHand": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "He takes his change with the hand he never uses.",
+   "subtle": "He reaches with the wrong hand."
+  },
+  "nicknameMiss": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "You call him by the name everybody calls him. He doesn't turn around.",
+   "subtle": "He doesn't answer to his own nickname."
+  },
+  "cam2Register": {
+   "channel": "camera",
+   "strength": "hard",
+   "obvious": "CAM 2: somebody in your vest is at the register. You're in the back room, watching the monitor.",
+   "subtle": "CAM 2 shows a clerk at the register who stands the way you stand."
+  },
+  "choresDone": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The clipboard says the cooler was faced at 1:10. You were on the pumps at 1:10.",
+   "subtle": "A chore is checked off that you don't remember doing."
+  },
+  "daleDefers": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "Dale looks past you toward the office when he orders, like he's waiting for the other one to ring him up.",
+   "subtle": "Regulars keep glancing behind you."
+  },
+  "usualOrder": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "Whoever did the chores did them in the order you always do them.",
+   "subtle": "The chores were done your way."
+  },
+  "camImpossible": {
+   "channel": "camera",
+   "strength": "hard",
+   "obvious": "On CAM 2 she stands perfectly still for a whole sweep, smiling. Then she's on CAM 1 as well, smiling at that lens too.",
+   "subtle": "Something about her on the monitor is off. She holds too still."
+  },
+  "complimentName": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"You run this place so well,\" she says, and smiles, and keeps smiling.",
+   "subtle": "She's very complimentary."
+  },
+  "neverMonitors": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "She looks everywhere in the store except the monitor bank.",
+   "subtle": "She never glances at the monitors."
+  },
+  "dvrGap": {
+   "channel": "logs",
+   "strength": "medium",
+   "obvious": "The DVR log skips four seconds right where she's standing on screen.",
+   "subtle": "The DVR log has a small gap."
+  },
+  "countSpilled": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "You knock the toothpick jar over. He stops mid-sentence and counts every one. Then counts them again.",
+   "subtle": "He can't help counting small things."
+  },
+  "tillOff": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The till is off by seven cents after every sale since he came in. Seven, every time.",
+   "subtle": "The till count is off by the same amount each sale."
+  },
+  "lipsCount": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 1 his lips keep moving. He's counting.",
+   "subtle": "His lips move on CAM 1."
+  },
+  "answersNumbers": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Four, no, five of those,\" he says, though you didn't ask how many.",
+   "subtle": "He answers with numbers."
+  },
+  "entryChanged": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The sign-in sheet has a line you wrote at 12:20. Now it says 12:02, and the ink is still wet.",
+   "subtle": "An entry in the log has changed since you wrote it."
+  },
+  "asksTimeTwice": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"What time is it?\" she asks. A minute later: \"What time is it?\"",
+   "subtle": "She asks the time more than once."
+  },
+  "linesUpPens": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "She lines the pens on the counter up, points all the same way.",
+   "subtle": "She straightens the pens."
+  },
+  "handNotSeen": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On the DVR she signs the sheet, but her hand is never in the frame.",
+   "subtle": "The signing hand isn't on camera."
+  },
+  "alreadyPaid": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"Your ticket's already paid. Tonight, too,\" he says, like you should remember.",
+   "subtle": "He insists something is already paid for."
+  },
+  "drawerShort": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The drawer is short by exactly what he paid you. To the cent.",
+   "subtle": "The drawer is short after he leaves."
+  },
+  "neverTouchesCounter": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "He sets the money on the edge and slides it. His hands never touch the counter.",
+   "subtle": "He doesn't touch the counter."
+  },
+  "moneyNotOnDvr": {
+   "channel": "camera",
+   "strength": "soft",
+   "obvious": "On CAM 2 he pays, but there's nothing in his hand on the tape.",
+   "subtle": "The money doesn't show on the DVR."
+  },
+  "closerUnwatched": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "You look down at the register. When you look up he's two steps closer, and he wasn't walking.",
+   "subtle": "He's closer than he was, and you didn't see him move."
+  },
+  "frozenBetween": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "Between camera sweeps he is somewhere different, but no sweep ever catches him moving.",
+   "subtle": "He changes places between sweeps."
+  },
+  "bellSilent": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "The door chime log shows the door opened. You never heard the bell.",
+   "subtle": "The door log shows an opening you don't remember."
+  },
+  "asksLookAway": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Go on, check your stock,\" he says. \"I'll wait.\"",
+   "subtle": "He keeps suggesting you go check something."
+  },
+  "repeatsHeard": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "She answers you with a sentence the last customer said, word for word, in the last customer's voice almost.",
+   "subtle": "She says something you've heard tonight already."
+  },
+  "repeatsEarlier": {
+   "channel": "talk",
+   "strength": "hard",
+   "obvious": "You ask her something new. She answers with the question you asked the customer before her, in that customer's words.",
+   "subtle": "She answers with words that aren't hers."
+  },
+  "voiceShift": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "Her voice changes halfway through the sentence and changes back.",
+   "subtle": "Her voice shifts."
+  },
+  "camMouthLate": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 2 her mouth moves a beat after the words come out.",
+   "subtle": "Her mouth and her words don't line up on camera."
+  },
+  "radioRepeat": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "The radio log shows the same request twice, from the same caller, an hour apart.",
+   "subtle": "A radio request repeats."
+  },
+  "blueStops": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "It stops at the haint-blue doorframe like there's glass there. It will not put a foot past the blue.",
+   "subtle": "It won't come through the blue doorway."
+  },
+  "blueHesitate": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 3 it stands at the blue-painted frame for a long time before it turns away.",
+   "subtle": "It waits at the blue door on camera."
+  },
+  "asksBlue": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Who painted that door?\" it asks, and doesn't look at it.",
+   "subtle": "It asks about the blue paint."
+  },
+  "wetHemBlue": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "The hem of its coat is wet, and the wet stops in a clean line at the knee.",
+   "subtle": "Its coat is wet at the bottom."
+  },
+  "hurryDawn": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "She keeps checking the window for light. It's hours till dawn and she's in a hurry anyway.",
+   "subtle": "She keeps looking at the window."
+  },
+  "clothClips": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On the DVR her jacket clips through her arm when she reaches. Like it's a size too big, or a size too small.",
+   "subtle": "Her clothes sit wrong on the DVR."
+  },
+  "forgotYesterday": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "She doesn't remember what she told you yesterday. Not a word of it.",
+   "subtle": "She doesn't remember yesterday's conversation."
+  },
+  "alibiLog": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The town log has her at the church supper at nine. She's here at nine.",
+   "subtle": "The log puts this person somewhere else."
+  },
+  "zeroMotion": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "You watch him for ten seconds. He doesn't breathe, doesn't blink, doesn't shift his weight. Not once.",
+   "subtle": "He stands very, very still."
+  },
+  "samePixels": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "Two sweeps of CAM 2, a minute apart. He's in exactly the same pixels.",
+   "subtle": "He's identical across camera sweeps."
+  },
+  "noBreathPauses": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "He says the whole thing in one breath, no pause anywhere, like it was printed.",
+   "subtle": "He talks without pausing for breath."
+  },
+  "dogStares": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "The dog never blinks, and it never stops facing you. Not when its owner moves, not when a car goes by.",
+   "subtle": "The dog keeps staring at you."
+  },
+  "dogUpright": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 3 the dog is standing up. On its hind legs. Like a person waiting.",
+   "subtle": "The dog looks odd on CAM 3."
+  },
+  "notMine": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"He's not mine,\" she says. \"He just follows me.\"",
+   "subtle": "She says the dog isn't hers."
+  },
+  "noPetLog": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "Nobody in the log ever mentioned a dog.",
+   "subtle": "No dog in the earlier logs."
+  },
+  "oldPrices": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"Gas was thirty-four cents when I started driving,\" he says, and pays with a coin that says 1968.",
+   "subtle": "He talks about old prices like they're current."
+  },
+  "receiptEarlier": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "His receipt prints a time earlier than the sale before it.",
+   "subtle": "A receipt timestamp is out of order."
+  },
+  "osdBack": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "The DVR clock in the corner jumps backward while he's on screen, and catches up when he leaves.",
+   "subtle": "The camera clock jumps."
+  },
+  "windsWatch": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "He winds his wristwatch, slowly, though it's a quartz.",
+   "subtle": "He winds a watch."
+  },
+  "voiceEmpty": {
+   "channel": "camera",
+   "strength": "hard",
+   "obvious": "The voice comes from the back room. CAM 4 shows the back room, and it's empty.",
+   "subtle": "A voice comes from somewhere nobody is."
+  },
+  "knowsDoing": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "The voice knows what you're doing. It tells you which shelf you're facing.",
+   "subtle": "The voice knows what you're doing."
+  },
+  "noCall": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "The phone log shows no call.",
+   "subtle": "No call on the phone log."
+  },
+  "meterFlat": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "The DVR audio meter stays flat while the voice talks.",
+   "subtle": "The camera audio doesn't pick up the voice."
+  },
+  "jointRange": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "He reaches for the jerky and his elbow bends the wrong way, just past where an elbow stops.",
+   "subtle": "His arm bends oddly when he reaches."
+  },
+  "feetReversed": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On the overhead camera his feet point the other way from his face.",
+   "subtle": "His feet face oddly on CAM 1."
+  },
+  "headTilt": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "He tilts his head to listen, further than a head should go.",
+   "subtle": "He tilts his head a lot."
+  },
+  "shadowWrong": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "The lights are behind you, so every shadow falls toward the door. His points straight at you.",
+   "subtle": "His shadow falls the wrong way."
+  },
+  "blobDrifts": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "The dark patch under him on the floor slides a little when he doesn't.",
+   "subtle": "The shadow under him drifts."
+  },
+  "lightsDown": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"Could you turn those lights down?\" he asks.",
+   "subtle": "He asks about the lights."
+  },
+  "breakerTrip": {
+   "channel": "logs",
+   "strength": "medium",
+   "obvious": "The breaker log shows a trip at 1:04. He came in at 1:04.",
+   "subtle": "The breaker tripped when someone came in."
+  },
+  "nameFirst": {
+   "channel": "talk",
+   "strength": "hard",
+   "obvious": "She says your name in her first sentence. You're not wearing a name tag. You never told her.",
+   "subtle": "She uses your name before you gave it."
+  },
+  "misnamesRegular": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "She calls Earl \"Walter,\" and smiles like she got it right.",
+   "subtle": "She gets a regular's name wrong."
+  },
+  "nameInLog": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "Your name is in the log at 2:30, in handwriting that's almost yours. You were outside at 2:30.",
+   "subtle": "Your name appears in the log where you didn't write it."
+  },
+  "readsTag": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "She keeps looking at your chest where a name tag would be.",
+   "subtle": "She looks where your name tag would be."
+  },
+  "wontOpenDoor": {
+   "channel": "behavior",
+   "strength": "hard",
+   "obvious": "The door is unlocked. The child stands at the glass with one hand on it and never pushes.",
+   "subtle": "The child doesn't open the unlocked door."
+  },
+  "noParentName": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "\"Mama's at the church by the water,\" the child says. No name. No mama's name.",
+   "subtle": "The child won't give a name."
+  },
+  "noFootprints": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "The lot is wet on CAM 1. There are no footprints behind the child.",
+   "subtle": "No footprints on the wet lot."
+  },
+  "noMissingReport": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "The sheriff's call log has no missing child tonight.",
+   "subtle": "No missing-child report."
+  },
+  "noRecord": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "You check the town card, the old notes, the church directory. The name isn't anywhere. Everybody says they know her.",
+   "subtle": "She isn't in any record you can find."
+  },
+  "disagreeDetail": {
+   "channel": "talk",
+   "strength": "medium",
+   "obvious": "Earl says she's Diane's cousin. Diane says she's Earl's. Neither one blinks.",
+   "subtle": "People disagree about who she is."
+  },
+  "knowsYouWell": {
+   "channel": "behavior",
+   "strength": "soft",
+   "obvious": "She knows how you take your coffee. You've never met her.",
+   "subtle": "She knows you too well."
+  },
+  "cam4Other": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 4 it's someone else standing where she stands.",
+   "subtle": "CAM 4 shows someone different."
+  },
+  "wrongPurchase": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "He buys a whole tray of honey buns and a bag of raw sugar. Nothing else.",
+   "subtle": "He buys strange things."
+  },
+  "stockWrong": {
+   "channel": "logs",
+   "strength": "hard",
+   "obvious": "The stock count is short in the candy aisle. He never went down the candy aisle.",
+   "subtle": "Stock is missing from an aisle nobody visited."
+  },
+  "eatingCam1": {
+   "channel": "camera",
+   "strength": "medium",
+   "obvious": "On CAM 1 he's eating, the whole time, even while he talks to you.",
+   "subtle": "He's eating on CAM 1."
+  },
+  "sweetTalk": {
+   "channel": "talk",
+   "strength": "soft",
+   "obvious": "\"You got anything sweet?\" he asks, and looks at the shelves, not at you.",
+   "subtle": "He asks about sweets."
+  },
+  "coldCar": {
+   "channel": "camera",
+   "strength": "hard",
+   "obvious": "On the lot camera the car hasn't moved in two hours. No exhaust. The engine's cold, and somebody is still sitting in it.",
+   "subtle": "A car on the lot hasn't moved in a long time."
+  },
+  "watchesOthers": {
+   "channel": "behavior",
+   "strength": "medium",
+   "obvious": "Whoever is in the car watches the other customers. Not you.",
+   "subtle": "The driver watches other customers."
+  },
+  "noPumpSale": {
+   "channel": "logs",
+   "strength": "soft",
+   "obvious": "No pump sale on the log for that car.",
+   "subtle": "No pump sale for the parked car."
   }
  },
  "shared": {

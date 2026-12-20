@@ -137,13 +137,47 @@ const M = {
     name: ["You know me. You know my name."], local: ["Always been here. You remember.", "I'm from... here. Same as you."],
     usual: ["The usual. What is the usual?"], waiting: ["Mabel. She leaves the light on. That's right, isn't it?"], church: ["Sunday. I went. I think I went."],
     _default: ["Same as last time. You remember last time."] },
+  still: { // no breath, no life in it
+    small: ["Cold. Yes."], look: ["I am fine. I am always fine."], doing: ["Waiting."], clock: ["It is the time it is."],
+    radio: ["I do not listen to the radio."], _default: ["Yes.", "No.", "The same."] },
+  animal: { // the Yard Dog's person
+    waiting: ["Just him. He isn't mine. He follows me."], local: ["I've been around. He came with me, I guess."], look: ["Don't mind him staring. He does that."],
+    _default: ["He won't stop looking at you. Sorry."] },
+  lure: { // voices that want you off your post
+    where: ["Out back. Come see."], lateout: ["Somebody's calling you from out by the pumps."], waiting: ["They're waiting for you. Out there."],
+    _default: ["Come on out. Just for a minute."] },
+  angle: { // geometry wrong
+    look: ["Do I?"], doing: ["Fine. Fine."], _default: ["Hm."] },
+  shadow: {
+    small: ["Could be colder. Could be darker."], look: ["The lights in here are too bright."], doing: ["Staying out of the light."],
+    _default: ["Mind if it stays dim in here?"] },
+  name: {
+    name: ["You know my name. I know yours."], local: ["Everybody here knows everybody. Don't they, {first}?"], doing: ["Better now that I've seen you."],
+    _default: ["You already know. You wrote it down."] },
+  child: {
+    name: ["I don't have one."], waiting: ["Mama's at the church by the water."], where: ["Inside. If you say I can."], local: ["I'm from here."],
+    _default: ["Can I come in?"] },
+  sweet: {
+    find: ["The sweet stuff. All of it."], usual: ["Something sweet. A whole tray, if you've got it."], doing: ["Hungry."],
+    _default: ["You got anything sweet?"] },
+  watched: { // Between-the-Lights, if it ever talks
+    route9: ["Quiet. I've been sitting out there a while."], _default: ["I've been watching."] },
+  borrow: { // Slipped Skin: wearing someone badly
+    day: ["Yesterday? I don't... what did I say yesterday?"], church: ["I was somewhere. Ask somebody else."], name: ["You know who I am."],
+    _default: ["It's late. I have to be gone before light."] },
+  haint: {
+    church: ["Not that door. Not the blue one."], local: ["From the low side, past the water."], _default: ["Some doors I don't go through."] },
+  visitor: { // Creep-Up
+    doing: ["Waiting. Go on, check your stock. I'll wait."], find: ["Take your time. Look away, I'll be here."], _default: ["Go ahead. I'll wait right here."] },
   cold: {
     small: ["Cold doesn't bother me."], look: ["Tired? No. I don't get tired."], doing: ["The same as every night."], _default: ["Fine. Everything's fine."] }
 };
 const TYPE_FLAVOUR = {
   'skipping-record': 'echo', 'mockingbird': 'echo', 'drowned-hitcher': 'wet', 'creek-chill': 'wet', 'old-clock': 'decade', 'static-man': 'static',
   'one-in-the-glass': 'mirror', 'borrowed-face': 'memory', 'somebodys-cousin': 'memory', 'the-tally': 'count', 'book-keeper': 'count', 'company-smile': 'polite',
-  'toll-man': 'polite', 'name-taker': 'mirror' };
+  'toll-man': 'polite', 'name-taker': 'name', 'stone-still': 'still', 'yard-dog': 'animal', 'porch-whisper': 'lure', 'crooked-man': 'angle',
+  'long-shadow': 'shadow', 'lost-lamb': 'child', 'sweet-tooth': 'sweet', 'between-the-lights': 'watched', 'slipped-skin': 'borrow', 'haint': 'haint',
+  'creep-up': 'visitor', 'barefoot-pilgrim': 'wet', 'second-shift': 'memory' };
 const ARCH_FLAVOUR = { 'salesman-from-1952': 'decade', 'drowned-woman': 'wet', 'mimic-regular': 'memory', 'the-gentleman': 'polite', 'kid-in-mask': 'echo' };
 export function monsterFlavour(c){ return (c.creature && TYPE_FLAVOUR[c.creature.type]) || ARCH_FLAVOUR[c.archetype] || 'cold'; }
 

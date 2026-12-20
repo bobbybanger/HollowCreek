@@ -556,3 +556,31 @@ body.a3-day #dialogue{position:absolute}
   #sheet .sheet-card:has(#sheet-body [data-q]) #sheet-close{margin-top:6px}
   #sheet-body:has([data-q]) .btn.q{margin-top:4px;padding-top:6px;padding-bottom:6px;min-height:44px}
 }
+
+/* ---- Accuse in town (CREATURES.md §13) ---- */
+#accuse-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:40;min-height:48px;min-width:44px;padding:10px 18px;
+  font:600 15px/1.2 inherit;color:#e9e2d0;background:rgba(18,14,12,.88);border:1px solid #8a3b2e;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;max-width:min(92vw,420px)}
+#accuse-btn.used{opacity:.6}
+#accuse-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px}
+.accuse-card{width:min(92vw,420px);max-height:92vh;overflow:auto;background:#14100e;color:#e9e2d0;border:1px solid #5a4a3a;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.accuse-card h2{margin:0;font-size:18px;letter-spacing:.08em}
+.accuse-card p{margin:0;font-size:15px;line-height:1.4}
+.accuse-hold,.accuse-cancel{position:relative;min-height:48px;width:100%;font:700 15px/1.2 inherit;border-radius:6px;cursor:pointer;overflow:hidden;touch-action:none;user-select:none}
+.accuse-hold{color:#f3e6d8;background:#3a1712;border:1px solid #a3452f}
+.accuse-hold .accuse-fill{position:absolute;inset:0;background:#8a2f22;transform:scaleX(0);transform-origin:left center}
+.accuse-hold.holding .accuse-fill{transform:scaleX(1);transition:transform var(--accuse-hold,600ms) linear}
+.accuse-hold .accuse-lbl{position:relative}
+.accuse-cancel{color:#e9e2d0;background:#221c18;border:1px solid #5a4a3a}
+body.accuse-open #touch,body.accuse-open #prompt{visibility:hidden}
+@media (max-height:500px){
+  #accuse-btn{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:50%}
+  .accuse-card{flex-direction:row;flex-wrap:wrap;align-items:center;width:min(94vw,620px);padding:10px 14px;gap:8px 12px}
+  .accuse-card h2{flex:1 1 100%} .accuse-card p{flex:1 1 100%;font-size:14px}
+  .accuse-hold,.accuse-cancel{flex:1 1 40%}
+}
+/* touch: keep the button in the left strip (x < 42% of the width), clear of the look zone, the stick and the bottom toast */
+body.touch #accuse-btn{left:calc(env(safe-area-inset-left,0px) + 10px);transform:none;right:auto;width:min(38vw,150px);max-width:min(38vw,150px);padding:8px 8px;font-size:14px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 200px)}
+@media (max-height:500px){
+  body.touch #accuse-btn{left:calc(env(safe-area-inset-left,0px) + 116px);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:auto;max-width:min(27vw,230px);padding:8px 12px}
+}

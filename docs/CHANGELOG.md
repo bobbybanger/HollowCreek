@@ -6,6 +6,15 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Creatures batch 2 + town accusations — Dec 19, 2026
+
+- **Built:** all 27 approved creature types are in the game (the 6 from batch 1 plus 21 new ones in `data/creatures.json` / `data/tells.json`). New modules: `js/creatures/roster.js` (type roster, Act I monster mapping, gallery rigs) and `js/creatures/accuse.js` (town accusations). Each type has a signature tell, a drawn pool of tells, an escalation timer (`boldAfterMin`) and its own true-form reveal effect in `js/creatures/reveal.js`.
+- **Casual chat:** monsters' randomized small-talk answers now carry a flavour for their type (20 flavours across the 27 types), so chat can hint at what is wrong.
+- **Accuse in town:** in Act III daytime on Main Street, after the records-room H9 gate, a "Something's not right with you." button appears next to a townsfolk you have noticed at least one tell on. Hold to confirm; "Never mind" or Esc cancels for free; one accusation per day. A correct accusation reveals the creature, which walks off toward the low ground and is logged in the notebook. A wrong one gets an in-character reply, that person won't talk to you again, and word gets around. Never offered in Mt. Zion or the records room; canon characters are always innocent.
+- **Fixes:** tell planner guarantees at least one hard tell and tells across at least two channels (the 27,000-instance fairness test found Creek Chill and Barefoot Pilgrim could roll too few tells). Endless / Graveyard shifts now draw creature types too. Main Street townsfolk stand on the sidewalks, clear of the exit to the ridge road. The phone accuse button sits in the left strip above the tool belt, clear of the stick and look zone.
+- **Docs:** dev log `docs/dev-logs/CREATURES-BATCH2-ACCUSATIONS.md`, README status row.
+- Hidden from players: Act III and town accusations, yes (test mode only). Deploy: dpl_3PuVk83HLLqhX1gbqCUFjuDmHokg (rollback dpl_CR7qyoWyS951SsEZ5Wznf55LKfnQ). The new creature types appear in Act I nights and Endless as part of normal play.
+
 ## Talk controls fix + randomized casual counter chat — Dec 19, 2026
 
 Live at https://grave-shift-3d.vercel.app (deploy dpl_CR7qyoWyS951SsEZ5Wznf55LKfnQ; rollback dpl_KTVqSYHrME6YmYmJdxUJ1GMMyq4d). The release build ships the game as `app.js` plus code-split `chunk-*.js` files (same code, smaller files).
