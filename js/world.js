@@ -118,12 +118,12 @@ export class World {
     const S = this.scene, Q = this.Q;
     RectAreaLightUniformsLib.init();
     await this.loadTextures();
-    S.background = new THREE.Color(0x0f1620);
-    S.fog = new THREE.FogExp2(0x27303b, Math.max(0.012, Q.fog*0.33));   // HC lighting standard: visible fog, long sight lines
+    S.background = new THREE.Color(0x05080d);
+    S.fog = new THREE.FogExp2(0x10151d, Math.max(0.012, Q.fog*0.33) * 1.35);   // FIX PASS: darker, heavier night fog   // HC lighting standard: visible fog, long sight lines
     // environment (night HDRI) for reflections on wet asphalt / glass
     new HDRLoader(this.manager).load('assets/env/moonless_golf_1k.hdr', (hdr)=>{
       const pm = new THREE.PMREMGenerator(this.r); const env = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
-      S.environment = env; S.environmentIntensity = 0.7;
+      S.environment = env; S.environmentIntensity = 0.42;
     });
     S.add(this.hemi = new THREE.HemisphereLight(0x5a6b82, 0x2b2a28, 0.6));     // a touch more cool #d8e8c8-ish bounce so the ceiling reads
     // face fill over the customer spot: the troffer above the counter, read as soft bounce so faces hold at 1.9 m (pass 3)
@@ -789,6 +789,21 @@ export class World {
     if(!Ls.sign){ [this.neonMat, this.fasciaMat, ...(this.poleSignMats||[])].forEach(m=>{ if(m) m.emissiveIntensity = 0; }); }
     if(this.neonLight) this.neonLight.intensity = Ls.sign ? 7 : 0;
     if(this.switches){ ['sales','canopy','sign','back'].forEach((k,i)=>{ this.switches[i].rotation.x = Ls[k] ? -0.4 : 0.4; }); }
+    // FIX PASS (Dec 20, 2026): horror darkness. Outdoors the night fill is cut so practical lights (canopy, windows, signs) carry the scene;
+    // when the sales lights are off or the power is out the store drops to deep darkness lit only by cool spill and the flashlight.
+    {
+      const salesOn = this.power && Ls.sales;
+      const want = salesOn ? 1 : 0;
+      this._dark = this._dark === undefined ? 1 - want : this._dark + ((1 - want) - this._dark) * Math.min(1, dt * 3.5);
+      const dk = this._dark;
+      if(this.hemi){ if(this._hemiBase === undefined || this._hemiSeen !== this.hemi.intensity){ this._hemiBase = this.hemi.intensity; } 
+        // night fill: ~55% of the old hemisphere so unlit ground falls to near-black
+        this.hemi.intensity = this._hemiBase * 0.55 * (1 - 0.86 * dk);
+        this._hemiSeen = this.hemi.intensity; }
+      const sc = this.scene;
+      if(sc.environmentIntensity !== undefined){ if(this._envSeen !== sc.environmentIntensity) this._envBase = sc.environmentIntensity; sc.environmentIntensity = this._envBase * 0.6 * (1 - 0.85 * dk); this._envSeen = sc.environmentIntensity; }
+      if(this.faceFill){ this.faceFill.intensity = 3.0 * (salesOn ? f : 0.03); }
+    }
     // doors: open when any agent within 1.4m on the approach line
     this.doors.forEach(d=>{
       let near = false; for(const p of ctx.agents){ if(d.ax==='z' ? (Math.abs(p.z - d.cz) < 0.9 && Math.abs(p.x - d.cx) < 1.4) : (Math.abs(p.x - d.cx) < 0.9 && Math.abs(p.z - d.cz) < 1.4)) near = true; }

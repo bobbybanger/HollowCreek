@@ -31,8 +31,8 @@ const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
 // minutes after 22:00 -> { bg, fog, fogK, hemi, hemiI, envI, exp }
 export function skyAt(clock, night){
   const d = day(night), dusk = 1 - sm(0, 100, clock), dawn = sm(380, 480, clock), early = sm(330, 400, clock) * 0.35;
-  let bg = mixc(0x0f1620, 0x1b2434, dusk * 0.75); bg = mixc(bg, 0x34485e, dawn);
-  let fog = mixc(0x27303b, 0x303a48, dusk * 0.7); fog = mixc(fog, 0x56687a, dawn);
+  let bg = mixc(0x05080d, 0x1b2434, dusk * 0.75); bg = mixc(bg, 0x34485e, dawn);
+  let fog = mixc(0x10151d, 0x303a48, dusk * 0.7); fog = mixc(fog, 0x56687a, dawn);   // FIX PASS: darker night fog
   const hemiCol = mixc(0x5a6b82, 0x8497ad, dawn);
   return { bg, fog, hemiCol, fogK: d.fog * (1 - 0.14 * dawn), hemiI: d.moon + 0.08 * dusk + 0.3 * dawn + early * 0.05, envI: 0.7 + 0.25 * dawn + 0.05 * dusk, exp: 1.15 + 0.06 * dawn };
 }

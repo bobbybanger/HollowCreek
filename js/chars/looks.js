@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { ID } from '../identity.js';
 import { applyFabric, FAB, FAB_PROPS } from './fabric.js';
+import { buildGarments } from './garments.js';
 
 export function hash(s){ let h = 2166136261; s = String(s || ''); for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
 export function rngOf(seed){ let s = seed || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) / 4294967296); }; }
@@ -166,8 +167,10 @@ function shapeBody(a, body, L, female){
   const Hh = Math.max(0.5, maxY - minY);
   const bonesOf = meshes[0].skeleton.bones.map(b => b.name);
   const armBones = new Set(), legBones = new Set(), headBones = new Set();
+  const handBones = new Set();
   bonesOf.forEach((n, i) => {
-    if(/upperarm|lowerarm|hand|clavicle|shoulder|arm|forearm|palm|wrist|index|middle|ring|pinky|thumb|fingers/i.test(n) && !/leg/i.test(n)) armBones.add(i);
+    if(/^(hand|palm|wrist)|index|middle|ring|pinky|thumb|fingers|MiddleHand/i.test(n) && !/leg/i.test(n)){ handBones.add(i); return; }
+    if(/upperarm|lowerarm|clavicle|shoulder|arm|forearm/i.test(n) && !/leg/i.test(n)) armBones.add(i);
     if(/thigh|calf|foot|ball|upleg|leg|toe/i.test(n)) legBones.add(i);
     if(/head|neck/i.test(n)) headBones.add(i);
   });
@@ -184,8 +187,9 @@ function shapeBody(a, body, L, female){
       _bv.fromBufferAttribute(P, i).applyMatrix4(M);
       let x = _bv.x, y = _bv.y, z = _bv.z;
       const t = (y - minY) / Hh;           // 0 feet .. 1 crown
-      let armW = 0, legW = 0, headW = 0;
-      if(SI) for(let k = 0; k < 4; k++){ const bi = SI.getComponent(i, k), w = SW.getComponent(i, k); if(armBones.has(bi)) armW += w; if(legBones.has(bi)) legW += w; if(headBones.has(bi)) headW += w; }
+      let armW = 0, legW = 0, headW = 0, handW = 0;
+      if(SI) for(let k = 0; k < 4; k++){ const bi = SI.getComponent(i, k), w = SW.getComponent(i, k); if(armBones.has(bi)) armW += w; if(legBones.has(bi)) legW += w; if(headBones.has(bi)) headW += w; if(handBones.has(bi)) handW += w; }
+      if(handW > 0.3){ arr[i * 3] = P.getX(i); arr[i * 3 + 1] = P.getY(i); arr[i * 3 + 2] = P.getZ(i); continue; }   // regular human hands: untouched
       if(!isHair && headW < 0.5){
         // torso profile by height
         const hip = 1 + (B.hp - 1) * (1 - smooth(0.50, 0.60, t)) * smooth(0.40, 0.47, t);
@@ -210,9 +214,9 @@ function shapeBody(a, body, L, female){
           // belly: push the front of the waist/stomach forward
           if(B.be > 0 && z > 0){ const bw = smooth(0.48, 0.56, t) * (1 - smooth(0.66, 0.74, t)); z += B.be * 0.07 * bw * Math.min(1, z / 0.08); }
           // bust fullness for women
-          if(female && B.ch > 1.02 && z > 0){ const cw = smooth(0.70, 0.75, t) * (1 - smooth(0.79, 0.83, t)); z += (B.ch - 1) * 0.25 * cw; }
+          if(female && B.ch > 1.02 && z > 0){ const cw = smooth(0.70, 0.75, t) * (1 - smooth(0.79, 0.83, t)); z += (B.ch - 1) * 0.08 * cw; }
           // glutes
-          if(B.hp > 1.02 && z < 0){ const gw = smooth(0.44, 0.48, t) * (1 - smooth(0.53, 0.57, t)); z -= (B.hp - 1) * 0.12 * gw; }
+          if(B.hp > 1.02 && z < 0){ const gw = smooth(0.44, 0.48, t) * (1 - smooth(0.53, 0.57, t)); z -= (B.hp - 1) * 0.05 * gw; }
         }
       } else if(isHair === false && headW >= 0.5){
         // face character: subtle proportion changes (jaw width, cheekbones), not on hair
@@ -238,6 +242,7 @@ export function polishLook(A, ctx){
   claim(a, L, cust, id);
   root.userData.look = L;
   shapeBody(a, body, L, L.female);
+  buildGarments(body, L);
   dressFabrics(body, L, id, cust);
   if(!L.canon && L.skin != null) tintSkin(body, L);
   tintHairEyes(body, L, id);

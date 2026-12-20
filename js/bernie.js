@@ -57,13 +57,52 @@ export function dressBernie(A, a){
   apron.position.set(px.x, wy - 0.22 * S, px.z - root.position.z); apron.rotation.y = Math.PI * 0.0; parts.push([pelvis, apron]);
   const tie = new THREE.Mesh(new THREE.TorusGeometry(0.16 * S, 0.01 * S, 6, 24), apronM); tie.rotation.x = Math.PI / 2; tie.position.set(px.x, wy + 0.01 * S, px.z - root.position.z); tie.scale.set(1, 0.86, 1); parts.push([pelvis, tie]);
   const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.1 * S, 0.1 * S, 0.01 * S), mat(0xd4c7a8, 0.9)); pocket.position.set(px.x + 0.04 * S, wy - 0.22 * S, px.z - root.position.z + 0.185 * S); parts.push([pelvis, pocket]);
-  // --- purse on the left forearm ---
-  if(lowL){ const lp = wp(lowL), purse = new THREE.Group(); const pm = mat(0x1d1612, 0.55);
-    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.2 * S, 0.14 * S, 0.07 * S), pm); purse.add(bag);
-    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.2 * S, 0.05 * S, 0.075 * S), mat(0x2a1e16, 0.5)); flap.position.y = 0.05 * S; purse.add(flap);
-    const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.01 * S, 8, 6), gold); clasp.position.set(0, 0.03 * S, 0.04 * S); purse.add(clasp);
-    const hnd = new THREE.Mesh(new THREE.TorusGeometry(0.06 * S, 0.006 * S, 6, 16, Math.PI), pm); hnd.position.y = 0.07 * S; purse.add(hnd);
-    purse.position.copy(lp).sub(root.position).add(new T(-0.01 * S, -0.1 * S, 0.0)); purse.rotation.y = Math.PI / 2; parts.push([lowL, purse]); }
+  // --- shoulder bag (FIX PASS Dec 20, 2026): strap over her LEFT shoulder, bag hanging outside her left hip ---
+  // Built in root space at bind pose, then bound to the upper-chest bone (spine_03) so it follows posture and walk sway.
+  // Parented to the torso rather than the swinging forearm, so it never whips through the body.
+  if(spine){
+    const purse = new THREE.Group(); purse.name = 'bernie-shoulder-bag'; const pm = mat(0x1d1612, 0.55);
+    body.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    // torso extents in root space (skinned, bind pose)
+    const tb = new THREE.Box3(); const v = new T();
+    body.traverse(m => { if(!m.isSkinnedMesh || !m.visible) return; const ms = Array.isArray(m.material) ? m.material : [m.material];
+      if(!ms.some(x => /^(skin|top|bottom)$/i.test(x.name || ''))) return;
+      const P = m.geometry.attributes.position; const mm = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+      for(let k = 0; k < P.count; k += 2){ v.fromBufferAttribute(P, k); m.applyBoneTransform(k, v); v.applyMatrix4(mm); if(v.y > 0.55 * S && v.y < 1.45 * S) tb.expandByPoint(v); } });
+    const hipHalf = (() => { let w = 0; const vv = new T(); body.traverse(m => { if(!m.isSkinnedMesh || !m.visible) return; const ms = Array.isArray(m.material) ? m.material : [m.material];
+      if(!ms.some(x => /^(skin|top|bottom)$/i.test(x.name || ''))) return; const P = m.geometry.attributes.position; const mm = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+      for(let k = 0; k < P.count; k++){ vv.fromBufferAttribute(P, k); m.applyBoneTransform(k, vv); vv.applyMatrix4(mm); if(vv.y > 0.72 * S && vv.y < 0.98 * S && vv.x > 0) w = Math.max(w, vv.x); } }); return w || 0.2 * S; })();
+    const sp = wp(spine).sub(root.position);
+    const shL = bone(/^upperarm_l$/); const shp = shL ? wp(shL).sub(root.position) : new T(0.17 * S, 1.36 * S, 0);
+    // shoulder top: highest torso point near the left shoulder joint
+    let shoulderY = shp.y + 0.06 * S, shoulderX = shp.x - 0.02 * S;
+    { const vv = new T(); body.traverse(m => { if(!m.isSkinnedMesh || !m.visible) return; const P = m.geometry.attributes.position; const mm = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+      for(let k = 0; k < P.count; k++){ vv.fromBufferAttribute(P, k); m.applyBoneTransform(k, vv); vv.applyMatrix4(mm); if(vv.x > shp.x - 0.07 * S && vv.x < shp.x + 0.03 * S && Math.abs(vv.z - shp.z) < 0.06 * S && vv.y < shp.y + 0.14 * S) shoulderY = Math.max(shoulderY, vv.y); } }); }
+    const bagW = 0.2 * S, bagH = 0.15 * S, bagD = 0.075 * S;
+    const bagX = hipHalf + bagD * 0.5 + 0.012 * S;                // outside the hip, with clearance
+    const bagY = 0.86 * S, bagZ = 0.0;
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(bagD, bagH, bagW), pm); bag.position.set(bagX, bagY, bagZ); purse.add(bag);
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(bagD + 0.006 * S, 0.06 * S, bagW + 0.004 * S), mat(0x2a1e16, 0.5)); flap.position.set(bagX, bagY + bagH * 0.5 - 0.03 * S, bagZ); purse.add(flap);
+    const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.009 * S, 8, 6), gold); clasp.position.set(bagX + bagD * 0.5 + 0.003 * S, bagY + 0.02 * S, bagZ); purse.add(clasp);
+    // strap: from the top of the bag up the outer side, over the shoulder, and down the back / front to the bag's other end
+    const top = bagY + bagH * 0.5;
+    const pts = [
+      new T(bagX, top - 0.01 * S, bagZ + bagW * 0.38),
+      new T(shoulderX + 0.035 * S, (top + shoulderY) * 0.5 + 0.02 * S, shp.z + 0.085 * S),
+      new T(shoulderX, shoulderY + 0.012 * S, shp.z + 0.07 * S),
+      new T(shoulderX - 0.005 * S, shoulderY + 0.016 * S, shp.z),
+      new T(shoulderX, shoulderY + 0.012 * S, shp.z - 0.075 * S),
+      new T(shoulderX + 0.03 * S, (top + shoulderY) * 0.5 + 0.02 * S, shp.z - 0.09 * S),
+      new T(bagX, top - 0.01 * S, bagZ - bagW * 0.38)
+    ];
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4);
+    const strap = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.008 * S, 6, false), pm); purse.add(strap);
+    // flatten the strap a little (a leather band, not a rope)
+    purse.userData.shoulder = [shoulderX, shoulderY];
+    parts.push([spine, purse]);
+    void tb; void sp;
+  }
   // --- foil plate (shown while she carries it; the cutscene hands it to the counter) ---
   const plate = new THREE.Group(); a.plateProp = plate;
   const foil = mat(0xd9dcdf, 0.28, { metalness:0.85, emissive:0x1a1d20, emissiveIntensity:0.5 });
