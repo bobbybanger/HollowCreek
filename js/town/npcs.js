@@ -241,6 +241,7 @@ export class TownNPCs {
       const dy = wrapPi(a.faceYaw - a.root.rotation.y), cap = (moving ? 4.0 : 2.5) * dt;
       a.root.rotation.y = wrapPi(a.root.rotation.y + Math.sign(dy) * Math.min(Math.abs(dy), Math.abs(dy) * Math.min(1, dt * 6) + 0.0001, cap));
       if (a.body){ a.body.x = a.root.position.x; a.body.z = a.root.position.z; }
+      a.townTalking = this.talking === a;   // LIFELIKE: nods + small hand gestures while talking to the player
       if (a.walk && a.idle){ const k = 1 - Math.exp(-dt / 0.07); a.mv = (a.mv || 0) + ((moving ? 1 : 0) - (a.mv || 0)) * k; // ~0.2 s crossfade
         a.walk.weight = a.mv; a.idle.weight = 1 - a.mv; a.vel = moving ? (a._sp || 1.25) : 0;
         if (a.clipSpeed) a.walk.timeScale = Math.max(0.6, Math.min(1.6, (a._sp || 1.25) / a.clipSpeed)); }
