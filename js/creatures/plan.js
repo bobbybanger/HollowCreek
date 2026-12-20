@@ -10,7 +10,19 @@ export function planInstance(type, seed, slot, existing = [], history = []){
   for(let attempt = 0; attempt < 8; attempt++){
     const r = rng(hash(seed + '|' + slot + '|' + type.id + '|' + attempt));
     const [lo, hi] = type.poolDraw || [2, 2]; const n = lo + Math.floor(r() * (hi - lo + 1));
-    const pool = weightedPick(r, type.pool || [], n).map(p=>p.tell);
+    let drawn = weightedPick(r, type.pool || [], n);
+    // rule 1: at least one hard tell. If the signature isn't hard and no drawn pool tell is, swap one in (batch 2 types).
+    const hardIds = new Set((type.pool || []).filter(p=>p.strength === 'hard').map(p=>p.tell));
+    const needHard = ()=> type.signature.strength !== 'hard' && hardIds.size && !drawn.some(p=>hardIds.has(p.tell));
+    if(needHard()){ const hp = (type.pool || []).filter(p=>hardIds.has(p.tell)); drawn = drawn.slice(0, Math.max(0, drawn.length - 1)).concat([hp[Math.floor(r() * hp.length)]]); }
+    // rule 1: tells across at least 2 channels (signature + drawn). Swap the last drawn tell for one from another channel if needed.
+    { const chans = new Set([type.signature.channel, ...drawn.map(p=>p.channel)]);
+      if(chans.size < 2){ const alt = (type.pool || []).filter(p=>p.channel !== type.signature.channel && !drawn.includes(p)); if(alt.length && drawn.length){ // never swap out the only hard tell (that was dropping Mockingbird's repeatsEarlier)
+        const hardCount = drawn.filter(p=>hardIds.has(p.tell)).length; let idx = drawn.length - 1;
+        if(type.signature.strength !== 'hard' && hardIds.has(drawn[idx].tell) && hardCount === 1){ const j = drawn.findIndex(p=>!hardIds.has(p.tell)); if(j >= 0) idx = j; }
+        drawn = drawn.filter((_, i)=> i !== idx).concat([alt[Math.floor(r() * alt.length)]]);
+        if(needHard()){ const hp = (type.pool || []).filter(p=>hardIds.has(p.tell) && !drawn.includes(p)); const k = drawn.findIndex(p=>p.channel === type.signature.channel && !hardIds.has(p.tell)); if(hp.length && k >= 0) drawn = drawn.map((p, i)=> i === k ? hp[Math.floor(r() * hp.length)] : p); } } } }
+    const pool = drawn.map(p=>p.tell);
     const plan = { slot, type: type.id, tells: [type.signature.tell, ...pool], wording: r() < 0.5 ? 'subtle' : 'obvious' };
     const overlap = history.length ? Math.max(...history.map(h=>{ const hs = new Set(h[slot] || []); return plan.tells.filter(t=>hs.has(t)).length / plan.tells.length; })) : 0;
     if(overlap <= 0.4 || attempt === 7) return Object.assign(plan, { attempt });
