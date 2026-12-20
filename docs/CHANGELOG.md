@@ -6,6 +6,15 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## Hats, purses, hands, clothing and horror darkness — Dec 20, 2026
+
+- **Hats:** accessory groups are now attached to the head bone (`actors.js`), so hats follow head pitch/roll instead of floating or tilting off the skull; brimmed hats (fedora, campaign, hardhat) sit lower (`fit.js` HAT_RULES).
+- **Purses:** Miss Bernie's purse is rebuilt as a shoulder bag (`bernie.js`): strap over her left shoulder, bag hanging outside her left hip, bound to the upper-chest bone so it no longer swings on the forearm through her body.
+- **Hands:** the detached box-and-capsule "counter hand" prop is removed (`actors.js` handOnCounter); body shaping no longer scales hand/finger vertices (`looks.js`); `lifelike.js` relaxHands eases the rig's balled fists toward a relaxed human hand for humans and disguised customers.
+- **Clothing:** new `js/chars/garments.js` builds separate garment shells (same skeleton and skin weights) offset off the skin with fabric ease, smoothed so cloth bridges the bust, waist and seat, clamped outside the body; tops get a hanging hem that drops over the waistband to just below the hip crease. Bust/glute shaping in `looks.js` is toned down.
+- **Darkness:** darker night sky, fog and environment fill (`world.js`, `hollow.js`, `world/graphics.js`); with the sales lights off or power out the store drops to deep darkness (`world.js` update).
+- Details: [dev-logs/FIX-MODELS-DARKNESS.md](dev-logs/FIX-MODELS-DARKNESS.md).
+
 ## World graphics overhaul + human disguises — Dec 20, 2026
 
 - **Disguises:** monsters in human form keep natural human skin, hands and eyes; the monster-only skin/hand tint (`identity.js` `skinTone`/`handTone`), the dress2k / fallback monster wash, the monster-rig pallor wash, the dull-eye roughness and the missing eye highlight are removed. Static Man's chroma-fringe shell only appears once it is chasing; frost nodes stay hidden while disguised. Regular customers were never given monster traits and stay that way.

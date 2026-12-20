@@ -125,7 +125,7 @@ function skyDome(world){
     fragmentShader: `varying vec3 vD; uniform float uTime; ${NOISE}
       void main(){
         vec3 d = normalize(vD); float h = d.y;
-        vec3 zen = vec3(0.012, 0.018, 0.038), hor = vec3(0.07, 0.085, 0.12), low = vec3(0.10, 0.085, 0.07);
+        vec3 zen = vec3(0.003, 0.005, 0.012), hor = vec3(0.022, 0.028, 0.044), low = vec3(0.034, 0.03, 0.026);
         vec3 col = mix(hor, zen, smoothstep(0.0, 0.55, h));
         col = mix(low, col, smoothstep(-0.08, 0.12, h));
         vec2 sp = vec2(atan(d.z, d.x) * 1.6, h * 3.2) * 38.0; vec2 cell = floor(sp); float r = hcH(cell);
@@ -139,7 +139,7 @@ function skyDome(world){
         vec2 cp = d.xz / max(h + 0.25, 0.08);
         float cl = hcF(cp * 0.9 + vec2(uTime * 0.004, uTime * 0.002));
         float cloud = smoothstep(0.48, 0.72, cl) * smoothstep(-0.02, 0.18, h);
-        vec3 cloudCol = mix(vec3(0.05, 0.06, 0.085), vec3(0.16, 0.18, 0.23), pow(max(mc, 0.0), 6.0));
+        vec3 cloudCol = mix(vec3(0.016, 0.02, 0.03), vec3(0.07, 0.08, 0.11), pow(max(mc, 0.0), 6.0));
         col = mix(col, cloudCol, cloud * 0.8);
         col += vec3(0.16, 0.10, 0.05) * pow(1.0 - clamp(abs(h) * 5.0, 0.0, 1.0), 2.0) * 0.35;
         gl_FragColor = vec4(col, 1.0);

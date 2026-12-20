@@ -143,6 +143,7 @@ export class Actors {
     this.setLayers(a);
     if(id && id.bernie && v2k){ dressBernie(this, a); this.setLayers(a); }
     if(!monId && (v2k || id)) fitAccessories(this, a, id, look);
+    if(!monId && a.head && a.acc){ a.head.updateWorldMatrix(true, false); a.head.attach(a.acc); a.accBound = true; }   // FIX PASS: hats/glasses/beards ride the head bone, so they follow pitch and roll (looking down at the counter) instead of sliding off
     // shadow tell: lagging / wrong-way shadow twin (shadow-only), body casts nothing on layer A
     if(tellKinds.has('shadow')){
       const twin = skClone(body); twin.traverse(n=>{ if(n.isMesh){ n.material = new THREE.MeshBasicMaterial({colorWrite:false, depthWrite:false}); n.castShadow = true; n.frustumCulled=false; n.layers.set(LAYER.SHADOW_B); } });
@@ -367,20 +368,13 @@ export class Actors {
   remove(a){ if(a.body && this.phys) this.phys.remove(a.body); this.clearCarry(a); if(this.life) this.life.release(a); this.S.remove(a.root); if(a.shadowTwin) this.S.remove(a.shadowTwin); if(a.cctvProxy) this.S.remove(a.cctvProxy); this.list = this.list.filter(x=>x!==a); }
 
   /* ---------- hand on the counter (fingers tell) ---------- */
+  /* ---------- hand on the counter (fingers tell) ---------- */
+  // FIX PASS (Dec 20, 2026): the old detached prop (a box palm with splayed capsule fingers in a generic tan tone) read as a
+  // monster claw lying on the counter in front of the first customer. It is no longer built: customers keep their own
+  // natural rigged hands, which the lifelike layer rests on the counter. The fingers tell is still delivered in OBSERVE text.
   handOnCounter(a, fingers){
-    if(a.hand) this.S.remove(a.hand);
-    const id = ID[a.cust.id];
-    // Jamal: no healthy #d9a884 hands. Hands sit on the pallor (#c9c6b8) scale, monsters toward #9aa892
-    const tone = id ? handTone(id, false) : new THREE.Color(PALLOR);
-    const g = new THREE.Group(), skin = new THREE.MeshStandardMaterial({color: tone, roughness:0.55});
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.085,0.025,0.09), skin); g.add(palm);
-    for(let i=0;i<fingers;i++){ const len = (i===0?0.05:0.075) * (fingers===4 && i===3 ? 0.45 : 1); const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, len, 3, 6), skin);
-      f.rotation.x = Math.PI/2; const spread = fingers>1 ? (i/(fingers-1)-0.5) : 0; f.position.set(spread*0.085, 0, -0.045-len/2); f.rotation.z = spread*0.25; g.add(f); }
-    if(id && id.fingers){ const st = new THREE.MeshStandardMaterial({color: new THREE.Color(tone).lerp(new THREE.Color(id.fingers), 0.55), roughness:0.6}); g.children.slice(1,3).forEach(f=>f.material = st); }
-    if(id && id.ring==='R'){ const r = new THREE.Mesh(new THREE.TorusGeometry(0.0105,0.0028,6,14), new THREE.MeshStandardMaterial({color:0xc9a35a, metalness:0.9, roughness:0.25})); const f = g.children[1+Math.min(fingers-1, 3)]; if(f){ r.position.copy(f.position); r.position.z += 0.012; r.rotation.x = 0; g.add(r); } }
-    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.01,0.045,3,6), skin); thumb.rotation.z = Math.PI/2.6; thumb.position.set(0.06,0,0.005); g.add(thumb);
-    const p = a.root.position; g.position.set(p.x+0.15, 1.015, 0.38); g.rotation.y = Math.PI + 0.15; g.traverse(n=>{ n.layers.enable(LAYER.MAIN); n.castShadow = true; });
-    this.S.add(g); a.hand = g;
+    if(a.hand){ this.S.remove(a.hand); a.hand = null; }
+    a.counterHands = true;
   }
 
   /* ---------- cars (overhaul P1: js/traffic.js owns every car; these are the old entry points) ---------- */
@@ -492,8 +486,8 @@ export class Actors {
         a._lastQ.copy(hq); a._hadQ = true;
         // accessories follow the head bone exactly (no 0.8 factor)
         a.head.updateMatrixWorld(true); const hp = a.head.getWorldPosition(_hp);
-        a.acc.position.copy(hp).sub(a.root.position).applyAxisAngle(_Y, -a.root.rotation.y); a.acc.position.y += 0.08;
-        a.acc.rotation.y = a.headYaw;
+        if(!a.accBound){ a.acc.position.copy(hp).sub(a.root.position).applyAxisAngle(_Y, -a.root.rotation.y); a.acc.position.y += 0.08;
+        a.acc.rotation.y = a.headYaw; }
         // breath puffs when it's cold and they're near the counter
         if(ctx.cold && !a.kinds.has('noBreath') && !moving && near){ a.breathT -= dt; if(a.breathT<=0){ a.breathT = 2.8+Math.random(); const yawB = a.root.rotation.y + (a.headYaw||0); const f = _bf.set(0,a.p2?0.07:0.02,a.p2?0.14:0.12).applyAxisAngle(_Y, yawB); const dir = new THREE.Vector3(0,0,1).applyAxisAngle(_Y, yawB); this.breath(hp.clone().add(f), dir); } }
       }

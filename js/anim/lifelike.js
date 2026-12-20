@@ -251,9 +251,27 @@ export class Life {
     this.arms(a, L, dt, idle, pw, rx, rz, fx, fz, cal);
     this.headLife(a, L, dt, idle, loco, monster, cal, rx, rz, fx, fz);
 
+    this.relaxHands(a, L);
+
     root.updateWorldMatrix(false, true);
     for(let i = 0; i < T.length; i++) L.written[i].copy(T[i].quaternion);
     L.dirty = true;
+  }
+
+  // FIX PASS (Dec 20, 2026): the shared rig's clips keep the fingers balled into tight fists (read as paws / monster hands on the
+  // first customer at the counter). For every human and every still-disguised customer, ease the finger joints toward the rig's
+  // relaxed bind pose, leaving a natural slight curl. Revealed monsters keep their own claws.
+  relaxHands(a, L){
+    if(a.mon || a._revealing || a.creatureRevealed || (a.trueForm && a.trueForm.visible)) return;
+    if(!L.fingers){
+      L.fingers = [];
+      const base = this.A.base2k && a.variant && this.A.base2k[a.variant];
+      const rest = new Map(); if(base) base.scene.traverse(b => { if(b.isBone) rest.set(b.name, b.quaternion); });
+      a.model.traverse(b => { if(!b.isBone) return; if(!/^(index|middle|ring|pinky|thumb)_0[123]_[lr]$/i.test(b.name)) return;
+        const q0 = rest.get(b.name); if(!q0) return;
+        L.fingers.push({ b, q0: q0.clone(), thumb: /^thumb/i.test(b.name), tip: /_03_/.test(b.name) }); });
+    }
+    for(const f of L.fingers){ const k = f.thumb ? 0.45 : (f.tip ? 0.7 : 0.62); f.b.quaternion.slerp(f.q0, k); }
   }
 
   arms(a, L, dt, idle, pw, rx, rz, fx, fz, cal){
@@ -323,7 +341,7 @@ export class Life {
     tilt += (L.femTilt || 0) * (monster ? 0 : 1);
     if(tilt > 1e-4 || tilt < -1e-4) rotW(head, fx, 0, fz, tilt);
     L.headAdd = yawAdd;
-    if(a.acc && a.head === head) a.acc.rotation.y = (a.headYaw || 0) + yawAdd * cal.yaw;
+    if(a.acc && a.head === head && !a.accBound) a.acc.rotation.y = (a.headYaw || 0) + yawAdd * cal.yaw;
   }
 
   /* ---------- reaching ---------- */

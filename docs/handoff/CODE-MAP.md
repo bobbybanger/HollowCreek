@@ -115,6 +115,7 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | `js/chars/fabric.js` | procedural object-space clothing fabrics |
 | `js/chars/measure.js` | head/neck measurement from posed skinned geometry |
 | `js/chars/fit.js` | accessory fitting per head (`fitAccessories`) |
+| `js/chars/garments.js` | (Dec 20, 2026) separate garment shells with fabric ease, bridging drape and hanging shirt hems (`buildGarments`, called from `polishLook`) |
 | `js/anim/lifelike.js` | gendered/age-aware idle, damped secondary motion |
 | `js/creatures/trueform.js` | separate monster true-form models, organic PBR materials, 3-phase emergence |
 | `js/creatures/reveal.js` | starts/ticks/ends emergence; cleans up true-form holders |
@@ -128,3 +129,10 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | `js/identity.js` | `skinTone` / `handTone` return natural human tones for monsters in disguise |
 | `js/actors.js` | no monster wash on fallback / 2k / monster rigs; human eye roughness and highlights for disguised monsters |
 | `js/p2rt.js` | fringe shell only during a chase after the disguise drops |
+
+## Hats, purses, hands, clothing and horror darkness (Dec 20, 2026)
+
+- `actors.js`: accessory group attached to the head bone (`accBound`); the detached counter-hand prop is removed.
+- `bernie.js`: shoulder bag bound to `spine_03`.
+- `anim/lifelike.js`: `relaxHands` for human / disguised finger pose; skips head-yaw writes on bone-attached accessories.
+- `world.js` update: `_dark` blend lowers hemisphere and environment intensity outdoors and further when sales lights are off / power out.
