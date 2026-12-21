@@ -758,6 +758,7 @@ export class World {
   /* ---------- per-frame ---------- */
   update(dt, t, ctx){
     this.time = t;
+    if(this.detail && this.detail.moths) this.detail.moths.material.uniforms.uTime.value = t;
     if(this.fogSheet){ this.fogSheet.material.map.offset.set(t*0.004, t*0.0025); }
     // rain
     const rainy = this.weather==='rain';

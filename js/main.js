@@ -26,6 +26,8 @@ const sharedStorage = getSharedStorage();
 import { GSGen } from './generator.js';
 import { P2Runtime, p2Flags } from './p2rt.js';
 import { mergeStatic } from './perf/merge.js';
+import { optimizeScene } from './perf/optimize.js';
+import { buildWorldDetail, tickWorldDetail } from './world/detail.js';
 import { upgradeWorldGraphics } from './world/graphics.js';
 import { InputBuffer } from './input.js';
 import { Creatures } from './creatures/index.js';
@@ -476,6 +478,8 @@ function updateViewOffset(dt){
     if(!params.has('nomerge')){ try{ const ms = mergeStatic(world); if(eng.testMode) console.info('mergeStatic', JSON.stringify(ms)); }catch(e){ console.warn('mergeStatic', e && e.message); } }
     await actors.preload();
     const inv = new Inventory(world); await inv.load(); inv.build();
+    try{ buildWorldDetail(world); }catch(e){ console.warn('worldDetail', e && e.message); }
+    if(!params.has('noopt')){ try{ const os = optimizeScene(world, actors, eng.traffic); if(eng.testMode) console.info('optimizeScene', JSON.stringify(os)); }catch(e){ console.warn('optimizeScene', e && e.message); } }
     eng.inv = inv; actors.inv = inv; actors.game = game;   // LIFELIKE: talk nods while the counter panel is open
     gs = createGameSession({
       storage: sharedStorage,

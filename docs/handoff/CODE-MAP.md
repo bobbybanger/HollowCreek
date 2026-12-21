@@ -125,6 +125,8 @@ Hooks: main.js (mergeStatic after world.build; frame timing/dynamic resolution/a
 | File | Role |
 |---|---|
 | `js/world/graphics.js` | `upgradeWorldGraphics(world, renderer)`: sky dome, procedural env fallback, shader surface detail on floor/walls/ceiling/lot/ground, trim + conduit, practical lights, halos, low-tier puddles, soft shadows on med/high |
+| `js/world/detail.js` | (Dec 20, 2026) `buildWorldDetail(world)`: merged + instanced Oct 2005 store/lot decoration from one shared canvas atlas (~11 draws) |
+| `js/perf/optimize.js` | (Dec 20, 2026) `optimizeScene(world, actors, traffic)`: material dedupe, prop merge incl. shadow casters and GLB sub-meshes, tiny-caster cleanup, static matrix freeze; `?noopt` disables |
 | `js/main.js` | calls `upgradeWorldGraphics` after `world.build()` and before `mergeStatic` |
 | `js/identity.js` | `skinTone` / `handTone` return natural human tones for monsters in disguise |
 | `js/actors.js` | no monster wash on fallback / 2k / monster rigs; human eye roughness and highlights for disguised monsters |
