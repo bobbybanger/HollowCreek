@@ -6,6 +6,13 @@ Raw logs: [`dev-logs/PASS3-PROGRESS.md`](dev-logs/PASS3-PROGRESS.md), [`dev-logs
 
 
 
+## World detail and optimization — Dec 20, 2026
+
+- **Interior detail:** overhead cigarette/tobacco rack with coloured packs, lottery scratch-off tray, impulse trays, receipt printer, clipboard, thermos, cork bulletin board with local flyers, corner security mirror, price-tag rails and shelf talkers, hanging aisle signs, dense stocked gondolas, cooler wire racks and frost, ice cream freezer, coffee/fountain cups, lids, napkins and caddy, ceiling vents and conduit, window decals (OPEN, WE ID UNDER 25, Georgia Lottery), height strip, welcome mat and entrance dirt.
+- **Exterior detail:** bollards, island trash cans, canopy light frames, moths around the canopy lights, outdoor ICE merchandiser, newspaper boxes, propane cage, wall payphone, dumpster sign, utility pole with transformer and sagging lines, cracked asphalt, fence posts, weed tufts and a layered instanced treeline. Lighting unchanged, so PR #29's dark night and lights-off darkness stay.
+- **Optimization:** material dedupe, prop/shadow-caster merge, tiny-caster cleanup and static matrix freeze (js/perf/optimize.js, ?noopt disables). Draw calls at the counter: phone ?q=low 446 -> 349, desktop ?q=med 4,193 -> 2,292.
+- Log: docs/dev-logs/WORLD-DETAIL-AND-OPTIMIZATION.md
+
 ## Hats, purses, hands, clothing and horror darkness — Dec 20, 2026
 
 - **Hats:** accessory groups are now attached to the head bone (`actors.js`), so hats follow head pitch/roll instead of floating or tilting off the skull; brimmed hats (fedora, campaign, hardhat) sit lower (`fit.js` HAT_RULES).
