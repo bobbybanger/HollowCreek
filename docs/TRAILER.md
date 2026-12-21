@@ -61,3 +61,7 @@ A from-scratch full-game trailer (75.6 s): see [docs/trailer/v2/README.md](trail
 ## Trailer v3 (Dec 15, 2026 ET)
 
 A cinematic redo (about 119 s): see [docs/trailer/v3/README.md](trailer/v3/README.md). Voices are Kelli LaShae, J. Ballen and Blaire Rose (ElevenLabs eleven_v3). Music: a new town song, hc_theme (see /workspace/hc-music/CUES.md), warped into a dread bed. Trailer-only; the song is not in the game.
+
+## Trailer v4 (Dec 21, 2026 ET)
+
+The full cinematic trailer from the locked plan (166.96 s, 24 fps): see [docs/trailer/v4/README.md](trailer/v4/README.md), [SCRIPT.md](trailer/v4/SCRIPT.md) and [SHOTLIST.md](trailer/v4/SHOTLIST.md). Both cuts are committed in that folder: [16:9 1920x1080](trailer/v4/HOLLOW-CREEK-trailer-v4-16x9.mp4) and [9:16 1080x1920](trailer/v4/HOLLOW-CREEK-trailer-v4-9x16.mp4), each about 24 MB. Thirteen scenes in order: station arrival, counter and CCTV, Main Street by day, Miss Dess's diner, Mt. Zion, ridge into the creek, Bernie's hide, lights out, store chase with the disguise drop, lot chase, Sheriff Boone's cruiser, Second Shift through the glass, empty lot with the HOLLOW CREEK title. Voices: Kelli LaShae (Miss Bernie), J. Ballen (Sheriff Boone), Blaire Rose (Miss Dess), eight single ElevenLabs takes. Music: the existing Hollow Creek dark theme and dread bed. Captured in-engine with the `?test&trailer` hooks.
